@@ -328,7 +328,7 @@ class ImportCurriculumXlsxTests(unittest.TestCase):
         self.assertEqual((a['title'], a['releaseOn'], b['releaseOn']), ('Tốt · Chiếu hết 3', '2026-12-07', '2026-12-08'),
                          'titles go on after the workbook exercises of the same topic')
         self.assertEqual((a['verification'], b['verification']), (imp.VERIFICATION_CLAUDE['mate'][0], imp.VERIFICATION_CLAUDE['material'][0]))
-        self.assertEqual((a['proof']['method'], a['proof']['author']), ('exhaustive-checking-mate', 'claude'))
+        self.assertEqual((a['proof']['method'], a['proof']['rulesProof'], a['proof']['author']), ('author-tree', 'exhaustive-checking-mate', 'claude'))
         self.assertGreater(a['proof']['proofPositions'], 0)
         self.assertEqual((b['proof']['method'], b['proof']['author'], b['proof']['materialGain']), ('author-tree', 'claude', 9))
         self.assertEqual(pack['en']['ai-20261207-01']['verification'], imp.VERIFICATION_CLAUDE['mate'][1])

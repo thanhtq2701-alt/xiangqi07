@@ -537,7 +537,9 @@ def build(book, report, bank=None, claude=None):
         if release is not None:
             proof.update(defender='pikafish-replies', author='claude', authorEngineCheck='outside-app-800k-nodes')
             if proved:
-                proof.update(method='exhaustive-checking-mate', proofPositions=proved[1])
+                # Not proof.method: 'exhaustive-checking-mate' there means every other move is also
+                # classified (rejectedMoves), as in the two pilot exercises.
+                proof.update(rulesProof='exhaustive-checking-mate', proofPositions=proved[1])
         verification = (VERIFICATION if release is None else VERIFICATION_CLAUDE)[objective]
         auto = sorted({c['move'] for n in nodes.values() for c in n['choices'] if c.get('auto') == 'mate'})
         if auto:
