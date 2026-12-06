@@ -644,7 +644,11 @@
 ];
  // Exercises generated from the owner's workbook (web/curriculum-pack.js, built by
  // tools/import_curriculum_xlsx.py). The authored exercises above stay first and unchanged.
- for(const exercise of Array.isArray(PACK?.exercises)?PACK.exercises:[]){const chapter=chapters.find(c=>c.id===exercise.chapterId);if(!chapter)throw new Error('Unknown exercise chapter '+exercise.chapterId);if(exercises.some(x=>x.id===exercise.id))throw new Error('Duplicate exercise id '+exercise.id);exercises.push(exercise);chapter.exerciseIds.push(exercise.id);}
+ // Claude-written exercises open on their releaseOn day, Vietnam time (owner decision 05/12/2026). Until then they stay out of
+ // chapters and suggestions, but findExercise still finds them: a draft or attempt synced from a device whose clock is ahead is kept.
+ const today=new Date(Date.now()+7*3600000).toISOString().slice(0,10);
+ function isReleased(exercise,day=today){return !exercise?.releaseOn||exercise.releaseOn<=day;}
+ for(const exercise of Array.isArray(PACK?.exercises)?PACK.exercises:[]){const chapter=chapters.find(c=>c.id===exercise.chapterId);if(!chapter)throw new Error('Unknown exercise chapter '+exercise.chapterId);if(exercises.some(x=>x.id===exercise.id))throw new Error('Duplicate exercise id '+exercise.id);exercises.push(exercise);if(isReleased(exercise))chapter.exerciseIds.push(exercise.id);}
  for(const lesson of lessons){lesson.source=lesson.source||'Cờ Chill tự biên soạn 2026-10-25';lesson.verification='Minh họa được phát lại qua bộ luật; không có đánh giá tối ưu hoặc chứng nhận chuyên gia.';}
  function findLesson(id){return lessons.find(x=>x.id===id)||null;}
  function findExercise(id){return exercises.find(x=>x.id===id)||null;}
@@ -653,5 +657,5 @@
  function validate(){for(const chapter of chapters)if(!Array.isArray(chapter.fixtureSkills)||chapter.fixtureSkills.some(skill=>!['material','cannon','horse','safety'].includes(skill)))throw new Error('Unknown chapter practice skill');for(const lesson of lessons){if(!findChapter(lesson.chapterId))throw new Error('Unknown lesson chapter');for(const diagram of lesson.sections){if(diagram.focus!==undefined&&(!Array.isArray(diagram.focus)||diagram.focus.some(square=>typeof square!=='string'||!/^[a-i][0-9]$/.test(square))))throw new Error('Invalid lesson focus square');let pos=XQ.Position.fromFen(diagram.fen);for(const move of diagram.moves)pos=pos.play(move);}for(const id of lesson.exerciseIds)if(!findExercise(id))throw new Error('Unknown practice');}return true;}
  function freeze(value){if(value&&typeof value==='object'&&!Object.isFrozen(value)){Object.freeze(value);for(const child of Object.values(value))freeze(child);}return value;}
  validate();
- return freeze({courses,chapters,lessons,exercises,findLesson,findExercise,findChapter,chapterProgress,validate});
+ return freeze({courses,chapters,lessons,exercises,findLesson,findExercise,findChapter,chapterProgress,isReleased,validate});
 });

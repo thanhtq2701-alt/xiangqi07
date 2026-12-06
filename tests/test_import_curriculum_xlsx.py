@@ -293,12 +293,95 @@ class ImportCurriculumXlsxTests(unittest.TestCase):
         report, _, _ = imp.run(path, self.out, False, self.en, NODE, bank=self.bank)
         self.assertTrue(any('"m4.6", ứng dụng ghi "M4.5"' in m for m in self.messages(report, 'warning')), report.items)
 
+    def batch(self, exercises, name='2026-12-07.json', english=None):
+        """A Claude-written batch file; every Vietnamese text gets placeholder English unless given."""
+        folder = self.tmp / 'batches'
+        folder.mkdir(exist_ok=True)
+        texts = [ex.get(k, '') for ex in exercises for k in ('nguon', 'danh_gia_hinh_co', 'muc_tieu', 'ghi_chu_kiem_chung')]
+        texts += [step.get(k, '') for ex in exercises for step in ex['cay'] for k in ('ly_do_nuoc_di', 'phan_ung_can_luu_y', 'nuoc_khac_chap_nhan')]
+        table = english if english is not None else {t: f'Batch English {i}' for i, t in enumerate(texts) if t}
+        (folder / name).write_text(json.dumps({'format': imp.BATCH_FORMAT, 'exercises': exercises, 'en': table}, ensure_ascii=False), encoding='utf-8')
+        return folder
+
+    def claude_exercise(self, pid, kind, fen, line, day='2026-12-07', topic='Tốt'):
+        moves = line.split()
+        steps = [{'uci_nguoi_hoc': moves[i], 'uci_doi_thu': moves[i + 1] if i + 1 < len(moves) else '',
+                  'ly_do_nuoc_di': f'Lý do Claude {pid} {i // 2}'} for i in range(0, len(moves), 2)]
+        return {'id': pid, 'loai_bai': kind, 'chu_de': topic, 'muc_do': 'Trung cấp', 'ben_di': 'Đỏ', 'fen': fen,
+                'nguon': 'Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt)', 'mo_ngay': day,
+                'danh_gia_hinh_co': f'Nhận định Claude {pid}', 'muc_tieu': f'Ý tưởng Claude {pid}',
+                'ghi_chu_kiem_chung': f'Vì sao ngay Claude {pid}', 'cay': steps}
+
+    def test_claude_batches_join_the_workbook_with_their_own_label_day_and_proof(self):
+        path = self.book()
+        self.translate(path)
+        mate = self.claude_exercise('ai-20261207-01', 'Chiếu hết', '2e6/5k3/5a2R/9/3R5/9/9/3K5/9/9 w', 'i7i8 f8f9 d5d9')
+        capture = self.claude_exercise('ai-20261207-02', 'Ăn quân / giành ưu thế', 'r3k4/9/9/2p6/9/9/4P4/9/9/R3K2H1 w',
+                                       'h0g2 c6c5 g2f4 c5c4 a0a9', day='2026-12-08', topic='Xe')
+        folder = self.batch([mate, capture])
+        report, pack, status = imp.run(path, self.out, True, self.en, None, bank=self.bank, batches=folder)
+        self.assertEqual(self.messages(report), [])
+        self.assertEqual(status, 'written')
+        ex = {e['id']: e for e in pack['exercises']}
+        self.assertEqual(list(ex)[-2:], ['ai-20261207-01', 'ai-20261207-02'])
+        a, b = ex['ai-20261207-01'], ex['ai-20261207-02']
+        self.assertEqual((a['title'], a['releaseOn'], b['releaseOn']), ('Tốt · Chiếu hết 3', '2026-12-07', '2026-12-08'),
+                         'titles go on after the workbook exercises of the same topic')
+        self.assertEqual((a['verification'], b['verification']), (imp.VERIFICATION_CLAUDE['mate'][0], imp.VERIFICATION_CLAUDE['material'][0]))
+        self.assertEqual((a['proof']['method'], a['proof']['author']), ('exhaustive-checking-mate', 'claude'))
+        self.assertGreater(a['proof']['proofPositions'], 0)
+        self.assertEqual((b['proof']['method'], b['proof']['author'], b['proof']['materialGain']), ('author-tree', 'claude', 9))
+        self.assertEqual(pack['en']['ai-20261207-01']['verification'], imp.VERIFICATION_CLAUDE['mate'][1])
+        self.assertTrue(pack['en']['ai-20261207-01']['assessment'].startswith('Batch English'))
+        self.assertEqual([s['file'] for s in pack['source']['batches']], ['2026-12-07.json'])
+        self.assertIn('Claude-written', self.out.read_text(encoding='utf-8').split('*/')[0])
+        self.assertNotIn('releaseOn', ex['mid-pawn-01'], 'the owner exercises open at once')
+        report, _, status = imp.run(path, self.out, True, self.en, None, bank=self.bank, batches=folder)
+        self.assertEqual(status, 'unchanged')
+
+    def test_a_claude_batch_needs_a_day_english_and_a_proven_consecutive_checks_mate(self):
+        path = self.book()
+        self.translate(path)
+        quiet = 'R8/9/3k1a3/9/9/9/9/9/4H3C/4K4 w'
+        after = imp.Position.from_fen(quiet).play('e1d3')
+        reply = after.legal_moves()[0]
+        mating = next(m for m in after.play(reply).legal_moves() if imp.is_mate(after.play(reply).play(m), 'w'))
+        cases = {
+            'mo_ngay': self.claude_exercise('ai-20261207-03', 'Chiếu hết', '2e6/5k3/5a2R/9/3R5/9/9/3K5/9/9 w', 'i7i8 f8f9 d5d9', day=''),
+            'ngày': self.claude_exercise('ai-20261207-04', 'Chiếu hết', '2e6/5k3/5a2R/9/3R5/9/9/3K5/9/9 w', 'i7i8 f8f9 d5d9', day='2026-13-01'),
+            'chuỗi chiếu': self.claude_exercise('ai-20261207-05', 'Chiếu hết', quiet, f'e1d3 {reply} {mating}'),
+        }
+        for expected, exercise in cases.items():
+            with self.subTest(expected):
+                folder = self.batch([exercise])
+                report, pack, status = imp.run(path, self.out, False, self.en, None, bank=self.bank, batches=folder)
+                self.assertEqual(status, 'errors')
+                self.assertTrue(any(expected in m for m in self.messages(report)), self.messages(report))
+        valid = self.claude_exercise('ai-20261207-06', 'Chiếu hết', '2e6/5k3/5a2R/9/3R5/9/9/3K5/9/9 w', 'i7i8 f8f9 d5d9')
+        folder = self.batch([valid], english={})
+        report, _, _ = imp.run(path, self.out, False, self.en, None, bank=self.bank, batches=folder)
+        self.assertTrue(any('Thiếu bản dịch' in m for m in self.messages(report)), 'batch texts need English too')
+
+    def test_more_than_five_exercises_on_one_day_is_flagged(self):
+        path = self.book()
+        self.translate(path)
+        # Six different positions with the same three-decision Rook win (an Advisor added here and there).
+        fens = ['r3k4/9/9/2p6/9/9/4P4/9/9/R3K2H1 w', 'r3k4/9/9/2p6/9/9/4P4/9/9/R2AK2H1 w', 'r3k4/9/9/2p6/9/9/4P4/9/9/R3KA1H1 w',
+                'r2ak4/9/9/2p6/9/9/4P4/9/9/R3K2H1 w', 'r3ka3/9/9/2p6/9/9/4P4/9/9/R3K2H1 w', 'r3k4/4a4/9/2p6/9/9/4P4/9/9/R3K2H1 w']
+        exercises = [self.claude_exercise(f'ai-20261209-{n:02d}', 'Ăn quân / giành ưu thế', fen, 'h0g2 c6c5 g2f4 c5c4 a0a9',
+                                          day='2026-12-09', topic='Xe') for n, fen in enumerate(fens, 1)]
+        report, _, status = imp.run(path, self.out, False, self.en, None, bank=self.bank, batches=self.batch(exercises))
+        self.assertEqual(self.messages(report), [])
+        self.assertEqual(status, 'dry-run')
+        self.assertTrue(any(m.startswith('mo_ngay 2026-12-09: 6 bài mở cùng ngày') for m in self.messages(report, 'warning')))
+
     @unittest.skipUnless(imp.DEFAULT_XLSX.is_file(), 'the owner workbook lives only in var/import/ on the owner machine')
     def test_owner_workbook_matches_the_committed_pack(self):
-        report, pack, status = imp.run(imp.DEFAULT_XLSX, imp.DEFAULT_OUT, False, imp.DEFAULT_EN, None)
+        report, pack, status = imp.run(imp.DEFAULT_XLSX, imp.DEFAULT_OUT, False, imp.DEFAULT_EN, None, batches=imp.DEFAULT_BATCHES)
         self.assertEqual(self.messages(report), [])
         self.assertEqual(status, 'unchanged')
-        self.assertEqual(len(pack['exercises']), 70)
+        claude = sum(len(json.loads(p.read_text(encoding='utf-8'))['exercises']) for p in imp.DEFAULT_BATCHES.glob('*.json'))
+        self.assertEqual(len(pack['exercises']), 70 + claude)
 
 
 if __name__ == '__main__':

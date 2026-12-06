@@ -1319,7 +1319,10 @@
     "Chưa đồng bộ được bài. Mở Tài khoản để xử lý rồi thử lại.": "The exercise could not be synced. Open Account to resolve this, then try again.",
     "Không có nước nào đang chờ kiểm chứng.": "No move is waiting for verification.",
     "Hãy gửi suy nghĩ và thử nước trong bài trước khi nhờ Pikafish kiểm tra.": "Send your thoughts and try a move in the exercise before asking Pikafish to check it.",
-    "Nước cần kiểm tra không hợp lệ ở thế cờ này.": "The move to check is not legal in this position."
+    "Nước cần kiểm tra không hợp lệ ở thế cờ này.": "The move to check is not legal in this position.",
+    // Claude-written exercises open day by day (2026-12-06).
+    "Bài này chưa mở": "This exercise is not open yet",
+    "Bài mới mở dần theo ngày; hãy quay lại sau.": "New exercises open day by day; come back later."
   });
 
   const PIECE = { 'Tướng': 'General', 'Sĩ': 'Advisor', 'Tượng': 'Elephant', 'Xe': 'Chariot', 'Pháo': 'Cannon', 'Mã': 'Horse', 'Tốt': 'Soldier' };

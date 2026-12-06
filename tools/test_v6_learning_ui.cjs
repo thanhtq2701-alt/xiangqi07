@@ -65,6 +65,11 @@ test('the Soldier lesson links each practice exercise by its title',()=>{const a
 function offTree(){const e=C.findExercise('mid-opening-01'),node=e.nodes.n0,pos=XQ.Position.fromFen(node.fen),author=node.choices[0].move,move=pos.legalMoves().find(m=>!node.choices.some(c=>c.move===m));return {e,node,pos,author,move,reply:pos.play(move).legalMoves()[0]};}
 function engineResult(t,score){const line=(move,value,pv)=>({move,score:value,score_type:'cp',pv,depth:20,bound:'exact',perspective:t.pos.turn});return {fallback:false,status:'ready',engine_name:'Pikafish',turn:t.pos.turn,best_move:t.author,candidates:[line(t.author,450,[t.author])],selected:line(t.move,score,[t.move,t.reply])};}
 const settled=()=>new Promise(r=>setTimeout(r,10)),read=(a,code)=>JSON.parse(a.run(`JSON.stringify(${code})`)),GT=require('../web/game-tools.js');
+test('an exercise before its opening day is never suggested and its link says it is not open yet',()=>{const hidden=C.findExercise('mid-opening-02');
+ const seenAllBut=JSON.stringify(C.exercises.filter(e=>e.id!==hidden.id).map(e=>({puzzleId:e.id}))),related=a=>a.run(`CCLearningUI.relatedExercise('mid-opening-01',${seenAllBut})?.id`);
+ assert.equal(related(harness()),hidden.id,'open: the only unseen exercise is suggested first');
+ const a=harness({curriculum:{...C,isReleased:e=>e.id!==hidden.id}});assert.notEqual(related(a),hidden.id,'not open: never suggested');
+ a.run(`go('line/${hidden.id}')`);assert.match(a.html(),/Bài này chưa mở/);a.action('start',hidden.id);assert.equal(a.run('state.lineSession'),null);});
 test('a guest keeps the waiting note and is told that signing in lets Pikafish check the move',()=>{const t=offTree(),a=startLine(t.e.id);answer(a);choose(a,t.move);a.action('submit');assert.equal(a.run('state.lineSession.stage'),'awaiting_verification');assert.match(a.html(),/Chưa chấm sai/);assert.match(a.html(),/Đăng nhập để Pikafish trên máy chủ kiểm tra nước ngoài nhánh này\./);assert.doesNotMatch(a.html(),/data-line-action="check"/);
  const b=harness();b.run(`state.lineSession=${a.run('JSON.stringify(state.lineSession)')};go('line/${t.e.id}')`);assert.match(b.html(),/data-line-action="check"/,'a draft reopened later can still ask Pikafish');
  b.action('check');assert.match(b.html(),/Đăng nhập để Pikafish/);assert.equal(b.run('state.lineSession.stage'),'awaiting_verification');});

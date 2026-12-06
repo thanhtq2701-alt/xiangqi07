@@ -34,8 +34,12 @@ hay mức sẵn sàng vận hành.
   `python tools/import_curriculum_xlsx.py --write` từ file Excel trong
   `var/import/` và bản dịch `tools/curriculum_pack_en.json`, không sửa tay;
   `curriculum.js` nối các bài này sau bài cũ, `content-en.js` dựng mục tiếng
-  Anh từ đó. Frontend vẫn đọc được đáp án; reflection gate là thiết kế học, không
-  phải cơ chế chống xem source.
+  Anh từ đó. Lô bài do Claude soạn (`tools/curriculum_claude/*.json`, tìm thế cờ
+  bằng `tools/mine_exercises.py`) được cùng công cụ nhập đọc chung với file Excel;
+  bài có `releaseOn` chỉ hiện trong chương và gợi ý từ ngày đó (giờ Việt Nam),
+  `findExercise` vẫn tìm thấy để không mất nháp đồng bộ. Frontend vẫn đọc được đáp
+  án và bài chưa mở; reflection gate và ngày mở là thiết kế học, không phải cơ chế
+  chống xem source.
 - Persistence: luôn đi qua `save()` và cloud client; không tạo key localStorage
   chung cho mọi tài khoản. Xem bài không phải là hoàn thành hay đạt trình độ.
   Nhập tiến độ (`progress-import.js`) chỉ trả state mới qua cùng bộ sanitize
@@ -100,6 +104,16 @@ Tóm từ câu trả lời V6 của chủ sản phẩm; không tự đổi câu 
   ngoài cây chờ kiểm chứng, không chấm sai (đổi ngày 05/12/2026, xem mục dưới); ở nước cuối bài chiếu hết, mọi nước
   chiếu bí ngay đều được nhận (bộ luật kiểm tra); kỹ năng: Pháo → cannon, Mã →
   horse, chiếu hết khác → safety, ăn quân khác → material; quyền `own-work`.
+- Bài do Claude soạn (chủ dự án chốt 05/12/2026): mỗi tuần một lô khoảng 35 bài,
+  ứng dụng mở 5 bài mỗi ngày theo ngày `mo_ngay` (giờ Việt Nam); chủ dự án xem
+  nhanh từng lô trong PR. Theo đúng mẫu file Excel: bài chiếu hết là chuỗi chiếu
+  liên tục từ ván tự đấu Pikafish, nước đầu duy nhất, Pikafish kiểm từng nước 800
+  nghìn nút và bộ luật chứng minh vét cạn (mọi nước đáp của bên phòng thủ) ngay lúc
+  nhập; bài ăn quân lấy từ ván tự đấu, nước đầu hơn nước thứ hai ít nhất 2 Tốt, thắng
+  quân ở lượt thứ 3–6 và Pikafish vẫn thấy hơn ít nhất 2 Tốt sau đó. Claude viết
+  nhận định và lý do từng nước bằng tiếng Việt và tiếng Anh chỉ từ dữ kiện công cụ
+  xuất ra (chiếu, ăn quân, số nước đáp còn lại, đe dọa của đối thủ). Nhãn: "Bài do
+  Claude (AI) soạn từ ván tự đấu Pikafish; …; chưa qua chuyên gia".
 - Độ khó mục tiêu: cơ bản 1–2 quyết định, trung cấp 3–4, khó/nâng cao 5–7 (chủ
   dự án chốt 5–7 ngày 20/11/2026). Không kéo dài giả bằng nước vô nghĩa.
 - Chỉ ba câu suy nghĩ ban đầu, sau đó chọn nước và xem phản ứng đối thủ. Sai
@@ -269,6 +283,14 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
   cùng ngày; tiêu đề và mục tiêu tiếng Anh sinh từ mẫu. Cùng ngày, theo yêu cầu
   của chủ dự án, file Excel được sửa 8 ô (thiếu "Đen đi trước.", ký pháp
   "ss.5"/"b4t.1", lỗi gõ, hai câu thiếu chữ; bản gốc sao lưu trong `var/import/`).
+- Bài do Claude soạn (công cụ có từ 06/12/2026, chưa có lô nào): không chuyên gia
+  hay người chơi giỏi duyệt từng nước, chủ dự án chỉ xem nhanh trong PR. Bài ăn quân
+  là lựa chọn của Pikafish ở 800 nghìn nút, không chứng minh là tốt nhất; ngưỡng 2
+  Tốt và gợi ý chương là quy tắc thử. Chạy thử 12 phút: chỉ khoảng 1/5 thế chiếu hết
+  là chuỗi chiếu liên tục và rất ít thế Tốt dẫn đòn, nên chương Tốt cần chạy lâu
+  hơn. Ngày mở bài theo đồng hồ của thiết bị. `web/curriculum-pack.js` đã 409 KB với
+  70 bài (khoảng 6 KB mỗi bài); trước khoảng 150–200 bài cần tách theo chương hoặc
+  chỉ tải khi cần.
 - `tools/import_positions.py` (file JSON) chỉ kiểm luật, trùng thế và trường bắt
   buộc; không đánh giá nước tốt nhất, mục tiêu "advantage" vẫn chỉ thành bản
   nháp `line-v1-draft`. `tools/import_curriculum_xlsx.py` (file Excel của chủ dự
@@ -381,6 +403,10 @@ cần bổ sung liên hệ, phạm vi độ tuổi, quy trình yêu cầu xóa v
   hợp LLM cần provider, sự đồng ý dữ liệu, schema bằng chứng, rubric, bộ kiểm
   thử chống bịa và phương án template khi lỗi; mọi nhận định nước/điểm/biến
   phải đối chiếu engine.
+- Bài do Claude soạn: thế cờ lấy từ ván Pikafish tự đấu trên máy của chủ dự án
+  (không lấy từ sách hay kho ván ngoài), lời giải là biến Pikafish chọn ở 800 nghìn
+  nút, chiếu hết được bộ luật chứng minh; câu chữ do Claude viết, chưa qua chuyên
+  gia. Pikafish là phần mềm GPL-3.0 chạy riêng trên máy, không nằm trong repo.
 - Bài học và 12 bài cơ bản là nội dung tự dựng; không scrape kho ván hay sao
   chép chú giải/sách. Thống kê/cấp/lịch ôn là quy tắc thử nghiệm; không công bố
   Elo, số người dùng hay hiệu quả chưa đo.
@@ -413,8 +439,10 @@ cần bổ sung liên hệ, phạm vi độ tuổi, quy trình yêu cầu xóa v
    còn thiếu nhập bài đang dở/ván chưa kết thúc và chưa thử với file lớn thật.
 5. Bài trung/nâng cao thật: đã nhập 70 bài của chủ dự án (20/11/2026) với kết
    thúc chiếu hết hoặc hơn quân, bản tiếng Anh đã duyệt. Chấm nước ngoài cây bằng
-   bộ luật và Pikafish trên máy chủ: đã làm (05/12/2026, §2). Còn lại: thêm bài cho
-   các chương chưa đủ 10.
+   bộ luật và Pikafish trên máy chủ: đã làm (05/12/2026, §2). Công cụ cho lô bài do
+   Claude soạn và ngày mở bài: đã làm (06/12/2026, §2, §8). Còn lại: lô bài đầu tiên
+   (ưu tiên chương chưa đủ 10: Tốt 5, Pháo, Mã, Đường thoát của Tướng 9), rồi mỗi
+   tuần một lô; tách file bài trước khi quá lớn.
 6. LLM giải thích dựa trên schema bằng chứng, có rubric và tập kiểm thử.
 7. Bot 7 cấp, hàng đợi và hạn 10 giây: đã làm (21/11/2026, [BOT_LEVELS.md](BOT_LEVELS.md)).
    Tự đấu lần đầu (21/11/2026, BOT_LEVELS.md §7) đo bảng thứ hai; bảng đang dùng
@@ -479,6 +507,15 @@ file, rồi tạo lại `web/curriculum-pack.js` kèm bản tiếng Anh
 python tools/import_curriculum_xlsx.py
 python tools/import_curriculum_xlsx.py --write
 python tools/stamp_static_versions.py
+```
+
+Lô bài Claude soạn nằm trong `tools/curriculum_claude/` và được đọc cùng lệnh trên
+(bỏ qua bằng `--batches ""`). Tìm thế cờ cho lô mới bằng Pikafish thật (chỉ trên
+máy của chủ dự án hoặc máy thử, không chạy trên VM production; chiếm trọn số CPU
+chọn trong suốt thời gian chạy; kết quả nối vào `var/mine/candidates.jsonl`):
+
+```powershell
+python tools/mine_exercises.py --confirm-test-machine --engine var\pikafish-2026-09-06\Pikafish-Windows-x86-64-universal.exe --nnue var\pikafish-2026-09-06\pikafish.nnue --minutes 30 --workers 6
 ```
 
 Cắt lại font giao diện khi thêm chữ Hán mới (chỉ khi phát triển; cần
