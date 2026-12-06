@@ -14,6 +14,8 @@ const T = Date.parse('2026-11-20T08:00:00.000Z');
 const answers = ['Tôi thấy quân bị bắt.', 'Giành quân hoặc chiếu hết.', 'Đối thủ sẽ chạy hoặc che.'];
 const clone = value => JSON.parse(JSON.stringify(value));
 const pack = PACK.exercises.map(e => C.findExercise(e.id));
+// The owner's workbook exercises, and the batches written by Claude (tools/curriculum_claude/).
+const owner = pack.filter(e => e.proof.author !== 'claude'), claude = pack.filter(e => e.proof.author === 'claude');
 const byId = id => C.findExercise(id);
 const VI_NOTATION = /(?<![\wÀ-ỹ])(Tg|X|P|M|B|S|V)([1-9][tsg]?|[tsg][1-9]?)[.\-\/][1-9](?![\wÀ-ỹ])/i;
 let passed = 0;
@@ -41,9 +43,9 @@ function sessionAt(e, nodeId) {
 
 test('the pack holds the 70 reviewed exercises in the owner\'s 8 topics', () => {
   assert.equal(PACK.format, 'cochill-curriculum-pack-v1');
-  assert.equal(pack.length, 70);
+  assert.equal(owner.length, 70);
   assert.ok(pack.every(Boolean), 'every pack exercise is in the curriculum');
-  const count = key => pack.reduce((acc, e) => (acc[e[key]] = (acc[e[key]] || 0) + 1, acc), {});
+  const count = key => owner.reduce((acc, e) => (acc[e[key]] = (acc[e[key]] || 0) + 1, acc), {});
   assert.deepEqual(count('chapterId'), { 'opening-foundation': 10, rook: 9, cannon: 9, horse: 9, pawn: 5, kingSafety: 10, coordination: 9, 'end-basic': 9 });
   assert.deepEqual(count('objective'), { material: 35, mate: 35 });
   assert.deepEqual(count('difficulty'), { intermediate: 50, advanced: 20 });
@@ -53,7 +55,8 @@ test('the pack holds the 70 reviewed exercises in the owner\'s 8 topics', () => 
   assert.equal(new Set(ids).size, ids.length, 'no duplicate exercise id');
   assert.deepEqual(ids.slice(0, 2), ['v6-rooks-palace-a', 'v6-rooks-palace-b'], 'the authored exercises stay first');
   for (const e of pack) {
-    assert.ok(C.findChapter(e.chapterId).exerciseIds.includes(e.id), e.id);
+    // In its chapter exactly when it is open: always for the owner's, from its day for Claude's.
+    assert.equal(C.findChapter(e.chapterId).exerciseIds.includes(e.id), C.isReleased(e), e.id);
     assert.equal(e.version >= 1, true);
     assert.equal(Object.isFrozen(e), true, 'curriculum content is frozen');
   }
@@ -79,7 +82,8 @@ test('every tree is valid line-v1 and ends as its objective says', () => {
     assert.equal(e.proof.method, 'author-tree');
     assert.equal(e.proof.pikafishVerified, false);
     assert.equal(e.proof.expertReviewed, false);
-    assert.match(e.verification, /tác giả duyệt.*Pikafish ngoài ứng dụng.*chưa qua chuyên gia/);
+    assert.match(e.verification, e.proof.author === 'claude' ? /^Bài do Claude \(AI\) soạn từ ván tự đấu Pikafish.*chưa qua chuyên gia/
+      : /tác giả duyệt.*Pikafish ngoài ứng dụng.*chưa qua chuyên gia/);
   }
 });
 
@@ -150,6 +154,20 @@ test('a legal move outside the reviewed tree waits for verification and costs no
     assert.equal(out.session.attempts.length, 0, e.id);
     assert.equal(L.submit(e, L.create(e, { now: T }), { move: 'a0a9', answers, now: T + 1000 }).outcome, 'illegal', e.id);
   }
+});
+
+test('Claude-written exercises carry their label, an opening day and, for checkmates, the rules proof', () => {
+  assert.ok(claude.length > 0, 'the first batch is in the pack');
+  for (const e of claude) {
+    assert.match(e.id, /^ai-\d{8}-\d{2}$/, e.id);
+    assert.match(e.releaseOn, /^\d{4}-\d{2}-\d{2}$/, e.id);
+    assert.ok(e.verification.startsWith('Bài do Claude (AI) soạn'), e.id);
+    assert.equal(e.proof.method, 'author-tree', e.id);
+    if (e.objective === 'mate') assert.deepEqual([e.proof.rulesProof, e.proof.proofPositions > 0], ['exhaustive-checking-mate', true], e.id);
+  }
+  const days = claude.reduce((acc, e) => (acc[e.releaseOn] = (acc[e.releaseOn] || 0) + 1, acc), {});
+  assert.ok(Object.values(days).every(n => n <= 5), 'at most 5 exercises open on one day: ' + JSON.stringify(days));
+  assert.ok(owner.every(e => !e.releaseOn), "the owner's exercises have no opening day");
 });
 
 test('Claude-written exercises open on their day in Vietnam time and stay findable before it', () => {
@@ -276,7 +294,7 @@ test('the material objective is checked by the rules, not assumed', () => {
 });
 
 test('Black-to-move exercises start with Black and use Black\'s file numbers', () => {
-  const black = pack.filter(e => e.learner === 'b');
+  const black = owner.filter(e => e.learner === 'b');
   assert.deepEqual(black.map(e => e.id), ['mid-opening-03', 'mid-opening-06', 'mid-opening-07', 'mid-rook-05', 'mid-cannon-04', 'mid-horse-05', 'mid-coordination-04', 'mid-endgame-07']);
   // Notation is counted from the side that moves, as the workbook writes it (Cay_nuoc_di).
   const expected = { 'mid-opening-03': ['X8.9', 'M3/2', 'P5.4'], 'mid-opening-06': ['M7.5', 'X2.9', 'M5/7'], 'mid-rook-05': ['X7.3', 'S6.5', 'X7/5'], 'mid-endgame-07': ['X2.4', 'V5/7', 'X2-3'] };

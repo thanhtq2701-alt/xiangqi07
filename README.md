@@ -113,13 +113,13 @@ Play as a guest with no account, or sign in to sync. Export, import with preview
 
 <div align="center">
 
-| 🧩 **12** | 📖 **9** | 🎯 **72** | 🤖 **7** | 🌐 **2** |
+| 🧩 **12** | 📖 **9** | 🎯 **92** | 🤖 **7** | 🌐 **2** |
 |:---:|:---:|:---:|:---:|:---:|
 | basic exercises | lessons | multi-move exercises | bot levels | languages |
 
 </div>
 
-70 of the multi-move exercises were written and reviewed by the project owner. The app checks their rules, checkmates and material, not their quality.
+70 of the multi-move exercises were written and reviewed by the project owner. 20 more were written by Claude (AI) from Pikafish self-play and open 5 a day; their checkmates are proven by the rules, and they are not reviewed by an expert. The app checks the rules, checkmates and material of every exercise, not its quality.
 
 ## 🔍 Honest by design
 
