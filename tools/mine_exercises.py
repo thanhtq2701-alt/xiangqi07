@@ -8,7 +8,9 @@ production VM (it keeps several CPUs busy for as long as it runs):
 
 It follows the owner's workbook, whose sources are "Ván tự đấu Pikafish (kiểm chứng 800k
 nodes/lượt)" for capture exercises and "Pikafish + chứng minh vét cạn" for checkmates:
-1. Server bot levels 2-6 play each other (close levels, a few random first moves).
+1. Server bot levels 2-6 play each other (close levels, a few random first moves). With
+   --fewer-pieces each game starts without the same 2-4 Rooks, Horses or Cannons on both
+   sides, to reach Soldier endgames sooner; the candidate's source and start say so.
 2. Every position from half-move 6 on is scanned with a short search (60k nodes, MultiPV 2).
 3. Checkmate: Pikafish sees a mate in 3-7. The line is rebuilt at 800k nodes per move
    (MultiPV 3): only one first move mates in time, every learner move gives check
@@ -53,6 +55,8 @@ VALUES = {'r': 9, 'c': 4.5, 'h': 4, 'a': 2, 'e': 2, 'p': 1, 'k': 0}
 TOPICS = {'r': 'Xe', 'c': 'Pháo', 'h': 'Mã', 'p': 'Tốt'}
 SOURCES = {'mate': 'Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt), chứng minh vét cạn chuỗi chiếu bằng bộ luật',
            'material': 'Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt)'}
+FEWER_SOURCE = ('Ván tự đấu Pikafish', 'Ván tự đấu Pikafish từ thế đầu đã bớt quân')
+REMOVABLE = 'RHC'                # --fewer-pieces: Rooks, Horses and Cannons; Soldiers and the palace stay
 
 
 def material(pos, side):
@@ -272,12 +276,39 @@ def examine(searcher, pos, best, previous, ply, stats):
             'verifiedNodes': VERIFY_NODES, 'threat': opponent_threat(searcher, pos), **found, **extra}
 
 
-def mine_game(bot, searcher, rng, seen, stats, stop, max_plies=160):
+def fewer_pieces_start(rng):
+    """The start position without the same 2-4 Rooks, Horses or Cannons on both sides (each
+    removed Red piece takes the Black piece on the same file with it), so games reach
+    Soldier endgames sooner. Every Soldier, Advisor, Elephant and both Kings stay."""
+    board, turn = START_FEN.split()
+    rows = []
+    for row in board.split('/'):
+        cells = []
+        for char in row:
+            cells.extend('.' * int(char) if char.isdigit() else char)
+        rows.append(cells)
+    squares = [(r, c) for r, cells in enumerate(rows) for c, piece in enumerate(cells) if piece in REMOVABLE]
+    for r, c in rng.sample(squares, rng.randint(2, 4)):
+        rows[r][c] = rows[9 - r][c] = '.'
+    packed = []
+    for cells in rows:
+        text, empty = '', 0
+        for piece in cells:
+            if piece == '.':
+                empty += 1
+                continue
+            text, empty = text + (str(empty) if empty else '') + piece, 0
+        packed.append(text + (str(empty) if empty else ''))
+    return f'{"/".join(packed)} {turn}'
+
+
+def mine_game(bot, searcher, rng, seen, stats, stop, max_plies=160, fewer_pieces=False):
     """Plays one game between close bot levels and returns the candidates found in it."""
     low = rng.randint(2, 5)
     levels = [low, max(1, min(6, low + rng.choice((-1, 0, 1))))]
     rng.shuffle(levels)
-    pos, history, found, previous, cooldown = Position.from_fen(START_FEN), [], [], None, 0
+    start = fewer_pieces_start(rng) if fewer_pieces else START_FEN
+    pos, history, found, previous, cooldown = Position.from_fen(start), [], [], None, 0
     for _ in range(rng.randint(0, 4)):
         move = rng.choice(sorted(pos.legal_moves()))
         pos, history = pos.play(move), history + [move]
@@ -289,7 +320,9 @@ def mine_game(bot, searcher, rng, seen, stats, stop, max_plies=160):
             scanned = searcher.search(pos, SCAN_NODES, multipv=2)[0]
             candidate = examine(searcher, pos, scanned, previous, len(history), stats)
             if candidate:
-                candidate.update(levels=levels, history=list(history))
+                candidate.update(levels=levels, history=list(history), start=start)
+                if fewer_pieces:
+                    candidate['source'] = candidate['source'].replace(*FEWER_SOURCE, 1)
                 found.append(candidate)
                 cooldown = len(history) + 2 * candidate['decisions'] + 2   # one exercise per attack
         previous = scanned
@@ -303,7 +336,7 @@ def mine_game(bot, searcher, rng, seen, stats, stop, max_plies=160):
 
 def worker(job):
     """One process: its own bot engine and search engine, playing games until time is up."""
-    engine, nnue, seed, minutes, max_plies = job
+    engine, nnue, seed, minutes, max_plies, fewer_pieces = job
     config = EngineConfig(command=(engine,), nnue_path=nnue, hash_mb=64, startup_seconds=20.0)
     rng, seen, found = random.Random(seed), set(), []
     stats = dict(games=0, positions=0, mateHits=0, materialHits=0, unproved=0, mate=0, material=0, engineErrors=0)
@@ -313,7 +346,7 @@ def worker(job):
         try:
             bot, searcher = AnalysisEngine(config), Searcher(config)
             while monotonic() < stop:
-                found.extend(mine_game(bot, searcher, rng, seen, stats, stop, max_plies))
+                found.extend(mine_game(bot, searcher, rng, seen, stats, stop, max_plies, fewer_pieces))
         except EngineUnavailable:
             stats['engineErrors'] += 1                    # start fresh engines and go on
             if stats['engineErrors'] > 20:
@@ -335,6 +368,9 @@ def main(argv=None):
     parser.add_argument('--workers', type=int, default=4)
     parser.add_argument('--seed', type=int, help='Default: the current time')
     parser.add_argument('--max-plies', type=int, default=160)
+    parser.add_argument('--fewer-pieces', action='store_true',
+                        help='Start each game without the same 2-4 Rooks, Horses or Cannons on both sides, '
+                             'to reach Soldier endgames sooner; the source says so')
     parser.add_argument('--out', default=str(ROOT / 'var' / 'mine' / 'candidates.jsonl'))
     args = parser.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):
@@ -355,7 +391,8 @@ def main(argv=None):
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     started = time.time()
-    jobs = [(config.command[0], config.nnue_path, seed + i, args.minutes, args.max_plies) for i in range(args.workers)]
+    jobs = [(config.command[0], config.nnue_path, seed + i, args.minutes, args.max_plies, args.fewer_pieces)
+            for i in range(args.workers)]
     with ProcessPoolExecutor(args.workers) as pool:
         results = list(pool.map(worker, jobs))
     totals, seen, written = {}, set(), 0
@@ -368,7 +405,7 @@ def main(argv=None):
                     seen.add(candidate['fen'])
                     handle.write(json.dumps(candidate, ensure_ascii=False) + '\n')
                     written += 1
-    print(json.dumps({'seed': seed, 'workers': args.workers, 'minutes': args.minutes, 'written': written,
+    print(json.dumps({'seed': seed, 'workers': args.workers, 'minutes': args.minutes, 'fewerPieces': args.fewer_pieces, 'written': written,
                       'out': str(out), 'seconds': round(time.time() - started), **totals}, ensure_ascii=False))
     return 0
 

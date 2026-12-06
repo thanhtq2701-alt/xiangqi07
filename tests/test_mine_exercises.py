@@ -121,6 +121,45 @@ class MineExercisesTests(unittest.TestCase):
         self.assertEqual(stats['games'], 1)
         self.assertGreater(stats['positions'], 10)
 
+    def test_a_fewer_pieces_start_drops_the_same_major_pieces_on_both_sides(self):
+        full = Position.from_fen(START_FEN)
+        for seed in range(30):
+            start = mine.fewer_pieces_start(random.Random(seed))
+            pos = Position.from_fen(start)
+            self.assertEqual(pos.fen(), start, 'a valid FEN')
+            self.assertEqual(pos.turn, 'w')
+            removed = [i for i, piece in enumerate(full.board) if piece != pos.board[i]]
+            self.assertTrue(all(pos.board[i] == '.' and full.board[i].upper() in mine.REMOVABLE for i in removed))
+            self.assertIn(len(removed), (4, 6, 8), '2-4 pieces on each side')
+            self.assertEqual(sorted(full.board[i] for i in removed if full.board[i].isupper()),
+                             sorted(full.board[i].upper() for i in removed if full.board[i].islower()), 'the same pieces')
+            self.assertEqual(sum(1 for piece in pos.board if piece.lower() == 'p'), 10, 'every Soldier stays')
+            self.assertTrue(pos.legal_moves())
+
+    def test_a_fewer_pieces_game_starts_there_and_labels_its_source(self):
+        class Bot:
+            def analyze(self, fen, purpose, level):
+                return {'fallback': False, 'best_move': sorted(Position.from_fen(fen).legal_moves())[0]}
+        stats = dict(games=0, positions=0, mateHits=0, materialHits=0, unproved=0, mate=0, material=0)
+        calls = []
+
+        def examine(searcher, pos, best, previous, ply, stats):
+            calls.append(pos.fen())
+            return None if len(calls) > 1 else {'kind': 'mate', 'decisions': 3, 'source': mine.SOURCES['mate']}
+        original, mine.examine = mine.examine, examine
+        try:
+            found = mine.mine_game(Bot(), Scripted(), random.Random(7), set(), stats, float('inf'), max_plies=30, fewer_pieces=True)
+        finally:
+            mine.examine = original
+        start = Position.from_fen(found[0]['start'])
+        self.assertNotEqual(start.fen(), Position.from_fen(START_FEN).fen())
+        self.assertEqual(sum(1 for piece in start.board if piece.lower() == 'p'), 10)
+        self.assertTrue(found[0]['source'].startswith('Ván tự đấu Pikafish từ thế đầu đã bớt quân (kiểm chứng 800k'))
+        replay = Position.from_fen(found[0]['start'])
+        for move in found[0]['history']:
+            replay = replay.play(move)
+        self.assertEqual(replay.fen(), calls[0], 'start + history rebuild the position')
+
     def test_the_tool_refuses_to_run_without_confirmation_or_an_engine(self):
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             mine.main(['--minutes', '1'])
