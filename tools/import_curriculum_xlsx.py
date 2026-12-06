@@ -26,6 +26,14 @@ also accepted (owner decision 20/11/2026); other legal moves outside the tree
 wait for verification in the app: only the rules (a last move that does not mate)
 or the server's Pikafish may mark them, see docs/PROJECT.md section 2.
 
+Claude-written batches (tools/curriculum_claude/*.json, format cochill-claude-batch-v1;
+owner decision 05/12/2026) are read with the workbook. Each exercise lists its moves once
+under "cay"; the workbook rows are built from it, so every check above applies the same
+way. A batch exercise also needs "mo_ngay" (the day it opens in the app, Vietnam time), its
+English comes from the batch's "en" table, it carries its own label (written by Claude from
+Pikafish self-play, not reviewed by an expert), and a checkmate must be consecutive checks
+that the rules prove exhaustively here (tools/mine_exercises.py), whatever the defender plays.
+
 The output is deterministic: running the script again on the same workbook
 rewrites the same file, so nothing is duplicated. A version number only goes up
 when the moves of an exercise change. Exit code: 0 = no errors, 1 = errors,
@@ -33,6 +41,7 @@ when the moves of an exercise change. Exit code: 0 = no errors, 1 = errors,
 """
 from pathlib import Path
 import argparse
+import datetime
 import hashlib
 import json
 import re
@@ -47,12 +56,16 @@ sys.path.insert(0, str(ROOT / 'tools'))
 
 from app.rules import Position  # noqa: E402
 import import_positions as positions  # noqa: E402
+import mine_exercises as mining  # noqa: E402
 
 DEFAULT_XLSX = ROOT / 'var' / 'import' / 'CoChill_70_bai_final.xlsx'
 DEFAULT_OUT = ROOT / 'web' / 'curriculum-pack.js'
 DEFAULT_EN = ROOT / 'tools' / 'curriculum_pack_en.json'
+DEFAULT_BATCHES = ROOT / 'tools' / 'curriculum_claude'
 PACK_FORMAT = 'cochill-curriculum-pack-v1'
 EN_FORMAT = 'cochill-translations-v1'
+BATCH_FORMAT = 'cochill-claude-batch-v1'
+DAILY = 5                              # owner decision 05/12/2026: the app opens 5 new exercises a day
 START, END = '/*PACK-JSON-START*/', '/*PACK-JSON-END*/'
 
 MAX_XLSX_BYTES = 64 * 1024 * 1024      # the workbook with its 70 pictures is about 3 MB
@@ -92,6 +105,14 @@ VERIFICATION = {
     'material': ('Lời giải do tác giả duyệt, có đối chiếu Pikafish ngoài ứng dụng; ứng dụng kiểm tra luật và quân lực cuối biến; chưa qua chuyên gia.',
                  'Solution reviewed by the author and compared with Pikafish outside the app; the app checks the rules and the material at the end of the line; not reviewed by an expert.'),
 }
+# Label of a Claude-written batch exercise (owner decision 05/12/2026).
+VERIFICATION_CLAUDE = {
+    'mate': ('Bài do Claude (AI) soạn từ ván tự đấu Pikafish; Pikafish kiểm chứng từng nước (800 nghìn nút) và bộ luật chứng minh vét cạn chuỗi chiếu; ứng dụng kiểm tra luật và chiếu bí; chưa qua chuyên gia.',
+             'Exercise written by Claude (AI) from Pikafish self-play; every move checked with Pikafish (800,000 nodes) and the consecutive checks proven exhaustively by the rules engine; the app checks the rules and the checkmate; not reviewed by an expert.'),
+    'material': ('Bài do Claude (AI) soạn từ ván tự đấu Pikafish; Pikafish kiểm chứng từng nước (800 nghìn nút); ứng dụng kiểm tra luật và quân lực cuối biến; chưa qua chuyên gia.',
+                 'Exercise written by Claude (AI) from Pikafish self-play; every move checked with Pikafish (800,000 nodes); the app checks the rules and the material at the end of the line; not reviewed by an expert.'),
+}
+DATE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
 ID = re.compile(r'^[a-z0-9][a-z0-9-]{2,63}$')
 COORD = re.compile(r'^[a-i][0-9][a-i][0-9]$')
 # Same character class as tools/test_i18n_en.cjs: a string with any of these needs English.
@@ -304,10 +325,55 @@ def load_translations(path):
     return {plain(vi): plain(en) for vi, en in data['entries'].items() if isinstance(en, str)}
 
 
+def read_batches(folder):
+    """Claude-written batches as workbook-shaped rows.
+
+    Returns ({sheet: rows}, {Vietnamese: English}, {id: opening day}, [{file, sha256}])."""
+    def text(source, column):
+        return str(source.get(column) or '')
+
+    rows = {name: [] for name in SHEETS}
+    english, releases, sources = {}, {}, []
+    paths = sorted(Path(folder).glob('*.json')) if folder and Path(folder).is_dir() else []
+    for path in paths:
+        data = json.loads(path.read_text(encoding='utf-8'))
+        if not isinstance(data, dict) or data.get('format') != BATCH_FORMAT or not isinstance(data.get('exercises'), list):
+            raise WorkbookError(f'{path.name}: cần {{"format": "{BATCH_FORMAT}", "exercises": [...], "en": {{...}}}}.')
+        table = data.get('en', {})
+        if not isinstance(table, dict) or not all(isinstance(v, str) for v in table.values()):
+            raise WorkbookError(f'{path.name}: "en" phải là {{"tiếng Việt": "English"}}.')
+        english.update({plain(vi): plain(en) for vi, en in table.items()})
+        sources.append({'file': path.name, 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()})
+        for n, item in enumerate(data['exercises'], 1):
+            tag = f'{path.name}, bài {n}'
+            steps = item.get('cay') if isinstance(item, dict) else None
+            if not isinstance(steps, list) or not steps or not all(isinstance(s, dict) for s in steps):
+                raise WorkbookError(f'{tag}: cần "cay" là danh sách các lượt của người học.')
+            pid, count = plain(item.get('id')), str(len(steps))
+            line = []
+            for step in steps:
+                line += [text(step, 'uci_nguoi_hoc')] + ([text(step, 'uci_doi_thu')] if text(step, 'uci_doi_thu') else [])
+            common = {column: text(item, column) for column in ('id', 'chu_de', 'muc_do', 'loai_bai')}
+            rows['Du_lieu_ky_thuat'].append({**common, 'so_quyet_dinh': count, 'ben_di': text(item, 'ben_di'), 'fen': text(item, 'fen'),
+                                             'loi_giai_uci': ' '.join(line), 'nguon': text(item, 'nguon'), '_row': tag})
+            rows['Bai_hoc'].append({**common, 'so_quyet_dinh': count, '_row': tag,
+                                    **{column: text(item, column) for column in ('danh_gia_hinh_co', 'muc_tieu', 'ghi_chu_kiem_chung')}})
+            for k, step in enumerate(steps):
+                rows['Cay_nuoc_di'].append({
+                    'exercise_id': pid, 'node_id': f'n{k}', 'next_node_id': f'n{k + 1}' if k < len(steps) - 1 else '',
+                    'nuoc_nguoi_hoc': '', 'nuoc_dap_doi_thu': '', '_row': tag,  # notation comes from the app
+                    **{column: text(step, column) for column in ('ly_do_nuoc_di', 'nuoc_khac_chap_nhan', 'phan_ung_can_luu_y',
+                                                                 'uci_nguoi_hoc', 'uci_doi_thu', 'uci_nuoc_khac_chap_nhan')}})
+            releases[pid] = plain(item.get('mo_ngay'))
+    return rows, english, releases, sources
+
+
 # ------------------------------------------------------------------- import --
 
-def build(book, report, bank=None):
-    """Turn the workbook rows into exercises. Returns (exercises, English for the generated texts)."""
+def build(book, report, bank=None, claude=None):
+    """Turn the workbook rows into exercises. Returns (exercises, English for the generated texts).
+
+    claude: {id: opening day} of the rows that come from Claude-written batches."""
     ids, fens, chapters = bank if bank else positions.existing_bank(include_pack=False)
     tech, lessons, tree = book['Du_lieu_ky_thuat'], book['Bai_hoc'], book['Cay_nuoc_di']
     lesson_rows, tree_rows = {}, {}
@@ -436,6 +502,19 @@ def build(book, report, bank=None):
                 report.error(lwhere, 'muc_tieu ghi "Đen đi trước" nhưng FEN cho Đỏ đi.')
 
         nodes = build_nodes(pid, fen, start.turn, objective, line, played, tree_rows.get(pid, []), decisions, report)
+        release, proved = (claude or {}).get(pid), None
+        if claude and pid in claude:
+            try:
+                valid = bool(DATE.match(release)) and bool(datetime.date.fromisoformat(release))
+            except ValueError:
+                valid = False
+            if not valid:
+                report.error(where, f'mo_ngay "{release}" phải là ngày bài mở trong ứng dụng, dạng YYYY-MM-DD (giờ Việt Nam).')
+            if objective == 'mate' and nodes is not None:
+                # Claude's checkmates are proven here, not taken from the mining tool's word.
+                proved = mining.prove_checking_mate(start, (len(line) + 1) // 2, first=line[0])
+                if proved[0] is not True:
+                    report.error(where, 'Bài chiếu hết của Claude phải là chuỗi chiếu liên tục mà bộ luật chứng minh vét cạn; chưa chứng minh được.')
         if nodes is None or len(report.errors) > errors_before or not (topic and level and learner):
             continue
 
@@ -455,6 +534,11 @@ def build(book, report, bank=None):
                  'expertReviewed': False, 'pikafishVerified': False}
         if objective == 'material':
             proof['materialGain'] = gain
+        if release is not None:
+            proof.update(defender='pikafish-replies', author='claude', authorEngineCheck='outside-app-800k-nodes')
+            if proved:
+                proof.update(method='exhaustive-checking-mate', proofPositions=proved[1])
+        verification = (VERIFICATION if release is None else VERIFICATION_CLAUDE)[objective]
         auto = sorted({c['move'] for n in nodes.values() for c in n['choices'] if c.get('auto') == 'mate'})
         if auto:
             proof['autoAcceptedMates'] = len(auto)
@@ -465,12 +549,13 @@ def build(book, report, bank=None):
             'difficulty': difficulty, 'difficultyLabel': label_vi, 'goal': goal_vi,
             'learner': start.turn, 'fen': fen, 'root': 'n0', 'nodes': nodes,
             'exampleLine': line, 'decisions': count, 'source': display_text(row.get('nguon')) or 'Tác giả Cờ Chill',
-            'proof': proof, 'verification': VERIFICATION[objective][0],
+            **({} if release is None else {'releaseOn': release}),
+            'proof': proof, 'verification': verification[0],
             'assessment': texts['assessment'], 'idea': texts['idea'], 'urgency': texts['urgency'],
         }
         exercises.append(exercise)
         english[pid] = {exercise['title']: f'{topic_en} · {kind_en} {number}', goal_vi: goal_en, label_vi: label_en,
-                        VERIFICATION[objective][0]: VERIFICATION[objective][1]}
+                        verification[0]: verification[1]}
     return exercises, english
 
 
@@ -592,7 +677,7 @@ def check_notation(exercises, book, node, report):
             if 2 * k + 1 < len(notes):
                 pairs.append(('nuoc_dap_doi_thu', row.get('nuoc_dap_doi_thu'), notes[2 * k + 1]))
             for column, author, app in pairs:
-                if key(author).replace(' ', '') != app.casefold():
+                if plain(author) and key(author).replace(' ', '') != app.casefold():
                     report.warn(f'Cay_nuoc_di "{ex["id"]}" {plain(row.get("node_id"))} (dòng {row["_row"]})',
                                 f'{column} ghi "{plain(author)}", ứng dụng ghi "{app}"; giao diện dùng cách ghi của ứng dụng.')
 
@@ -649,6 +734,10 @@ def assign_versions(exercises, previous, report):
 
 def render_pack(pack):
     """One exercise and one translation per line: compact, and a change shows up as a readable diff."""
+    authors = (' * Exercises authored and reviewed by the project owner; the app checks rules, checkmate and material.\n'
+               if not pack['source'].get('batches') else
+               ' * Exercises from the owner\'s workbook (authored and reviewed by the project owner) and Claude-written\n'
+               ' * batches from tools/curriculum_claude/ (labelled in each exercise); the app checks rules, checkmate and material.\n')
     def compact(value):
         return json.dumps(value, ensure_ascii=False, separators=(',', ':')).replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
     body = ('{\n"format":' + compact(pack['format']) + ',\n"source":' + compact(pack['source'])
@@ -656,7 +745,7 @@ def render_pack(pack):
             + '\n],\n"en":{\n' + ',\n'.join(compact(pid) + ':' + compact(en) for pid, en in pack['en'].items()) + '\n}\n}')
     return ('/* GENERATED by tools/import_curriculum_xlsx.py. Do not edit by hand: change the workbook or\n'
             ' * tools/curriculum_pack_en.json, then run the script again (see docs/POSITION_IMPORT.md).\n'
-            ' * Exercises authored and reviewed by the project owner; the app checks rules, checkmate and material.\n'
+            + authors +
             ' * en: English by exercise id and field path (reviewed by the project owner); web/content-en.js\n'
             " * turns it into exercises#<id>.<path> entries. Browser: CCCurriculumPack. Node: require('./curriculum-pack.js'). */\n"
             "(function (root, factory) {\n  'use strict';\n  const api = factory();\n"
@@ -673,12 +762,21 @@ def translation_template(exercises, translations):
     return {'format': EN_FORMAT, 'note': 'Vietnamese source text -> English. Glossary: docs/I18N_GLOSSARY.md.', 'entries': needed}
 
 
-def run(xlsx=DEFAULT_XLSX, out=DEFAULT_OUT, write=False, translations_path=DEFAULT_EN, node=None, bank=None, template=None):
-    """Returns (report, pack or None, status) where status is 'written', 'unchanged', 'dry-run' or 'errors'."""
+def run(xlsx=DEFAULT_XLSX, out=DEFAULT_OUT, write=False, translations_path=DEFAULT_EN, node=None, bank=None, template=None, batches=None):
+    """Returns (report, pack or None, status) where status is 'written', 'unchanged', 'dry-run' or 'errors'.
+
+    batches: the folder of Claude-written batches (None: the workbook only)."""
     report = positions.Report()
     book = read_workbook(xlsx)
     translations = load_translations(translations_path)
-    exercises, generated = build(book, report, bank=bank)
+    extra, batch_english, releases, batch_sources = read_batches(batches)
+    book = {name: book[name] + extra[name] for name in SHEETS}
+    translations = {**batch_english, **translations}
+    exercises, generated = build(book, report, bank=bank, claude=releases)
+    for day in sorted(set(releases.values())):
+        opening = [pid for pid, d in releases.items() if d == day]
+        if len(opening) > DAILY:
+            report.warn(f'mo_ngay {day}', f'{len(opening)} bài mở cùng ngày; chủ dự án chốt {DAILY} bài mỗi ngày.')
     check_notation(exercises, book, node, report)
     if template:
         Path(template).write_bytes((json.dumps(translation_template(exercises, translations), ensure_ascii=False, indent=1) + '\n').encode('utf-8'))
@@ -687,7 +785,8 @@ def run(xlsx=DEFAULT_XLSX, out=DEFAULT_OUT, write=False, translations_path=DEFAU
         return report, None, 'errors'
     assign_versions(exercises, read_pack(out), report)
     digest = hashlib.sha256(Path(xlsx).read_bytes()).hexdigest()
-    pack = {'format': PACK_FORMAT, 'source': {'file': Path(xlsx).name, 'sha256': digest, 'sheets': list(SHEETS)},
+    source = {'file': Path(xlsx).name, 'sha256': digest, 'sheets': list(SHEETS), **({'batches': batch_sources} if batch_sources else {})}
+    pack = {'format': PACK_FORMAT, 'source': source,
             'exercises': exercises, 'en': english_by_exercise(exercises, entries)}
     text = render_pack(pack)
     out = Path(out)
@@ -721,6 +820,7 @@ def main(argv=None):
     parser.add_argument('--write', action='store_true', help='Ghi web/curriculum-pack.js khi không có lỗi')
     parser.add_argument('--out', default=str(DEFAULT_OUT), help=argparse.SUPPRESS)
     parser.add_argument('--translations', default=str(DEFAULT_EN), help='File bản dịch tiếng Anh (mặc định tools/curriculum_pack_en.json)')
+    parser.add_argument('--batches', default=str(DEFAULT_BATCHES), help='Thư mục lô bài Claude soạn (mặc định tools/curriculum_claude)')
     parser.add_argument('--translation-template', metavar='OUT.json', help='Ghi danh sách đoạn cần dịch (đã điền bản dịch hiện có)')
     parser.add_argument('--node', default=shutil.which('node'), help='Node.js để đối chiếu ký pháp Việt')
     parser.add_argument('--quiet', action='store_true', help='Không in từng lưu ý')
@@ -731,7 +831,8 @@ def main(argv=None):
     if args.translation_template and Path(args.translation_template).resolve().is_relative_to((ROOT / 'web').resolve()):
         parser.error('Không ghi file mẫu bản dịch vào web/.')
     try:
-        report, pack, status = run(args.file, args.out, args.write, args.translations, args.node, template=args.translation_template)
+        report, pack, status = run(args.file, args.out, args.write, args.translations, args.node, template=args.translation_template,
+                                   batches=args.batches)
     except (WorkbookError, OSError, json.JSONDecodeError, UnicodeDecodeError) as error:
         print(f'Không đọc được file: {error}', file=sys.stderr)
         return 2

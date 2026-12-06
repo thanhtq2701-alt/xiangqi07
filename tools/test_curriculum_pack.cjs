@@ -152,6 +152,33 @@ test('a legal move outside the reviewed tree waits for verification and costs no
   }
 });
 
+test('Claude-written exercises open on their day in Vietnam time and stay findable before it', () => {
+  const vm = require('node:vm'), fs = require('node:fs');
+  const source = fs.readFileSync(require.resolve('../web/curriculum.js'), 'utf8');
+  const exercises = PACK.exercises.map(clone), [today, tomorrow] = exercises;
+  today.releaseOn = '2026-12-07';
+  tomorrow.releaseOn = '2026-12-08';
+  const load = clock => {
+    const now = Date.parse(clock);
+    const FixedDate = class extends Date { constructor(...args) { super(...(args.length ? args : [now])); } static now() { return now; } };
+    const sandbox = { XQ, CCCurriculumPack: { exercises }, Date: FixedDate };
+    vm.createContext(sandbox);
+    vm.runInContext(source, sandbox);
+    return sandbox.CCCurriculum;
+  };
+  const morning = load('2026-12-06T23:30:00Z');   // 06:30 on 7/12 in Vietnam
+  const ids = morning.findChapter(today.chapterId).exerciseIds;
+  assert.ok(ids.includes(today.id), 'opens on its day');
+  assert.ok(!morning.findChapter(tomorrow.chapterId).exerciseIds.includes(tomorrow.id), 'not before');
+  assert.ok(morning.findExercise(tomorrow.id), 'still findable, so a synced draft is kept');
+  assert.equal(morning.isReleased(tomorrow), false);
+  assert.equal(morning.isReleased(tomorrow, '2026-12-08'), true);
+  assert.equal(morning.chapterProgress(tomorrow.chapterId, []).total, ids.length, 'progress counts open exercises only');
+  const evening = load('2026-12-06T16:59:00Z');   // 23:59 on 6/12 in Vietnam
+  assert.ok(!evening.findChapter(today.chapterId).exerciseIds.includes(today.id));
+  assert.equal(C.isReleased(PACK.exercises[0]), true, "the owner's exercises have no opening day");
+});
+
 test('on the last move of a checkmate exercise, a move that does not mate fails by the rules alone', () => {
   let checked = 0;
   for (const e of pack.filter(x => x.objective === 'mate')) {
