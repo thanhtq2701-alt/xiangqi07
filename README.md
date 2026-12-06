@@ -119,7 +119,7 @@ Play as a guest with no account, or sign in to sync. Export, import with preview
 
 </div>
 
-70 of the multi-move exercises were written and reviewed by the project owner. 20 more were written by Claude (AI) from Pikafish self-play and open 5 a day; their checkmates are proven by the rules, and they are not reviewed by an expert. The app checks the rules, checkmates and material of every exercise, not its quality.
+70 of the multi-move exercises were written and reviewed by the project owner. 20 more were written by Claude (AI) from Pikafish self-play and open 5 a day; their checkmates are proven by the rules, and they are not reviewed by an expert. The other 2 are early pilot positions built for the app; their checkmates are proven by checking every defence with the rules engine, without Pikafish, and they are not reviewed by an expert. The app checks the rules, checkmates and material of every exercise, not its quality.
 
 ## 🔍 Honest by design
 
