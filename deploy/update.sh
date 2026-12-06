@@ -3,7 +3,7 @@ set -euo pipefail
 
 REPO_DIR=/var/www/html
 EXPECTED_USER=thanhtq2701
-BRANCH_NAME=codex-full
+BRANCH_NAME=main
 HEALTH_URL=https://cochill.vn/api/health
 PYTHON="$REPO_DIR/.venv/bin/python"
 
