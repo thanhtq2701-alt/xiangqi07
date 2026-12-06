@@ -252,9 +252,10 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
   khai; người vận hành chưa có công cụ ẩn một hồ sơ ngoài khóa tài khoản.
 - Chưa có LLM chấm tư duy/cá nhân hóa, bảy cấp bot đã hiệu chỉnh bằng số đo,
   hay số đo thời gian chờ thật của hàng đợi bot (hạn 10 giây mới kiểm bằng engine giả).
-- Kho bài: 12 cơ bản, 9 hướng dẫn, 92 bài nhiều lượt (2 thí điểm + 70 bài của
-  chủ dự án + 20 bài Claude soạn, lô 07/12/2026, mở 5 bài mỗi ngày tới 10/12). Khi
-  mở hết, mọi chương có ít nhất 10 bài trừ Tốt (5), nên chương Tốt chưa đủ 10
+- Kho bài: 12 cơ bản, 9 hướng dẫn, 117 bài nhiều lượt (2 thí điểm + 70 bài của
+  chủ dự án + 45 bài Claude soạn: lô 07/12/2026 mở 5 bài mỗi ngày tới 10/12, lô
+  11/12/2026 mở 5 bài mỗi ngày tới 15/12). Khi
+  mở hết, mọi chương có ít nhất 10 bài trừ Tốt (6), nên chương Tốt chưa đủ 10
   hình để đánh giá cấp. Các chương Xe, Pháo, Mã, An toàn Tướng và
   Đường thoát của Tướng gợi ý lại 12 bài cơ bản theo kỹ năng; chương Tốt và
   Khai cuộc chưa có bài cơ bản cùng kỹ năng. Hình minh họa luật chỉ được bộ luật
@@ -283,13 +284,17 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
   cùng ngày; tiêu đề và mục tiêu tiếng Anh sinh từ mẫu. Cùng ngày, theo yêu cầu
   của chủ dự án, file Excel được sửa 8 ô (thiếu "Đen đi trước.", ký pháp
   "ss.5"/"b4t.1", lỗi gõ, hai câu thiếu chữ; bản gốc sao lưu trong `var/import/`).
-- Bài do Claude soạn (lô đầu 07/12/2026: 20 bài, 18 chiếu hết, 2 ăn quân): không chuyên gia
+- Bài do Claude soạn (lô đầu 07/12/2026: 20 bài, 18 chiếu hết, 2 ăn quân; lô
+  11/12/2026: 25 bài, 23 chiếu hết, 2 ăn quân, 2 bài khó): không chuyên gia
   hay người chơi giỏi duyệt từng nước, chủ dự án chỉ xem nhanh trong PR. Bài ăn quân
   là lựa chọn của Pikafish ở 800 nghìn nút, không chứng minh là tốt nhất; ngưỡng 2
   Tốt và gợi ý chương là quy tắc thử. Chạy thử 12 phút: chỉ khoảng 1/5 thế chiếu hết
   là chuỗi chiếu liên tục và rất ít thế Tốt dẫn đòn, nên chương Tốt cần chạy lâu
-  hơn. Ngày mở bài theo đồng hồ của thiết bị. `web/curriculum-pack.js` đã 493 KB với
-  90 bài (khoảng 4–6 KB mỗi bài); trước khoảng 150–200 bài cần tách theo chương hoặc
+  hơn. Chạy 30 phút với `--fewer-pieces` (07/12/2026): 12 ứng viên, 2 thế Tốt dẫn
+  đòn, chỉ 1 giải thích được bằng dữ kiện luật. Bài từ thế đầu đã bớt quân không
+  đến từ ván bắt đầu đủ quân; nguồn của bài ghi rõ điều đó. Ngày mở bài theo đồng
+  hồ của thiết bị. `web/curriculum-pack.js` đã 599 KB với
+  115 bài (khoảng 4–6 KB mỗi bài); trước khoảng 150–200 bài cần tách theo chương hoặc
   chỉ tải khi cần.
 - `tools/import_positions.py` (file JSON) chỉ kiểm luật, trùng thế và trường bắt
   buộc; không đánh giá nước tốt nhất, mục tiêu "advantage" vẫn chỉ thành bản
@@ -440,8 +445,8 @@ cần bổ sung liên hệ, phạm vi độ tuổi, quy trình yêu cầu xóa v
 5. Bài trung/nâng cao thật: đã nhập 70 bài của chủ dự án (20/11/2026) với kết
    thúc chiếu hết hoặc hơn quân, bản tiếng Anh đã duyệt. Chấm nước ngoài cây bằng
    bộ luật và Pikafish trên máy chủ: đã làm (05/12/2026, §2). Công cụ cho lô bài do
-   Claude soạn và ngày mở bài: đã làm (06/12/2026, §2, §8). Lô đầu 20 bài (07/12/2026). Còn lại: bài cho
-   chương Tốt (công cụ chưa tìm được thế Tốt dẫn đòn), thêm bài ăn quân và bài khó,
+   Claude soạn và ngày mở bài: đã làm (06/12/2026, §2, §8). Lô đầu 20 bài (07/12/2026), lô hai 25 bài (11/12/2026). Còn lại: thêm bài cho
+   chương Tốt (mới 6; `--fewer-pieces` ra rất ít thế Tốt dẫn đòn), thêm bài ăn quân và bài khó,
    mỗi tuần một lô; tách file bài trước khi quá lớn.
 6. LLM giải thích dựa trên schema bằng chứng, có rubric và tập kiểm thử.
 7. Bot 7 cấp, hàng đợi và hạn 10 giây: đã làm (21/11/2026, [BOT_LEVELS.md](BOT_LEVELS.md)).
@@ -517,6 +522,10 @@ chọn trong suốt thời gian chạy; kết quả nối vào `var/mine/candida
 ```powershell
 python tools/mine_exercises.py --confirm-test-machine --engine var\pikafish-2026-09-06\Pikafish-Windows-x86-64-universal.exe --nnue var\pikafish-2026-09-06\pikafish.nnue --minutes 30 --workers 6
 ```
+
+Thêm `--fewer-pieces` để mỗi ván bắt đầu từ thế đầu đã bớt cùng 2–4 Xe, Mã, Pháo ở
+cả hai bên (giữ mọi Tốt, Sĩ, Tượng), nhằm tìm bài Tốt trong tàn cuộc; nguồn của ứng
+viên ghi "Ván tự đấu Pikafish từ thế đầu đã bớt quân" và lưu thế bắt đầu (`start`).
 
 Cắt lại font giao diện khi thêm chữ Hán mới (chỉ khi phát triển; cần
 `python -m pip install fonttools brotli`, nên cài trong môi trường ảo; file font
