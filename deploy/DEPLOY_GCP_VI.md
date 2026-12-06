@@ -72,11 +72,23 @@ client gửi. Ứng dụng không dùng `X-Forwarded-For`.
 ### Cập nhật bằng một lệnh
 
 Từ tài khoản `thanhtq2701`, chạy tại `/var/www/html` trên nhánh
-`codex-full`:
+`main`:
 
 ```sh
 cd /var/www/html
 ./deploy/update.sh
+```
+
+Nhánh chính đổi tên từ `codex-full` thành `main` ngày 06/12/2026. Thứ tự: deploy
+bản có script ghi `main` khi nhánh trên GitHub còn tên cũ, rồi chủ dự án đổi tên
+nhánh trên GitHub, rồi đổi tên một lần trên VM (và trên máy của mỗi người):
+
+```sh
+cd /var/www/html
+git branch -m codex-full main
+git fetch origin --prune
+git branch -u origin/main main
+git remote set-head origin -a
 ```
 
 Script kiểm tra nhánh và các thay đổi ở file được Git theo dõi (file
@@ -103,7 +115,7 @@ chép đè database.
 cd /var/www/html
 git status --short
 git branch --show-current
-git pull --ff-only origin codex-full
+git pull --ff-only origin main
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python tools/run_checks.py
 sudo systemctl restart cochill.service

@@ -461,14 +461,14 @@ cần bổ sung liên hệ, phạm vi độ tuổi, quy trình yêu cầu xóa v
 
 ## 8. Quy trình đóng góp
 
-1. Tạo nhánh từ `codex-full`; thay đổi tập trung, thêm hoặc sửa test khi đổi
+1. Tạo nhánh từ `main` (tên cũ `codex-full`, đổi ngày 06/12/2026); thay đổi tập trung, thêm hoặc sửa test khi đổi
    hành vi. Sau khi sửa `web/`, chạy `python tools/stamp_static_versions.py`.
 2. Chạy từ thư mục gốc: `python tools/run_checks.py` và `git diff --check`
    (Python 3.12; Node theo `.nvmrc`; không cần npm package).
-3. Mở Pull Request vào `codex-full`; GitHub Actions
+3. Mở Pull Request vào `main`; GitHub Actions
    (`.github/workflows/checks.yml`) phải đạt. Merge bằng merge commit rồi xóa
-   nhánh; repo chỉ giữ nhánh `codex-full`.
-4. Không push thẳng vào `codex-full`, không viết lại lịch sử. Chỉ chủ dự án
+   nhánh; repo chỉ giữ nhánh `main`.
+4. Không push thẳng vào `main`, không viết lại lịch sử. Chỉ chủ dự án
    deploy Production theo `deploy/DEPLOY_GCP_VI.md`.
 5. Không làm yếu test, không commit secret, database, dữ liệu người học hay
    backup; giữ chức năng xuất/xóa dữ liệu.
