@@ -1297,7 +1297,29 @@
     "Tự đổi cấp: tắt.": "Automatic level change: off.",
     "chưa hiệu chỉnh": "not calibrated",
     "Tự đổi cấp theo 10 ván gần nhất: thắng từ 7 ván thì lên, thua từ 6 ván thì xuống": "Change the level automatically from the last 10 games: 7 or more wins moves up, 6 or more losses moves down",
-    "Cấp chỉ dùng khi chọn máy chủ; bạn luôn chọn được cấp bất kỳ.": "The level applies only to the server bot; you can always choose any level."
+    "Cấp chỉ dùng khi chọn máy chủ; bạn luôn chọn được cấp bất kỳ.": "The level applies only to the server bot; you can always choose any level.",
+    // Pikafish judges a move outside the reviewed tree of a multi-move exercise (2026-12-05).
+    "Pikafish trên máy chủ, tìm kiếm có giới hạn; không phải chứng minh.": "Pikafish on the server, with a limited search; not a proof.",
+    "Pikafish trên máy chủ đang kiểm tra nước này…": "Pikafish on the server is checking this move…",
+    "Đăng nhập để Pikafish trên máy chủ kiểm tra nước ngoài nhánh này.": "Sign in so that Pikafish on the server can check moves outside this line.",
+    "Pikafish thấy nước này vẫn chiếu hết được nhưng chậm hơn số lượt của bài.": "Pikafish finds that this move still leads to checkmate, but in more moves than the exercise allows.",
+    "Pikafish chưa đủ căn cứ để chấm nước này.": "Pikafish does not have enough evidence to judge this move.",
+    "Nhờ Pikafish kiểm tra lại": "Ask Pikafish to check again",
+    "Chưa đạt: đây là lượt cuối của bài mà nước này không chiếu bí ngay (bộ luật kiểm tra).": "Not achieved: this is the exercise's last move, and this move does not checkmate at once (checked by the rules engine).",
+    "Pikafish thấy nước này giữ ưu thế gần bằng nước tốt nhất.": "Pikafish finds that this move keeps nearly the same advantage as the best move.",
+    "Pikafish thấy nước này cũng chiếu hết được trong số lượt còn lại.": "Pikafish finds that this move also checkmates within the moves left.",
+    "Bài đi theo nhánh tác giả đã duyệt; hãy tìm nhánh đó. Không tính lần sai.": "The exercise follows the line the author reviewed; look for that line. This does not count as a failed attempt.",
+    "Chưa đạt: theo Pikafish, sau nước này bạn bị chiếu hết.": "Not achieved: according to Pikafish, you are checkmated after this move.",
+    "Chưa đạt: theo Pikafish, sau nước này không còn chiếu hết trong số lượt còn lại.": "Not achieved: according to Pikafish, there is no checkmate within the moves left after this move.",
+    "Chưa đạt: theo Pikafish, nước này kém nước tốt nhất hơn 2 Tốt.": "Not achieved: according to Pikafish, this move is worse than the best move by more than 2 Soldiers.",
+    "Đối thủ có thể đáp:": "Your opponent can reply:",
+    "Pikafish thấy nước này cũng tốt. Hãy tìm nhánh của bài.": "Pikafish finds this move good too. Look for the exercise's line.",
+    "Chưa đạt theo Pikafish. Thử lại tại vị trí này.": "Not achieved according to Pikafish. Try again from this position.",
+    "Chưa kiểm tra được nước này.": "This move could not be checked.",
+    "Chưa đồng bộ được bài. Mở Tài khoản để xử lý rồi thử lại.": "The exercise could not be synced. Open Account to resolve this, then try again.",
+    "Không có nước nào đang chờ kiểm chứng.": "No move is waiting for verification.",
+    "Hãy gửi suy nghĩ và thử nước trong bài trước khi nhờ Pikafish kiểm tra.": "Send your thoughts and try a move in the exercise before asking Pikafish to check it.",
+    "Nước cần kiểm tra không hợp lệ ở thế cờ này.": "The move to check is not legal in this position."
   });
 
   const PIECE = { 'Tướng': 'General', 'Sĩ': 'Advisor', 'Tượng': 'Elephant', 'Xe': 'Chariot', 'Pháo': 'Cannon', 'Mã': 'Horse', 'Tốt': 'Soldier' };

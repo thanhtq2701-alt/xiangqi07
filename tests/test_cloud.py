@@ -342,6 +342,27 @@ class CloudTests(unittest.TestCase):
         self.client.request('/api/state', 'PUT', {'revision': 1, 'state': {'session': session}})
         self.assertEqual(self.client.request('/api/engine/analyze', 'POST', request)[0], 200)
 
+    def test_engine_line_check_only_judges_the_waiting_move(self):
+        self.client.register()
+        request = {'fen': START_FEN, 'purpose': 'line-check', 'selectedMove': 'a0a1', 'mode': 'deep'}
+        self.assertEqual(self.client.request('/api/engine/analyze', 'POST', request)[0], 409)
+        line = {'stage': 'practice', 'nodeId': 'n0', 'firstAnswers': ['a', 'b', 'c'], 'candidate': 'a0a1'}
+        self.client.request('/api/state', 'PUT', {'revision': 0, 'state': {'lineSession': line}})
+        self.assertEqual(self.client.request('/api/engine/analyze', 'POST', request)[0], 409, 'no move is waiting')
+        line.update(stage='awaiting_verification', pendingVerification={'nodeId': 'n0', 'move': 'a0a1'}, firstAnswers=['a', ' ', 'c'])
+        self.client.request('/api/state', 'PUT', {'revision': 1, 'state': {'lineSession': line}})
+        self.assertEqual(self.client.request('/api/engine/analyze', 'POST', request)[0], 409, 'three first answers come first')
+        line['firstAnswers'] = ['a', 'b', 'c']
+        self.client.request('/api/state', 'PUT', {'revision': 2, 'state': {'lineSession': line}})
+        self.assertEqual(self.client.request('/api/engine/analyze', 'POST', {**request, 'selectedMove': 'a0a2'})[0], 409, 'only the waiting move')
+        self.assertEqual(self.client.request('/api/engine/analyze', 'POST', {**request, 'moves': ['a0a1']})[0], 409)
+        self.assertEqual(self.client.request('/api/engine/analyze', 'POST', {**request, 'fen': 'test-fen'})[0], 400)
+        status, result, _ = self.client.request('/api/engine/analyze', 'POST', request)
+        self.assertEqual(status, 200, result)
+        game = {'id': 'live', 'mode': 'bot', 'player': 'b', 'status': {'over': False}, 'initialFen': START_FEN, 'fen': START_FEN, 'moves': []}
+        self.client.request('/api/state', 'PUT', {'revision': 3, 'state': {'lineSession': line, 'games': [game]}})
+        self.assertEqual(self.client.request('/api/engine/analyze', 'POST', request)[0], 409, 'no coaching during a live game')
+
     def test_content_draft_validation_publish_edit_withdraw(self):
         self.assertEqual(self.client.request('/api/content')[1]['puzzles'], [])
         admin, _ = self.admin()

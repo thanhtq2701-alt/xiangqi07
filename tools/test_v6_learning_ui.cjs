@@ -6,7 +6,7 @@ const tests=[],test=(name,fn)=>tests.push({name,fn});
 // A copy of the curriculum where some chapters have no multi-move exercise yet, so the honest
 // "waiting" notes stay tested now that every real chapter has imported exercises.
 function withoutExercises(ids){const chapters=C.chapters.map(c=>ids.includes(c.id)?{...c,exerciseIds:[]}:c),find=id=>chapters.find(c=>c.id===id)||null;return {...C,chapters,findChapter:find,chapterProgress:(id,records)=>{const p=C.chapterProgress(id,records);return p&&ids.includes(id)?{...p,completed:0,total:0,needsMoreContent:true}:p;}};}
-function harness({basic=false,curriculum=C}={}){
+function harness({basic=false,curriculum=C,cloud=null}={}){
  const listeners={},main={innerHTML:''},store=[];let live=false,local=false,basicStarted=null;
  const document={head:{appendChild(){}},createElement:()=>({}),querySelector:()=>null,addEventListener:(type,fn)=>(listeners[type]??=[]).push(fn)};
  const sandbox={CCCurriculum:curriculum,CCLine:L,XQ,document,console,Date,confirm:()=>true,
@@ -14,6 +14,8 @@ function harness({basic=false,curriculum=C}={}){
   FormData:class extends Map{constructor(form){super(form.data||[]);}getAll(key){return [...this.entries()].filter(([k])=>k===key).map(([,v])=>v);}},
   main,store,CC:Object.assign({},CC,require('../web/game-tools.js')),localGame:()=>local};sandbox.window=sandbox;
  if(basic)Object.assign(sandbox,{CCBasicPuzzles:skill=>fixtures.filter(p=>p.skill===skill).map(({id,title,goal,skill})=>({id,title,goal,skill})),CCRecommendBasicPuzzle:(skill,excludeId)=>CC.recommend(fixtures,{},skill,excludeId)?.puzzle||null,CCStartBasicPuzzle:(id,related)=>{basicStarted={id,related};return true;}});
+ // A signed-in learner: the account client and the engine evidence checks of the real page.
+ if(cloud)Object.assign(sandbox,{CCCloudUI:{snapshot:()=>({client:cloud})},CoChillEngine:require('../web/engine-client.js')});
  vm.createContext(sandbox);
  vm.runInContext(`let state=CC.fresh(),booting=false,boardFlipped=false;let hash='#home';const $=()=>main;function route(){return hash.slice(1).split('/');}function go(value){hash='#'+value;render();}function save(){store.push(JSON.parse(JSON.stringify(state)));}function home(){return 'BASE HOME';}function render(){main.innerHTML=route()[0]==='home'?home():'BASE '+route()[0];}function activeGame(){return localGame()?{id:'game-test'}:null;}function heading(t,s='',back=''){return '<h1>'+t+'</h1><p>'+s+'</p>';}function empty(t,s,link){return '<h3>'+t+'</h3><p>'+s+'</p>';}function date(t){return String(t);}function toast(){}function boardHTML(p){return '<div data-fen="'+p.fen()+'" data-flipped="'+boardFlipped+'">BOARD</div>';}`,sandbox);
  vm.runInContext(fs.readFileSync(require.resolve('../web/v6-learning-ui.js'),'utf8'),sandbox);
@@ -59,5 +61,30 @@ test('accepted alternatives and rule-found mates are named in the explanation',(
 test('a legal move outside an imported tree waits for verification in the interface',()=>{const e=C.findExercise('mid-opening-01'),a=startLine(e.id);answer(a);const other=XQ.Position.fromFen(e.fen).legalMoves().find(m=>!e.nodes.n0.choices.some(c=>c.move===m));choose(a,other);a.action('submit');assert.equal(a.run('state.lineSession.stage'),'awaiting_verification');assert.equal(a.run('state.lineSession.failureCount'),0);assert.match(a.html(),/Chưa chấm sai/);assert.match(a.html(),/Chưa có bằng chứng để đánh giá nhánh này\./);choose(a,e.nodes.n0.choices[0].move);a.action('submit');assert.equal(a.run('state.lineSession.nodeId'),'n1');assert.match(a.html(),/kiểm tra lại quân nào đang bị bắt/,'capture exercises get a capture reminder');assert.doesNotMatch(a.html(),/kiểm tra lại đường thoát/);});
 test('the library groups multi-move exercises by chapter and cards show objective and side',()=>{const a=harness();a.run("go('lessons')");assert.equal((a.html().match(/href="#line\//g)||[]).length,0,'no 72-card wall on the library page');for(const c of C.chapters)assert.ok(a.html().includes(`href="#chapter/${c.id}"`),c.id);assert.match(a.html(),/Bài nhiều lượt: <b>5<\/b>/);a.run("go('chapter/opening-foundation')");assert.equal((a.html().match(/href="#line\//g)||[]).length,10);assert.match(a.html(),/<span class="tiny-badge">Ăn quân<\/span> <span class="tiny-badge">Cầm Đen<\/span>/);assert.doesNotMatch(a.html(),/chưa đủ 10 hình khác nhau cho mỗi chương/);a.run("go('chapter/pawn')");assert.match(a.html(),/<span class="tiny-badge">Chiếu hết<\/span>/);assert.match(a.html(),/chưa đủ 10 hình khác nhau cho mỗi chương/);assert.ok(a.html().includes('兵'));});
 test('the Soldier lesson links each practice exercise by its title',()=>{const a=harness();a.run("go('chapter-lesson/pawn-basics')");for(const id of ['mid-pawn-01','mid-pawn-02']){const e=C.findExercise(id);assert.ok(a.html().includes(`href="#line/${id}"><span>${e.title}</span> →`),id);}assert.match(a.html(),/Tự luyện nhiều lượt/);a.action('section-next');a.action('section-next');a.action('section-next');assert.match(a.html(),/Hai Tốt và mặt Tướng/);a.run("go('chapter/pawn')");assert.match(a.html(),/href="#chapter-lesson\/pawn-basics"/);});
-let failed=0;for(const {name,fn} of tests){try{fn();console.log('PASS '+name);}catch(e){failed++;console.error('FAIL '+name+'\n'+e.stack);}}
-console.log(`${tests.length-failed}/${tests.length} V6 learning UI tests passed`);if(failed)process.exitCode=1;
+// A move outside the reviewed tree of mid-opening-01 (win material), the author's move and a legal reply.
+function offTree(){const e=C.findExercise('mid-opening-01'),node=e.nodes.n0,pos=XQ.Position.fromFen(node.fen),author=node.choices[0].move,move=pos.legalMoves().find(m=>!node.choices.some(c=>c.move===m));return {e,node,pos,author,move,reply:pos.play(move).legalMoves()[0]};}
+function engineResult(t,score){const line=(move,value,pv)=>({move,score:value,score_type:'cp',pv,depth:20,bound:'exact',perspective:t.pos.turn});return {fallback:false,status:'ready',engine_name:'Pikafish',turn:t.pos.turn,best_move:t.author,candidates:[line(t.author,450,[t.author])],selected:line(t.move,score,[t.move,t.reply])};}
+const settled=()=>new Promise(r=>setTimeout(r,10)),read=(a,code)=>JSON.parse(a.run(`JSON.stringify(${code})`)),GT=require('../web/game-tools.js');
+test('a guest keeps the waiting note and is told that signing in lets Pikafish check the move',()=>{const t=offTree(),a=startLine(t.e.id);answer(a);choose(a,t.move);a.action('submit');assert.equal(a.run('state.lineSession.stage'),'awaiting_verification');assert.match(a.html(),/Chưa chấm sai/);assert.match(a.html(),/Đăng nhập để Pikafish trên máy chủ kiểm tra nước ngoài nhánh này\./);assert.doesNotMatch(a.html(),/data-line-action="check"/);
+ const b=harness();b.run(`state.lineSession=${a.run('JSON.stringify(state.lineSession)')};go('line/${t.e.id}')`);assert.match(b.html(),/data-line-action="check"/,'a draft reopened later can still ask Pikafish');
+ b.action('check');assert.match(b.html(),/Đăng nhập để Pikafish/);assert.equal(b.run('state.lineSession.stage'),'awaiting_verification');});
+test('a signed-in learner gets a Pikafish verdict that never shows the best move',async()=>{const t=offTree(),requests=[];let score=100;
+ const cloud={session:{authenticated:true},pending:false,flush:async()=>true,request:async(path,{body})=>{requests.push({path,body});return engineResult(t,score);}};
+ const a=harness({cloud});a.run(`go('line/${t.e.id}')`);a.action('start',t.e.id);answer(a);choose(a,t.move);a.action('submit');
+ assert.match(a.html(),/Pikafish trên máy chủ đang kiểm tra nước này…/);await settled();
+ assert.deepEqual(JSON.parse(JSON.stringify(requests)),[{path:'/api/engine/analyze',body:{purpose:'line-check',fen:t.node.fen,selectedMove:t.move,mode:'deep',requireStrong:true}}]);
+ assert.deepEqual(read(a,'[state.lineSession.stage,state.lineSession.failureCount]'),['reflect',1]);
+ const reply=GT.notateMove(t.pos.play(t.move).fen(),t.reply),author=GT.notateMove(t.node.fen,t.author);
+ assert.match(a.html(),/Chưa đạt: theo Pikafish, nước này kém nước tốt nhất hơn 2 Tốt\./);assert.ok(a.html().includes(`<span>Đối thủ có thể đáp:</span> <b>${reply}</b>`),a.html());
+ if(author!==reply)assert.equal(a.html().includes(author),false,'the best move stays hidden');assert.match(a.html(),/tìm kiếm có giới hạn; không phải chứng minh/);
+ score=420;choose(a,t.move);a.action('submit');await settled();
+ assert.deepEqual(read(a,'[state.lineSession.stage,state.lineSession.failureCount,state.lineSession.candidate]'),['reflect',1,null]);
+ assert.match(a.html(),/giữ ưu thế gần bằng nước tốt nhất\./);assert.match(a.html(),/Không tính lần sai\./);});
+test('when Pikafish is busy the move keeps waiting and can be checked again',async()=>{const t=offTree();let busy=true;
+ const cloud={session:{authenticated:true},pending:false,flush:async()=>true,request:async()=>{if(busy)throw new Error('Máy phân tích đang bận. Bản nháp của bạn vẫn được giữ.');return engineResult(t,100);}};
+ const a=harness({cloud});a.run(`go('line/${t.e.id}')`);a.action('start',t.e.id);answer(a);choose(a,t.move);a.action('submit');await settled();
+ assert.equal(a.run('state.lineSession.stage'),'awaiting_verification');assert.equal(a.run('state.lineSession.failureCount'),0);
+ assert.match(a.html(),/Máy phân tích đang bận/);assert.match(a.html(),/data-line-action="check"/);
+ busy=false;a.action('check');await settled();assert.deepEqual(read(a,'[state.lineSession.stage,state.lineSession.failureCount]'),['reflect',1]);});
+(async()=>{let failed=0;for(const {name,fn} of tests){try{await fn();console.log('PASS '+name);}catch(e){failed++;console.error('FAIL '+name+'\n'+e.stack);}}
+console.log(`${tests.length-failed}/${tests.length} V6 learning UI tests passed`);if(failed)process.exitCode=1;})();

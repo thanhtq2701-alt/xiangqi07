@@ -152,6 +152,83 @@ test('a legal move outside the reviewed tree waits for verification and costs no
   }
 });
 
+test('on the last move of a checkmate exercise, a move that does not mate fails by the rules alone', () => {
+  let checked = 0;
+  for (const e of pack.filter(x => x.objective === 'mate')) {
+    let session = L.create(e, { now: T }), now = T;
+    while (e.nodes[session.nodeId].remaining > 1) session = L.submit(e, session, { move: e.nodes[session.nodeId].choices[0].move, answers, now: now += 1000 }).session;
+    const node = e.nodes[session.nodeId], other = XQ.Position.fromFen(node.fen).legalMoves().find(m => !node.choices.some(c => c.move === m));
+    if (!other) continue;
+    const out = L.submit(e, session, { move: other, now: now += 1000 });
+    assert.equal(out.outcome, 'retry', e.id);
+    assert.equal(out.reason, 'not_mate', e.id);
+    assert.equal(out.session.failureCount, 1, e.id);
+    assert.deepEqual(out.session.attempts.at(-1), { nodeId: node.id, move: other, at: new Date(now).toISOString(), accepted: false }, e.id);
+    checked++;
+  }
+  assert.ok(checked >= 30, 'only ' + checked + ' checkmate exercises checked');
+});
+
+test('Pikafish evidence turns a waiting move into good, bad or still waiting, without the best move', () => {
+  function waiting(e) {
+    const node = e.nodes[e.root], pos = XQ.Position.fromFen(node.fen), move = pos.legalMoves().find(m => !node.choices.some(c => c.move === m));
+    const out = L.submit(e, L.create(e, { now: T }), { move, answers, now: T + 1000 });
+    assert.equal(out.outcome, 'pending_verification', e.id);
+    return { session: out.session, node, move, reply: pos.play(move).legalMoves()[0], author: node.choices[0].move };
+  }
+  const line = (move, score, extra = {}) => ({ move, score, score_type: 'cp', pv: [move], depth: 20, bound: 'exact', ...extra });
+  const check = (e, w, best, selected, extra = {}) => L.judge(e, w.session, { fallback: false, status: 'ready', candidates: [best], selected, ...extra });
+  const mateEx = pack.find(e => e.objective === 'mate' && e.nodes[e.root].remaining >= 3), m = waiting(mateEx), R = m.node.remaining;
+  const bestMate = line(m.author, R, { score_type: 'mate' });
+  const mine = (score, extra = {}) => line(m.move, score, { pv: [m.move, m.reply], ...extra });
+  assert.deepEqual(check(mateEx, m, bestMate, mine(R, { score_type: 'mate' })), { verdict: 'good', reason: 'mate', move: m.move, reply: null });
+  assert.deepEqual(check(mateEx, m, bestMate, mine(R + 1, { score_type: 'mate' })), { verdict: 'unsure', reason: 'slower_mate', move: m.move, reply: null });
+  assert.deepEqual(check(mateEx, m, bestMate, mine(-2, { score_type: 'mate' })), { verdict: 'bad', reason: 'mated', move: m.move, reply: m.reply });
+  assert.deepEqual(check(mateEx, m, bestMate, mine(150, { depth: 2 * R + 2 })), { verdict: 'bad', reason: 'escaped', move: m.move, reply: m.reply });
+  assert.equal(check(mateEx, m, bestMate, mine(150, { depth: 2 * R + 1 })).verdict, 'unsure', 'too shallow to rule out a mate');
+  assert.equal(check(mateEx, m, line(m.author, 900), mine(150)).verdict, 'unsure', 'the engine did not find the exercise mate itself');
+  assert.equal(check(mateEx, m, bestMate, mine(150), { fallback: true }).verdict, 'unsure', 'never judged by the basic engine');
+  assert.equal(check(mateEx, m, bestMate, mine(150, { bound: 'upperbound' })).verdict, 'bad', 'at most 150: still no mate');
+  assert.equal(check(mateEx, m, bestMate, mine(150, { bound: 'lowerbound' })).verdict, 'unsure', 'at least 150 could still be a mate');
+  assert.equal(check(mateEx, m, bestMate, mine(-2, { score_type: 'mate', bound: 'lowerbound' })).verdict, 'unsure');
+  assert.equal(check(mateEx, m, line(m.author, R, { score_type: 'mate', bound: 'upperbound' }), mine(150)).verdict, 'unsure', 'a mate bound from above is no mate');
+  assert.equal(check(mateEx, m, bestMate, line(m.author, 150)).verdict, 'unsure', 'evidence about another move');
+
+  const matEx = pack.find(e => e.objective === 'material'), w = waiting(matEx);
+  const best = line(w.author, 400), ours = (score, extra = {}) => line(w.move, score, { pv: [w.move, w.reply], ...extra });
+  assert.deepEqual(check(matEx, w, best, ours(350)), { verdict: 'good', reason: 'close', move: w.move, reply: null });
+  assert.deepEqual(check(matEx, w, best, ours(150)), { verdict: 'bad', reason: 'worse', move: w.move, reply: w.reply });
+  assert.equal(check(matEx, w, best, ours(250)).verdict, 'unsure', 'between 80 and 200 points stays waiting');
+  assert.equal(check(matEx, w, best, ours(150, { depth: 5 })).verdict, 'unsure', 'too shallow');
+  assert.deepEqual(check(matEx, w, line(w.author, 3, { score_type: 'mate' }), ours(200)), { verdict: 'bad', reason: 'worse', move: w.move, reply: w.reply });
+  assert.equal(check(matEx, w, line(w.author, 3, { score_type: 'mate' }), ours(500)).verdict, 'unsure');
+  assert.deepEqual(check(matEx, w, best, ours(2, { score_type: 'mate' })), { verdict: 'good', reason: 'mate', move: w.move, reply: null });
+  assert.equal(check(matEx, w, line(w.author, 400, { bound: 'lowerbound' }), ours(350)).verdict, 'unsure', 'the best move may be even better');
+  assert.equal(check(matEx, w, line(w.author, 400, { bound: 'lowerbound' }), ours(150, { bound: 'upperbound' })).verdict, 'bad');
+  assert.equal(check(matEx, w, best, ours(150, { bound: 'lowerbound' })).verdict, 'unsure', 'this move may be better than 150');
+  assert.deepEqual(check(matEx, w, line(w.move, 400, { bound: 'lowerbound' }), ours(380, { bound: 'upperbound' })), { verdict: 'good', reason: 'close', move: w.move, reply: null }, "the engine's own first choice");
+
+  // settle: good costs nothing, bad costs one attempt, unsure keeps waiting; the third miss parks.
+  const good = L.settle(matEx, w.session, check(matEx, w, best, ours(350)), { now: T + 2000 });
+  assert.equal(good.outcome, 'engine_good');
+  assert.deepEqual([good.session.stage, good.session.candidate, good.session.pendingVerification, good.session.failureCount, good.session.attempts.length], ['reflect', null, null, 0, 0]);
+  const unsure = L.settle(matEx, w.session, check(matEx, w, best, ours(250)), { now: T + 2000 });
+  assert.deepEqual([unsure.outcome, unsure.session.stage], ['pending_verification', 'awaiting_verification']);
+  assert.throws(() => L.settle(matEx, w.session, { verdict: 'bad', move: w.author }, { now: T + 2000 }), /chờ kiểm chứng/);
+  let session = w.session, now = T + 2000, out;
+  for (let miss = 1; miss <= 3; miss++) {
+    out = L.settle(matEx, session, L.judge(matEx, session, { fallback: false, candidates: [best], selected: ours(150) }), { now: now += 1000 });
+    assert.equal(out.session.failureCount, miss);
+    assert.ok(L.restore(matEx, clone(out.session), { now }), 'a judged draft still syncs');
+    if (miss < 3) {
+      assert.deepEqual([out.outcome, out.session.stage, out.session.attempts.at(-1).accepted], ['engine_bad', 'reflect', false]);
+      session = L.submit(matEx, out.session, { move: w.move, now: now += 1000 }).session;
+      assert.equal(session.stage, 'awaiting_verification');
+    }
+  }
+  assert.deepEqual([out.outcome, out.session.stage, out.session.nodeId], ['parked', 'parked', matEx.root]);
+});
+
 test('the material objective is checked by the rules, not assumed', () => {
   const e = clone(byId('mid-opening-01'));
   e.nodes.n0.choices[0] = { ...e.nodes.n0.choices[0], reply: null, next: null };

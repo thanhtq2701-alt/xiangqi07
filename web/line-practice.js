@@ -37,6 +37,7 @@
     return total;
   }
   const mated = (pos, learner) => pos.status().over && pos.status().winner === learner && pos.inCheck();
+  const objectiveOf = exercise => exercise.objective === undefined ? 'mate' : exercise.objective;
   const textField = value => value === undefined || (typeof value === 'string' && value.length <= 2000);
   // A frozen exercise (the curriculum is deep-frozen) cannot change after it passed once, so syncing
   // many saved attempts does not replay the same tree again and again.
@@ -112,6 +113,19 @@
     }
     return XQ.Position.fromFen(exercise.nodes[session.nodeId].fen);
   }
+  // A move that misses the goal: one more failure; the third returns to the start and parks the
+  // exercise until the next day. Mutates next and returns the outcome.
+  function fail(exercise, next, now) {
+    next.failureCount += 1; next.assisted = true;
+    if (next.failureCount >= 3) {
+      next.stage = 'parked'; next.lastAttemptHistory = next.history.slice();
+      next.history = []; next.nodeId = exercise.root; next.candidate = null;
+      next.pendingReviewAt = iso(now + DAY); next.solved = false;
+      return 'parked';
+    }
+    next.stage = next.history.length ? 'practice' : 'reflect';
+    return 'retry';
+  }
   function submit(exercise, session, options = {}) {
     checkSession(exercise, session);
     assert(['reflect', 'practice', 'awaiting_verification'].includes(session.stage), 'Hãy tiếp tục bài trước khi gửi nước.');
@@ -125,30 +139,79 @@
     if (!next.firstAnswers) { next.firstAnswers = answers(next.answers); next.firstCandidate = move; }
     next.candidate = move; next.updatedAt = iso(now); next.pendingVerification = null;
     const edge = node.choices.find(choice => choice.move === move);
-    if (!edge && !(node.rejectedMoves || []).includes(move)) {
+    // Last decision of a checkmate exercise: a move that does not mate at once cannot reach the goal
+    // in the moves left. The rules prove it, so it counts like a rejected move (owner decision
+    // 05/12/2026). Any other move outside the tree waits for verification.
+    const notMate = !edge && objectiveOf(exercise) === 'mate' && node.remaining === 1 && !mated(pos.play(move), exercise.learner);
+    if (!edge && !notMate && !(node.rejectedMoves || []).includes(move)) {
       next.stage = 'awaiting_verification';
       next.pendingVerification = { nodeId: node.id, move, at: iso(now) };
       return { session: next, outcome: 'pending_verification' };
     }
     next.attempts.push({ nodeId: node.id, move, at: iso(now), accepted: !!edge });
     next.attempts = next.attempts.slice(-200);
-    if (!edge) {
-      next.failureCount += 1; next.assisted = true;
-      if (next.failureCount >= 3) {
-        next.stage = 'parked'; next.lastAttemptHistory = next.history.slice();
-        next.history = []; next.nodeId = exercise.root; next.candidate = null;
-        next.pendingReviewAt = iso(now + DAY); next.solved = false;
-        return { session: next, outcome: 'parked' };
-      }
-      next.stage = next.history.length ? 'practice' : 'reflect';
-      return { session: next, outcome: 'retry' };
-    }
+    if (!edge) return { session: next, outcome: fail(exercise, next, now), ...(notMate ? { reason: 'not_mate' } : {}) };
     next.history.push({ nodeId: node.id, move, reply: edge.reply, at: iso(now) });
     next.candidate = null;
     if (edge.next === null) {
       next.solved = true; next.stage = 'explain'; next.seenExplanation = true;
     } else { next.nodeId = edge.next; next.stage = 'practice'; }
     return { session: next, outcome: next.solved ? 'solved' : 'advanced', playerMove: move, opponentMove: edge.reply };
+  }
+  // Pikafish evidence for the move waiting for verification (owner decision 05/12/2026,
+  // docs/PROJECT.md §2). analysis: the server engine's result for this node with selected = the
+  // waiting move, already checked by CoChillEngine.validate. Scores are from the learner's side;
+  // a mate score counts the learner's moves. A learning rule, not a proof: whatever is unclear
+  // stays 'unsure' and is never marked wrong. Pikafish's own best move is not returned.
+  const GOOD_LOSS = 80, BAD_LOSS = 200, CLEAR_EDGE = 300, MIN_DEPTH = 8;
+  function judge(exercise, session, analysis) {
+    checkSession(exercise, session);
+    const pending = session.pendingVerification, node = exercise.nodes[session.nodeId];
+    assert(session.stage === 'awaiting_verification' && plain(pending) && pending.nodeId === node.id, 'Không có nước nào đang chờ kiểm chứng.');
+    const move = pending.move, verdict = (kind, reason, reply = null) => ({ verdict: kind, reason, move, reply });
+    const best = analysis?.candidates?.[0], selected = analysis?.selected;
+    if (!plain(analysis) || analysis.fallback !== false || !plain(best) || !plain(selected) || selected.move !== move) return verdict('unsure', 'no_evidence');
+    // A search stopped by its time limit often reports a bound: the true score is at least (lowerbound)
+    // or at most (upperbound) the number. A bound is used only in the direction that keeps the verdict true.
+    const atLeast = line => !line.bound || line.bound === 'exact' || line.bound === 'lowerbound';
+    const atMost = line => !line.bound || line.bound === 'exact' || line.bound === 'upperbound';
+    const deep = line => Number.isInteger(line.depth) && line.depth >= MIN_DEPTH;
+    const reply = Array.isArray(selected.pv) && typeof selected.pv[1] === 'string' ? selected.pv[1] : null;
+    const mateIn = line => line.score_type === 'mate' ? line.score : null;
+    if (mateIn(selected) !== null && mateIn(selected) <= 0) return atMost(selected) ? verdict('bad', 'mated', reply) : verdict('unsure', 'no_evidence');
+    if (objectiveOf(exercise) === 'mate') {
+      if (mateIn(selected) !== null) return mateIn(selected) <= node.remaining && atLeast(selected) ? verdict('good', 'mate') : verdict('unsure', 'slower_mate');
+      // No mate after this move: conclusive only when the engine finds this exercise's mate from the
+      // same position and searched deep enough to have seen a mate in the moves left.
+      const found = mateIn(best) !== null && mateIn(best) > 0 && mateIn(best) <= node.remaining && atLeast(best);
+      return found && selected.score_type === 'cp' && atMost(selected) && selected.depth >= 2 * node.remaining + 2 ? verdict('bad', 'escaped', reply) : verdict('unsure', 'no_evidence');
+    }
+    if (mateIn(selected) !== null) return atLeast(selected) ? verdict('good', 'mate') : verdict('unsure', 'no_evidence');
+    if (best.move === move) return verdict('good', 'close');  // the engine's own first choice
+    if (!deep(best) || !deep(selected) || selected.score_type !== 'cp') return verdict('unsure', 'no_evidence');
+    if (mateIn(best) !== null) return mateIn(best) > 0 && atLeast(best) && atMost(selected) && selected.score < CLEAR_EDGE ? verdict('bad', 'worse', reply) : verdict('unsure', 'no_evidence');
+    const loss = best.score - selected.score;
+    if (loss <= GOOD_LOSS && atMost(best) && atLeast(selected)) return verdict('good', 'close');
+    return loss > BAD_LOSS && atLeast(best) && atMost(selected) ? verdict('bad', 'worse', reply) : verdict('unsure', 'no_evidence');
+  }
+  // Applies a judge() verdict to the waiting move: good = no failure, choose again (the explanation
+  // follows the author's line); bad = one failure, like a rejected move; unsure = still waiting.
+  function settle(exercise, session, result, options = {}) {
+    checkSession(exercise, session);
+    const pending = session.pendingVerification;
+    assert(session.stage === 'awaiting_verification' && plain(pending) && pending.nodeId === session.nodeId && plain(result) && result.move === pending.move, 'Không có nước nào đang chờ kiểm chứng.');
+    const now = time(options.now);
+    assert(now >= time(session.updatedAt), 'Không thể gửi nước trước thời điểm lưu gần nhất.');
+    const next = copy(session);
+    if (result.verdict !== 'good' && result.verdict !== 'bad') return { session: next, outcome: 'pending_verification' };
+    next.updatedAt = iso(now); next.pendingVerification = null;
+    if (result.verdict === 'good') {
+      next.stage = next.history.length ? 'practice' : 'reflect'; next.candidate = null;
+      return { session: next, outcome: 'engine_good' };
+    }
+    next.attempts.push({ nodeId: next.nodeId, move: result.move, at: iso(now), accepted: false });
+    next.attempts = next.attempts.slice(-200);
+    return { session: next, outcome: fail(exercise, next, now) === 'parked' ? 'parked' : 'engine_bad' };
   }
   function restore(exercise, raw, options = {}) {
     try {
@@ -256,5 +319,5 @@
     const pending = {...restored,stage:'explain',completedAt:null,dueAt:null};
     return finish(exercise,pending,{now:restored.completedAt,previous:options.previous}).attempt;
   }
-  return Object.freeze({ DAY, INTERVALS: INTERVALS.slice(), VALUES, material, validate, create, currentPosition, submit, restore, reveal, retry, resumeParked, finish, sanitizeAttempt });
+  return Object.freeze({ DAY, INTERVALS: INTERVALS.slice(), VALUES, material, validate, create, currentPosition, submit, judge, settle, restore, reveal, retry, resumeParked, finish, sanitizeAttempt });
 });

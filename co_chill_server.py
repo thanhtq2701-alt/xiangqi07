@@ -467,7 +467,7 @@ class CloudApplication:
             return 200, self.engine.status(), headers
         if path == '/api/engine/analyze' and method == 'POST':
             purpose = data.get('purpose', 'review-scan')
-            if purpose not in ('review', 'review-scan', 'practice', 'bot'):
+            if purpose not in ('review', 'review-scan', 'practice', 'line-check', 'bot'):
                 raise APIError(400, 'Mục đích phân tích không hợp lệ.')
             if 'requireStrong' in data and type(data['requireStrong']) is not bool:
                 raise APIError(400, 'requireStrong phải là true hoặc false.', 'invalid_engine_policy')
@@ -640,6 +640,23 @@ class CloudApplication:
             responded = responded and (session.get('unknown') is True or (expected is not None and candidate in expected.legal_moves()))
             if session.get('stage') not in ('explain', 'retry', 'complete', 'summary') or not responded or not expected or expected.fen() != requested.fen() or moves:
                 raise APIError(409, 'Hãy gửi suy nghĩ hoặc xin trợ giúp trong bài trước khi mở phân tích.', 'reflection_required')
+            return
+        if purpose == 'line-check':
+            # A multi-move exercise move outside the reviewed tree (docs/PROJECT.md §2): only the
+            # move the synced draft is waiting on, after the three first answers. The server does
+            # not hold the exercise trees, so the position is the client's, like the draft itself.
+            line = state.get('lineSession') if isinstance(state, dict) else None
+            line = line if isinstance(line, dict) else {}
+            pending = line.get('pendingVerification')
+            pending = pending if isinstance(pending, dict) else {}
+            answers = line.get('firstAnswers')
+            responded = isinstance(answers, list) and len(answers) == 3 and all(isinstance(a, str) and a.strip() for a in answers)
+            selected = data.get('selected_move', data.get('selectedMove'))
+            if (line.get('stage') != 'awaiting_verification' or not responded or not isinstance(selected, str)
+                    or pending.get('move') != selected or pending.get('nodeId') != line.get('nodeId') or moves):
+                raise APIError(409, 'Hãy gửi suy nghĩ và thử nước trong bài trước khi nhờ Pikafish kiểm tra.', 'reflection_required')
+            if selected not in requested.legal_moves():
+                raise APIError(409, 'Nước cần kiểm tra không hợp lệ ở thế cờ này.', 'position_mismatch')
             return
         game = next((g for g in games if isinstance(g, dict) and g.get('id') == data.get('gameId')), None)
         if not game:

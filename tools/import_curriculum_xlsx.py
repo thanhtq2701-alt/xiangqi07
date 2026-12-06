@@ -23,7 +23,8 @@ Checks with app/rules.py (errors stop the write):
   in tools/curriculum_pack_en.json.
 On the last move of a checkmate exercise every legal move that mates at once is
 also accepted (owner decision 20/11/2026); other legal moves outside the tree
-wait for verification in the app and are never marked wrong.
+wait for verification in the app: only the rules (a last move that does not mate)
+or the server's Pikafish may mark them, see docs/PROJECT.md section 2.
 
 The output is deterministic: running the script again on the same workbook
 rewrites the same file, so nothing is duplicated. A version number only goes up

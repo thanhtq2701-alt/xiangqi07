@@ -97,7 +97,7 @@ Tóm từ câu trả lời V6 của chủ sản phẩm; không tự đổi câu 
   trước. Chiếu hết trong 5 lượt đi của bạn."); nhận định, ý tưởng chính, vì sao
   phải hành động ngay, lý do từng nước và phản ứng cần lưu ý chỉ hiện ở phần lời
   giải, theo từng nước mẫu; tiêu đề tự sinh ("Pháo · Chiếu hết 3"); nước hợp lệ
-  ngoài cây chờ kiểm chứng, không chấm sai; ở nước cuối bài chiếu hết, mọi nước
+  ngoài cây chờ kiểm chứng, không chấm sai (đổi ngày 05/12/2026, xem mục dưới); ở nước cuối bài chiếu hết, mọi nước
   chiếu bí ngay đều được nhận (bộ luật kiểm tra); kỹ năng: Pháo → cannon, Mã →
   horse, chiếu hết khác → safety, ăn quân khác → material; quyền `own-work`.
 - Độ khó mục tiêu: cơ bản 1–2 quyết định, trung cấp 3–4, khó/nâng cao 5–7 (chủ
@@ -105,6 +105,21 @@ Tóm từ câu trả lời V6 của chủ sản phẩm; không tự đổi câu 
 - Chỉ ba câu suy nghĩ ban đầu, sau đó chọn nước và xem phản ứng đối thủ. Sai
   giữ checkpoint; sau ba lần sai đặt lại gốc và hẹn ngày sau. Nhánh hợp lệ
   ngoài cây duyệt được giữ để kiểm chứng, không bị kết luận sai bằng máy nông.
+- Chấm nước ngoài cây (chủ dự án chốt 05/12/2026): ở lượt cuối bài chiếu hết,
+  nước không chiếu bí ngay là chưa đạt, do bộ luật chứng minh (cả khách). Với
+  tài khoản, các nước ngoài cây khác được gửi Pikafish trên máy chủ (`line-check`,
+  chế độ kỹ, xếp sau bot): bài chiếu hết "cũng tốt" khi Pikafish thấy chiếu hết
+  trong số lượt còn lại, "chưa đạt" khi chính Pikafish thấy chiếu hết của bài từ
+  vị trí đó nhưng sau nước này không còn (tìm đủ sâu: ít nhất 2 × số lượt còn lại
+  + 2 nửa nước); bài ăn quân "cũng tốt" khi kém nước tốt nhất không quá 80 điểm
+  hoặc trùng nước Pikafish chọn đầu tiên, "chưa đạt" khi kém hơn 200 điểm; bị chiếu
+  hết là chưa đạt. Điểm cận (lowerbound/upperbound, khi lượt tìm bị dừng giữa
+  chừng) chỉ được dùng theo chiều giữ kết luận đúng. "Cũng tốt" không tính
+  lần sai, mời tìm nhánh tác giả vì lời giải đi theo nhánh đó; "chưa đạt" tính một
+  lần sai và chỉ hiện nước đáp của đối thủ, không hiện nước tốt nhất. Trường hợp
+  khác, máy bận hoặc khách vẫn chờ kiểm chứng; không dùng máy cơ bản để chấm. Máy
+  chủ trả cả nước tốt nhất về trình duyệt (như mọi bài, đáp án vốn nằm trong
+  source); giao diện chỉ dùng để so điểm.
 - Lời giải mở sau suy nghĩ và nước ứng viên. Hoàn thành cả chuỗi mới ghi lần
   thử/lịch ôn; xem lời giải và có trợ giúp được ghi rõ. Có lưu nháp/khôi phục.
 - Bài liên quan ưu tiên phù hợp/chưa gặp nhưng không hiển thị nhãn đã gặp/chưa
@@ -238,9 +253,16 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
   đầu (thang điểm quân thô: Xe 9, Pháo 4,5, Mã 4, Sĩ/Tượng 2, Tốt 1) ở bài ăn
   quân; không chứng minh đó là nước tốt nhất hay nước đáp mạnh nhất, và không
   đo mức ưu thế (ví dụ `mid-opening-04` chỉ hơn khoảng 1,8 tốt theo engine).
-  Mỗi nước đúng chỉ có một nước đáp; nước hợp lệ ngoài cây (kể cả nước dẫn tới
-  chiếu bí chậm hơn) chờ kiểm chứng, nên bài mới chưa có ba lần sai/hẹn học
-  tiếp. Ký pháp hiển thị do ứng dụng sinh từ UCI; trong lời giải của tác giả,
+  Mỗi nước đúng chỉ có một nước đáp. Nước hợp lệ ngoài cây chỉ bị chấm chưa đạt
+  theo §2 (bộ luật ở lượt cuối bài chiếu hết, hoặc Pikafish trên máy chủ với tài
+  khoản); khách, máy bận hay bằng chứng chưa rõ (kể cả chiếu bí chậm hơn) vẫn chờ
+  kiểm chứng. Ngưỡng 80/200 điểm và độ sâu là quy tắc học thử, chưa kiểm chứng;
+  Pikafish tìm kiếm có giới hạn nên có thể chấm nhầm. Thử ngày 05/12/2026 trên máy
+  tính của chủ dự án (Pikafish 2026-09-06, 1 giây mỗi lượt tìm, 6 tiến trình cùng
+  lúc; không phải VM): 277/279 nước đúng của tác giả ra "cũng tốt", 2 "chưa chắc"
+  (chiếu hết 5–6 lượt chưa tìm ra), không nước đúng nào "chưa đạt"; 515 nước ngẫu
+  nhiên ngoài cây: 444 "chưa đạt", 71 "chưa chắc" (8 trong đó chiếu hết chậm hơn
+  số lượt của bài). Ký pháp hiển thị do ứng dụng sinh từ UCI; trong lời giải của tác giả,
   ký pháp viết thường được đổi sang chữ hoa (x5.5 → X5.5).
 - Bản tiếng Anh của 70 bài (nhận định, ý tưởng, lý do từng nước, phản ứng cần
   lưu ý) do Claude dịch ngày 20/11/2026 theo bảng thuật ngữ, chủ dự án đã duyệt
@@ -298,8 +320,8 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
   tiếp thì giãn 1/2/7/14/30 ngày, có trợ giúp thì 2 ngày và đặt lại chuỗi, bài
   cơ bản làm sai thì 1 ngày. Ngày ôn bài nhiều lượt được tính lại từ lịch sử khi
   đồng bộ. Đây là quy tắc thử nghiệm, chưa kiểm chứng hiệu quả ghi nhớ.
-- Nhánh hợp lệ ngoài cây duyệt dừng chờ kiểm chứng; chưa tự chuyển engine/LLM
-  chấm.
+- Nhánh hợp lệ ngoài cây duyệt: Pikafish chỉ chấm nước đầu tiên ra ngoài cây
+  (cũng tốt / chưa đạt / chờ); bài không đi tiếp theo nhánh mới và không có LLM chấm.
 - Database, localStorage và backup chưa mã hóa ở mức ứng dụng.
 - Bộ kiểm thử chạy trên source; không xác nhận Pikafish thật, VM, HTTPS/DNS,
   hai mạng Internet hay tải lớn, và không phải kiểm toán bảo mật, khả năng truy
@@ -390,11 +412,14 @@ cần bổ sung liên hệ, phạm vi độ tuổi, quy trình yêu cầu xóa v
 4. Nhập tiến độ: đã có xem trước, gộp/thay thế và kiểm tra theo bộ sanitize;
    còn thiếu nhập bài đang dở/ván chưa kết thúc và chưa thử với file lớn thật.
 5. Bài trung/nâng cao thật: đã nhập 70 bài của chủ dự án (20/11/2026) với kết
-   thúc chiếu hết hoặc hơn quân, bản tiếng Anh đã duyệt. Còn lại: quyết định có chấm "chưa đạt" nước ngoài cây khi có bằng chứng engine
-   trong ứng dụng; thêm bài cho các chương chưa đủ 10.
+   thúc chiếu hết hoặc hơn quân, bản tiếng Anh đã duyệt. Chấm nước ngoài cây bằng
+   bộ luật và Pikafish trên máy chủ: đã làm (05/12/2026, §2). Còn lại: thêm bài cho
+   các chương chưa đủ 10.
 6. LLM giải thích dựa trên schema bằng chứng, có rubric và tập kiểm thử.
 7. Bot 7 cấp, hàng đợi và hạn 10 giây: đã làm (21/11/2026, [BOT_LEVELS.md](BOT_LEVELS.md)).
-   Tự đấu lần đầu đã chạy (21/11/2026, BOT_LEVELS.md §7), bảng giữ nguyên. Còn
+   Tự đấu lần đầu (21/11/2026, BOT_LEVELS.md §7) đo bảng thứ hai; bảng đang dùng
+   là bản thứ ba (cùng ngày, BOT_LEVELS.md §3). Chủ dự án thấy cấp 3 của bản này
+   vừa sức và chọn không tự đấu lại (05/12/2026). Còn
    lại: ván thử của người thật cho cấp 1–3; đo thời gian mỗi nước trên chính VM;
    không gán Elo. Sau deploy
    21/11/2026, RAM trống trên VM giảm khoảng 210 MB khi Pikafish chạy thường trực.
