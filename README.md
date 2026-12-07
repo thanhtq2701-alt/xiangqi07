@@ -124,7 +124,7 @@ Play as a guest with no account, or sign in to sync. Export, import with preview
 ## 🔍 Honest by design
 
 - The bot levels are not calibrated against real players and carry no Elo. The server bot uses [Pikafish](https://github.com/official-pikafish/Pikafish), a separate open-source engine that is not included in this repository.
-- Explanations are templates or written by the project owner. There is no trained AI coach.
+- Explanations are templates, the project owner's own notes, or AI-written text for the exercises the owner did not write. There is no trained AI coach.
 - The review schedule and progress signals are simple, experimental rules. No measured learning impact is claimed.
 
 ## 📜 License
