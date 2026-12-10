@@ -113,13 +113,13 @@ Play as a guest with no account, or sign in to sync. Export, import with preview
 
 <div align="center">
 
-| 🧩 **12** | 📖 **9** | 🎯 **117** | 🤖 **7** | 🌐 **2** |
+| 🧩 **12** | 📖 **9** | 🎯 **147** | 🤖 **7** | 🌐 **2** |
 |:---:|:---:|:---:|:---:|:---:|
 | basic exercises | lessons | multi-move exercises | bot levels | languages |
 
 </div>
 
-70 of the multi-move exercises were written and reviewed by the project owner. 45 more were written by Claude (AI) from Pikafish self-play (some games start without a few Chariots, Horses or Cannons, as each exercise's source says) and open 5 a day; their checkmates are proven by the rules, and they are not reviewed by an expert. The other 2 are early pilot positions built for the app; their checkmates are proven by checking every defence with the rules engine, without Pikafish, and they are not reviewed by an expert. The app checks the rules, checkmates and material of every exercise, not its quality.
+70 of the multi-move exercises were written and reviewed by the project owner. 75 more were written by Claude (AI) from Pikafish self-play (some games start without a few Chariots, Horses or Cannons, as each exercise's source says) and open 5 a day; their checkmates are proven by the rules, and they are not reviewed by an expert. The other 2 are early pilot positions built for the app; their checkmates are proven by checking every defence with the rules engine, without Pikafish, and they are not reviewed by an expert. The app checks the rules, checkmates and material of every exercise, not its quality.
 
 ## 🔍 Honest by design
 

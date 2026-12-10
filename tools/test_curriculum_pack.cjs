@@ -146,13 +146,15 @@ test('a legal move outside the reviewed tree waits for verification and costs no
     for (const node of Object.values(e.nodes)) {
       assert.deepEqual(node.rejectedMoves, [], e.id);
     }
-    const node = e.nodes[e.root], other = XQ.Position.fromFen(node.fen).legalMoves().find(m => !node.choices.some(c => c.move === m));
+    const node = e.nodes[e.root], legal = XQ.Position.fromFen(node.fen).legalMoves(), other = legal.find(m => !node.choices.some(c => c.move === m));
     if (!other) continue;
     const out = L.submit(e, L.create(e, { now: T }), { move: other, answers, now: T + 1000 });
     assert.equal(out.outcome, 'pending_verification', e.id);
     assert.equal(out.session.failureCount, 0, e.id);
     assert.equal(out.session.attempts.length, 0, e.id);
-    assert.equal(L.submit(e, L.create(e, { now: T }), { move: 'a0a9', answers, now: T + 1000 }).outcome, 'illegal', e.id);
+    // a0a9 can be legal (a Chariot on an open file, as in ai-20261216-09); a0a9 and a9a0 never both are.
+    const illegal = ['a0a9', 'a9a0'].find(m => !legal.includes(m));
+    assert.equal(L.submit(e, L.create(e, { now: T }), { move: illegal, answers, now: T + 1000 }).outcome, 'illegal', e.id);
   }
 });
 
