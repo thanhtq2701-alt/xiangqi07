@@ -252,11 +252,11 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
   khai; người vận hành chưa có công cụ ẩn một hồ sơ ngoài khóa tài khoản.
 - Chưa có LLM chấm tư duy/cá nhân hóa, bảy cấp bot đã hiệu chỉnh bằng số đo,
   hay số đo thời gian chờ thật của hàng đợi bot (hạn 10 giây mới kiểm bằng engine giả).
-- Kho bài: 12 cơ bản, 9 hướng dẫn, 117 bài nhiều lượt (2 thí điểm + 70 bài của
-  chủ dự án + 45 bài Claude soạn: lô 07/12/2026 mở 5 bài mỗi ngày tới 10/12, lô
-  11/12/2026 mở 5 bài mỗi ngày tới 15/12). Khi
-  mở hết, mọi chương có ít nhất 10 bài trừ Tốt (6), nên chương Tốt chưa đủ 10
-  hình để đánh giá cấp. Các chương Xe, Pháo, Mã, An toàn Tướng và
+- Kho bài: 12 cơ bản, 9 hướng dẫn, 147 bài nhiều lượt (2 thí điểm + 70 bài của
+  chủ dự án + 75 bài Claude soạn: lô 07/12/2026 mở 5 bài mỗi ngày tới 10/12, lô
+  11/12/2026 tới 15/12, lô 16/12/2026 tới 21/12). Khi mở hết, mọi chương có ít
+  nhất 10 bài; chương Tốt vừa đủ 10 (bài Tốt cuối của lô 16/12/2026 mở ngày
+  19/12). Các chương Xe, Pháo, Mã, An toàn Tướng và
   Đường thoát của Tướng gợi ý lại 12 bài cơ bản theo kỹ năng; chương Tốt và
   Khai cuộc chưa có bài cơ bản cùng kỹ năng. Hình minh họa luật chỉ được bộ luật
   kiểm tra tính hợp lệ, không phải nội dung chiến thuật được chuyên gia thẩm
@@ -285,17 +285,24 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
   của chủ dự án, file Excel được sửa 8 ô (thiếu "Đen đi trước.", ký pháp
   "ss.5"/"b4t.1", lỗi gõ, hai câu thiếu chữ; bản gốc sao lưu trong `var/import/`).
 - Bài do Claude soạn (lô đầu 07/12/2026: 20 bài, 18 chiếu hết, 2 ăn quân; lô
-  11/12/2026: 25 bài, 23 chiếu hết, 2 ăn quân, 2 bài khó): không chuyên gia
+  11/12/2026: 25 bài, 23 chiếu hết, 2 ăn quân, 2 bài khó; lô 16/12/2026: 30 bài,
+  21 chiếu hết, 9 ăn quân, 5 bài khó): không chuyên gia
   hay người chơi giỏi duyệt từng nước, chủ dự án chỉ xem nhanh trong PR. Bài ăn quân
   là lựa chọn của Pikafish ở 800 nghìn nút, không chứng minh là tốt nhất; ngưỡng 2
   Tốt và gợi ý chương là quy tắc thử. Chạy thử 12 phút: chỉ khoảng 1/5 thế chiếu hết
   là chuỗi chiếu liên tục và rất ít thế Tốt dẫn đòn, nên chương Tốt cần chạy lâu
   hơn. Chạy 30 phút với `--fewer-pieces` (07/12/2026): 12 ứng viên, 2 thế Tốt dẫn
-  đòn, chỉ 1 giải thích được bằng dữ kiện luật. Bài từ thế đầu đã bớt quân không
-  đến từ ván bắt đầu đủ quân; nguồn của bài ghi rõ điều đó. Ngày mở bài theo đồng
-  hồ của thiết bị. `web/curriculum-pack.js` đã 599 KB với
-  115 bài (khoảng 4–6 KB mỗi bài); trước khoảng 150–200 bài cần tách theo chương hoặc
-  chỉ tải khi cần.
+  đòn, chỉ 1 giải thích được bằng dữ kiện luật. Ngày 10/12/2026 (mỗi lượt 30 phút, 6
+  tiến trình): ba lượt `--fewer-pieces` cho 46 ứng viên, chỉ 1 thế Tốt dùng được; hai
+  lượt thường cho 115 ứng viên (phần lớn là Xe chiếu hết), 3 thế Tốt dùng được. Miner
+  chỉ ghi kết quả khi chạy xong, nên một lượt bị dừng giữa chừng là mất trắng (đã xảy
+  ra ngày 10/12/2026). Bài từ thế đầu đã bớt quân không
+  đến từ ván bắt đầu đủ quân; nguồn của bài ghi rõ điều đó. Ở vài bài ăn quân, bên kia
+  ăn lại được quân vừa ăn ngay sau biến; lời giải ghi rõ điều đó, vì quân lực cuối
+  biến chỉ tính theo thang điểm thô. Ngày mở bài theo đồng
+  hồ của thiết bị. `web/curriculum-pack.js` đã 741 KB với
+  145 bài (khoảng 4–6 KB mỗi bài); lô kế tiếp sẽ vượt 150 bài, nên cần tách theo
+  chương hoặc chỉ tải khi cần trước hoặc cùng lô đó.
 - `tools/import_positions.py` (file JSON) chỉ kiểm luật, trùng thế và trường bắt
   buộc; không đánh giá nước tốt nhất, mục tiêu "advantage" vẫn chỉ thành bản
   nháp `line-v1-draft`. `tools/import_curriculum_xlsx.py` (file Excel của chủ dự
@@ -445,9 +452,9 @@ cần bổ sung liên hệ, phạm vi độ tuổi, quy trình yêu cầu xóa v
 5. Bài trung/nâng cao thật: đã nhập 70 bài của chủ dự án (20/11/2026) với kết
    thúc chiếu hết hoặc hơn quân, bản tiếng Anh đã duyệt. Chấm nước ngoài cây bằng
    bộ luật và Pikafish trên máy chủ: đã làm (05/12/2026, §2). Công cụ cho lô bài do
-   Claude soạn và ngày mở bài: đã làm (06/12/2026, §2, §8). Lô đầu 20 bài (07/12/2026), lô hai 25 bài (11/12/2026). Còn lại: thêm bài cho
-   chương Tốt (mới 6; `--fewer-pieces` ra rất ít thế Tốt dẫn đòn), thêm bài ăn quân và bài khó,
-   mỗi tuần một lô; tách file bài trước khi quá lớn.
+   Claude soạn và ngày mở bài: đã làm (06/12/2026, §2, §8). Lô đầu 20 bài (07/12/2026), lô hai 25 bài (11/12/2026), lô ba 30 bài (16/12/2026; chương Tốt lên 10). Còn lại: thêm bài
+   Tốt (thế Tốt dẫn đòn vẫn hiếm, khoảng 2–3% ứng viên), bài ăn quân, bài khó và bài khai cuộc,
+   mỗi tuần một lô; tách file bài trước lô kế tiếp (741 KB).
 6. LLM giải thích dựa trên schema bằng chứng, có rubric và tập kiểm thử.
 7. Bot 7 cấp, hàng đợi và hạn 10 giây: đã làm (21/11/2026, [BOT_LEVELS.md](BOT_LEVELS.md)).
    Tự đấu lần đầu (21/11/2026, BOT_LEVELS.md §7) đo bảng thứ hai; bảng đang dùng
