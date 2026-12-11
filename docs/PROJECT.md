@@ -30,11 +30,16 @@ hay mức sẵn sàng vận hành.
   `web/fixtures.js` sinh bằng `python tools/export_preview_fixtures.py`, không
   sửa tay. Thế cờ mới đi qua `tools/import_positions.py` (chỉ kiểm luật, sinh
   bản nháp `line-v1` ngoài `web/`; xem POSITION_IMPORT.md). 70 bài của chủ dự
-  án nằm trong `web/curriculum-pack.js`, sinh bằng
-  `python tools/import_curriculum_xlsx.py --write` từ file Excel trong
-  `var/import/` và bản dịch `tools/curriculum_pack_en.json`, không sửa tay;
-  `curriculum.js` nối các bài này sau bài cũ, `content-en.js` dựng mục tiếng
-  Anh từ đó. Lô bài do Claude soạn (`tools/curriculum_claude/*.json`, tìm thế cờ
+  án nằm trong `web/curriculum-pack.js` và 8 file `web/curriculum-text-<chương>.js`,
+  sinh bằng `python tools/import_curriculum_xlsx.py --write` từ file Excel trong
+  `var/import/` và bản dịch `tools/curriculum_pack_en.json`, không sửa tay.
+  `curriculum-pack.js` tải cùng trang, giữ mọi cây nước đi và chữ ngắn (tiêu đề,
+  mục tiêu, nhãn, nguồn) kèm tiếng Anh, nên nháp và lượt đã lưu luôn phát lại được;
+  nhận định, ý tưởng, lý do từng nước và lưu ý (kèm tiếng Anh) nằm trong file của
+  chương, `curriculum.js` chỉ tải khi mở một bài của chương đó (`loadTexts`; tên
+  file có `?v=` theo nội dung, pack ghi sẵn). `curriculum.js` nối các bài này sau
+  bài cũ, `content-en.js` dựng mục tiếng Anh từ đó (bản tiếng Anh của một chương
+  thêm vào giao diện khi chương tải xong). Lô bài do Claude soạn (`tools/curriculum_claude/*.json`, tìm thế cờ
   bằng `tools/mine_exercises.py`) được cùng công cụ nhập đọc chung với file Excel;
   bài có `releaseOn` chỉ hiện trong chương và gợi ý từ ngày đó (giờ Việt Nam),
   `findExercise` vẫn tìm thấy để không mất nháp đồng bộ. Frontend vẫn đọc được đáp
@@ -300,13 +305,17 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
   đến từ ván bắt đầu đủ quân; nguồn của bài ghi rõ điều đó. Ở vài bài ăn quân, bên kia
   ăn lại được quân vừa ăn ngay sau biến; lời giải ghi rõ điều đó, vì quân lực cuối
   biến chỉ tính theo thang điểm thô. Ngày mở bài theo đồng
-  hồ của thiết bị. `web/curriculum-pack.js` đã 741 KB với
-  145 bài (khoảng 4–6 KB mỗi bài); lô kế tiếp sẽ vượt 150 bài, nên cần tách theo
-  chương hoặc chỉ tải khi cần trước hoặc cùng lô đó.
+  hồ của thiết bị. Pack 145 bài được tách ngày 10/12/2026: phần tải cùng trang
+  (`web/curriculum-pack.js`) 318 KB (nén gzip khoảng 24 KB), 8 file lời giải theo
+  chương tổng 431 KB, mỗi file 30–79 KB, chỉ tải khi mở bài. Phần tải cùng trang
+  vẫn lớn dần theo số bài (khoảng 2 KB mỗi bài), trong đó nhãn kiểm chứng và nguồn
+  (cả tiếng Anh) lặp lại ở từng bài. Mạng chậm thì phần giải thích chờ file chương,
+  có nút tải lại; việc chấm nước không phụ thuộc file này.
 - `tools/import_positions.py` (file JSON) chỉ kiểm luật, trùng thế và trường bắt
   buộc; không đánh giá nước tốt nhất, mục tiêu "advantage" vẫn chỉ thành bản
   nháp `line-v1-draft`. `tools/import_curriculum_xlsx.py` (file Excel của chủ dự
-  án) nhận một file một lần: chạy lại thay toàn bộ `web/curriculum-pack.js`;
+  án) nhận một file một lần: chạy lại thay toàn bộ `web/curriculum-pack.js` và các
+  file lời giải theo chương;
   đợt bài sau cần gộp vào cùng file Excel hoặc mở rộng công cụ.
 - Câu trả lời bằng mũi tên và dashboard đúng thiết kế cuối chưa đầy đủ. Lịch tuần chỉ đếm
   dữ liệu trên thiết bị hoặc tài khoản đang dùng, chưa có xem tuần trước/sau.
@@ -454,7 +463,8 @@ cần bổ sung liên hệ, phạm vi độ tuổi, quy trình yêu cầu xóa v
    bộ luật và Pikafish trên máy chủ: đã làm (05/12/2026, §2). Công cụ cho lô bài do
    Claude soạn và ngày mở bài: đã làm (06/12/2026, §2, §8). Lô đầu 20 bài (07/12/2026), lô hai 25 bài (11/12/2026), lô ba 30 bài (16/12/2026; chương Tốt lên 10). Còn lại: thêm bài
    Tốt (thế Tốt dẫn đòn vẫn hiếm, khoảng 2–3% ứng viên), bài ăn quân, bài khó và bài khai cuộc,
-   mỗi tuần một lô; tách file bài trước lô kế tiếp (741 KB).
+   mỗi tuần một lô. Tách pack: đã làm (10/12/2026, lời giải theo chương chỉ tải khi mở bài);
+   còn có thể gộp nhãn kiểm chứng và nguồn lặp lại để phần tải cùng trang nhỏ thêm.
 6. LLM giải thích dựa trên schema bằng chứng, có rubric và tập kiểm thử.
 7. Bot 7 cấp, hàng đợi và hạn 10 giây: đã làm (21/11/2026, [BOT_LEVELS.md](BOT_LEVELS.md)).
    Tự đấu lần đầu (21/11/2026, BOT_LEVELS.md §7) đo bảng thứ hai; bảng đang dùng
@@ -512,8 +522,9 @@ python tools/import_positions.py path\to\positions.json
 ```
 
 File Excel bài tập của chủ dự án nằm trong `var/import/` (Git bỏ qua). Kiểm tra
-file, rồi tạo lại `web/curriculum-pack.js` kèm bản tiếng Anh
-(`tools/curriculum_pack_en.json`); chạy lại trên cùng file không đổi gì:
+file, rồi tạo lại `web/curriculum-pack.js` và 8 file `web/curriculum-text-<chương>.js`
+kèm bản tiếng Anh (`tools/curriculum_pack_en.json`); chạy lại trên cùng file không đổi gì
+(`python tools/stamp_static_versions.py --check` báo lỗi nếu pack ghi sai phiên bản file chương):
 
 ```powershell
 python tools/import_curriculum_xlsx.py

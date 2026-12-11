@@ -126,7 +126,7 @@ sao chép, không sửa, không commit. Công cụ chỉ dùng thư viện chu�
 
 ```powershell
 python tools/import_curriculum_xlsx.py                  # chạy thử: chỉ báo cáo
-python tools/import_curriculum_xlsx.py --write          # ghi web/curriculum-pack.js
+python tools/import_curriculum_xlsx.py --write          # ghi web/curriculum-pack.js và web/curriculum-text-<chương>.js
 python tools/import_curriculum_xlsx.py --translation-template var\import\can-dich.json
 python tools/stamp_static_versions.py                   # sau khi ghi
 ```

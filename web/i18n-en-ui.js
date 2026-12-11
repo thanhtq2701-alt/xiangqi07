@@ -1322,7 +1322,11 @@
     "Nước cần kiểm tra không hợp lệ ở thế cờ này.": "The move to check is not legal in this position.",
     // Claude-written exercises open day by day (2026-12-06).
     "Bài này chưa mở": "This exercise is not open yet",
-    "Bài mới mở dần theo ngày; hãy quay lại sau.": "New exercises open day by day; come back later."
+    "Bài mới mở dần theo ngày; hãy quay lại sau.": "New exercises open day by day; come back later.",
+    // Explanation texts load per chapter (curriculum-text-<chapter>.js, 2026-12-10).
+    "Đang tải lời giải…": "Loading the explanation…",
+    "Chưa tải được lời giải của bài này. Kiểm tra mạng rồi thử lại.": "The explanation for this exercise could not be loaded. Check your connection and try again.",
+    "Tải lại lời giải": "Load the explanation again"
   });
 
   const PIECE = { 'Tướng': 'General', 'Sĩ': 'Advisor', 'Tượng': 'Elephant', 'Xe': 'Chariot', 'Pháo': 'Cannon', 'Mã': 'Horse', 'Tốt': 'Soldier' };

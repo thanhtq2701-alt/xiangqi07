@@ -26,6 +26,8 @@ test('every lesson string has a current English entry', () => {
     else if (value && typeof value === 'object') for (const k of Object.keys(value)) walk(`${key}.${k}`, value[k]);
   };
   for (const kind of ['courses', 'chapters', 'lessons', 'exercises']) for (const item of curriculum[kind]) walk(`${kind}#${item.id}`, item);
+  // The explanation texts of the imported exercises come from the chapter files, at the same field paths.
+  for (const item of curriculum.exercises) { const texts = curriculum.exerciseTexts(item); if (texts) walk(`exercises#${item.id}`, texts); }
   for (const item of fixtures) walk(`fixtures#${item.id}`, item);
   const missing = [...found].filter(([k]) => !content[k]).map(([k]) => k);
   const stale = [...found].filter(([k, v]) => content[k] && content[k].vi !== v).map(([k]) => k);

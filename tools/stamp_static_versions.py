@@ -4,10 +4,13 @@ The server lets browsers cache a file for a year only when ?v= matches its curre
 content, so a changed file always reaches users once its reference is stamped again.
 
 Run after editing anything in web/:  python tools/stamp_static_versions.py
-tools/run_checks.py runs this with --check and fails if a stamp is out of date.
+tools/run_checks.py runs this with --check and fails if a stamp is out of date. Both modes also
+fail when curriculum-pack.js names another version of a chapter text file (curriculum-text-*.js),
+which the browser loads by itself; the curriculum importer writes those versions.
 """
 from pathlib import Path
 import argparse
+import json
 import re
 import sys
 
@@ -54,10 +57,36 @@ def planned_files(web=WEB):
     return changed
 
 
+def stale_text_versions(web=WEB):
+    """Chapter text files whose content version differs from the one curriculum-pack.js names.
+
+    The browser asks for curriculum-text-<chapter>.js?v=<version> from the pack, so a stale version would
+    leave learners with an uncached file. tools/import_curriculum_xlsx.py writes both together; this is
+    the check that they still match."""
+    pack = web / 'curriculum-pack.js'
+    if not pack.is_file():
+        return []
+    text = pack.read_text(encoding='utf-8')
+    if '/*PACK-JSON-START*/' not in text:
+        return []
+    data = json.loads(text.split('/*PACK-JSON-START*/', 1)[1].split('/*PACK-JSON-END*/', 1)[0])
+    stale = []
+    for meta in (data.get('texts') or {}).values():
+        target = web / meta['file']
+        if not target.is_file() or content_version(target.read_bytes()) != meta['version']:
+            stale.append(meta['file'])
+    return sorted(stale)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true', help='Fail if a stamp is out of date; change nothing')
     args = parser.parse_args()
+    stale = stale_text_versions()
+    if stale:
+        print('curriculum-pack.js names other versions of: ' + ', '.join(stale))
+        print('Run: python tools/import_curriculum_xlsx.py --write')
+        return 1
     changed = planned_files()
     names = sorted(path.name for path in changed)
     if args.check:

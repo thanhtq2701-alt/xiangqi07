@@ -3,14 +3,20 @@
  * so a test can detect when the source text changes and the translation is stale.
  * Terminology: docs/I18N_GLOSSARY.md. Translated 2026-11-01, reviewed by the project owner.
  * Exercises from the owner's workbook (curriculum-pack.js) carry their own English by field path;
- * their entries are added below in the same '<collection>#<id>.<path>' form (translated 2026-11-20, reviewed by the project owner). */
+ * their entries are added below in the same '<collection>#<id>.<path>' form (translated 2026-11-20, reviewed by the project owner).
+ * Their explanation texts come from the chapter files (curriculum-text-<chapter>.js): read here in Node, added in the
+ * browser when a chapter loads. */
 (function (root, factory) {
   'use strict';
   const node = typeof module !== 'undefined' && module.exports;
-  const api = factory(node ? require('./curriculum-pack.js') : root.CCCurriculumPack);
+  const pack = node ? require('./curriculum-pack.js') : root.CCCurriculumPack;
+  // The explanation texts of the pack are in one file per chapter. Node reads them all here; the browser adds a
+  // chapter's English when web/curriculum.js loads that chapter (CCCurriculum.textPairs).
+  const texts = node ? Object.values(pack?.texts || {}).map(meta => require('./' + meta.file)) : [];
+  const api = factory(pack, texts);
   if (node) module.exports = api;
   root.CCContentEN = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (PACK) {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (PACK, TEXTS) {
   'use strict';
   const entries = {
     "courses#opening.title": {"vi": "Khai cuộc", "en": "Opening"},
@@ -275,6 +281,13 @@
   for (const exercise of Array.isArray(PACK?.exercises) ? PACK.exercises : []) {
     const english = PACK.en?.[exercise.id];
     if (english && typeof english === 'object') walk('exercises#' + exercise.id, '', exercise, english);
+  }
+  // A chapter file mirrors the exercise paths, so its entries keep the exercises#<id>.<path> keys.
+  for (const data of Array.isArray(TEXTS) ? TEXTS : []) {
+    for (const [id, text] of Object.entries(data?.exercises || {})) {
+      const english = data.en?.[id];
+      if (english && typeof english === 'object') walk('exercises#' + id, '', text, english);
+    }
   }
   return Object.freeze(entries);
 });
