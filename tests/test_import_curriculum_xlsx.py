@@ -222,6 +222,46 @@ class ImportCurriculumXlsxTests(unittest.TestCase):
                 self.assertIsNone(pack)
                 self.assertTrue(any(expected in m for m in self.messages(report)), self.messages(report))
                 self.assertFalse(self.out.exists())
+                self.assertEqual(list(self.tmp.glob('curriculum-text-*.js')), [], 'no chapter text file either')
+
+    def test_the_pack_is_written_as_a_core_and_one_text_file_per_chapter(self):
+        path = self.book()
+        self.translate(path)
+        report, pack, status = self.run_import(path)
+        self.assertEqual(status, 'written')
+        core = imp.read_pack(self.out)
+        self.assertEqual(core['format'], imp.PACK_FORMAT)
+        self.assertEqual(sorted(core['texts']), sorted({e['chapterId'] for e in pack['exercises']}))
+        chapters = {}
+        for chapter_id, meta in core['texts'].items():
+            raw = (self.tmp / meta['file']).read_bytes()
+            self.assertEqual((meta['file'], meta['version']), (imp.TEXT_FILE.format(chapter_id), imp.content_version(raw)))
+            chapters[chapter_id] = json.loads(raw.decode('utf-8').split(imp.TEXT_START, 1)[1].split(imp.TEXT_END, 1)[0])
+            self.assertEqual((chapters[chapter_id]['format'], chapters[chapter_id]['chapterId']), (imp.TEXT_FORMAT, chapter_id))
+        whole = {e['id']: e for e in pack['exercises']}
+        for ex in core['exercises']:
+            # The core keeps the tree and no explanation text.
+            self.assertFalse(set(imp.TEXT_FIELDS) & set(ex), ex['id'])
+            for node in ex['nodes'].values():
+                self.assertNotIn('watchOut', node)
+                self.assertFalse(any({'reason', 'note'} & set(choice) for choice in node['choices']))
+            # Core and chapter texts together give back the whole exercise and all its English.
+            data, joined = chapters[ex['chapterId']], json.loads(json.dumps(ex))
+            texts = data['exercises'][ex['id']]
+            joined.update({k: texts[k] for k in imp.TEXT_FIELDS})
+            for node_id, node_text in texts.get('nodes', {}).items():
+                node = joined['nodes'][node_id]
+                if 'watchOut' in node_text:
+                    node['watchOut'] = node_text['watchOut']
+                for choice, extra in zip(node['choices'], node_text.get('choices', [])):
+                    choice.update(extra)
+            self.assertEqual(joined, whole[ex['id']])
+            self.assertEqual({**core['en'][ex['id']], **data['en'][ex['id']]}, pack['en'][ex['id']])
+        report, _, status = self.run_import(path)
+        self.assertEqual(status, 'unchanged')
+        (self.tmp / core['texts']['pawn']['file']).write_text('changed', encoding='utf-8')
+        report, _, status = self.run_import(path, write=False)
+        self.assertEqual(status, 'dry-run', 'a changed chapter file is noticed')
 
     def test_missing_english_blocks_the_write_and_keeps_the_existing_pack(self):
         path = self.book()

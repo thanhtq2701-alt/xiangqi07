@@ -1,7 +1,7 @@
 /* Authored pilot curriculum. Diagrams show legal moves; only the explicitly
  * proof-checked mating exercises are scored. No expert or Pikafish claim.
  * Browser: CCCurriculum. Node: require('./curriculum.js'). */
-(function(root,factory){'use strict';const node=typeof module!=='undefined'&&module.exports;const api=factory(node?require('./xiangqi.js'):root.XQ,node?require('./curriculum-pack.js'):root.CCCurriculumPack);if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CCCurriculum=api;})(typeof globalThis!=='undefined'?globalThis:this,function(XQ,PACK){
+(function(root,factory){'use strict';const node=typeof module!=='undefined'&&module.exports;const api=factory(node?require('./xiangqi.js'):root.XQ,node?require('./curriculum-pack.js'):root.CCCurriculumPack,root,node?file=>require('./'+file):null);if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CCCurriculum=api;})(typeof globalThis!=='undefined'?globalThis:this,function(XQ,PACK,root,requireText){
  'use strict';
  const start=XQ.START_FEN;
  const rook='4k4/9/r8/8p/9/4P4/9/R8/9/4K4 w';
@@ -649,6 +649,21 @@
  const today=new Date(Date.now()+7*3600000).toISOString().slice(0,10);
  function isReleased(exercise,day=today){return !exercise?.releaseOn||exercise.releaseOn<=day;}
  for(const exercise of Array.isArray(PACK?.exercises)?PACK.exercises:[]){const chapter=chapters.find(c=>c.id===exercise.chapterId);if(!chapter)throw new Error('Unknown exercise chapter '+exercise.chapterId);if(exercises.some(x=>x.id===exercise.id))throw new Error('Duplicate exercise id '+exercise.id);exercises.push(exercise);if(isReleased(exercise))chapter.exerciseIds.push(exercise.id);}
+ // The explanation texts of those exercises (assessment, idea, urgency, move reasons, notes, watch-outs) live in one file
+ // per chapter, web/curriculum-text-<chapter>.js, written with the pack, which names each file with its content version.
+ // The trees above are always loaded, so a saved draft or attempt replays without them. The browser loads a chapter file
+ // when an exercise of the chapter opens; Node loads every file at once.
+ const textFiles=PACK?.texts&&typeof PACK.texts==='object'?PACK.texts:{},texts={},loading={},packIds=new Set((Array.isArray(PACK?.exercises)?PACK.exercises:[]).map(e=>e.id));
+ function storeTexts(chapterId,data){if(!data||data.chapterId!==chapterId||!data.exercises||typeof data.exercises!=='object')throw new Error('Explanation texts of chapter '+chapterId+' are missing or invalid');texts[chapterId]=freeze(data);return true;}
+ if(requireText)for(const [chapterId,meta] of Object.entries(textFiles))storeTexts(chapterId,requireText(meta.file));
+ function hasTexts(exercise){return !!exercise&&packIds.has(exercise.id)&&!!textFiles[exercise.chapterId];}
+ function textsReady(exercise){return !hasTexts(exercise)||!!texts[exercise.chapterId];}
+ function exerciseTexts(exercise){return hasTexts(exercise)?texts[exercise.chapterId]?.exercises?.[exercise.id]||null:null;}
+ function loadTexts(chapterId){const meta=textFiles[chapterId];if(!meta||texts[chapterId])return Promise.resolve(true);if(loading[chapterId])return loading[chapterId];const doc=root?.document;if(!doc?.createElement)return Promise.reject(new Error('No document to load explanation texts'));
+  loading[chapterId]=new Promise((resolve,reject)=>{const script=doc.createElement('script');script.src=meta.file+'?v='+meta.version;script.async=true;script.onload=()=>{try{resolve(storeTexts(chapterId,root.CCCurriculumTexts?.[chapterId]));}catch(error){reject(error);}};script.onerror=()=>reject(new Error('Could not load '+meta.file));doc.head.appendChild(script);}).finally(()=>{delete loading[chapterId];});
+  return loading[chapterId];}
+ // [Vietnamese, English] pairs of a loaded chapter, for the English interface: the same field paths as the pack's en.
+ function textPairs(chapterId){const data=texts[chapterId],pairs=[];if(!data)return pairs;for(const [id,text] of Object.entries(data.exercises)){const english=data.en?.[id]||{};(function walk(path,value){if(typeof value==='string'){if(typeof english[path]==='string')pairs.push([value,english[path]]);return;}if(Array.isArray(value))value.forEach((item,i)=>walk(`${path}[${i}]`,item));else if(value&&typeof value==='object')for(const k of Object.keys(value))walk(path?`${path}.${k}`:k,value[k]);})('',text);}return pairs;}
  for(const lesson of lessons){lesson.source=lesson.source||'Cờ Chill tự biên soạn 2026-10-25';lesson.verification='Minh họa được phát lại qua bộ luật; không có đánh giá tối ưu hoặc chứng nhận chuyên gia.';}
  function findLesson(id){return lessons.find(x=>x.id===id)||null;}
  function findExercise(id){return exercises.find(x=>x.id===id)||null;}
@@ -657,5 +672,5 @@
  function validate(){for(const chapter of chapters)if(!Array.isArray(chapter.fixtureSkills)||chapter.fixtureSkills.some(skill=>!['material','cannon','horse','safety'].includes(skill)))throw new Error('Unknown chapter practice skill');for(const lesson of lessons){if(!findChapter(lesson.chapterId))throw new Error('Unknown lesson chapter');for(const diagram of lesson.sections){if(diagram.focus!==undefined&&(!Array.isArray(diagram.focus)||diagram.focus.some(square=>typeof square!=='string'||!/^[a-i][0-9]$/.test(square))))throw new Error('Invalid lesson focus square');let pos=XQ.Position.fromFen(diagram.fen);for(const move of diagram.moves)pos=pos.play(move);}for(const id of lesson.exerciseIds)if(!findExercise(id))throw new Error('Unknown practice');}return true;}
  function freeze(value){if(value&&typeof value==='object'&&!Object.isFrozen(value)){Object.freeze(value);for(const child of Object.values(value))freeze(child);}return value;}
  validate();
- return freeze({courses,chapters,lessons,exercises,findLesson,findExercise,findChapter,chapterProgress,isReleased,validate});
+ return freeze({courses,chapters,lessons,exercises,findLesson,findExercise,findChapter,chapterProgress,isReleased,validate,hasTexts,textsReady,exerciseTexts,loadTexts,textPairs});
 });

@@ -42,7 +42,7 @@ function sessionAt(e, nodeId) {
 }
 
 test('the pack holds the 70 reviewed exercises in the owner\'s 8 topics', () => {
-  assert.equal(PACK.format, 'cochill-curriculum-pack-v1');
+  assert.equal(PACK.format, 'cochill-curriculum-pack-v2');
   assert.equal(owner.length, 70);
   assert.ok(pack.every(Boolean), 'every pack exercise is in the curriculum');
   const count = key => owner.reduce((acc, e) => (acc[e[key]] = (acc[e[key]] || 0) + 1, acc), {});
@@ -89,10 +89,12 @@ test('every tree is valid line-v1 and ends as its objective says', () => {
 
 test('nothing shown before reflection gives the solution away', () => {
   for (const e of pack) {
+    const idea = C.exerciseTexts(e)?.idea;
+    assert.ok(typeof idea === 'string' && idea.length > 10, e.id + ' has its idea in the chapter texts');
     for (const text of [e.title, e.goal, e.difficultyLabel, e.verification]) {
       assert.equal(VI_NOTATION.test(text), false, e.id + ': ' + text);
       for (const move of e.exampleLine) assert.equal(text.includes(move), false, e.id);
-      assert.equal(text.includes(e.idea), false, e.id);
+      assert.equal(text.includes(idea), false, e.id);
     }
     assert.equal(e.goal.startsWith(e.learner === 'b' ? 'Đen đi trước.' : 'Đỏ đi trước.'), true, e.id);
     assert.ok(e.goal.includes(`trong ${e.decisions} lượt`), e.id);
@@ -316,22 +318,86 @@ test('Black-to-move exercises start with Black and use Black\'s file numbers', (
 test('every Vietnamese text of the pack has an English entry, and English mode has no Vietnamese left', () => {
   const VI = /[ăâđêôơưàáạảãằắặẳẵầấậẩẫèéẹẻẽềếệểễìíịỉĩòóọỏõồốộổỗờớợởỡùúụủũừứựửữỳýỵỷỹ]/i;
   for (const e of pack) {
+    const t = C.exerciseTexts(e);
     for (const field of ['title', 'goal', 'difficultyLabel', 'verification', 'assessment', 'idea', 'urgency', 'source']) {
       const entry = EN[`exercises#${e.id}.${field}`];
       assert.ok(entry, e.id + '.' + field);
-      assert.equal(entry.vi, e[field]);
+      assert.equal(entry.vi, ['assessment', 'idea', 'urgency'].includes(field) ? t[field] : e[field]);
       assert.equal(VI.test(entry.en), false, e.id + '.' + field);
     }
-    for (const node of Object.values(e.nodes)) {
-      node.choices.forEach((c, i) => { if (c.reason) assert.equal(EN[`exercises#${e.id}.nodes.${node.id}.choices[${i}].reason`]?.vi, c.reason); });
-      if (node.watchOut) assert.equal(EN[`exercises#${e.id}.nodes.${node.id}.watchOut`]?.vi, node.watchOut);
+    let reasons = 0;
+    for (const [id, node] of Object.entries(t.nodes || {})) {
+      (node.choices || []).forEach((c, i) => { if (c.reason) { reasons++; assert.equal(EN[`exercises#${e.id}.nodes.${id}.choices[${i}].reason`]?.vi, c.reason); } });
+      if (node.watchOut) assert.equal(EN[`exercises#${e.id}.nodes.${id}.watchOut`]?.vi, node.watchOut);
     }
+    assert.equal(reasons, e.decisions, e.id + ': every decision has its reason in English');
   }
   assert.equal(EN['exercises#hard-pawn-03.title'].en, 'Soldier · Checkmate 5');
   assert.equal(EN['chapters#pawn.title'].en, 'Soldier');
 });
 
-for (const { name, fn } of tests) {
-  try { fn(); passed++; console.log('PASS ' + name); } catch (error) { console.error('FAIL ' + name + '\n' + error.stack); process.exitCode = 1; }
-}
-console.log(`${passed}/${tests.length} curriculum pack tests passed`);
+test('the core keeps every tree, and each chapter file holds the explanation texts at the same paths', () => {
+  for (const e of pack) {
+    for (const field of ['assessment', 'idea', 'urgency']) assert.equal(field in e, false, e.id + ' core has no ' + field);
+    const t = C.exerciseTexts(e);
+    assert.ok(t && ['assessment', 'idea', 'urgency'].every(k => typeof t[k] === 'string' && t[k].trim()), e.id);
+    for (const node of Object.values(e.nodes)) {
+      assert.equal('watchOut' in node, false, e.id);
+      for (const c of node.choices) assert.equal('reason' in c || 'note' in c, false, e.id);
+    }
+    for (const [id, node] of Object.entries(t.nodes || {})) {
+      assert.ok(e.nodes[id], e.id + ': texts for an unknown node ' + id);
+      if (node.choices) assert.equal(node.choices.length, e.nodes[id].choices.length, e.id + ': choices line up by index');
+    }
+  }
+});
+
+test('the pack names every chapter text file with its content version', () => {
+  const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
+  // Same rule as app/static_version.py: sha256 of the bytes with CRLF read as LF, first 8 hex digits.
+  const version = raw => crypto.createHash('sha256').update(Buffer.from(raw.toString('binary').replace(/\r\n/g, '\n'), 'binary')).digest('hex').slice(0, 8);
+  assert.deepEqual(Object.keys(PACK.texts).sort(), [...new Set(PACK.exercises.map(e => e.chapterId))].sort());
+  for (const [chapterId, meta] of Object.entries(PACK.texts)) {
+    assert.equal(meta.file, `curriculum-text-${chapterId}.js`);
+    const raw = fs.readFileSync(path.join(__dirname, '..', 'web', meta.file));
+    assert.equal(meta.version, version(raw), meta.file);
+    const data = require('../web/' + meta.file);
+    assert.deepEqual([data.format, data.chapterId], ['cochill-curriculum-text-v1', chapterId]);
+  }
+});
+
+test('in the browser a chapter\'s texts load once, when asked, and a failed load can be tried again', async () => {
+  const vm = require('node:vm'), fs = require('node:fs'), path = require('node:path');
+  const scripts = [], document = { head: { appendChild: script => scripts.push(script) }, createElement: () => ({}) };
+  const sandbox = { XQ, CCCurriculumPack: PACK, document, Date };
+  vm.createContext(sandbox);
+  vm.runInContext(fs.readFileSync(require.resolve('../web/curriculum.js'), 'utf8'), sandbox);
+  const B = sandbox.CCCurriculum, e = B.findExercise('mid-pawn-01'), rook = B.findExercise('mid-rook-01');
+  assert.deepEqual([B.hasTexts(e), B.textsReady(e), B.exerciseTexts(e), B.textPairs('pawn').length], [true, false, null, 0]);
+  assert.equal(B.textsReady(B.exercises[0]), true, 'a pilot exercise carries its own explanation');
+  const first = B.loadTexts('pawn');
+  assert.equal(B.loadTexts('pawn'), first, 'one request per chapter');
+  assert.deepEqual(scripts.map(s => [s.src, s.async]), [[`curriculum-text-pawn.js?v=${PACK.texts.pawn.version}`, true]]);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'web', 'curriculum-text-pawn.js'), 'utf8'), sandbox);
+  scripts[0].onload();
+  assert.equal(await first, true);
+  assert.equal(B.textsReady(e), true);
+  assert.equal(B.exerciseTexts(e).idea, C.exerciseTexts(C.findExercise(e.id)).idea);
+  const idea = EN[`exercises#${e.id}.idea`];
+  assert.ok(B.textPairs('pawn').some(([vi, en]) => vi === idea.vi && en === idea.en), 'the English of the loaded chapter');
+  await B.loadTexts('pawn');
+  assert.equal(scripts.length, 1, 'a loaded chapter is not asked for again');
+  const failing = B.loadTexts('rook');
+  scripts[1].onerror();
+  await assert.rejects(failing);
+  assert.equal(B.textsReady(rook), false);
+  B.loadTexts('rook');
+  assert.equal(scripts.length, 3, 'after a failure the chapter can be asked for again');
+});
+
+(async () => {
+  for (const { name, fn } of tests) {
+    try { await fn(); passed++; console.log('PASS ' + name); } catch (error) { console.error('FAIL ' + name + '\n' + error.stack); process.exitCode = 1; }
+  }
+  console.log(`${passed}/${tests.length} curriculum pack tests passed`);
+})();
