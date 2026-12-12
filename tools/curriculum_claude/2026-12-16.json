@@ -383,7 +383,7 @@
     {
      "uci_nguoi_hoc": "e4e7",
      "uci_doi_thu": "",
-     "ly_do_nuoc_di": "Pháo lui ăn Xe: so với lúc đầu, Đen lời 9 điểm theo thang điểm thô."
+     "ly_do_nuoc_di": "Pháo lui ăn Xe: so với lúc đầu, Đen lời 9 điểm theo thang điểm thô. Pháo Đỏ ăn lại được Pháo (P5.5), nên tính cả nước đó Đen lời 4,5 điểm."
     }
    ]
   },
@@ -788,7 +788,7 @@
     {
      "uci_nguoi_hoc": "c2a3",
      "uci_doi_thu": "",
-     "ly_do_nuoc_di": "Mã lui ăn Mã: so với lúc đầu, Đen lời 4 điểm theo thang điểm thô."
+     "ly_do_nuoc_di": "Mã lui ăn Mã: so với lúc đầu, Đen lời 4 điểm theo thang điểm thô. Pháo Đỏ còn ăn được Mã Đen ở hàng đáy (Ps.8), khi đó hai bên đổi Mã, nhưng Pikafish vẫn thấy Đen hơn rõ."
     }
    ]
   },
@@ -1065,7 +1065,7 @@
   "Bộ luật kiểm tra: sau nước P8-5, Đỏ có chín cách đỡ chiếu nhưng cách nào cũng để Pháo ăn được Xe.": "Rules check: after C8=5, Red has nine ways to answer the check, but every one of them lets the Cannon take the Chariot.",
   "Xe tiến xuống hàng đáy, chiếu. Đỏ có hai cách che; Pikafish chọn S5/4, đưa Sĩ rời cột giữa.": "The Chariot advances to the back rank with check. Red has two ways to block; Pikafish picks A5-4, taking the Advisor off the central file.",
   "Pháo bình vào cột giữa, chiếu qua ngòi Pháo Đỏ, đồng thời nhắm Xe Đỏ qua ngòi Tốt. Đỏ phải đỡ chiếu; Pikafish chọn S6.5.": "The Cannon moves onto the central file and checks over Red's Cannon, while also aiming at Red's Chariot over the Soldier. Red must answer the check; Pikafish picks A6+5.",
-  "Pháo lui ăn Xe: so với lúc đầu, Đen lời 9 điểm theo thang điểm thô.": "The Cannon steps back and takes the Chariot: compared with the start, Black has gained 9 points by the rough scale.",
+  "Pháo lui ăn Xe: so với lúc đầu, Đen lời 9 điểm theo thang điểm thô. Pháo Đỏ ăn lại được Pháo (P5.5), nên tính cả nước đó Đen lời 4,5 điểm.": "The Cannon steps back and takes the Chariot: compared with the start, Black has gained 9 points by the rough scale. Red's Cannon can take the Cannon back (C5+5), so counting that move Black has gained 4.5 points.",
   "Đen hơn 10 điểm theo thang điểm thô. Tướng Đỏ đã rời hàng đáy, đứng ở hàng thứ hai; một Pháo Đen đã vào trong cung Đỏ, Pháo kia đứng cùng hàng với Tướng Đỏ nhưng chưa có ngòi; Xe Đen ở góc hàng đáy của Đỏ.": "Black is 10 points ahead by the rough scale. Red's General has left the back rank and stands on the second rank; one Black Cannon is already inside Red's palace, and the other is on the General's rank but has no screen yet; Black's Chariot is in the corner of Red's back rank.",
   "Đen đi trước. Pháo tiến làm ngòi cho Pháo kia chiếu theo hàng ngang, đẩy Tướng lên; Xe lui chiếu theo hàng và ăn Pháo che để chiếu bí.": "Black to move. One Cannon advances and becomes the screen for the other Cannon's check along the rank, driving the General up; the Chariot steps back with check along the rank and takes the blocking Cannon for checkmate.",
   "Pháo tiến một bước vào hàng của Tướng, làm ngòi cho Pháo kia chiếu. Tướng Đỏ chỉ có một nước: Tg6.1.": "The Cannon advances one step onto the General's rank and becomes the screen for the other Cannon's check. The Red General has only one move: K6+1.",
@@ -1145,7 +1145,7 @@
   "Pháo kia bình sang cột 3, dọa P3.7 chiếu bí. Đỏ phải chặn; Pikafish chọn V9.7, đưa Tượng chắn đường Pháo.": "The other Cannon moves across to file 3 and threatens C3+7 with checkmate. Red has to stop it; Pikafish picks E9+7, putting the Elephant in the Cannon's path.",
   "Mã tiến xuống hàng đáy, làm ngòi cho Pháo chiếu. Đỏ chỉ còn lấy Sĩ che (S5/6).": "The Horse advances to the back rank and becomes the Cannon's screen with check. Red can only block with the Advisor (A5-6).",
   "Mã lui rời hàng đáy: Sĩ vừa che thành ngòi cho Pháo chiếu (chiếu mở), còn Mã tới ô đánh Mã Đỏ không có quân bảo vệ. Đỏ chỉ còn dời Sĩ đi (S6.5).": "The Horse steps back off the back rank: the Advisor that just blocked becomes the Cannon's screen (a discovered check), and the Horse reaches a point that attacks Red's undefended Horse. Red can only move the Advisor away (A6+5).",
-  "Mã lui ăn Mã: so với lúc đầu, Đen lời 4 điểm theo thang điểm thô.": "The Horse steps back and takes the Horse: compared with the start, Black has gained 4 points by the rough scale.",
+  "Mã lui ăn Mã: so với lúc đầu, Đen lời 4 điểm theo thang điểm thô. Pháo Đỏ còn ăn được Mã Đen ở hàng đáy (Ps.8), khi đó hai bên đổi Mã, nhưng Pikafish vẫn thấy Đen hơn rõ.": "The Horse steps back and takes the Horse: compared with the start, Black has gained 4 points by the rough scale. Red's Cannon can still take the Black Horse on the back rank (-C+8), which makes it an even trade of Horses, but Pikafish still finds Black clearly ahead.",
   "Tàn cuộc ít quân: theo thang điểm thô Đỏ hơn 8 điểm. Tướng Đỏ và Xe Đỏ cùng ở cột 4, giữa chúng không có quân nào; hai Pháo Đỏ ở hàng đáy và hàng thứ hai của Đen.": "An endgame with few pieces: by the rough scale Red is 8 points ahead. Red's General and Red's Chariot are both on file 4 with nothing between them; the two Red Cannons are on Black's back rank and second rank.",
   "Xe lui chiếu đẩy Tướng lùi; Pháo lui chiếu qua ngòi Pháo kia đẩy Tướng về hàng đáy; rồi Xe tiến lên hàng đáy chiếu bí. Tướng Đỏ giữ cột 4 vì hai Tướng không được đối mặt.": "The Chariot steps back with check and drives the General back; a Cannon steps back and checks over the other Cannon, driving the General to its back rank; then the Chariot advances to the back rank for checkmate. Red's General holds file 4, because the two Generals may not face each other.",
   "Cả ba nước đều chiếu, và sau mỗi nước Đen chỉ có đúng một nước đáp hợp lệ. Hai lần Tướng Đen đứng cạnh Xe mà không ăn được, vì ăn thì hai Tướng sẽ đối mặt.": "All three moves are checks, and after each one Black has exactly one legal reply. Twice Black's General stands next to the Chariot and cannot take it, because the two Generals would then face each other.",
