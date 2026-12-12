@@ -1,0 +1,1459 @@
+{
+ "format": "cochill-claude-batch-v1",
+ "note": "Written by Claude (AI) from Pikafish self-play (tools/mine_exercises.py; some games start with fewer pieces, as each source says); texts only from checked facts. Opens 5 a day.",
+ "exercises": [
+  {
+   "id": "ai-20261222-01",
+   "loai_bai": "Chiếu hết",
+   "chu_de": "Tốt",
+   "muc_do": "Trung cấp",
+   "ben_di": "Đen",
+   "fen": "4k1e2/9/8e/7Rp/9/2C5P/P3r4/4EAp2/3K4c/3A5 b",
+   "nguon": "Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt), chứng minh vét cạn chuỗi chiếu bằng bộ luật",
+   "mo_ngay": "2026-12-22",
+   "danh_gia_hinh_co": "Tàn cuộc còn 15 quân, Đen kém 2 điểm theo thang điểm thô. Tướng Đỏ đã rời hàng đáy, đứng cùng hàng với Pháo Đen ở mép bàn; một Tốt Đen đứng ngay phía trên hàng đó, còn Xe Đen ở cột giữa, sát cung Đỏ.",
+   "muc_tieu": "Đen đi trước. Tốt tiến xuống làm ngòi cho Pháo chiếu; Xe Đỏ về che thì Tốt ăn luôn Xe mà vẫn làm ngòi; khi Sĩ che, Xe bình sang cột của Tướng chiếu bí.",
+   "ghi_chu_kiem_chung": "Cả ba nước đều chiếu, và bộ luật chứng minh vét cạn: Đỏ đỡ cách nào cũng bị chiếu bí trong ba nước. Tốt vừa làm ngòi vừa ăn được Xe che, nên đường chiếu của Pháo không bị cắt.",
+   "cay": [
+    {
+     "uci_nguoi_hoc": "g2g1",
+     "uci_doi_thu": "h6h1",
+     "ly_do_nuoc_di": "Tốt tiến một bước xuống cùng hàng với Pháo và Tướng, làm ngòi cho Pháo chiếu. Đỏ có bốn cách đỡ; Pikafish chọn X2/5, đưa Xe về che."
+    },
+    {
+     "uci_nguoi_hoc": "g1h1",
+     "uci_doi_thu": "d0e1",
+     "ly_do_nuoc_di": "Tốt bình sang ăn Xe, vẫn đứng giữa Pháo và Tướng nên Pháo lại chiếu. Đỏ có ba cách đỡ; Pikafish chọn S6.5, lấy Sĩ che."
+    },
+    {
+     "uci_nguoi_hoc": "e3d3",
+     "uci_doi_thu": "",
+     "ly_do_nuoc_di": "Xe bình sang cột của Tướng, chiếu bí: cả cột đó nằm trên đường của Xe, còn ô giữa cung bị Sĩ của chính Đỏ chặn."
+    }
+   ]
+  },
+  {
+   "id": "ai-20261222-02",
+   "loai_bai": "Ăn quân / giành ưu thế",
+   "chu_de": "Khai cuộc",
+   "muc_do": "Trung cấp",
+   "ben_di": "Đỏ",
+   "fen": "2Rak1e2/r4r3/6hc1/p1p1p1p1p/9/6C2/P1P1P1PcP/2H6/5R3/2EAKAE2 w",
+   "nguon": "Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt)",
+   "mo_ngay": "2026-12-22",
+   "danh_gia_hinh_co": "Khai cuộc còn 27 quân, Đỏ kém 0,5 điểm theo thang điểm thô. Một Xe Đỏ đã ở hàng đáy của Đen, ngay cạnh Sĩ che Tướng; Đen đã mất một Sĩ và một Tượng.",
+   "muc_tieu": "Pháo vào cột giữa chiếu; Đen đưa Xe vào che thì Xe đó bị ghim. Xe Đỏ bình sang cột của Sĩ, dọa chiếu bí; Xe Đen kia ra chặn thì Xe Đỏ ăn luôn, vì Xe bị ghim không ăn lại được.",
+   "ghi_chu_kiem_chung": "Bộ luật kiểm tra: sau nước X4-6, nếu Đen bỏ mặc thì X7-6 hoặc X6.8 chiếu bí ngay; Đen có ba nước tránh được. Xe Đen ở cột giữa không được rời cột, vì khi đó Pháo Đỏ chiếu Tướng qua ngòi Tốt.",
+   "cay": [
+    {
+     "uci_nguoi_hoc": "g4e4",
+     "uci_doi_thu": "f8e8",
+     "ly_do_nuoc_di": "Pháo bình vào cột giữa, chiếu qua ngòi Tốt Đen. Đen có bốn cách đỡ; Pikafish chọn X6-5, đưa Xe vào che, và Xe bị ghim ở đó."
+    },
+    {
+     "uci_nguoi_hoc": "f1d1",
+     "uci_doi_thu": "a8d8",
+     "ly_do_nuoc_di": "Xe bình sang cột của Sĩ Đen, dọa X7-6 hoặc X6.8 ăn Sĩ chiếu bí. Đen có ba nước tránh được; Pikafish chọn X1-4, đưa Xe kia ra chặn."
+    },
+    {
+     "uci_nguoi_hoc": "d1d8",
+     "uci_doi_thu": "",
+     "ly_do_nuoc_di": "Xe tiến ăn Xe chặn đường; Xe Đen ở cột giữa bị ghim nên không ăn lại được. So với lúc đầu, Đỏ lời 9 điểm theo thang điểm thô."
+    }
+   ]
+  },
+  {
+   "id": "ai-20261222-03",
+   "loai_bai": "Chiếu hết",
+   "chu_de": "An toàn Tướng",
+   "muc_do": "Trung cấp",
+   "ben_di": "Đen",
+   "fen": "3ak1e2/4aH3/4e4/p1p3R2/6p2/9/P1P1P3P/Er7/4A4/crCK1AE2 b",
+   "nguon": "Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt), chứng minh vét cạn chuỗi chiếu bằng bộ luật",
+   "mo_ngay": "2026-12-22",
+   "danh_gia_hinh_co": "Theo thang điểm thô Đen hơn 4 điểm, nhưng Tướng Đen đang gặp nguy: nếu Đỏ được đi, Đỏ chiếu bí được trong ba nước (bộ luật chứng minh). Hai Xe và Pháo Đen cũng đã ở hàng đáy của Đỏ hoặc ngay gần đó.",
+   "muc_tieu": "Đen đi trước. Phải chiếu liên tục: Xe trước ăn Pháo, chiếu đôi cùng Pháo Đen và đẩy Tướng lên; rồi hai Xe thay nhau chiếu theo hàng ngang cho tới khi chiếu bí.",
+   "ghi_chu_kiem_chung": "Cả ba nước đều chiếu, và sau mỗi nước Đỏ chỉ có đúng một nước đáp hợp lệ.",
+   "cay": [
+    {
+     "uci_nguoi_hoc": "b0c0",
+     "uci_doi_thu": "d0d1",
+     "ly_do_nuoc_di": "Xe trước bình sang ăn Pháo: Xe chiếu, đồng thời làm ngòi cho Pháo Đen chiếu (chiếu đôi). Tướng Đỏ chỉ có một nước: Tg6.1."
+    },
+    {
+     "uci_nguoi_hoc": "b2b1",
+     "uci_doi_thu": "d1d2",
+     "ly_do_nuoc_di": "Xe sau tiến một bước, chiếu theo hàng của Tướng. Tướng chỉ còn Tg6.1."
+    },
+    {
+     "uci_nguoi_hoc": "c0c2",
+     "uci_doi_thu": "",
+     "ly_do_nuoc_di": "Xe ở hàng đáy lui hai bước, chiếu bí: ô bên cạnh Tướng nằm trên đường của nó, còn ô phía dưới do Xe kia giữ."
+    }
+   ]
+  },
+  {
+   "id": "ai-20261222-04",
+   "loai_bai": "Chiếu hết",
+   "chu_de": "Pháo",
+   "muc_do": "Trung cấp",
+   "ben_di": "Đỏ",
+   "fen": "4k1e2/4a4/4ea3/pH1P5/9/5H3/P7P/E4C3/7r1/4KC3 w",
+   "nguon": "Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt), chứng minh vét cạn chuỗi chiếu bằng bộ luật",
+   "mo_ngay": "2026-12-22",
+   "danh_gia_hinh_co": "Theo thang điểm thô Đỏ hơn 4 điểm. Tốt Đỏ đứng ngay dưới cung Đen, một Mã Đỏ đã qua sông; hai Pháo Đỏ cùng đứng ở cột 4.",
+   "muc_tieu": "Mã chiếu đẩy Tướng sang cột của Tốt; Pháo bình sang cột đó chiếu qua ngòi Tốt; Sĩ che thì Tốt ăn Sĩ, và chính Tốt lại làm ngòi cho Pháo chiếu bí.",
+   "ghi_chu_kiem_chung": "Cả ba nước đều chiếu. Ở nước cuối, Tốt vừa ăn Sĩ vừa là ngòi duy nhất giữa Pháo và Tướng, lại giữ luôn ô trước mặt Tướng.",
+   "cay": [
+    {
+     "uci_nguoi_hoc": "b6c8",
+     "uci_doi_thu": "e9d9",
+     "ly_do_nuoc_di": "Mã tiến chiếu. Tướng có hai cách tránh; Pikafish chọn Tg5-4."
+    },
+    {
+     "uci_nguoi_hoc": "f2d2",
+     "uci_doi_thu": "e8d7",
+     "ly_do_nuoc_di": "Pháo trước bình sang cột của Tướng, chiếu qua ngòi Tốt. Tướng không còn ô để chạy, Đen chỉ còn lấy Sĩ che (S5.4)."
+    },
+    {
+     "uci_nguoi_hoc": "d6d7",
+     "uci_doi_thu": "",
+     "ly_do_nuoc_di": "Tốt tiến ăn Sĩ che: Tốt thành ngòi cho Pháo chiếu bí, vì Mã giữ ô bên cạnh và Tốt giữ ô trước mặt Tướng."
+    }
+   ]
+  },
+  {
+   "id": "ai-20261222-05",
+   "loai_bai": "Chiếu hết",
+   "chu_de": "Mã",
+   "muc_do": "Khó",
+   "ben_di": "Đen",
+   "fen": "4kae2/4aR3/4e4/p5C1C/2rh2p2/9/P7P/4EA3/3hA4/1c1K5 b",
+   "nguon": "Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt), chứng minh vét cạn chuỗi chiếu bằng bộ luật",
+   "mo_ngay": "2026-12-22",
+   "danh_gia_hinh_co": "Theo thang điểm thô Đen hơn 5,5 điểm. Tướng Đỏ đứng ở góc cung; Pháo Đen ở cùng hàng đáy với nó, một Mã Đen đã vào cung, đứng ngay trước mặt Tướng, và Xe Đen ở cột bên cạnh.",
+   "muc_tieu": "Đen đi trước. Xe xuống sát Tướng, chiếu đôi cùng Pháo và bỏ con Mã trong cung; Mã kia chiếu hai lần, đẩy Tướng lên rồi xuống; Xe lui chiếu, và cuối cùng Xe rời ô đang chặn chân Mã để Mã chiếu bí.",
+   "ghi_chu_kiem_chung": "Cả năm nước đều chiếu, và bộ luật chứng minh vét cạn: Đỏ đỡ cách nào cũng bị chiếu bí trong năm nước. Ở nước thứ ba, X3/2 cũng vẫn kịp chiếu bí.",
+   "cay": [
+    {
+     "uci_nguoi_hoc": "c5c0",
+     "uci_doi_thu": "d0d1",
+     "ly_do_nuoc_di": "Xe tiến xuống hàng đáy, đứng sát Tướng: Xe chiếu, đồng thời làm ngòi cho Pháo chiếu (chiếu đôi). Tướng chỉ còn cách ăn Mã: Tg6.1."
+    },
+    {
+     "uci_nguoi_hoc": "d5c3",
+     "uci_doi_thu": "d1d2",
+     "ly_do_nuoc_di": "Mã kia tiến chiếu. Hàng đáy vẫn do Xe và Pháo giữ, nên Tướng chỉ còn Tg6.1."
+    },
+    {
+     "uci_nguoi_hoc": "c3b1",
+     "uci_doi_thu": "d2d1",
+     "ly_do_nuoc_di": "Mã tiến tiếp, lại chiếu. Ô bên cạnh bị Tượng của chính Đỏ chặn, nên Tướng chỉ còn Tg6/1."
+    },
+    {
+     "uci_nguoi_hoc": "c0c1",
+     "uci_doi_thu": "d1d0",
+     "ly_do_nuoc_di": "Xe lui một bước, chiếu theo hàng của Tướng. Tướng có hai cách đi; Pikafish chọn Tg6/1."
+    },
+    {
+     "uci_nguoi_hoc": "c1e1",
+     "uci_doi_thu": "",
+     "ly_do_nuoc_di": "Xe bình sang ăn Sĩ, rời khỏi ô đang chặn chân Mã: Mã chiếu bí, vì Xe giữ cả hai ô Tướng có thể bước tới."
+    }
+   ]
+  },
+  {
+   "id": "ai-20261222-06",
+   "loai_bai": "Chiếu hết",
+   "chu_de": "Tàn cuộc",
+   "muc_do": "Trung cấp",
+   "ben_di": "Đen",
+   "fen": "2eak4/4a4/9/p8/2p6/P4hE2/9/4p4/3K5/2E4r1 b",
+   "nguon": "Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt), chứng minh vét cạn chuỗi chiếu bằng bộ luật",
+   "mo_ngay": "2026-12-23",
+   "danh_gia_hinh_co": "Tàn cuộc còn 13 quân: theo thang điểm thô Đen hơn 17 điểm. Tướng Đỏ chỉ còn hai Tượng che; một Tốt Đen đã vào cung Đỏ, Xe Đen đã ở hàng đáy của Đỏ.",
+   "muc_tieu": "Đen đi trước. Tốt bình sang chiếu, đẩy Tướng vào cột giữa; Mã tiến chiếu trong khi Tốt giữ hai ô, nên Tướng phải chạy sang cột bên kia; rồi Xe bình theo chiếu bí.",
+   "ghi_chu_kiem_chung": "Cả ba nước đều chiếu. Bộ luật kiểm tra: ở nước đầu, nếu Tướng ăn Tốt (Tg6.1) thì X8-4 chiếu bí ngay.",
+   "cay": [
+    {
+     "uci_nguoi_hoc": "e2d2",
+     "uci_doi_thu": "d1e1",
+     "ly_do_nuoc_di": "Tốt bình sang ngay trước mặt Tướng, chiếu. Tướng có hai cách đi; Pikafish chọn Tg6-5."
+    },
+    {
+     "uci_nguoi_hoc": "f4g2",
+     "uci_doi_thu": "e1f1",
+     "ly_do_nuoc_di": "Mã tiến chiếu. Tốt giữ ô Tướng vừa rời và ô phía trên Tướng, Xe giữ hàng đáy, nên Tướng chỉ còn Tg5-4."
+    },
+    {
+     "uci_nguoi_hoc": "h0f0",
+     "uci_doi_thu": "",
+     "ly_do_nuoc_di": "Xe bình sang cột của Tướng, chiếu bí: Mã vừa bảo vệ Xe vừa giữ ô giữa cung, còn ô phía trên Tướng nằm trên đường của Xe."
+    }
+   ]
+  },
+  {
+   "id": "ai-20261222-07",
+   "loai_bai": "Ăn quân / giành ưu thế",
+   "chu_de": "Khai cuộc",
+   "muc_do": "Trung cấp",
+   "ben_di": "Đỏ",
+   "fen": "2eak1eh1/4a4/h5c2/p1p1p3p/1r4H1c/1C7/P1P1P1P1P/C1H6/9/1REAKAE2 w",
+   "nguon": "Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt)",
+   "mo_ngay": "2026-12-23",
+   "danh_gia_hinh_co": "Khai cuộc còn 29 quân, Đỏ hơn 1 điểm theo thang điểm thô. Xe Đen và Pháo Đen đứng hai bên Mã Đỏ trên cùng một hàng: Xe đang đánh Mã, còn Pháo lấy chính Mã đó làm ngòi để bảo vệ Xe.",
+   "muc_tieu": "Pháo rời cột để Xe Đỏ nhắm thẳng vào Xe Đen, đồng thời dọa chiếu bí; rồi Mã nhảy đi chiếu, Pháo Đen mất ngòi nên không còn bảo vệ Xe; Đen lo đỡ chiếu thì Xe Đỏ ăn Xe.",
+   "ghi_chu_kiem_chung": "Bộ luật kiểm tra: sau nước P8-7, nếu Đen bỏ mặc thì P7.5 chiếu bí ngay; Đen có mười nước tránh được. Sau nước Mã chiếu, Đen có hai cách đỡ, cách nào Đỏ cũng ăn được Xe mà không bị ăn lại. Sau nước cuối, Pháo Đen còn ăn được một Tượng (P7.7).",
+   "cay": [
+    {
+     "uci_nguoi_hoc": "b4c4",
+     "uci_doi_thu": "c9e7",
+     "ly_do_nuoc_di": "Pháo bình sang cột 7: dọa P7.5 ăn Tượng chiếu bí, và mở đường cho Xe Đỏ nhắm vào Xe Đen. Đen có mười nước tránh chiếu bí; Pikafish chọn V3.5."
+    },
+    {
+     "uci_nguoi_hoc": "g5f7",
+     "uci_doi_thu": "e8f7",
+     "ly_do_nuoc_di": "Mã tiến chiếu và rời khỏi hàng đó, nên Pháo Đen mất ngòi và không còn bảo vệ Xe. Đen có hai cách đỡ; Pikafish chọn S5.6, lấy Sĩ ăn Mã."
+    },
+    {
+     "uci_nguoi_hoc": "b0b5",
+     "uci_doi_thu": "",
+     "ly_do_nuoc_di": "Xe tiến ăn Xe, và không quân Đen nào ăn lại được. So với lúc đầu, Đỏ đổi Mã lấy Xe, lời 5 điểm theo thang điểm thô."
+    }
+   ]
+  },
+  {
+   "id": "ai-20261222-08",
+   "loai_bai": "Chiếu hết",
+   "chu_de": "An toàn Tướng",
+   "muc_do": "Trung cấp",
+   "ben_di": "Đen",
+   "fen": "2eak1e2/4a4/9/3PPH2r/1R7/1p7/9/1h1AE4/4A4/c3K1E2 b",
+   "nguon": "Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt), chứng minh vét cạn chuỗi chiếu bằng bộ luật",
+   "mo_ngay": "2026-12-23",
+   "danh_gia_hinh_co": "Theo thang điểm thô Đen hơn 3,5 điểm, nhưng Tướng Đen đang gặp nguy: nếu Đỏ được đi, Đỏ chiếu bí được trong bốn nước (bộ luật chứng minh). Pháo Đen đã ở hàng đáy của Đỏ, Mã Đen ở ngay gần đó.",
+   "muc_tieu": "Đen đi trước. Phải chiếu liên tục: Mã làm ngòi cho Pháo chiếu; Sĩ che thì Mã ăn Sĩ kia và chiếu đôi cùng Pháo; rồi Xe từ xa về chiếu bí theo hàng ngang.",
+   "ghi_chu_kiem_chung": "Cả ba nước đều chiếu, và sau mỗi nước Đỏ chỉ có đúng một nước đáp hợp lệ. Nước thứ hai là chiếu đôi: Mã chiếu, và Sĩ vừa che thành ngòi cho Pháo chiếu.",
+   "cay": [
+    {
+     "uci_nguoi_hoc": "b2c0",
+     "uci_doi_thu": "e1d0",
+     "ly_do_nuoc_di": "Mã tiến xuống hàng đáy, làm ngòi cho Pháo chiếu. Đỏ chỉ còn lấy Sĩ che (S5/6)."
+    },
+    {
+     "uci_nguoi_hoc": "c0d2",
+     "uci_doi_thu": "e0e1",
+     "ly_do_nuoc_di": "Mã lui ăn Sĩ kia: Mã chiếu, đồng thời Sĩ vừa che thành ngòi cho Pháo chiếu (chiếu đôi). Tướng chỉ còn Tg5.1."
+    },
+    {
+     "uci_nguoi_hoc": "i6i1",
+     "uci_doi_thu": "",
+     "ly_do_nuoc_di": "Xe tiến thẳng xuống hàng của Tướng dọc cạnh bàn, chiếu bí: hai ô bên cạnh nằm trên đường của Xe, ô phía dưới do Mã và Pháo giữ, ô phía trên bị Tượng của chính Đỏ chặn."
+    }
+   ]
+  },
+  {
+   "id": "ai-20261222-09",
+   "loai_bai": "Ăn quân / giành ưu thế",
+   "chu_de": "Pháo",
+   "muc_do": "Trung cấp",
+   "ben_di": "Đỏ",
+   "fen": "2ea1k3/4a1H2/4e4/p3p3C/9/ch2P3P/2ph5/3AE4/4HCc2/4KAE2 w",
+   "nguon": "Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt)",
+   "mo_ngay": "2026-12-23",
+   "danh_gia_hinh_co": "Theo thang điểm thô Đỏ kém 1 điểm. Tướng Đen đã rời cột giữa, đứng đúng cột của một Pháo Đỏ; Mã Đỏ ở ngay cạnh cung Đen, giữ ô bên cạnh Tướng.",
+   "muc_tieu": "Pháo tiến lên dọa Pháo kia sang chiếu bí; Đen chống đỡ bằng Mã rồi bằng Pháo, và cả hai đều rơi vào cột của Pháo Đỏ; Pháo Đỏ lấy chính con Mã đó làm ngòi, lui ăn Pháo và chiếu.",
+   "ghi_chu_kiem_chung": "Bộ luật kiểm tra: sau nước P4.4, nếu Đen bỏ mặc thì P1-4 chiếu bí ngay; Đen chỉ có hai nước tránh được. Ở cuối bài, không quân Đen nào ăn lại được Pháo Đỏ.",
+   "cay": [
+    {
+     "uci_nguoi_hoc": "f1f5",
+     "uci_doi_thu": "d3f2",
+     "ly_do_nuoc_di": "Pháo tiến bốn bước, dọa P1-4 chiếu bí. Pikafish chọn cho Đen M4.6: Mã nhảy sang chiếu lại Tướng Đỏ."
+    },
+    {
+     "uci_nguoi_hoc": "e0d0",
+     "uci_doi_thu": "g1f1",
+     "ly_do_nuoc_di": "Tướng Đỏ chỉ có một nước tránh chiếu, và lời dọa P1-4 vẫn còn nguyên. Đen có ba cách chống; Pikafish chọn P7-6, đưa Pháo vào sau Mã, cùng cột với Pháo Đỏ."
+    },
+    {
+     "uci_nguoi_hoc": "f5f1",
+     "uci_doi_thu": "",
+     "ly_do_nuoc_di": "Pháo lui ăn Pháo, lấy Mã Đen làm ngòi, và chiếu. So với lúc đầu, Đỏ lời 4,5 điểm theo thang điểm thô."
+    }
+   ]
+  },
+  {
+   "id": "ai-20261222-10",
+   "loai_bai": "Chiếu hết",
+   "chu_de": "Khai cuộc",
+   "muc_do": "Khó",
+   "ben_di": "Đen",
+   "fen": "1R1ak1eh1/3Ra4/e3cr3/p1p1p1p1p/9/2C1c3P/P1P3P2/2H5H/4K1C2/2EA1rE2 b",
+   "nguon": "Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt), chứng minh vét cạn chuỗi chiếu bằng bộ luật",
+   "mo_ngay": "2026-12-23",
+   "danh_gia_hinh_co": "Khai cuộc còn 29 quân, Đen kém 1 điểm theo thang điểm thô. Hai Xe Đen cùng đứng ở cột 6, một Xe đã xuống hàng đáy của Đỏ; Pháo Đen ở cột giữa, và Tướng Đỏ đã phải rời hàng đáy.",
+   "muc_tieu": "Đen đi trước. Hai Xe bảo vệ nhau, thay nhau chiếu để đưa Tướng trở về hàng đáy; rồi một Xe bình vào cột giữa chiếu đôi cùng Pháo, ăn Sĩ che, và Xe kia chiếu bí dọc hàng đáy.",
+   "ghi_chu_kiem_chung": "Cả sáu nước đều chiếu, và bộ luật chứng minh vét cạn: Đỏ đỡ cách nào cũng bị chiếu bí trong sáu nước. Ở ba nước đầu Đỏ chỉ có đúng một nước đáp, vì hai Xe bảo vệ nhau trên cùng một cột nên Tướng không ăn được Xe nào.",
+   "cay": [
+    {
+     "uci_nguoi_hoc": "f7f1",
+     "uci_doi_thu": "e1e2",
+     "ly_do_nuoc_di": "Xe sau tiến xuống đứng sát Xe trước, chiếu theo hàng của Tướng. Xe trước giữ hàng đáy, nên Tướng chỉ còn Tg5.1."
+    },
+    {
+     "uci_nguoi_hoc": "f1f2",
+     "uci_doi_thu": "e2e1",
+     "ly_do_nuoc_di": "Xe sau lui một bước, chiếu theo hàng mới của Tướng, vẫn được Xe trước bảo vệ. Tướng chỉ còn Tg5/1."
+    },
+    {
+     "uci_nguoi_hoc": "f0f1",
+     "uci_doi_thu": "e1e0",
+     "ly_do_nuoc_di": "Xe trước lui một bước, chiếu; Xe sau giữ hàng phía trên, nên Tướng phải về hàng đáy: Tg5/1."
+    },
+    {
+     "uci_nguoi_hoc": "f2e2",
+     "uci_doi_thu": "d0e1",
+     "ly_do_nuoc_di": "Xe sau bình vào cột giữa: Xe chiếu, đồng thời làm ngòi cho Pháo chiếu (chiếu đôi). Đỏ có hai cách che; Pikafish chọn S6.5."
+    },
+    {
+     "uci_nguoi_hoc": "e2e1",
+     "uci_doi_thu": "e0d0",
+     "ly_do_nuoc_di": "Xe đó tiến ăn Sĩ che, lại chiếu đôi cùng Pháo, và được Xe kia bảo vệ. Tướng chỉ còn Tg5-6."
+    },
+    {
+     "uci_nguoi_hoc": "f1f0",
+     "uci_doi_thu": "",
+     "ly_do_nuoc_di": "Xe kia tiến xuống hàng đáy, chiếu bí theo hàng ngang: ô phía trên Tướng nằm trên đường của Xe vừa ăn Sĩ, còn cột giữa do Pháo và Xe đó giữ."
+    }
+   ]
+  },
+  {
+   "id": "ai-20261222-11",
+   "loai_bai": "Ăn quân / giành ưu thế",
+   "chu_de": "Tốt",
+   "muc_do": "Trung cấp",
+   "ben_di": "Đỏ",
+   "fen": "4k2r1/4a4/8e/3PP2h1/7R1/9/9/3AEA3/3K5/9 w",
+   "nguon": "Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt)",
+   "mo_ngay": "2026-12-24",
+   "danh_gia_hinh_co": "Tàn cuộc còn 12 quân, hai bên ngang quân theo thang điểm thô. Mã Đen đứng kẹp giữa Xe Đỏ và Xe Đen trên cùng một cột: Mã mà đi thì Xe Đỏ ăn Xe Đen. Hai Tốt Đỏ đã qua sông, đứng cùng hàng với Mã.",
+   "muc_tieu": "Mã đang bị ghim nên không chạy được. Đỏ không vội lấy Xe đổi Mã, mà đưa một Tốt bình dần sang đứng cạnh Mã; Tốt dọa ăn Mã, Xe Đen bỏ đi, và Xe Đỏ ăn Mã.",
+   "ghi_chu_kiem_chung": "Bộ luật kiểm tra: lúc đầu nếu ăn Mã ngay (X2.1) thì Xe Đen ăn lại Xe (X8.3). Sau nước B4-3, Mã Đen không còn nước đi nào; nếu Xe Đen ở lại giữ thì Tốt ăn Mã, và Xe Đen ăn lại Tốt sẽ bị Xe Đỏ ăn.",
+   "cay": [
+    {
+     "uci_nguoi_hoc": "e6f6",
+     "uci_doi_thu": "h9h7",
+     "ly_do_nuoc_di": "Tốt bình một bước về phía Mã đang bị ghim. Pikafish chọn cho Đen X8.2, đưa Xe xuống sát Mã để giữ."
+    },
+    {
+     "uci_nguoi_hoc": "f6g6",
+     "uci_doi_thu": "h7b7",
+     "ly_do_nuoc_di": "Tốt bình tiếp, đứng sát Mã và dọa ăn nó; Mã không còn nước đi nào. Pikafish chọn cho Đen X8-2: Xe bỏ Mã mà đi."
+    },
+    {
+     "uci_nguoi_hoc": "h5h6",
+     "uci_doi_thu": "",
+     "ly_do_nuoc_di": "Xe tiến ăn Mã, và không quân Đen nào ăn lại được. So với lúc đầu, Đỏ lời 4 điểm theo thang điểm thô."
+    }
+   ]
+  },
+  {
+   "id": "ai-20261222-12",
+   "loai_bai": "Chiếu hết",
+   "chu_de": "Mã",
+   "muc_do": "Trung cấp",
+   "ben_di": "Đen",
+   "fen": "2C2a3/3ka4/8e/p1p5p/4ch3/6P2/PCP5P/9/3r5/2EAKAEH1 b",
+   "nguon": "Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt), chứng minh vét cạn chuỗi chiếu bằng bộ luật",
+   "mo_ngay": "2026-12-24",
+   "danh_gia_hinh_co": "Theo thang điểm thô Đen hơn 1,5 điểm. Xe Đen đã vào cung Đỏ, đứng trên cột thông với Tướng Đen ở phía sau; Pháo Đen ở cột giữa nhắm Tướng Đỏ nhưng chưa có ngòi.",
+   "muc_tieu": "Đen đi trước. Mã nhảy vào cột giữa làm ngòi cho Pháo chiếu; Tượng che thì Mã rời đi để chiếu mở; Sĩ che thì hàng đáy hở ra, Xe xuống sát Tướng chiếu bí nhờ Tướng Đen bảo vệ từ xa.",
+   "ghi_chu_kiem_chung": "Cả ba nước đều chiếu, và bộ luật chứng minh vét cạn: Đỏ đỡ cách nào cũng bị chiếu bí trong ba nước. Ở nước cuối, Tướng Đỏ không ăn được Xe vì sẽ đối mặt Tướng Đen. Ở nước thứ hai, M5.3 cũng vẫn kịp chiếu bí.",
+   "cay": [
+    {
+     "uci_nguoi_hoc": "f5e3",
+     "uci_doi_thu": "g0e2",
+     "ly_do_nuoc_di": "Mã tiến vào cột giữa, làm ngòi cho Pháo chiếu. Xe giữ ô giữa cung nên Tướng không chạy được; Đỏ có ba cách che, Pikafish chọn V3.5."
+    },
+    {
+     "uci_nguoi_hoc": "e3g2",
+     "uci_doi_thu": "d0e1",
+     "ly_do_nuoc_di": "Mã tiến rời cột giữa: Tượng vừa che thành ngòi cho Pháo chiếu (chiếu mở). Đỏ có bốn cách đỡ; Pikafish chọn S6.5, lấy Sĩ che."
+    },
+    {
+     "uci_nguoi_hoc": "d1d0",
+     "uci_doi_thu": "",
+     "ly_do_nuoc_di": "Xe tiến xuống hàng đáy, vào ô Sĩ vừa rời, chiếu bí: Tướng không ăn được Xe vì sẽ đối mặt Tướng Đen, còn hai ô kia bị Sĩ của chính Đỏ chặn."
+    }
+   ]
+  },
+  {
+   "id": "ai-20261222-13",
+   "loai_bai": "Chiếu hết",
+   "chu_de": "Pháo",
+   "muc_do": "Trung cấp",
+   "ben_di": "Đỏ",
+   "fen": "CR1ak1e2/6c2/e1Hah3h/p3p4/8p/2E3p2/P3P3P/1C2EAr2/9/4KA3 w",
+   "nguon": "Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt), chứng minh vét cạn chuỗi chiếu bằng bộ luật",
+   "mo_ngay": "2026-12-24",
+   "danh_gia_hinh_co": "Theo thang điểm thô Đỏ kém 0,5 điểm. Một Pháo Đỏ ở góc hàng đáy của Đen, cùng hàng với Tướng Đen, nhưng Xe Đỏ đang đứng chắn và Tướng còn có Sĩ bên cạnh.",
+   "muc_tieu": "Xe rời hàng đáy để Pháo chiếu qua ngòi Sĩ (chiếu mở); Sĩ dời đi thì Mã nhảy vào làm ngòi và chịu thí; tiếp đó Xe cũng thí mình, rồi Pháo kia tiến thẳng lên hàng đáy làm ngòi chiếu bí.",
+   "ghi_chu_kiem_chung": "Cả bốn nước đều chiếu. Đỏ bỏ cả Mã lẫn Xe (13 điểm theo thang điểm thô), vì chiếu bí quan trọng hơn quân. Ở nước thứ ba, X8.1 cũng vẫn kịp chiếu bí.",
+   "cay": [
+    {
+     "uci_nguoi_hoc": "b9b8",
+     "uci_doi_thu": "d9e8",
+     "ly_do_nuoc_di": "Xe lui một bước khỏi hàng đáy: Pháo chiếu qua ngòi Sĩ (chiếu mở). Tướng không chạy được, Đen chỉ còn dời Sĩ đi (Ss.5)."
+    },
+    {
+     "uci_nguoi_hoc": "c7d9",
+     "uci_doi_thu": "e9d9",
+     "ly_do_nuoc_di": "Mã tiến lên hàng đáy, đứng vào chỗ Sĩ vừa rời làm ngòi cho Pháo chiếu. Đen chỉ còn lấy Tướng ăn Mã (Tg5-4)."
+    },
+    {
+     "uci_nguoi_hoc": "b8d8",
+     "uci_doi_thu": "g8d8",
+     "ly_do_nuoc_di": "Xe bình sang ngay trước mặt Tướng, chiếu và chịu thí. Pikafish chọn cho Đen P7-4, lấy Pháo ăn Xe."
+    },
+    {
+     "uci_nguoi_hoc": "b2b9",
+     "uci_doi_thu": "",
+     "ly_do_nuoc_di": "Pháo kia tiến thẳng lên hàng đáy làm ngòi: Pháo chiếu bí, vì Pháo Đen vừa ăn Xe lại chặn mất ô trước mặt Tướng, còn ô bên cạnh vẫn nằm trên đường chiếu."
+    }
+   ]
+  },
+  {
+   "id": "ai-20261222-14",
+   "loai_bai": "Ăn quân / giành ưu thế",
+   "chu_de": "Khai cuộc",
+   "muc_do": "Trung cấp",
+   "ben_di": "Đen",
+   "fen": "1reak1e2/4ar3/4c1h2/p5p1p/2p6/4h4/P2RH1P1P/4E3C/5R3/2EAKA1H1 b",
+   "nguon": "Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt)",
+   "mo_ngay": "2026-12-24",
+   "danh_gia_hinh_co": "Khai cuộc còn 27 quân, Đen hơn 1 điểm theo thang điểm thô. Hai Xe đang đối mặt trên cột thông: nếu Đỏ được đi, Đỏ ăn luôn Xe Đen không có quân bảo vệ. Ở cột giữa, Mã và Pháo Đen cùng hướng về Tướng Đỏ.",
+   "muc_tieu": "Đen đi trước. Xe bình sang cột 8, vừa tránh Xe Đỏ vừa đánh Mã ở hàng đáy; Mã nhảy lên thì Xe tiến xuống đứng giữa Mã và Pháo, đánh cả hai; rồi Xe ăn Mã, vì Mã Đỏ ở cột giữa không dám ăn lại.",
+   "ghi_chu_kiem_chung": "Bộ luật kiểm tra: ở cuối bài, Mã Đỏ ở cột giữa ăn lại được Xe, nhưng khi đó M5.6 hoặc M5.4 chiếu bí ngay. Theo Pikafish, ở nước cuối ăn Pháo (X8-9) cũng tốt gần bằng ăn Mã.",
+   "cay": [
+    {
+     "uci_nguoi_hoc": "f8h8",
+     "uci_doi_thu": "h0g2",
+     "ly_do_nuoc_di": "Xe bình sang cột 8, tránh Xe Đỏ và đánh Mã ở hàng đáy đang không có quân bảo vệ. Đỏ đáp M2.3, đưa Mã lên."
+    },
+    {
+     "uci_nguoi_hoc": "h8h2",
+     "uci_doi_thu": "f1f8",
+     "ly_do_nuoc_di": "Xe tiến sáu bước, đứng giữa Mã và Pháo Đỏ, nhắm ăn cả hai. Đỏ không lo đỡ mà phản công: X4.7, đưa Xe vào cung Đen."
+    },
+    {
+     "uci_nguoi_hoc": "h2g2",
+     "uci_doi_thu": "",
+     "ly_do_nuoc_di": "Xe bình sang ăn Mã. Mã Đỏ ở cột giữa ăn lại được Xe, nhưng ăn là bị chiếu bí ngay. So với lúc đầu, Đen lời 4 điểm theo thang điểm thô."
+    }
+   ]
+  },
+  {
+   "id": "ai-20261222-15",
+   "loai_bai": "Chiếu hết",
+   "chu_de": "Xe",
+   "muc_do": "Khó",
+   "ben_di": "Đen",
+   "fen": "3ak4/2P1a4/4e4/1C2R1p1p/p8/6E2/1r4H1P/3A5/4K4/cc3AE2 b",
+   "nguon": "Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt), chứng minh vét cạn chuỗi chiếu bằng bộ luật",
+   "mo_ngay": "2026-12-24",
+   "danh_gia_hinh_co": "Theo thang điểm thô Đen kém 0,5 điểm. Hai Pháo Đen cùng ở hàng đáy của Đỏ, Xe Đen ở cùng cột với một trong hai Pháo đó; Tướng Đỏ đã rời hàng đáy.",
+   "muc_tieu": "Đen đi trước. Xe chiếu đẩy Tướng lên, Pháo lui chiếu theo hàng của Tướng; Xe lui vào cùng hàng, chiếu đôi với Pháo, rồi rời hàng ăn Pháo Đỏ để chiếu mở; cuối cùng Xe trở xuống chiếu và Pháo xuống hàng đáy chiếu bí.",
+   "ghi_chu_kiem_chung": "Cả sáu nước đều chiếu, và bộ luật chứng minh vét cạn: Đỏ đỡ cách nào cũng bị chiếu bí trong sáu nước. Ở nước thứ tư, Xe lui một, hai hay ba bước cũng vẫn kịp chiếu bí; lui bốn bước thì ăn thêm được Pháo.",
+   "cay": [
+    {
+     "uci_nguoi_hoc": "b3b1",
+     "uci_doi_thu": "e1e2",
+     "ly_do_nuoc_di": "Xe tiến hai bước, chiếu theo hàng của Tướng. Hai Pháo giữ hàng đáy, nên Tướng chỉ có một nước: Tg5.1."
+    },
+    {
+     "uci_nguoi_hoc": "a0a2",
+     "uci_doi_thu": "d2e1",
+     "ly_do_nuoc_di": "Pháo ngoài lui hai bước, chiếu theo hàng mới của Tướng qua ngòi Sĩ. Đỏ có hai cách đỡ; Pikafish chọn S6/5."
+    },
+    {
+     "uci_nguoi_hoc": "b1b2",
+     "uci_doi_thu": "e1d2",
+     "ly_do_nuoc_di": "Xe lui một bước, đứng giữa Pháo và Tướng: Xe chiếu, đồng thời làm ngòi cho Pháo chiếu (chiếu đôi). Đỏ chỉ còn lấy Sĩ che (S5.6)."
+    },
+    {
+     "uci_nguoi_hoc": "b2b6",
+     "uci_doi_thu": "e2e1",
+     "ly_do_nuoc_di": "Xe lui bốn bước ăn Pháo, rời hàng đó để Pháo chiếu qua ngòi Sĩ (chiếu mở). Đỏ có hai cách đỡ; Pikafish chọn Tg5/1."
+    },
+    {
+     "uci_nguoi_hoc": "b6b1",
+     "uci_doi_thu": "e1e0",
+     "ly_do_nuoc_di": "Xe tiến trở xuống, chiếu theo hàng của Tướng. Hàng phía trên do Pháo giữ, nên Tướng chỉ còn Tg5/1."
+    },
+    {
+     "uci_nguoi_hoc": "a2a0",
+     "uci_doi_thu": "",
+     "ly_do_nuoc_di": "Pháo tiến xuống hàng đáy, lấy Pháo kia làm ngòi để chiếu bí: ô phía trên Tướng nằm trên đường của Xe, một bên nằm trên đường của Pháo, bên kia bị Sĩ của chính Đỏ chặn."
+    }
+   ]
+  },
+  {
+   "id": "ai-20261222-16",
+   "loai_bai": "Ăn quân / giành ưu thế",
+   "chu_de": "Xe",
+   "muc_do": "Trung cấp",
+   "ben_di": "Đen",
+   "fen": "2eaka3/9/9/C3hC2p/p1e4r1/3p1H3/8P/3R5/4K4/2cA1AE2 b",
+   "nguon": "Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt)",
+   "mo_ngay": "2026-12-25",
+   "danh_gia_hinh_co": "Theo thang điểm thô Đen kém 0,5 điểm, và Mã Đỏ đang đánh Xe Đen không có quân bảo vệ. Tướng Đỏ đã rời hàng đáy; Xe Đỏ ở hàng ngay phía trên Tướng.",
+   "muc_tieu": "Đen đi trước. Xe tránh Mã bằng một nước chiếu, đẩy Tướng lên đứng cạnh Xe Đỏ; Xe lui chiếu tiếp, Tướng phải lui xuống thì Xe Đỏ mất quân bảo vệ, và Xe Đen ăn Xe.",
+   "ghi_chu_kiem_chung": "Bộ luật kiểm tra: sau nước X8/1, nếu Đỏ lấy Mã che (M4/3) thì Tướng vẫn đứng cạnh bảo vệ Xe Đỏ; còn khi Tướng lui xuống thì không quân Đỏ nào bảo vệ Xe đó nữa. Sau nước cuối, Mã Đỏ còn ăn được Mã Đen (M4.5).",
+   "cay": [
+    {
+     "uci_nguoi_hoc": "h5h1",
+     "uci_doi_thu": "e1e2",
+     "ly_do_nuoc_di": "Xe tiến bốn bước xuống hàng của Tướng, vừa tránh Mã vừa chiếu. Tướng chỉ có một nước: Tg5.1."
+    },
+    {
+     "uci_nguoi_hoc": "h1h2",
+     "uci_doi_thu": "e2e1",
+     "ly_do_nuoc_di": "Xe lui một bước, chiếu theo hàng mới của Tướng. Đỏ có hai cách đỡ; Pikafish chọn Tg5/1, và Tướng không còn đứng cạnh Xe Đỏ."
+    },
+    {
+     "uci_nguoi_hoc": "h2d2",
+     "uci_doi_thu": "",
+     "ly_do_nuoc_di": "Xe bình sang ăn Xe, và không quân Đỏ nào ăn lại được. So với lúc đầu, Đen lời 9 điểm theo thang điểm thô."
+    }
+   ]
+  },
+  {
+   "id": "ai-20261222-17",
+   "loai_bai": "Chiếu hết",
+   "chu_de": "An toàn Tướng",
+   "muc_do": "Trung cấp",
+   "ben_di": "Đen",
+   "fen": "3a1k3/2RCh4/4P3R/p8/2p6/9/P1P1c1P2/5rC2/1r3H3/2EAK1E2 b",
+   "nguon": "Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt), chứng minh vét cạn chuỗi chiếu bằng bộ luật",
+   "mo_ngay": "2026-12-25",
+   "danh_gia_hinh_co": "Theo thang điểm thô Đen kém tới 10,5 điểm, và nếu Đỏ được đi thì Đỏ chiếu bí được trong năm nước (bộ luật chứng minh). Nhưng Tướng Đỏ chỉ còn một Sĩ, và hai Xe cùng Pháo Đen đều đang nhắm vào cung Đỏ.",
+   "muc_tieu": "Đen đi trước. Đang kém quân lại sắp bị chiếu bí, nên Đen phải chiếu liên tục: Xe chiếu đôi cùng Pháo; Sĩ che thì Xe kia ăn Sĩ; rồi một Xe bình theo Tướng chiếu bí.",
+   "ghi_chu_kiem_chung": "Cả ba nước đều chiếu. Sau nước thứ hai, Tướng Đỏ không ăn được Xe vì Pháo và Xe kia bảo vệ nó.",
+   "cay": [
+    {
+     "uci_nguoi_hoc": "f2e2",
+     "uci_doi_thu": "d0e1",
+     "ly_do_nuoc_di": "Xe bình vào cột giữa: Xe chiếu, đồng thời làm ngòi cho Pháo chiếu (chiếu đôi). Đỏ có thể lấy Sĩ che hoặc đi Tướng; Pikafish chọn S6.5."
+    },
+    {
+     "uci_nguoi_hoc": "b1e1",
+     "uci_doi_thu": "e0d0",
+     "ly_do_nuoc_di": "Xe kia bình sang ăn Sĩ che, chiếu. Tướng có hai cách tránh; Pikafish chọn Tg5-6."
+    },
+    {
+     "uci_nguoi_hoc": "e2d2",
+     "uci_doi_thu": "",
+     "ly_do_nuoc_di": "Xe sau bình theo Tướng, chiếu bí: ô phía trên nằm trên đường của cả hai Xe, còn ô Tướng vừa rời do Xe và Pháo giữ."
+    }
+   ]
+  },
+  {
+   "id": "ai-20261222-18",
+   "loai_bai": "Chiếu hết",
+   "chu_de": "Khai cuộc",
+   "muc_do": "Trung cấp",
+   "ben_di": "Đen",
+   "fen": "1heakae1r/9/r8/p1p1p3p/5hp2/P3c1E2/1CP3P1P/6HC1/4K4/Rc1A1AER1 b",
+   "nguon": "Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt), chứng minh vét cạn chuỗi chiếu bằng bộ luật",
+   "mo_ngay": "2026-12-25",
+   "danh_gia_hinh_co": "Ngay trong khai cuộc, khi còn 30 quân, Đen đã hơn 5 điểm theo thang điểm thô. Tướng Đỏ đã rời hàng đáy và đứng ở cột giữa; Pháo Đen cùng cột chỉ còn thiếu ngòi, còn Pháo Đen kia đã xuống hàng đáy của Đỏ.",
+   "muc_tieu": "Đen đi trước. Mã nhảy vào cột giữa làm ngòi cho Pháo chiếu; Tượng che thì Mã rời đi, vừa chiếu vừa để Tượng làm ngòi: chiếu đôi; Tướng chạy sang cột bên thì Xe chiếu bí theo cột đó.",
+   "ghi_chu_kiem_chung": "Cả ba nước đều chiếu. Sau nước thứ hai, Đỏ chỉ có thể đi Tướng, vì cả Mã lẫn Pháo đều đang chiếu. Ở nước đó, M5.7 cũng vẫn kịp chiếu bí.",
+   "cay": [
+    {
+     "uci_nguoi_hoc": "f5e3",
+     "uci_doi_thu": "g0e2",
+     "ly_do_nuoc_di": "Mã tiến vào cột giữa, làm ngòi cho Pháo chiếu. Tướng không chạy được, nên Đỏ chỉ còn lấy Tượng che (hai cách); Pikafish chọn Vs.5."
+    },
+    {
+     "uci_nguoi_hoc": "e3c2",
+     "uci_doi_thu": "e1f1",
+     "ly_do_nuoc_di": "Mã tiến rời cột giữa: Mã chiếu, và Tượng vừa che thành ngòi cho Pháo chiếu (chiếu đôi). Tướng có hai cách tránh; Pikafish chọn Tg5-4."
+    },
+    {
+     "uci_nguoi_hoc": "a7f7",
+     "uci_doi_thu": "",
+     "ly_do_nuoc_di": "Xe bình sang cột của Tướng, chiếu bí: Mã và Pháo giữ ô giữa, Xe giữ ô phía trên, còn ô phía dưới bị Sĩ của chính Đỏ chặn."
+    }
+   ]
+  },
+  {
+   "id": "ai-20261222-19",
+   "loai_bai": "Chiếu hết",
+   "chu_de": "Pháo",
+   "muc_do": "Trung cấp",
+   "ben_di": "Đỏ",
+   "fen": "1r2ka1r1/4a3h/3cH1C2/4p1p2/3R3C1/9/2p1p4/4E3E/4H4/3AKA3 w",
+   "nguon": "Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt), chứng minh vét cạn chuỗi chiếu bằng bộ luật",
+   "mo_ngay": "2026-12-25",
+   "danh_gia_hinh_co": "Theo thang điểm thô Đỏ kém 0,5 điểm. Một Mã Đỏ đã vào trong cung Đen; Xe Đỏ ở cột 6, thẳng phía trên là Pháo Đen; hai Pháo Đỏ đều đã qua sông.",
+   "muc_tieu": "Mã chiếu đẩy Tướng sang cột của Xe; Xe thí mình ăn Pháo để kéo Sĩ vào cột đó; rồi hai Pháo lần lượt bình sang cột đó, lấy Sĩ, sau đó lấy chính Pháo làm ngòi để chiếu bí.",
+   "ghi_chu_kiem_chung": "Cả bốn nước đều chiếu, và sau mỗi nước Đen chỉ có đúng một nước đáp hợp lệ. Mã ở hàng thứ hai của Đen giữ ô bên cạnh Tướng cho tới hết bài.",
+   "cay": [
+    {
+     "uci_nguoi_hoc": "e7g8",
+     "uci_doi_thu": "e9d9",
+     "ly_do_nuoc_di": "Mã trước tiến chiếu. Hai Sĩ chặn hai ô, nên Tướng chỉ có một nước: Tg5-4."
+    },
+    {
+     "uci_nguoi_hoc": "d5d7",
+     "uci_doi_thu": "e8d7",
+     "ly_do_nuoc_di": "Xe tiến ăn Pháo, chiếu và thí mình. Tướng không còn ô để chạy, Đen chỉ còn lấy Sĩ ăn Xe (S5.4)."
+    },
+    {
+     "uci_nguoi_hoc": "h5d5",
+     "uci_doi_thu": "d7e8",
+     "ly_do_nuoc_di": "Pháo bình sang cột của Tướng, chiếu qua ngòi Sĩ vừa ăn Xe. Đen chỉ còn dời Sĩ đi (S4/5)."
+    },
+    {
+     "uci_nguoi_hoc": "g7d7",
+     "uci_doi_thu": "",
+     "ly_do_nuoc_di": "Pháo kia bình sang cột của Tướng làm ngòi: Pháo chiếu bí, vì Mã giữ ô bên cạnh và Pháo giữ ô trước mặt Tướng."
+    }
+   ]
+  },
+  {
+   "id": "ai-20261222-20",
+   "loai_bai": "Ăn quân / giành ưu thế",
+   "chu_de": "Tốt",
+   "muc_do": "Khó",
+   "ben_di": "Đen",
+   "fen": "1reaka3/9/2h1e1h2/p1p1p3p/6pc1/7RP/PcP1PrP1C/2H2CH2/4A4/1REAK1E2 b",
+   "nguon": "Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt)",
+   "mo_ngay": "2026-12-25",
+   "danh_gia_hinh_co": "Khai cuộc còn đủ 32 quân, hai bên ngang quân. Pháo Đỏ ở cột 1 đang nhắm Xe Đen qua ngòi Tốt Đỏ, nên Đen phải xử lý ngay; một Tốt Đen đã tới sát bờ sông, gần Xe Đỏ.",
+   "muc_tieu": "Đen đi trước. Xe ăn luôn con Tốt làm ngòi, nhắm Pháo đang được Mã bảo vệ; Tốt qua sông đánh Xe rồi đánh Pháo kia; Xe Đỏ về giữ Mã lại chặn chính chân Mã đó, Pháo mất quân bảo vệ và Xe ăn Pháo.",
+   "ghi_chu_kiem_chung": "Bộ luật kiểm tra: ở nước thứ hai, nếu ăn Pháo ngay (X7-9) thì Mã Đỏ ăn lại được Xe. Ở nước thứ tư, ăn Pháo đã an toàn, nhưng Pikafish thấy tiến Tốt đánh thêm Pháo kia trước thì tốt hơn.",
+   "cay": [
+    {
+     "uci_nguoi_hoc": "f3g3",
+     "uci_doi_thu": "c3c4",
+     "ly_do_nuoc_di": "Xe bình sang ăn chính con Tốt làm ngòi: Xe thoát đường Pháo, lại nhắm cả Pháo lẫn Mã Đỏ. Đỏ đáp B7.1."
+    },
+    {
+     "uci_nguoi_hoc": "g5g4",
+     "uci_doi_thu": "h4h0",
+     "ly_do_nuoc_di": "Tốt tiến qua sông, đánh Xe Đỏ không có quân bảo vệ; Xe Đen ở cùng cột bảo vệ Tốt. Đỏ đáp X2/4, lui Xe về hàng đáy."
+    },
+    {
+     "uci_nguoi_hoc": "g4f4",
+     "uci_doi_thu": "h0h2",
+     "ly_do_nuoc_di": "Tốt bình sang cột 6, nhắm tiến xuống đánh Pháo kia. Đỏ đáp X2.2: Xe lên bảo vệ Mã, nhưng lại chặn chính chân Mã đó ở phía Pháo."
+    },
+    {
+     "uci_nguoi_hoc": "f4f3",
+     "uci_doi_thu": "f2f0",
+     "ly_do_nuoc_di": "Tốt tiến xuống đánh Pháo ở cột đó, và được Xe Đen bảo vệ. Đỏ đáp P4/2, lui Pháo về hàng đáy."
+    },
+    {
+     "uci_nguoi_hoc": "g3i3",
+     "uci_doi_thu": "",
+     "ly_do_nuoc_di": "Xe bình sang ăn Pháo; Mã Đỏ bị chặn chân nên không ăn lại được. So với lúc đầu, Đen lời 5,5 điểm theo thang điểm thô."
+    }
+   ]
+  },
+  {
+   "id": "ai-20261222-21",
+   "loai_bai": "Chiếu hết",
+   "chu_de": "Tàn cuộc",
+   "muc_do": "Trung cấp",
+   "ben_di": "Đen",
+   "fen": "5k3/4c4/4eC3/5c3/6e2/9/1h5p1/3AE1p2/4A4/2E2K3 b",
+   "nguon": "Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt), chứng minh vét cạn chuỗi chiếu bằng bộ luật",
+   "mo_ngay": "2026-12-26",
+   "danh_gia_hinh_co": "Tàn cuộc ít quân: theo thang điểm thô Đen hơn 6,5 điểm. Đỏ chỉ còn Pháo, hai Sĩ và hai Tượng; một Pháo Đen đứng cùng cột với Tướng Đỏ nhưng chưa có ngòi, và một Tốt Đen ở ngay sát cung Đỏ.",
+   "muc_tieu": "Đen đi trước. Tốt bình sang làm ngòi cho Pháo chiếu; Tướng tránh thì Mã chiếu tiếp; rồi Pháo bình theo Tướng chiếu bí.",
+   "ghi_chu_kiem_chung": "Cả ba nước đều chiếu, và sau mỗi nước Đỏ chỉ có đúng một nước đáp hợp lệ. Ở nước cuối, P5-4 cũng chiếu bí ngay.",
+   "cay": [
+    {
+     "uci_nguoi_hoc": "g2f2",
+     "uci_doi_thu": "f0e0",
+     "ly_do_nuoc_di": "Tốt bình sang cột của Tướng, làm ngòi cho Pháo chiếu. Tướng chỉ có một nước: Tg4-5."
+    },
+    {
+     "uci_nguoi_hoc": "b3c1",
+     "uci_doi_thu": "e0d0",
+     "ly_do_nuoc_di": "Mã tiến chiếu. Tướng không quay lại được vì ô cũ nằm trên đường của Pháo, nên chỉ còn Tg5-6."
+    },
+    {
+     "uci_nguoi_hoc": "f6d6",
+     "uci_doi_thu": "",
+     "ly_do_nuoc_di": "Pháo bình sang cột của Tướng, chiếu qua ngòi Sĩ Đỏ: chiếu bí, vì Mã giữ ô bên cạnh và Pháo giữ ô phía trên Tướng."
+    }
+   ]
+  },
+  {
+   "id": "ai-20261222-22",
+   "loai_bai": "Ăn quân / giành ưu thế",
+   "chu_de": "Khai cuộc",
+   "muc_do": "Trung cấp",
+   "ben_di": "Đỏ",
+   "fen": "2eak1e2/4a2r1/2h1c1h2/r5p1p/pCp6/6H2/P1P3P1P/4C3E/4A4/1REAKR3 w",
+   "nguon": "Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt)",
+   "mo_ngay": "2026-12-26",
+   "danh_gia_hinh_co": "Khai cuộc còn 28 quân, Đỏ hơn 0,5 điểm theo thang điểm thô. Xe Đỏ ở cột 4 có đường thông thẳng tới hàng đáy của Đen; một Xe Đen đứng ở hàng thứ hai của Đen mà không có quân bảo vệ, cùng hàng với Sĩ giữa.",
+   "muc_tieu": "Pháo lên hàng thứ hai của Đen, đánh Xe qua ngòi Sĩ; Xe chạy thì Mã nhảy lên dọa chiếu bí bằng hai nước; Đen lấy Xe kia ăn Mã để tránh, và Xe Đỏ ăn lại Xe đó.",
+   "ghi_chu_kiem_chung": "Bộ luật kiểm tra: sau nước M3.4, nếu Đen bỏ mặc thì M4.3 hoặc M4.6 chiếu bí ngay; Đen chỉ có ba nước tránh được. Nếu nhảy Mã ngay từ đầu, khi Pháo chưa lên, thì Đen có tới chín nước tránh. Sau nước cuối, Xe Đen còn ăn được một Tượng (X8-9).",
+   "cay": [
+    {
+     "uci_nguoi_hoc": "b5b8",
+     "uci_doi_thu": "h8h2",
+     "ly_do_nuoc_di": "Pháo tiến ba bước lên hàng thứ hai của Đen, lấy Sĩ Đen làm ngòi để đánh Xe không có quân bảo vệ. Pikafish chọn cho Đen X8.6, đưa Xe chạy sang phần sân Đỏ."
+    },
+    {
+     "uci_nguoi_hoc": "g4f6",
+     "uci_doi_thu": "a6f6",
+     "ly_do_nuoc_di": "Mã tiến, dọa M4.3 hoặc M4.6 chiếu bí: Mã vừa rời đi thì Xe Đỏ giữ cả cột bên cạnh Tướng. Đen có ba nước tránh được; Pikafish chọn X1-6, lấy Xe ăn Mã."
+    },
+    {
+     "uci_nguoi_hoc": "f0f6",
+     "uci_doi_thu": "",
+     "ly_do_nuoc_di": "Xe tiến ăn Xe, và không quân Đen nào ăn lại được. So với lúc đầu, Đỏ đổi Mã lấy Xe, lời 5 điểm theo thang điểm thô."
+    }
+   ]
+  },
+  {
+   "id": "ai-20261222-23",
+   "loai_bai": "Chiếu hết",
+   "chu_de": "An toàn Tướng",
+   "muc_do": "Trung cấp",
+   "ben_di": "Đen",
+   "fen": "3aka3/2R6/C1R6/p8/5r2r/P8/4P4/4E4/4h4/2E1KA3 b",
+   "nguon": "Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt), chứng minh vét cạn chuỗi chiếu bằng bộ luật",
+   "mo_ngay": "2026-12-26",
+   "danh_gia_hinh_co": "Theo thang điểm thô Đen kém 3,5 điểm, và Tướng Đen đang gặp nguy: nếu Đỏ được đi, Đỏ chiếu bí được trong hai nước (bộ luật chứng minh). Nhưng hai Xe Đen đều có đường thông xuống hàng đáy của Đỏ, và Mã Đen đã ở ngay trước mặt Tướng Đỏ.",
+   "muc_tieu": "Đen đi trước. Phải chiếu liên tục: một Xe thí mình ăn Sĩ, kéo Tướng sang bên; Mã nhảy ra chiếu và giữ ô giữa cung; rồi Xe kia xuống hàng đáy chiếu và ăn Tượng che để chiếu bí.",
+   "ghi_chu_kiem_chung": "Cả bốn nước đều chiếu, nên Đỏ không bao giờ có lượt để chiếu bí trước. Đen bỏ một Xe (9 điểm theo thang điểm thô) để đổi lấy chiếu bí.",
+   "cay": [
+    {
+     "uci_nguoi_hoc": "f5f0",
+     "uci_doi_thu": "e0f0",
+     "ly_do_nuoc_di": "Xe tiến xuống ăn Sĩ, thí mình để chiếu. Đỏ có hai cách đỡ: Tướng ăn Xe hoặc ăn Mã; Pikafish chọn Tg5-4."
+    },
+    {
+     "uci_nguoi_hoc": "e1g2",
+     "uci_doi_thu": "f0e0",
+     "ly_do_nuoc_di": "Mã lui chiếu; từ ô mới nó giữ cả ô Tướng đang đứng lẫn ô giữa cung. Tướng có hai cách đi; Pikafish chọn Tg4-5."
+    },
+    {
+     "uci_nguoi_hoc": "i5i0",
+     "uci_doi_thu": "e2g0",
+     "ly_do_nuoc_di": "Xe kia tiến thẳng xuống hàng đáy, chiếu. Tướng không còn ô để chạy, Đỏ chỉ còn lấy Tượng che (V5/3)."
+    },
+    {
+     "uci_nguoi_hoc": "i0g0",
+     "uci_doi_thu": "",
+     "ly_do_nuoc_di": "Xe bình sang ăn Tượng che, chiếu bí: Mã giữ ô giữa cung và một ô ở hàng đáy, còn ô bên kia nằm trên đường của Xe."
+    }
+   ]
+  },
+  {
+   "id": "ai-20261222-24",
+   "loai_bai": "Ăn quân / giành ưu thế",
+   "chu_de": "Pháo",
+   "muc_do": "Trung cấp",
+   "ben_di": "Đen",
+   "fen": "5R2C/7C1/4k4/p3p4/6r2/9/P3Ph2P/6p2/4A4/2E1KAEc1 b",
+   "nguon": "Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt)",
+   "mo_ngay": "2026-12-26",
+   "danh_gia_hinh_co": "Theo thang điểm thô Đen kém 8,5 điểm và không còn Sĩ, Tượng nào. Nhưng Pháo Đen đã ở hàng đáy của Đỏ, Mã và một Tốt Đen đều ở ngay sát cung Đỏ.",
+   "muc_tieu": "Đen đi trước. Mã tiến chiếu; Xe Đỏ từ xa lui về chặn chân Mã thì bị kẹt tại đó; Pháo lui đánh Xe qua ngòi Mã; Xe chỉ còn nước ăn Mã, và Tốt ăn Xe.",
+   "ghi_chu_kiem_chung": "Bộ luật kiểm tra: sau nước P8/1, Đỏ có 38 nước đi, nhưng đi nước nào Đen cũng ăn được Xe. Ở cuối bài, không quân Đỏ nào ăn lại được Tốt.",
+   "cay": [
+    {
+     "uci_nguoi_hoc": "f3g1",
+     "uci_doi_thu": "f9f1",
+     "ly_do_nuoc_di": "Mã tiến chiếu. Đỏ có hai cách đỡ; Pikafish chọn X4/8, đưa Xe về chặn chân Mã."
+    },
+    {
+     "uci_nguoi_hoc": "h0h1",
+     "uci_doi_thu": "f1g1",
+     "ly_do_nuoc_di": "Pháo lui một bước, lấy Mã làm ngòi để đánh Xe. Xe rời ô đó thì Mã lại chiếu, nên nước duy nhất của Xe là ăn Mã (X4-3)."
+    },
+    {
+     "uci_nguoi_hoc": "g2g1",
+     "uci_doi_thu": "",
+     "ly_do_nuoc_di": "Tốt tiến ăn Xe, và không quân Đỏ nào ăn lại được. So với lúc đầu, Đen đổi Mã lấy Xe, lời 5 điểm theo thang điểm thô."
+    }
+   ]
+  },
+  {
+   "id": "ai-20261222-25",
+   "loai_bai": "Chiếu hết",
+   "chu_de": "Tàn cuộc",
+   "muc_do": "Khó",
+   "ben_di": "Đen",
+   "fen": "4k1h2/3R5/7r1/p8/r3P4/9/9/8p/9/3AKA3 b",
+   "nguon": "Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt), chứng minh vét cạn chuỗi chiếu bằng bộ luật",
+   "mo_ngay": "2026-12-26",
+   "danh_gia_hinh_co": "Tàn cuộc còn 11 quân: theo thang điểm thô Đen hơn 10 điểm. Trên cột giữa chỉ còn một Tốt Đỏ đứng giữa hai Tướng; ăn được nó thì Tướng Đen giữ trọn cột giữa, vì hai Tướng không được đối mặt.",
+   "muc_tieu": "Đen đi trước. Xe ăn Tốt chiếu, mở cột giữa cho Tướng Đen; nhờ Tướng ở xa bảo vệ, Xe áp sát Tướng Đỏ mà không bị Tướng ăn; Xe kia xuống chiếu theo hàng ngang, rồi hai Xe dồn Tướng sang cột bên chiếu bí.",
+   "ghi_chu_kiem_chung": "Cả sáu nước đều chiếu, và bộ luật chứng minh vét cạn: Đỏ đỡ cách nào cũng bị chiếu bí trong sáu nước. Ở nước thứ hai và thứ ba, Tướng Đỏ không ăn được Xe đứng sát mình, vì ăn là đối mặt Tướng Đen. Ở nước thứ năm, X5/1 cũng vẫn kịp chiếu bí.",
+   "cay": [
+    {
+     "uci_nguoi_hoc": "a5e5",
+     "uci_doi_thu": "d0e1",
+     "ly_do_nuoc_di": "Xe bình sang ăn Tốt, chiếu dọc cột giữa. Đỏ chỉ có thể lấy Sĩ che (hai cách); Pikafish chọn S6.5."
+    },
+    {
+     "uci_nguoi_hoc": "e5e1",
+     "uci_doi_thu": "e0d0",
+     "ly_do_nuoc_di": "Xe tiến ăn Sĩ che, chiếu ngay sát Tướng. Tướng không ăn được vì sẽ đối mặt Tướng Đen. Đỏ có hai cách đỡ; Pikafish chọn Tg5-6."
+    },
+    {
+     "uci_nguoi_hoc": "e1e0",
+     "uci_doi_thu": "d0d1",
+     "ly_do_nuoc_di": "Xe tiến xuống hàng đáy, chiếu theo hàng ngang; Tướng vẫn không ăn được vì lý do đó. Tướng chỉ còn Tg6.1."
+    },
+    {
+     "uci_nguoi_hoc": "h7h1",
+     "uci_doi_thu": "f0e1",
+     "ly_do_nuoc_di": "Xe kia tiến xuống, chiếu theo hàng của Tướng. Đỏ có hai cách đỡ; Pikafish chọn S4.5."
+    },
+    {
+     "uci_nguoi_hoc": "h1e1",
+     "uci_doi_thu": "d1d2",
+     "ly_do_nuoc_di": "Xe đó bình sang ăn Sĩ che, chiếu; Xe kia và Tướng Đen cùng bảo vệ nó. Tướng chỉ còn Tg6.1."
+    },
+    {
+     "uci_nguoi_hoc": "e0d0",
+     "uci_doi_thu": "",
+     "ly_do_nuoc_di": "Xe ở hàng đáy bình sang cột của Tướng, chiếu bí: ô phía dưới Tướng nằm trên đường của cả hai Xe, còn cột giữa do Xe kia và Tướng Đen giữ."
+    }
+   ]
+  },
+  {
+   "id": "ai-20261222-26",
+   "loai_bai": "Chiếu hết",
+   "chu_de": "Tốt",
+   "muc_do": "Trung cấp",
+   "ben_di": "Đỏ",
+   "fen": "2ek1c3/4a4/3P1a1H1/1H5P1/1P7/2E6/5h3/3A1A3/3C5/2E1K4 w",
+   "nguon": "Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt), chứng minh vét cạn chuỗi chiếu bằng bộ luật",
+   "mo_ngay": "2026-12-27",
+   "danh_gia_hinh_co": "Đỏ hơn 9 điểm theo thang điểm thô. Tốt Đỏ đã vào cung Đen, cùng cột với Tướng Đen; Pháo Đỏ ở cuối cột đó, nhắm lên qua ngòi Sĩ Đỏ.",
+   "muc_tieu": "Tốt tiến chiếu đẩy Tướng sang cột giữa; Tốt thí mình ăn Sĩ, buộc Sĩ kia ăn lại và đứng chặn ngay trước mặt Tướng; rồi Mã chiếu bí.",
+   "ghi_chu_kiem_chung": "Cả ba nước đều chiếu. Ở nước đầu Tướng không ăn được Tốt vì Pháo bảo vệ; ở nước thứ hai cũng không ăn được vì sẽ đối mặt Tướng Đỏ.",
+   "cay": [
+    {
+     "uci_nguoi_hoc": "d7d8",
+     "uci_doi_thu": "d9e9",
+     "ly_do_nuoc_di": "Tốt tiến một bước, chiếu. Tướng không ăn được Tốt vì Pháo Đỏ bảo vệ, nên chỉ còn Tg4-5."
+    },
+    {
+     "uci_nguoi_hoc": "d8e8",
+     "uci_doi_thu": "f7e8",
+     "ly_do_nuoc_di": "Tốt bình sang ăn Sĩ, thí mình để chiếu. Tướng không ăn được vì sẽ đối mặt Tướng Đỏ, nên Đen chỉ còn lấy Sĩ kia ăn Tốt (S6/5)."
+    },
+    {
+     "uci_nguoi_hoc": "b6c8",
+     "uci_doi_thu": "",
+     "ly_do_nuoc_di": "Mã tiến chiếu bí: ô bên cạnh Tướng nằm trên đường của Pháo, còn hai ô kia bị chính Sĩ và Pháo Đen chặn."
+    }
+   ]
+  },
+  {
+   "id": "ai-20261222-27",
+   "loai_bai": "Ăn quân / giành ưu thế",
+   "chu_de": "Khai cuộc",
+   "muc_do": "Trung cấp",
+   "ben_di": "Đen",
+   "fen": "1heaka3/5R3/2c1c3e/r3p2Cp/p1p3p2/3h4P/P1P1P4/2H3C2/9/2EAKAEH1 b",
+   "nguon": "Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt)",
+   "mo_ngay": "2026-12-27",
+   "danh_gia_hinh_co": "Khai cuộc còn 29 quân, Đen hơn 1 điểm theo thang điểm thô. Mã Đen đang nhắm Mã Đỏ không có quân bảo vệ, nhưng Pháo Đỏ cũng nhắm Xe Đen qua ngòi Tốt giữa: ăn Mã ngay thì mất Xe.",
+   "muc_tieu": "Đen đi trước. Tốt giữa tiến lên, rút mất ngòi của Pháo Đỏ và mở đường cho Xe đánh lại chính Pháo đó; Đen đỡ chiếu, lấy Pháo đuổi Xe Đỏ, rồi mới ăn Mã.",
+   "ghi_chu_kiem_chung": "Bộ luật kiểm tra: lúc đầu nếu ăn Mã ngay (M4.3) thì Pháo Đỏ ăn Xe (P2-9) mà không bị ăn lại. Theo Pikafish, ở nước cuối P3.5 ăn Tốt cũng tốt ngang ăn Mã.",
+   "cay": [
+    {
+     "uci_nguoi_hoc": "e6e5",
+     "uci_doi_thu": "h6h9",
+     "ly_do_nuoc_di": "Tốt giữa tiến một bước: Pháo Đỏ mất ngòi nên hết đánh được Xe, còn Xe Đen nhắm thẳng vào Pháo đó. Pikafish chọn cho Đỏ P2.3, đưa Pháo lên hàng đáy của Đen để chiếu."
+    },
+    {
+     "uci_nguoi_hoc": "f9e8",
+     "uci_doi_thu": "f8h8",
+     "ly_do_nuoc_di": "Lên Sĩ để đỡ chiếu: Sĩ rời hàng đáy nên Pháo Đỏ lại mất ngòi. Đỏ đáp X4-2, đưa Xe sang giữ Pháo."
+    },
+    {
+     "uci_nguoi_hoc": "c7c8",
+     "uci_doi_thu": "h8h3",
+     "ly_do_nuoc_di": "Pháo lui một bước, lấy chính Sĩ vừa lên làm ngòi để đánh Xe Đỏ. Đỏ đáp X2/5, lui Xe tránh đi."
+    },
+    {
+     "uci_nguoi_hoc": "d4c2",
+     "uci_doi_thu": "",
+     "ly_do_nuoc_di": "Mã tiến ăn Mã, và không quân Đỏ nào ăn lại được. So với lúc đầu, Đen lời 4 điểm theo thang điểm thô."
+    }
+   ]
+  },
+  {
+   "id": "ai-20261222-28",
+   "loai_bai": "Chiếu hết",
+   "chu_de": "An toàn Tướng",
+   "muc_do": "Trung cấp",
+   "ben_di": "Đỏ",
+   "fen": "4k4/2C1a4/1RH6/p5r2/4p3p/9/2p1P4/4E4/4A2h1/2EAK2c1 w",
+   "nguon": "Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt), chứng minh vét cạn chuỗi chiếu bằng bộ luật",
+   "mo_ngay": "2026-12-27",
+   "danh_gia_hinh_co": "Theo thang điểm thô Đỏ hơn 3 điểm, nhưng Tướng Đỏ đang gặp nguy: nếu Đen được đi, Đen chiếu bí được trong ba nước (bộ luật chứng minh). Xe, Pháo và Mã Đỏ đã áp sát cung Đen, nhưng Pháo lại đang chặn chân Mã nhà.",
+   "muc_tieu": "Phải chiếu liên tục để Đen không có lượt rảnh: Xe lên hàng đáy chiếu; Pháo tiến chiếu rồi lui đi để Xe chiếu mở, vừa giữ nhịp chiếu vừa giải phóng chân Mã; cuối cùng Xe ăn Sĩ chiếu bí nhờ Mã bảo vệ.",
+   "ghi_chu_kiem_chung": "Cả bốn nước đều chiếu, và sau mỗi nước Đen chỉ có đúng một nước đáp hợp lệ. Nếu Xe ăn Sĩ ngay ở nước thứ hai thì Pháo còn chặn chân Mã, nên Tướng ăn lại được Xe.",
+   "cay": [
+    {
+     "uci_nguoi_hoc": "b7b9",
+     "uci_doi_thu": "e8d9",
+     "ly_do_nuoc_di": "Xe tiến lên hàng đáy, chiếu. Tướng không còn ô để chạy, Đen chỉ còn lấy Sĩ che (S5/4)."
+    },
+    {
+     "uci_nguoi_hoc": "c8c9",
+     "uci_doi_thu": "d9e8",
+     "ly_do_nuoc_di": "Pháo tiến lên hàng đáy, chiếu qua ngòi Sĩ vừa che. Mã giữ ô trước mặt Tướng, nên Đen chỉ còn dời Sĩ trở lại (S4.5)."
+    },
+    {
+     "uci_nguoi_hoc": "c9c3",
+     "uci_doi_thu": "e8d9",
+     "ly_do_nuoc_di": "Pháo lui ăn Tốt, rời hàng đáy để Xe chiếu (chiếu mở); chân Mã cũng hết bị chặn. Đen lại chỉ còn lấy Sĩ che (S5/4)."
+    },
+    {
+     "uci_nguoi_hoc": "b9d9",
+     "uci_doi_thu": "",
+     "ly_do_nuoc_di": "Xe bình sang ăn Sĩ che, chiếu bí: Mã bảo vệ Xe và giữ ô trước mặt Tướng, còn ô bên kia nằm trên đường của Xe."
+    }
+   ]
+  },
+  {
+   "id": "ai-20261222-29",
+   "loai_bai": "Chiếu hết",
+   "chu_de": "Phối hợp quân",
+   "muc_do": "Trung cấp",
+   "ben_di": "Đỏ",
+   "fen": "5a3/3k2H2/1r3a3/p1p6/c1e2P3/2P6/1R4P1p/3C5/9/2EcKAE2 w",
+   "nguon": "Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt), chứng minh vét cạn chuỗi chiếu bằng bộ luật",
+   "mo_ngay": "2026-12-27",
+   "danh_gia_hinh_co": "Theo thang điểm thô Đỏ kém 0,5 điểm, và Xe Đen đang nhắm ăn Xe Đỏ. Nhưng Tướng Đen đã rời hàng đáy, đứng cùng cột với một Pháo Đỏ; cột giữa thông suốt, nên Tướng Đỏ giữ trọn cột đó (hai Tướng không được đối mặt).",
+   "muc_tieu": "Xe bình sang chiếu đôi cùng Pháo, ăn luôn Xe che, rồi chịu để Tướng ăn; Mã chiếu đuổi Tướng về ô cũ, và nhảy vào làm ngòi cho Pháo chiếu bí.",
+   "ghi_chu_kiem_chung": "Cả bốn nước đều chiếu, và sau mỗi nước Đen chỉ có đúng một nước đáp hợp lệ. Suốt bài, Tướng Đen không bao giờ bước được vào cột giữa, vì sẽ đối mặt Tướng Đỏ.",
+   "cay": [
+    {
+     "uci_nguoi_hoc": "b3d3",
+     "uci_doi_thu": "b7d7",
+     "ly_do_nuoc_di": "Xe bình sang cột của Tướng, tránh Xe Đen và chiếu đôi: Xe chiếu, đồng thời làm ngòi cho Pháo chiếu. Đen chỉ còn lấy Xe che (X2-4)."
+    },
+    {
+     "uci_nguoi_hoc": "d3d7",
+     "uci_doi_thu": "d8d7",
+     "ly_do_nuoc_di": "Xe tiến ăn Xe che, vẫn chiếu đôi cùng Pháo. Tướng chỉ còn cách ăn Xe: Tg4.1."
+    },
+    {
+     "uci_nguoi_hoc": "g8f6",
+     "uci_doi_thu": "d7d8",
+     "ly_do_nuoc_di": "Mã lui chiếu. Cột giữa do Tướng Đỏ giữ, nên Tướng Đen chỉ còn quay về: Tg4/1."
+    },
+    {
+     "uci_nguoi_hoc": "f6d5",
+     "uci_doi_thu": "",
+     "ly_do_nuoc_di": "Mã lui vào cột của Tướng, làm ngòi cho Pháo chiếu bí: cả cột này nằm trên đường của Pháo, còn cột giữa do Tướng Đỏ giữ."
+    }
+   ]
+  },
+  {
+   "id": "ai-20261222-30",
+   "loai_bai": "Chiếu hết",
+   "chu_de": "Xe",
+   "muc_do": "Khó",
+   "ben_di": "Đỏ",
+   "fen": "2eakaR1C/7r1/2c1e3r/2p6/p8/4c3P/P1h3P2/4E4/4A4/2EAKR3 w",
+   "nguon": "Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt), chứng minh vét cạn chuỗi chiếu bằng bộ luật",
+   "mo_ngay": "2026-12-27",
+   "danh_gia_hinh_co": "Theo thang điểm thô Đỏ kém tới 7,5 điểm, và Tượng Đen đang đánh Xe Đỏ ở hàng đáy. Nhưng hai Xe Đỏ cùng nhắm vào Sĩ Đen ở cạnh Tướng: một Xe đã ở ngay hàng đáy, Xe kia ở cột 4 thông suốt.",
+   "muc_tieu": "Hai Xe thay nhau chiếu: lần lượt ăn cả hai Sĩ, luôn bảo vệ nhau ở hàng đáy để Tướng không ăn được Xe nào, rồi dồn Tướng sang một bên và lên cao cho tới khi chiếu bí.",
+   "ghi_chu_kiem_chung": "Cả bảy nước đều chiếu, và bộ luật chứng minh vét cạn: Đen đỡ cách nào cũng bị chiếu bí trong bảy nước. Ở nước cuối, X4/1 cũng chiếu bí ngay.",
+   "cay": [
+    {
+     "uci_nguoi_hoc": "f0f9",
+     "uci_doi_thu": "e9e8",
+     "ly_do_nuoc_di": "Xe ở cột 4 tiến thẳng lên hàng đáy ăn Sĩ, chiếu. Xe kia bảo vệ nó, nên Tướng chỉ còn Tg5.1."
+    },
+    {
+     "uci_nguoi_hoc": "f9e9",
+     "uci_doi_thu": "e8d8",
+     "ly_do_nuoc_di": "Xe đó bình vào cột giữa, chiếu từ phía sau Tướng, vẫn được Xe kia bảo vệ. Tướng có hai cách tránh; Pikafish chọn Tg5-4."
+    },
+    {
+     "uci_nguoi_hoc": "e9d9",
+     "uci_doi_thu": "d8e8",
+     "ly_do_nuoc_di": "Xe bình tiếp, ăn nốt Sĩ và chiếu. Tướng chỉ còn quay về cột giữa: Tg4-5."
+    },
+    {
+     "uci_nguoi_hoc": "g9e9",
+     "uci_doi_thu": "e8f8",
+     "ly_do_nuoc_di": "Xe kia bình vào cột giữa, lại chiếu từ phía sau Tướng. Xe ở cột 6 bảo vệ nó và giữ cột đó, nên Tướng chỉ còn Tg5-6."
+    },
+    {
+     "uci_nguoi_hoc": "d9d8",
+     "uci_doi_thu": "f8f7",
+     "ly_do_nuoc_di": "Xe ở cột 6 lui một bước, chiếu theo hàng của Tướng. Hàng đáy đã có Xe kia giữ, nên Tướng chỉ còn Tg6.1."
+    },
+    {
+     "uci_nguoi_hoc": "e9f9",
+     "uci_doi_thu": "h8f8",
+     "ly_do_nuoc_di": "Xe ở hàng đáy bình sang cột của Tướng, chiếu. Đen chỉ còn lấy Xe che (X8-6)."
+    },
+    {
+     "uci_nguoi_hoc": "d8f8",
+     "uci_doi_thu": "",
+     "ly_do_nuoc_di": "Xe kia bình sang ăn Xe che, chiếu bí: Tướng không ăn được Xe này vì Xe ở hàng đáy bảo vệ nó, còn ô bên cạnh bị Tượng của chính Đen chặn."
+    }
+   ]
+  },
+  {
+   "id": "ai-20261222-31",
+   "loai_bai": "Chiếu hết",
+   "chu_de": "Pháo",
+   "muc_do": "Trung cấp",
+   "ben_di": "Đen",
+   "fen": "2eak1e2/4a4/7c1/6p2/9/9/1p4r1P/3AE3E/3H1R2c/3A1K3 b",
+   "nguon": "Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt), chứng minh vét cạn chuỗi chiếu bằng bộ luật",
+   "mo_ngay": "2026-12-28",
+   "danh_gia_hinh_co": "Theo thang điểm thô Đen hơn 6 điểm. Tướng Đỏ đứng ở góc cung, ô trước mặt bị chính Xe Đỏ chặn; một Pháo Đen ở mép bàn ngay trên hàng đáy của Đỏ, còn Xe Đen có đường thông xuống hàng đáy đó.",
+   "muc_tieu": "Đen đi trước. Xe thí mình ngay sát Tướng để kéo Tượng về làm ngòi; một Pháo lao xuống hàng đáy chiếu qua ngòi Tượng; Tượng bỏ đi thì Pháo kia xuống theo, lấy chính Pháo trước làm ngòi để chiếu bí.",
+   "ghi_chu_kiem_chung": "Cả ba nước đều chiếu, và sau mỗi nước Đỏ chỉ có đúng một nước đáp hợp lệ. Đen bỏ một Xe (9 điểm theo thang điểm thô) để đổi lấy chiếu bí. Ở nước thứ hai, P9.1 cũng vẫn kịp chiếu bí.",
+   "cay": [
+    {
+     "uci_nguoi_hoc": "g3g0",
+     "uci_doi_thu": "i2g0",
+     "ly_do_nuoc_di": "Xe tiến xuống hàng đáy, thí mình sát Tướng để chiếu. Tướng không được ra khỏi cung để ăn, nên Đỏ chỉ còn lấy Tượng ăn Xe (V1/3)."
+    },
+    {
+     "uci_nguoi_hoc": "h7h0",
+     "uci_doi_thu": "g0i2",
+     "ly_do_nuoc_di": "Một Pháo tiến thẳng xuống hàng đáy, chiếu qua ngòi Tượng vừa ăn Xe. Đỏ chỉ còn dời Tượng đi (V3.1)."
+    },
+    {
+     "uci_nguoi_hoc": "i1i0",
+     "uci_doi_thu": "",
+     "ly_do_nuoc_di": "Pháo kia tiến xuống hàng đáy, lấy Pháo trước làm ngòi để chiếu bí: ô bên cạnh Tướng nằm trên cùng đường chiếu, còn ô trước mặt bị Xe của chính Đỏ chặn."
+    }
+   ]
+  },
+  {
+   "id": "ai-20261222-32",
+   "loai_bai": "Ăn quân / giành ưu thế",
+   "chu_de": "Pháo",
+   "muc_do": "Trung cấp",
+   "ben_di": "Đỏ",
+   "fen": "3a1keR1/1R2a4/2c1eH3/p3p3p/3r1h3/6p2/P3P3P/5A2H/3cArC2/2E1K1E2 w",
+   "nguon": "Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt)",
+   "mo_ngay": "2026-12-28",
+   "danh_gia_hinh_co": "Theo thang điểm thô Đỏ kém 1,5 điểm. Hai Xe Đỏ đã ở hàng đáy và hàng thứ hai của Đen, một Mã Đỏ đã vào cung Đen; Đen cũng có Xe và Pháo trong cung Đỏ.",
+   "muc_tieu": "Mã chiếu đẩy Tướng về cột giữa; Pháo ăn Tượng, đứng giữa Xe Đỏ và Tướng Đen; rồi Pháo lui để Xe chiếu (chiếu mở), Đen lo che thì Xe kia ăn Xe không có quân bảo vệ.",
+   "ghi_chu_kiem_chung": "Bộ luật kiểm tra: ở nước thứ ba, nếu ăn Xe ngay thì Tượng Đen ăn được Pháo, và Đỏ chỉ ăn lại được Tượng. Lui Pháo chiếu trước thì vẫn ăn được Xe, vì cả hai cách che của Đen đều không cứu được nó. Sau nước cuối, nếu Mã Đen ăn Pháo (M6/7) thì Đỏ chiếu bí được trong ba nước.",
+   "cay": [
+    {
+     "uci_nguoi_hoc": "f7h8",
+     "uci_doi_thu": "f9e9",
+     "ly_do_nuoc_di": "Mã tiến chiếu. Tướng có hai cách đi; Pikafish chọn Tg6-5, về cột giữa."
+    },
+    {
+     "uci_nguoi_hoc": "g1g9",
+     "uci_doi_thu": "d5d8",
+     "ly_do_nuoc_di": "Pháo tiến lên hàng đáy ăn Tượng, lấy Tốt Đen làm ngòi, và đứng giữa Xe Đỏ với Tướng Đen. Pikafish chọn cho Đen X4/3, đưa Xe về hàng thứ hai của mình."
+    },
+    {
+     "uci_nguoi_hoc": "g9g7",
+     "uci_doi_thu": "e7g9",
+     "ly_do_nuoc_di": "Pháo lui hai bước, mở đường cho Xe chiếu theo hàng đáy (chiếu mở). Đen chỉ có hai cách che; Pikafish chọn V5/7."
+    },
+    {
+     "uci_nguoi_hoc": "b8d8",
+     "uci_doi_thu": "",
+     "ly_do_nuoc_di": "Xe kia bình sang ăn Xe không có quân bảo vệ. So với lúc đầu, Đỏ lời 11 điểm theo thang điểm thô, và còn dọa chiếu bí trong hai nước."
+    }
+   ]
+  },
+  {
+   "id": "ai-20261222-33",
+   "loai_bai": "Ăn quân / giành ưu thế",
+   "chu_de": "An toàn Tướng",
+   "muc_do": "Trung cấp",
+   "ben_di": "Đỏ",
+   "fen": "5a3/2R1a4/3kc4/2p3R1p/5h3/4r4/2P5P/2C3H2/4A4/2rAK1E2 w",
+   "nguon": "Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt)",
+   "mo_ngay": "2026-12-28",
+   "danh_gia_hinh_co": "Theo thang điểm thô Đỏ hơn 2 điểm, nhưng Tướng Đỏ đang bị dọa chiếu bí ngay nước sau: một Xe Đen chỉ cần ăn Sĩ ở hàng đáy (X3-4), vì Tướng Đen đứng cùng cột bảo vệ Xe từ xa.",
+   "muc_tieu": "Pháo bình vào cột của Tướng Đen để phá đòn chiếu bí; Đen chiếu mở thì Xe che cột giữa và nhắm lại Pháo Đen; rồi Tượng lên, vừa giải ghim cho Sĩ vừa đánh Xe kia; Xe Đen ăn Pháo thì Sĩ ăn lại Xe.",
+   "ghi_chu_kiem_chung": "Bộ luật kiểm tra: sau nước P7-6, nếu Xe Đen vẫn ăn Sĩ thì Tướng Đỏ ăn được Xe. Trước nước V3.5, Sĩ giữa bị ghim nên không bảo vệ được Pháo. Sau nước cuối, Đen còn ăn được Mã (X7.2), nhưng Pikafish vẫn thấy Đỏ hơn rõ.",
+   "cay": [
+    {
+     "uci_nguoi_hoc": "c2d2",
+     "uci_doi_thu": "e4g4",
+     "ly_do_nuoc_di": "Pháo bình vào cột của Tướng Đen, chắn giữa Tướng đó và hàng đáy, nên X3-4 không còn chiếu bí. Pikafish chọn cho Đen X5-7: Xe rời cột giữa để Pháo chiếu (chiếu mở), đồng thời nhắm Mã Đỏ."
+    },
+    {
+     "uci_nguoi_hoc": "g6e6",
+     "uci_doi_thu": "c0c2",
+     "ly_do_nuoc_di": "Xe bình vào cột giữa để che, đồng thời nhắm Pháo Đen. Đen đáp X3/2, lui Xe để đánh Pháo Đỏ."
+    },
+    {
+     "uci_nguoi_hoc": "g0e2",
+     "uci_doi_thu": "c2d2",
+     "ly_do_nuoc_di": "Tượng lên cột giữa: có thêm quân che nên Sĩ hết bị ghim và bảo vệ được Pháo, còn Tượng thì đánh Xe kia. Pikafish chọn cho Đen X3-4, lấy Xe ăn Pháo."
+    },
+    {
+     "uci_nguoi_hoc": "e1d2",
+     "uci_doi_thu": "",
+     "ly_do_nuoc_di": "Sĩ tiến ăn Xe. So với lúc đầu, Đỏ đổi Pháo lấy Xe, lời 4,5 điểm theo thang điểm thô."
+    }
+   ]
+  },
+  {
+   "id": "ai-20261222-34",
+   "loai_bai": "Chiếu hết",
+   "chu_de": "An toàn Tướng",
+   "muc_do": "Khó",
+   "ben_di": "Đen",
+   "fen": "4kaeC1/3Ha4/4e4/4p3p/R8/p8/2rh5/9/9/3K1AEc1 b",
+   "nguon": "Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt), chứng minh vét cạn chuỗi chiếu bằng bộ luật",
+   "mo_ngay": "2026-12-28",
+   "danh_gia_hinh_co": "Theo thang điểm thô Đen hơn 7 điểm, nhưng Tướng Đen đang gặp nguy: nếu Đỏ được đi, Đỏ chiếu bí được trong bốn nước (bộ luật chứng minh). Tướng Đỏ đứng ở góc cung, chỉ còn một Sĩ; Xe và Mã Đen đã ở ngay sát cung Đỏ.",
+   "muc_tieu": "Đen đi trước. Phải chiếu liên tục để Đỏ không có lượt rảnh: Xe và Mã phối hợp dồn Tướng Đỏ sang bên kia cung, Xe ăn Sĩ nhờ Pháo bảo vệ, rồi Mã lui chiếu và Xe lui chiếu bí.",
+   "ghi_chu_kiem_chung": "Cả sáu nước đều chiếu, nên Đỏ không bao giờ có lượt để phản công. Sau nước thứ tư, Tướng Đỏ không ăn được Xe vì Pháo bảo vệ nó qua ngòi Tượng, cũng không ăn được Mã vì ô đó nằm trên đường của Xe.",
+   "cay": [
+    {
+     "uci_nguoi_hoc": "c3c0",
+     "uci_doi_thu": "d0d1",
+     "ly_do_nuoc_di": "Xe tiến xuống hàng đáy, chiếu theo hàng ngang. Tướng Đỏ chỉ có một nước: Tg6.1."
+    },
+    {
+     "uci_nguoi_hoc": "d3f2",
+     "uci_doi_thu": "d1e1",
+     "ly_do_nuoc_di": "Mã tiến chiếu. Đỏ có thể đi Tướng hoặc lấy Tượng chặn chân Mã; Pikafish chọn Tg6-5."
+    },
+    {
+     "uci_nguoi_hoc": "c0e0",
+     "uci_doi_thu": "e1f1",
+     "ly_do_nuoc_di": "Xe bình vào cột giữa, chiếu từ phía sau Tướng. Tướng không ăn được Xe vì Mã bảo vệ, nên chỉ còn Tg5-4."
+    },
+    {
+     "uci_nguoi_hoc": "e0f0",
+     "uci_doi_thu": "f1e1",
+     "ly_do_nuoc_di": "Xe bình sang ăn Sĩ, chiếu tiếp. Tướng chỉ còn Tg4-5."
+    },
+    {
+     "uci_nguoi_hoc": "f2d3",
+     "uci_doi_thu": "e1e2",
+     "ly_do_nuoc_di": "Mã lui chiếu. Tướng có hai cách đi; Pikafish chọn Tg5.1."
+    },
+    {
+     "uci_nguoi_hoc": "f0f2",
+     "uci_doi_thu": "",
+     "ly_do_nuoc_di": "Xe lui chiếu bí: Mã bảo vệ Xe và giữ ô phía dưới Tướng, còn ô bên kia nằm trên đường của Xe."
+    }
+   ]
+  },
+  {
+   "id": "ai-20261222-35",
+   "loai_bai": "Chiếu hết",
+   "chu_de": "Xe",
+   "muc_do": "Khó",
+   "ben_di": "Đỏ",
+   "fen": "1Re1k4/4a4/e3Pa1R1/p1p1cH2p/5hp2/1H7/8P/9/1r2Ar1C1/2EK1AE2 w",
+   "nguon": "Ván tự đấu Pikafish (kiểm chứng 800k nodes/lượt), chứng minh vét cạn chuỗi chiếu bằng bộ luật",
+   "mo_ngay": "2026-12-28",
+   "danh_gia_hinh_co": "Theo thang điểm thô Đỏ hơn 2 điểm. Tốt Đỏ đã vào cung Đen, ngay trước Sĩ che Tướng; hai Xe Đỏ ở hai bên, một ở hàng đáy và một ở hàng thứ ba của Đen; Tướng Đỏ giữ cột của mình vì hai Tướng không được đối mặt.",
+   "muc_tieu": "Tốt thí mình ăn Sĩ để mở cung; hai Xe thay nhau chiếu theo hàng ngang, đẩy Tướng lên xuống; Pháo tiến vào hàng của Tướng chiếu qua ngòi Sĩ; rồi Xe lui chiếu và ăn Sĩ che để chiếu bí.",
+   "ghi_chu_kiem_chung": "Cả bảy nước đều chiếu, và bộ luật chứng minh vét cạn: Đen đỡ cách nào cũng bị chiếu bí trong bảy nước. Suốt bài, Tướng Đen không bao giờ bước được sang cột của Tướng Đỏ, vì hai Tướng sẽ đối mặt.",
+   "cay": [
+    {
+     "uci_nguoi_hoc": "e7e8",
+     "uci_doi_thu": "e9e8",
+     "ly_do_nuoc_di": "Tốt tiến ăn Sĩ, thí mình để chiếu. Đen có ba cách đỡ; Pikafish chọn Tg5.1, Tướng ăn Tốt."
+    },
+    {
+     "uci_nguoi_hoc": "h7h8",
+     "uci_doi_thu": "e8e9",
+     "ly_do_nuoc_di": "Xe tiến một bước, chiếu theo hàng của Tướng. Tướng có hai cách tránh; Pikafish chọn Tg5/1."
+    },
+    {
+     "uci_nguoi_hoc": "h8h9",
+     "uci_doi_thu": "e9e8",
+     "ly_do_nuoc_di": "Xe đó tiến tiếp lên hàng đáy, chiếu. Tướng chỉ còn Tg5.1."
+    },
+    {
+     "uci_nguoi_hoc": "b9b8",
+     "uci_doi_thu": "e8e7",
+     "ly_do_nuoc_di": "Xe kia lui một bước, chiếu theo hàng của Tướng. Hàng đáy đã có Xe giữ, nên Tướng chỉ còn Tg5.1."
+    },
+    {
+     "uci_nguoi_hoc": "h1h7",
+     "uci_doi_thu": "f7e8",
+     "ly_do_nuoc_di": "Pháo tiến thẳng lên hàng của Tướng, chiếu qua ngòi Sĩ. Tướng không còn ô để chạy, Đen chỉ còn dời Sĩ đi (S6/5)."
+    },
+    {
+     "uci_nguoi_hoc": "b8b7",
+     "uci_doi_thu": "e8d7",
+     "ly_do_nuoc_di": "Xe kia lại lui một bước, chiếu theo hàng của Tướng. Đen chỉ còn lấy Sĩ che (S5.4)."
+    },
+    {
+     "uci_nguoi_hoc": "b7d7",
+     "uci_doi_thu": "",
+     "ly_do_nuoc_di": "Xe bình sang ăn Sĩ che, chiếu bí: Tướng không ăn được Xe vì sẽ đối mặt Tướng Đỏ, Mã giữ ô phía sau Tướng, còn ô bên kia nằm trên đường của Xe."
+    }
+   ]
+  }
+ ],
+ "en": {
+  "Tàn cuộc còn 15 quân, Đen kém 2 điểm theo thang điểm thô. Tướng Đỏ đã rời hàng đáy, đứng cùng hàng với Pháo Đen ở mép bàn; một Tốt Đen đứng ngay phía trên hàng đó, còn Xe Đen ở cột giữa, sát cung Đỏ.": "An endgame with 15 pieces left; Black is 2 points behind by the rough scale. Red's General has left its back rank and stands on the same rank as Black's Cannon at the edge of the board; a Black Soldier is just above that rank, and Black's Chariot is on the central file, right next to Red's palace.",
+  "Đen đi trước. Tốt tiến xuống làm ngòi cho Pháo chiếu; Xe Đỏ về che thì Tốt ăn luôn Xe mà vẫn làm ngòi; khi Sĩ che, Xe bình sang cột của Tướng chiếu bí.": "Black to move. The Soldier steps down as the Cannon's screen with check; when Red's Chariot comes back to block, the Soldier takes it and is still the screen; when an Advisor blocks, the Chariot moves across to the General's file for checkmate.",
+  "Cả ba nước đều chiếu, và bộ luật chứng minh vét cạn: Đỏ đỡ cách nào cũng bị chiếu bí trong ba nước. Tốt vừa làm ngòi vừa ăn được Xe che, nên đường chiếu của Pháo không bị cắt.": "All three moves are checks, and the rules prove it exhaustively: whatever Red replies, it is mated within three moves. The Soldier is both the screen and the piece that takes the blocking Chariot, so the Cannon's line is never cut.",
+  "Tốt tiến một bước xuống cùng hàng với Pháo và Tướng, làm ngòi cho Pháo chiếu. Đỏ có bốn cách đỡ; Pikafish chọn X2/5, đưa Xe về che.": "The Soldier advances one step onto the rank of the Cannon and the General and becomes the Cannon's screen with check. Red has four answers; Pikafish picks R2-5, bringing the Chariot back to block.",
+  "Tốt bình sang ăn Xe, vẫn đứng giữa Pháo và Tướng nên Pháo lại chiếu. Đỏ có ba cách đỡ; Pikafish chọn S6.5, lấy Sĩ che.": "The Soldier moves sideways and takes the Chariot, still between the Cannon and the General, so the Cannon checks again. Red has three answers; Pikafish picks A6+5, blocking with the Advisor.",
+  "Xe bình sang cột của Tướng, chiếu bí: cả cột đó nằm trên đường của Xe, còn ô giữa cung bị Sĩ của chính Đỏ chặn.": "The Chariot moves across to the General's file: checkmate. That whole file is on the Chariot's line, and the middle of the palace is blocked by Red's own Advisor.",
+  "Khai cuộc còn 27 quân, Đỏ kém 0,5 điểm theo thang điểm thô. Một Xe Đỏ đã ở hàng đáy của Đen, ngay cạnh Sĩ che Tướng; Đen đã mất một Sĩ và một Tượng.": "An opening with 27 pieces left; Red is 0.5 points behind by the rough scale. A Red Chariot is already on Black's back rank, right next to the Advisor that shields the General; Black has lost an Advisor and an Elephant.",
+  "Pháo vào cột giữa chiếu; Đen đưa Xe vào che thì Xe đó bị ghim. Xe Đỏ bình sang cột của Sĩ, dọa chiếu bí; Xe Đen kia ra chặn thì Xe Đỏ ăn luôn, vì Xe bị ghim không ăn lại được.": "The Cannon moves onto the central file with check; when Black brings in a Chariot to block, that Chariot is pinned. Red's Chariot moves onto the Advisor's file and threatens checkmate; when the other Black Chariot comes to block, Red simply takes it, because the pinned Chariot cannot take back.",
+  "Bộ luật kiểm tra: sau nước X4-6, nếu Đen bỏ mặc thì X7-6 hoặc X6.8 chiếu bí ngay; Đen có ba nước tránh được. Xe Đen ở cột giữa không được rời cột, vì khi đó Pháo Đỏ chiếu Tướng qua ngòi Tốt.": "Rules check: after R4=6, if Black ignores it, R7=6 or R6+8 is checkmate at once; Black has three moves that avoid it. The Black Chariot on the central file may not leave it, because then Red's Cannon would check the General over the Soldier.",
+  "Pháo bình vào cột giữa, chiếu qua ngòi Tốt Đen. Đen có bốn cách đỡ; Pikafish chọn X6-5, đưa Xe vào che, và Xe bị ghim ở đó.": "The Cannon moves onto the central file and checks over a Black Soldier. Black has four answers; Pikafish picks R6=5, bringing in a Chariot to block, and the Chariot is pinned there.",
+  "Xe bình sang cột của Sĩ Đen, dọa X7-6 hoặc X6.8 ăn Sĩ chiếu bí. Đen có ba nước tránh được; Pikafish chọn X1-4, đưa Xe kia ra chặn.": "The Chariot moves across to the Black Advisor's file and threatens R7=6 or R6+8, taking the Advisor with checkmate. Black has three moves that avoid it; Pikafish picks R1=4, bringing out the other Chariot to block.",
+  "Xe tiến ăn Xe chặn đường; Xe Đen ở cột giữa bị ghim nên không ăn lại được. So với lúc đầu, Đỏ lời 9 điểm theo thang điểm thô.": "The Chariot advances and takes the blocking Chariot; the Black Chariot on the central file is pinned, so it cannot take back. Compared with the start, Red has gained 9 points by the rough scale.",
+  "Theo thang điểm thô Đen hơn 4 điểm, nhưng Tướng Đen đang gặp nguy: nếu Đỏ được đi, Đỏ chiếu bí được trong ba nước (bộ luật chứng minh). Hai Xe và Pháo Đen cũng đã ở hàng đáy của Đỏ hoặc ngay gần đó.": "By the rough scale Black is 4 points ahead, but Black's General is in danger: if Red gets a move, Red can mate within three moves (proven by the rules). Black's two Chariots and Cannon are already on Red's back rank or close to it.",
+  "Đen đi trước. Phải chiếu liên tục: Xe trước ăn Pháo, chiếu đôi cùng Pháo Đen và đẩy Tướng lên; rồi hai Xe thay nhau chiếu theo hàng ngang cho tới khi chiếu bí.": "Black to move. Black must keep checking: the front Chariot takes the Cannon with a double check together with Black's Cannon and drives the General up; then the two Chariots take turns checking along the ranks until it is checkmate.",
+  "Cả ba nước đều chiếu, và sau mỗi nước Đỏ chỉ có đúng một nước đáp hợp lệ.": "All three moves are checks, and after each one Red has exactly one legal reply.",
+  "Xe trước bình sang ăn Pháo: Xe chiếu, đồng thời làm ngòi cho Pháo Đen chiếu (chiếu đôi). Tướng Đỏ chỉ có một nước: Tg6.1.": "The front Chariot moves across and takes the Cannon: it checks and is also the screen for the Black Cannon's check (a double check). The Red General has only one move: K6+1.",
+  "Xe sau tiến một bước, chiếu theo hàng của Tướng. Tướng chỉ còn Tg6.1.": "The rear Chariot advances one step and checks along the General's rank. The General's only move is K6+1.",
+  "Xe ở hàng đáy lui hai bước, chiếu bí: ô bên cạnh Tướng nằm trên đường của nó, còn ô phía dưới do Xe kia giữ.": "The Chariot on the back rank steps back two ranks for checkmate: the point beside the General is on its line, and the point below is covered by the other Chariot.",
+  "Theo thang điểm thô Đỏ hơn 4 điểm. Tốt Đỏ đứng ngay dưới cung Đen, một Mã Đỏ đã qua sông; hai Pháo Đỏ cùng đứng ở cột 4.": "By the rough scale Red is 4 points ahead. Red's Soldier stands right below Black's palace, and a Red Horse has crossed the river; both Red Cannons stand on file 4.",
+  "Mã chiếu đẩy Tướng sang cột của Tốt; Pháo bình sang cột đó chiếu qua ngòi Tốt; Sĩ che thì Tốt ăn Sĩ, và chính Tốt lại làm ngòi cho Pháo chiếu bí.": "The Horse checks and drives the General onto the Soldier's file; a Cannon moves onto that file and checks over the Soldier; when an Advisor blocks, the Soldier takes it and becomes the screen for the Cannon's mate.",
+  "Cả ba nước đều chiếu. Ở nước cuối, Tốt vừa ăn Sĩ vừa là ngòi duy nhất giữa Pháo và Tướng, lại giữ luôn ô trước mặt Tướng.": "All three moves are checks. On the last move the Soldier takes the Advisor, becomes the only piece between the Cannon and the General, and also covers the point in front of the General.",
+  "Mã tiến chiếu. Tướng có hai cách tránh; Pikafish chọn Tg5-4.": "The Horse advances with check. The General has two ways to step aside; Pikafish picks K5=4.",
+  "Pháo trước bình sang cột của Tướng, chiếu qua ngòi Tốt. Tướng không còn ô để chạy, Đen chỉ còn lấy Sĩ che (S5.4).": "The front Cannon moves across to the General's file and checks over the Soldier. The General has no point left, so Black can only block with the Advisor (A5+4).",
+  "Tốt tiến ăn Sĩ che: Tốt thành ngòi cho Pháo chiếu bí, vì Mã giữ ô bên cạnh và Tốt giữ ô trước mặt Tướng.": "The Soldier advances and takes the blocking Advisor: it becomes the screen for the Cannon's mate, because the Horse covers the point beside the General and the Soldier covers the point in front of it.",
+  "Theo thang điểm thô Đen hơn 5,5 điểm. Tướng Đỏ đứng ở góc cung; Pháo Đen ở cùng hàng đáy với nó, một Mã Đen đã vào cung, đứng ngay trước mặt Tướng, và Xe Đen ở cột bên cạnh.": "By the rough scale Black is 5.5 points ahead. Red's General stands in a corner of its palace; Black's Cannon is on the same back rank, a Black Horse has entered the palace right in front of the General, and Black's Chariot is on the file next to it.",
+  "Đen đi trước. Xe xuống sát Tướng, chiếu đôi cùng Pháo và bỏ con Mã trong cung; Mã kia chiếu hai lần, đẩy Tướng lên rồi xuống; Xe lui chiếu, và cuối cùng Xe rời ô đang chặn chân Mã để Mã chiếu bí.": "Black to move. The Chariot drops right next to the General with a double check together with the Cannon, giving up the Horse in the palace; the other Horse checks twice and drives the General up and down again; the Chariot steps back with check, and finally it leaves the point that blocks the Horse's leg, so the Horse gives checkmate.",
+  "Cả năm nước đều chiếu, và bộ luật chứng minh vét cạn: Đỏ đỡ cách nào cũng bị chiếu bí trong năm nước. Ở nước thứ ba, X3/2 cũng vẫn kịp chiếu bí.": "All five moves are checks, and the rules prove it exhaustively: whatever Red replies, it is mated within five moves. On the third move, R3-2 also mates in time.",
+  "Xe tiến xuống hàng đáy, đứng sát Tướng: Xe chiếu, đồng thời làm ngòi cho Pháo chiếu (chiếu đôi). Tướng chỉ còn cách ăn Mã: Tg6.1.": "The Chariot advances to the back rank right next to the General: it checks and is also the screen for the Cannon's check (a double check). The General can only take the Horse: K6+1.",
+  "Mã kia tiến chiếu. Hàng đáy vẫn do Xe và Pháo giữ, nên Tướng chỉ còn Tg6.1.": "The other Horse advances with check. The Chariot and the Cannon still hold the back rank, so the General's only move is K6+1.",
+  "Mã tiến tiếp, lại chiếu. Ô bên cạnh bị Tượng của chính Đỏ chặn, nên Tướng chỉ còn Tg6/1.": "The Horse advances again with another check. The point beside the General is blocked by Red's own Elephant, so the General's only move is K6-1.",
+  "Xe lui một bước, chiếu theo hàng của Tướng. Tướng có hai cách đi; Pikafish chọn Tg6/1.": "The Chariot steps back one rank and checks along the General's rank. The General has two moves; Pikafish picks K6-1.",
+  "Xe bình sang ăn Sĩ, rời khỏi ô đang chặn chân Mã: Mã chiếu bí, vì Xe giữ cả hai ô Tướng có thể bước tới.": "The Chariot moves across and takes the Advisor, leaving the point that blocked the Horse's leg: the Horse gives checkmate, because the Chariot covers both points the General could step to.",
+  "Tàn cuộc còn 13 quân: theo thang điểm thô Đen hơn 17 điểm. Tướng Đỏ chỉ còn hai Tượng che; một Tốt Đen đã vào cung Đỏ, Xe Đen đã ở hàng đáy của Đỏ.": "An endgame with 13 pieces left: by the rough scale Black is 17 points ahead. Red's General has only two Elephants to shield it; a Black Soldier is inside Red's palace, and Black's Chariot is on Red's back rank.",
+  "Đen đi trước. Tốt bình sang chiếu, đẩy Tướng vào cột giữa; Mã tiến chiếu trong khi Tốt giữ hai ô, nên Tướng phải chạy sang cột bên kia; rồi Xe bình theo chiếu bí.": "Black to move. The Soldier moves across with check and pushes the General onto the central file; the Horse advances with check while the Soldier covers two points, so the General has to run to the file on the other side; then the Chariot follows it across for checkmate.",
+  "Cả ba nước đều chiếu. Bộ luật kiểm tra: ở nước đầu, nếu Tướng ăn Tốt (Tg6.1) thì X8-4 chiếu bí ngay.": "All three moves are checks. Rules check: on the first move, if the General takes the Soldier (K6+1), R8=4 is checkmate at once.",
+  "Tốt bình sang ngay trước mặt Tướng, chiếu. Tướng có hai cách đi; Pikafish chọn Tg6-5.": "The Soldier moves across right in front of the General with check. The General has two moves; Pikafish picks K6=5.",
+  "Mã tiến chiếu. Tốt giữ ô Tướng vừa rời và ô phía trên Tướng, Xe giữ hàng đáy, nên Tướng chỉ còn Tg5-4.": "The Horse advances with check. The Soldier covers the point the General just left and the point above the General, and the Chariot holds the back rank, so the General's only move is K5=4.",
+  "Xe bình sang cột của Tướng, chiếu bí: Mã vừa bảo vệ Xe vừa giữ ô giữa cung, còn ô phía trên Tướng nằm trên đường của Xe.": "The Chariot moves across to the General's file: checkmate. The Horse protects the Chariot and covers the middle of the palace, and the point above the General is on the Chariot's line.",
+  "Khai cuộc còn 29 quân, Đỏ hơn 1 điểm theo thang điểm thô. Xe Đen và Pháo Đen đứng hai bên Mã Đỏ trên cùng một hàng: Xe đang đánh Mã, còn Pháo lấy chính Mã đó làm ngòi để bảo vệ Xe.": "An opening with 29 pieces left; Red is 1 point ahead by the rough scale. A Black Chariot and a Black Cannon stand on either side of Red's Horse on the same rank: the Chariot attacks the Horse, while the Cannon uses that very Horse as its screen to protect the Chariot.",
+  "Pháo rời cột để Xe Đỏ nhắm thẳng vào Xe Đen, đồng thời dọa chiếu bí; rồi Mã nhảy đi chiếu, Pháo Đen mất ngòi nên không còn bảo vệ Xe; Đen lo đỡ chiếu thì Xe Đỏ ăn Xe.": "The Cannon leaves its file so Red's Chariot aims straight at Black's Chariot, while also threatening checkmate; then the Horse jumps away with check, Black's Cannon loses its screen and no longer protects the Chariot; while Black answers the check, Red's Chariot takes the Chariot.",
+  "Bộ luật kiểm tra: sau nước P8-7, nếu Đen bỏ mặc thì P7.5 chiếu bí ngay; Đen có mười nước tránh được. Sau nước Mã chiếu, Đen có hai cách đỡ, cách nào Đỏ cũng ăn được Xe mà không bị ăn lại. Sau nước cuối, Pháo Đen còn ăn được một Tượng (P7.7).": "Rules check: after C8=7, if Black ignores it, C7+5 is checkmate at once; Black has ten moves that avoid it. After the Horse check Black has two answers, and after either one Red takes the Chariot without being taken back. After the last move, Black's Cannon can still take an Elephant (C7+7).",
+  "Pháo bình sang cột 7: dọa P7.5 ăn Tượng chiếu bí, và mở đường cho Xe Đỏ nhắm vào Xe Đen. Đen có mười nước tránh chiếu bí; Pikafish chọn V3.5.": "The Cannon moves across to file 7: it threatens C7+5, taking the Elephant with checkmate, and opens the line for Red's Chariot to aim at Black's Chariot. Black has ten moves that avoid the mate; Pikafish picks E3+5.",
+  "Mã tiến chiếu và rời khỏi hàng đó, nên Pháo Đen mất ngòi và không còn bảo vệ Xe. Đen có hai cách đỡ; Pikafish chọn S5.6, lấy Sĩ ăn Mã.": "The Horse advances with check and leaves that rank, so Black's Cannon loses its screen and no longer protects the Chariot. Black has two answers; Pikafish picks A5+6, taking the Horse with the Advisor.",
+  "Xe tiến ăn Xe, và không quân Đen nào ăn lại được. So với lúc đầu, Đỏ đổi Mã lấy Xe, lời 5 điểm theo thang điểm thô.": "The Chariot advances and takes the Chariot, and no Black piece can take back. Compared with the start, Red has traded a Horse for a Chariot, gaining 5 points by the rough scale.",
+  "Theo thang điểm thô Đen hơn 3,5 điểm, nhưng Tướng Đen đang gặp nguy: nếu Đỏ được đi, Đỏ chiếu bí được trong bốn nước (bộ luật chứng minh). Pháo Đen đã ở hàng đáy của Đỏ, Mã Đen ở ngay gần đó.": "By the rough scale Black is 3.5 points ahead, but Black's General is in danger: if Red gets a move, Red can mate within four moves (proven by the rules). Black's Cannon is on Red's back rank, with Black's Horse close by.",
+  "Đen đi trước. Phải chiếu liên tục: Mã làm ngòi cho Pháo chiếu; Sĩ che thì Mã ăn Sĩ kia và chiếu đôi cùng Pháo; rồi Xe từ xa về chiếu bí theo hàng ngang.": "Black to move. Black must keep checking: the Horse becomes the Cannon's screen with check; when an Advisor blocks, the Horse takes the other Advisor with a double check together with the Cannon; then the distant Chariot comes across for checkmate along the rank.",
+  "Cả ba nước đều chiếu, và sau mỗi nước Đỏ chỉ có đúng một nước đáp hợp lệ. Nước thứ hai là chiếu đôi: Mã chiếu, và Sĩ vừa che thành ngòi cho Pháo chiếu.": "All three moves are checks, and after each one Red has exactly one legal reply. The second is a double check: the Horse checks, and the Advisor that just blocked becomes the Cannon's screen.",
+  "Mã tiến xuống hàng đáy, làm ngòi cho Pháo chiếu. Đỏ chỉ còn lấy Sĩ che (S5/6).": "The Horse advances to the back rank and becomes the Cannon's screen with check. Red can only block with the Advisor (A5-6).",
+  "Mã lui ăn Sĩ kia: Mã chiếu, đồng thời Sĩ vừa che thành ngòi cho Pháo chiếu (chiếu đôi). Tướng chỉ còn Tg5.1.": "The Horse steps back and takes the other Advisor: it checks, and the Advisor that just blocked becomes the Cannon's screen (a double check). The General's only move is K5+1.",
+  "Xe tiến thẳng xuống hàng của Tướng dọc cạnh bàn, chiếu bí: hai ô bên cạnh nằm trên đường của Xe, ô phía dưới do Mã và Pháo giữ, ô phía trên bị Tượng của chính Đỏ chặn.": "The Chariot advances straight down the edge file to the General's rank: checkmate. The points on both sides are on the Chariot's line, the Horse and the Cannon cover the point below, and Red's own Elephant blocks the point above.",
+  "Theo thang điểm thô Đỏ kém 1 điểm. Tướng Đen đã rời cột giữa, đứng đúng cột của một Pháo Đỏ; Mã Đỏ ở ngay cạnh cung Đen, giữ ô bên cạnh Tướng.": "By the rough scale Red is 1 point behind. Black's General has left the central file and stands on the file of a Red Cannon; Red's Horse, right next to Black's palace, covers the point beside the General.",
+  "Pháo tiến lên dọa Pháo kia sang chiếu bí; Đen chống đỡ bằng Mã rồi bằng Pháo, và cả hai đều rơi vào cột của Pháo Đỏ; Pháo Đỏ lấy chính con Mã đó làm ngòi, lui ăn Pháo và chiếu.": "A Cannon advances, threatening mate by the other Cannon; Black defends with the Horse and then with the Cannon, and both end up on the Red Cannon's file; the Red Cannon uses that very Horse as its screen and steps back to take the Cannon with check.",
+  "Bộ luật kiểm tra: sau nước P4.4, nếu Đen bỏ mặc thì P1-4 chiếu bí ngay; Đen chỉ có hai nước tránh được. Ở cuối bài, không quân Đen nào ăn lại được Pháo Đỏ.": "Rules check: after C4+4, if Black ignores it, C1=4 is checkmate at once; Black has only two moves that avoid it. At the end no Black piece can take the Red Cannon back.",
+  "Pháo tiến bốn bước, dọa P1-4 chiếu bí. Pikafish chọn cho Đen M4.6: Mã nhảy sang chiếu lại Tướng Đỏ.": "The Cannon advances four steps and threatens C1=4 with checkmate. Pikafish picks H4+6 for Black: the Horse jumps across and checks Red's General.",
+  "Tướng Đỏ chỉ có một nước tránh chiếu, và lời dọa P1-4 vẫn còn nguyên. Đen có ba cách chống; Pikafish chọn P7-6, đưa Pháo vào sau Mã, cùng cột với Pháo Đỏ.": "Red's General has only one way out of check, and the threat of C1=4 is still there. Black has three ways to stop it; Pikafish picks C7=6, putting the Cannon behind the Horse on the Red Cannon's file.",
+  "Pháo lui ăn Pháo, lấy Mã Đen làm ngòi, và chiếu. So với lúc đầu, Đỏ lời 4,5 điểm theo thang điểm thô.": "The Cannon steps back and takes the Cannon with check, using Black's Horse as its screen. Compared with the start, Red has gained 4.5 points by the rough scale.",
+  "Khai cuộc còn 29 quân, Đen kém 1 điểm theo thang điểm thô. Hai Xe Đen cùng đứng ở cột 6, một Xe đã xuống hàng đáy của Đỏ; Pháo Đen ở cột giữa, và Tướng Đỏ đã phải rời hàng đáy.": "An opening with 29 pieces left; Black is 1 point behind by the rough scale. Both Black Chariots stand on file 6, one already on Red's back rank; Black's Cannon is on the central file, and Red's General has had to leave its back rank.",
+  "Đen đi trước. Hai Xe bảo vệ nhau, thay nhau chiếu để đưa Tướng trở về hàng đáy; rồi một Xe bình vào cột giữa chiếu đôi cùng Pháo, ăn Sĩ che, và Xe kia chiếu bí dọc hàng đáy.": "Black to move. The two Chariots protect each other and take turns checking to bring the General back to its back rank; then one Chariot moves onto the central file for a double check together with the Cannon, takes the blocking Advisor, and the other Chariot mates along the back rank.",
+  "Cả sáu nước đều chiếu, và bộ luật chứng minh vét cạn: Đỏ đỡ cách nào cũng bị chiếu bí trong sáu nước. Ở ba nước đầu Đỏ chỉ có đúng một nước đáp, vì hai Xe bảo vệ nhau trên cùng một cột nên Tướng không ăn được Xe nào.": "All six moves are checks, and the rules prove it exhaustively: whatever Red replies, it is mated within six moves. On the first three moves Red has exactly one reply, because the two Chariots protect each other on the same file and the General can take neither.",
+  "Xe sau tiến xuống đứng sát Xe trước, chiếu theo hàng của Tướng. Xe trước giữ hàng đáy, nên Tướng chỉ còn Tg5.1.": "The rear Chariot goes down next to the front one and checks along the General's rank. The front Chariot holds the back rank, so the General's only move is K5+1.",
+  "Xe sau lui một bước, chiếu theo hàng mới của Tướng, vẫn được Xe trước bảo vệ. Tướng chỉ còn Tg5/1.": "The rear Chariot steps back one rank and checks along the General's new rank, still protected by the front Chariot. The General's only move is K5-1.",
+  "Xe trước lui một bước, chiếu; Xe sau giữ hàng phía trên, nên Tướng phải về hàng đáy: Tg5/1.": "The front Chariot steps back one rank with check; the rear Chariot holds the rank above, so the General must go back to its back rank: K5-1.",
+  "Xe sau bình vào cột giữa: Xe chiếu, đồng thời làm ngòi cho Pháo chiếu (chiếu đôi). Đỏ có hai cách che; Pikafish chọn S6.5.": "The rear Chariot moves onto the central file: it checks and is also the screen for the Cannon's check (a double check). Red has two ways to block; Pikafish picks A6+5.",
+  "Xe đó tiến ăn Sĩ che, lại chiếu đôi cùng Pháo, và được Xe kia bảo vệ. Tướng chỉ còn Tg5-6.": "That Chariot advances and takes the blocking Advisor, again a double check together with the Cannon, and the other Chariot protects it. The General's only move is K5=6.",
+  "Xe kia tiến xuống hàng đáy, chiếu bí theo hàng ngang: ô phía trên Tướng nằm trên đường của Xe vừa ăn Sĩ, còn cột giữa do Pháo và Xe đó giữ.": "The other Chariot goes down to the back rank and mates along it: the point above the General is on the line of the Chariot that just took the Advisor, and the central file is held by the Cannon and that Chariot.",
+  "Tàn cuộc còn 12 quân, hai bên ngang quân theo thang điểm thô. Mã Đen đứng kẹp giữa Xe Đỏ và Xe Đen trên cùng một cột: Mã mà đi thì Xe Đỏ ăn Xe Đen. Hai Tốt Đỏ đã qua sông, đứng cùng hàng với Mã.": "An endgame with 12 pieces left and material level by the rough scale. Black's Horse stands between Red's Chariot and Black's Chariot on the same file: if the Horse moves, Red's Chariot takes Black's Chariot. Two Red Soldiers have crossed the river and stand on the Horse's rank.",
+  "Mã đang bị ghim nên không chạy được. Đỏ không vội lấy Xe đổi Mã, mà đưa một Tốt bình dần sang đứng cạnh Mã; Tốt dọa ăn Mã, Xe Đen bỏ đi, và Xe Đỏ ăn Mã.": "The Horse is pinned and cannot run. Red is in no hurry to trade the Chariot for it, and instead walks a Soldier sideways until it stands next to the Horse; the Soldier threatens to take the Horse, Black's Chariot leaves, and Red's Chariot takes the Horse.",
+  "Bộ luật kiểm tra: lúc đầu nếu ăn Mã ngay (X2.1) thì Xe Đen ăn lại Xe (X8.3). Sau nước B4-3, Mã Đen không còn nước đi nào; nếu Xe Đen ở lại giữ thì Tốt ăn Mã, và Xe Đen ăn lại Tốt sẽ bị Xe Đỏ ăn.": "Rules check: at the start, taking the Horse at once (R2+1) lets Black's Chariot take the Chariot back (R8+3). After P4=3 Black's Horse has no move left; if Black's Chariot stays to guard it, the Soldier takes the Horse, and if the Chariot takes the Soldier back, Red's Chariot takes it.",
+  "Tốt bình một bước về phía Mã đang bị ghim. Pikafish chọn cho Đen X8.2, đưa Xe xuống sát Mã để giữ.": "The Soldier moves one step sideways toward the pinned Horse. Pikafish picks R8+2 for Black, bringing the Chariot right up to the Horse to guard it.",
+  "Tốt bình tiếp, đứng sát Mã và dọa ăn nó; Mã không còn nước đi nào. Pikafish chọn cho Đen X8-2: Xe bỏ Mã mà đi.": "The Soldier moves sideways again, stands right next to the Horse and threatens to take it; the Horse has no move left. Pikafish picks R8=2 for Black: the Chariot abandons the Horse.",
+  "Xe tiến ăn Mã, và không quân Đen nào ăn lại được. So với lúc đầu, Đỏ lời 4 điểm theo thang điểm thô.": "The Chariot advances and takes the Horse, and no Black piece can take back. Compared with the start, Red has gained 4 points by the rough scale.",
+  "Theo thang điểm thô Đen hơn 1,5 điểm. Xe Đen đã vào cung Đỏ, đứng trên cột thông với Tướng Đen ở phía sau; Pháo Đen ở cột giữa nhắm Tướng Đỏ nhưng chưa có ngòi.": "By the rough scale Black is 1.5 points ahead. Black's Chariot is inside Red's palace, on an open file with Black's General behind it; Black's Cannon on the central file points at Red's General but has no screen yet.",
+  "Đen đi trước. Mã nhảy vào cột giữa làm ngòi cho Pháo chiếu; Tượng che thì Mã rời đi để chiếu mở; Sĩ che thì hàng đáy hở ra, Xe xuống sát Tướng chiếu bí nhờ Tướng Đen bảo vệ từ xa.": "Black to move. The Horse jumps onto the central file as the Cannon's screen with check; when an Elephant blocks, the Horse leaves for a discovered check; when an Advisor blocks, the back rank opens up and the Chariot goes down right next to the General for checkmate, protected from afar by Black's General.",
+  "Cả ba nước đều chiếu, và bộ luật chứng minh vét cạn: Đỏ đỡ cách nào cũng bị chiếu bí trong ba nước. Ở nước cuối, Tướng Đỏ không ăn được Xe vì sẽ đối mặt Tướng Đen. Ở nước thứ hai, M5.3 cũng vẫn kịp chiếu bí.": "All three moves are checks, and the rules prove it exhaustively: whatever Red replies, it is mated within three moves. On the last move Red's General cannot take the Chariot, because it would face Black's General. On the second move, H5+3 also mates in time.",
+  "Mã tiến vào cột giữa, làm ngòi cho Pháo chiếu. Xe giữ ô giữa cung nên Tướng không chạy được; Đỏ có ba cách che, Pikafish chọn V3.5.": "The Horse advances onto the central file as the Cannon's screen with check. The Chariot covers the middle of the palace, so the General cannot run; Red has three ways to block, and Pikafish picks E3+5.",
+  "Mã tiến rời cột giữa: Tượng vừa che thành ngòi cho Pháo chiếu (chiếu mở). Đỏ có bốn cách đỡ; Pikafish chọn S6.5, lấy Sĩ che.": "The Horse advances off the central file: the Elephant that just blocked becomes the Cannon's screen (a discovered check). Red has four answers; Pikafish picks A6+5, blocking with the Advisor.",
+  "Xe tiến xuống hàng đáy, vào ô Sĩ vừa rời, chiếu bí: Tướng không ăn được Xe vì sẽ đối mặt Tướng Đen, còn hai ô kia bị Sĩ của chính Đỏ chặn.": "The Chariot goes down to the back rank, onto the point the Advisor just left: checkmate. The General cannot take it because it would face Black's General, and the other two points are blocked by Red's own Advisors.",
+  "Theo thang điểm thô Đỏ kém 0,5 điểm. Một Pháo Đỏ ở góc hàng đáy của Đen, cùng hàng với Tướng Đen, nhưng Xe Đỏ đang đứng chắn và Tướng còn có Sĩ bên cạnh.": "By the rough scale Red is 0.5 points behind. A Red Cannon stands in the corner of Black's back rank, on the General's rank, but Red's own Chariot is in the way and the General still has an Advisor beside it.",
+  "Xe rời hàng đáy để Pháo chiếu qua ngòi Sĩ (chiếu mở); Sĩ dời đi thì Mã nhảy vào làm ngòi và chịu thí; tiếp đó Xe cũng thí mình, rồi Pháo kia tiến thẳng lên hàng đáy làm ngòi chiếu bí.": "The Chariot leaves the back rank so the Cannon checks over the Advisor (a discovered check); when the Advisor moves away, the Horse jumps in as the screen and lets itself be taken; then the Chariot sacrifices itself too, and the other Cannon goes straight up to the back rank as the screen for checkmate.",
+  "Cả bốn nước đều chiếu. Đỏ bỏ cả Mã lẫn Xe (13 điểm theo thang điểm thô), vì chiếu bí quan trọng hơn quân. Ở nước thứ ba, X8.1 cũng vẫn kịp chiếu bí.": "All four moves are checks. Red gives up both the Horse and the Chariot (13 points by the rough scale), because checkmate matters more than material. On the third move, R8+1 also mates in time.",
+  "Xe lui một bước khỏi hàng đáy: Pháo chiếu qua ngòi Sĩ (chiếu mở). Tướng không chạy được, Đen chỉ còn dời Sĩ đi (Ss.5).": "The Chariot steps back one rank off the back rank: the Cannon checks over the Advisor (a discovered check). The General cannot run, so Black can only move the Advisor away (-A+5).",
+  "Mã tiến lên hàng đáy, đứng vào chỗ Sĩ vừa rời làm ngòi cho Pháo chiếu. Đen chỉ còn lấy Tướng ăn Mã (Tg5-4).": "The Horse advances to the back rank, onto the point the Advisor just left, as the screen for the Cannon's check. Black's only reply is taking the Horse with the General (K5=4).",
+  "Xe bình sang ngay trước mặt Tướng, chiếu và chịu thí. Pikafish chọn cho Đen P7-4, lấy Pháo ăn Xe.": "The Chariot moves across right in front of the General, checking and offering itself. Pikafish picks C7=4 for Black, taking the Chariot with the Cannon.",
+  "Pháo kia tiến thẳng lên hàng đáy làm ngòi: Pháo chiếu bí, vì Pháo Đen vừa ăn Xe lại chặn mất ô trước mặt Tướng, còn ô bên cạnh vẫn nằm trên đường chiếu.": "The other Cannon goes straight up to the back rank as the screen: the Cannon gives checkmate, because the Black Cannon that took the Chariot now blocks the point in front of the General, and the point beside it is still on the Cannon's line.",
+  "Khai cuộc còn 27 quân, Đen hơn 1 điểm theo thang điểm thô. Hai Xe đang đối mặt trên cột thông: nếu Đỏ được đi, Đỏ ăn luôn Xe Đen không có quân bảo vệ. Ở cột giữa, Mã và Pháo Đen cùng hướng về Tướng Đỏ.": "An opening with 27 pieces left; Black is 1 point ahead by the rough scale. The two Chariots face each other on an open file: if Red gets a move, Red simply takes Black's undefended Chariot. On the central file, Black's Horse and Cannon both point toward Red's General.",
+  "Đen đi trước. Xe bình sang cột 8, vừa tránh Xe Đỏ vừa đánh Mã ở hàng đáy; Mã nhảy lên thì Xe tiến xuống đứng giữa Mã và Pháo, đánh cả hai; rồi Xe ăn Mã, vì Mã Đỏ ở cột giữa không dám ăn lại.": "Black to move. The Chariot moves across to file 8, getting away from Red's Chariot and attacking the Horse on the back rank; when that Horse jumps up, the Chariot goes down between the Horse and the Cannon and attacks both; then it takes the Horse, because Red's Horse on the central file dares not take back.",
+  "Bộ luật kiểm tra: ở cuối bài, Mã Đỏ ở cột giữa ăn lại được Xe, nhưng khi đó M5.6 hoặc M5.4 chiếu bí ngay. Theo Pikafish, ở nước cuối ăn Pháo (X8-9) cũng tốt gần bằng ăn Mã.": "Rules check: at the end Red's Horse on the central file can take the Chariot back, but then H5+6 or H5+4 is checkmate at once. According to Pikafish, taking the Cannon on the last move (R8=9) is almost as good as taking the Horse.",
+  "Xe bình sang cột 8, tránh Xe Đỏ và đánh Mã ở hàng đáy đang không có quân bảo vệ. Đỏ đáp M2.3, đưa Mã lên.": "The Chariot moves across to file 8, getting away from Red's Chariot and attacking the undefended Horse on the back rank. Red answers H2+3, bringing the Horse up.",
+  "Xe tiến sáu bước, đứng giữa Mã và Pháo Đỏ, nhắm ăn cả hai. Đỏ không lo đỡ mà phản công: X4.7, đưa Xe vào cung Đen.": "The Chariot advances six steps and stands between Red's Horse and Cannon, aiming at both. Red does not defend but counterattacks with R4+7, bringing the Chariot into Black's palace.",
+  "Xe bình sang ăn Mã. Mã Đỏ ở cột giữa ăn lại được Xe, nhưng ăn là bị chiếu bí ngay. So với lúc đầu, Đen lời 4 điểm theo thang điểm thô.": "The Chariot moves across and takes the Horse. Red's Horse on the central file can take the Chariot back, but then it is checkmate at once. Compared with the start, Black has gained 4 points by the rough scale.",
+  "Theo thang điểm thô Đen kém 0,5 điểm. Hai Pháo Đen cùng ở hàng đáy của Đỏ, Xe Đen ở cùng cột với một trong hai Pháo đó; Tướng Đỏ đã rời hàng đáy.": "By the rough scale Black is 0.5 points behind. Both Black Cannons are on Red's back rank, and Black's Chariot is on the same file as one of them; Red's General has left its back rank.",
+  "Đen đi trước. Xe chiếu đẩy Tướng lên, Pháo lui chiếu theo hàng của Tướng; Xe lui vào cùng hàng, chiếu đôi với Pháo, rồi rời hàng ăn Pháo Đỏ để chiếu mở; cuối cùng Xe trở xuống chiếu và Pháo xuống hàng đáy chiếu bí.": "Black to move. The Chariot checks and drives the General up, and a Cannon steps back to check along the General's rank; the Chariot steps back onto that rank for a double check, then leaves it to take Red's Cannon with a discovered check; finally the Chariot goes back down with check and the Cannon goes to the back rank for checkmate.",
+  "Cả sáu nước đều chiếu, và bộ luật chứng minh vét cạn: Đỏ đỡ cách nào cũng bị chiếu bí trong sáu nước. Ở nước thứ tư, Xe lui một, hai hay ba bước cũng vẫn kịp chiếu bí; lui bốn bước thì ăn thêm được Pháo.": "All six moves are checks, and the rules prove it exhaustively: whatever Red replies, it is mated within six moves. On the fourth move, stepping the Chariot back one, two or three ranks also mates in time; stepping back four ranks takes the Cannon as well.",
+  "Xe tiến hai bước, chiếu theo hàng của Tướng. Hai Pháo giữ hàng đáy, nên Tướng chỉ có một nước: Tg5.1.": "The Chariot advances two steps and checks along the General's rank. The two Cannons hold the back rank, so the General has only one move: K5+1.",
+  "Pháo ngoài lui hai bước, chiếu theo hàng mới của Tướng qua ngòi Sĩ. Đỏ có hai cách đỡ; Pikafish chọn S6/5.": "The outer Cannon steps back two ranks and checks along the General's new rank over the Advisor. Red has two answers; Pikafish picks A6-5.",
+  "Xe lui một bước, đứng giữa Pháo và Tướng: Xe chiếu, đồng thời làm ngòi cho Pháo chiếu (chiếu đôi). Đỏ chỉ còn lấy Sĩ che (S5.6).": "The Chariot steps back one rank and stands between the Cannon and the General: it checks and is also the screen for the Cannon's check (a double check). Red can only block with the Advisor (A5+6).",
+  "Xe lui bốn bước ăn Pháo, rời hàng đó để Pháo chiếu qua ngòi Sĩ (chiếu mở). Đỏ có hai cách đỡ; Pikafish chọn Tg5/1.": "The Chariot steps back four ranks and takes the Cannon, leaving that rank so the Cannon checks over the Advisor (a discovered check). Red has two answers; Pikafish picks K5-1.",
+  "Xe tiến trở xuống, chiếu theo hàng của Tướng. Hàng phía trên do Pháo giữ, nên Tướng chỉ còn Tg5/1.": "The Chariot goes back down and checks along the General's rank. The Cannon holds the rank above, so the General's only move is K5-1.",
+  "Pháo tiến xuống hàng đáy, lấy Pháo kia làm ngòi để chiếu bí: ô phía trên Tướng nằm trên đường của Xe, một bên nằm trên đường của Pháo, bên kia bị Sĩ của chính Đỏ chặn.": "The Cannon goes down to the back rank and uses the other Cannon as its screen for checkmate: the point above the General is on the Chariot's line, one side is on the Cannon's line, and the other side is blocked by Red's own Advisor.",
+  "Theo thang điểm thô Đen kém 0,5 điểm, và Mã Đỏ đang đánh Xe Đen không có quân bảo vệ. Tướng Đỏ đã rời hàng đáy; Xe Đỏ ở hàng ngay phía trên Tướng.": "By the rough scale Black is 0.5 points behind, and a Red Horse is attacking Black's undefended Chariot. Red's General has left its back rank; Red's Chariot is on the rank just above it.",
+  "Đen đi trước. Xe tránh Mã bằng một nước chiếu, đẩy Tướng lên đứng cạnh Xe Đỏ; Xe lui chiếu tiếp, Tướng phải lui xuống thì Xe Đỏ mất quân bảo vệ, và Xe Đen ăn Xe.": "Black to move. The Chariot gets away from the Horse with check and drives the General up next to Red's Chariot; the Chariot steps back with another check, and once the General goes back down, Red's Chariot has lost its defender and Black's Chariot takes it.",
+  "Bộ luật kiểm tra: sau nước X8/1, nếu Đỏ lấy Mã che (M4/3) thì Tướng vẫn đứng cạnh bảo vệ Xe Đỏ; còn khi Tướng lui xuống thì không quân Đỏ nào bảo vệ Xe đó nữa. Sau nước cuối, Mã Đỏ còn ăn được Mã Đen (M4.5).": "Rules check: after R8-1, if Red blocks with the Horse (H4-3), the General still stands next to Red's Chariot and protects it; but once the General goes back down, no Red piece protects that Chariot any more. After the last move, Red's Horse can still take Black's Horse (H4+5).",
+  "Xe tiến bốn bước xuống hàng của Tướng, vừa tránh Mã vừa chiếu. Tướng chỉ có một nước: Tg5.1.": "The Chariot advances four steps to the General's rank, getting away from the Horse with check. The General has only one move: K5+1.",
+  "Xe lui một bước, chiếu theo hàng mới của Tướng. Đỏ có hai cách đỡ; Pikafish chọn Tg5/1, và Tướng không còn đứng cạnh Xe Đỏ.": "The Chariot steps back one rank and checks along the General's new rank. Red has two answers; Pikafish picks K5-1, and the General no longer stands next to Red's Chariot.",
+  "Xe bình sang ăn Xe, và không quân Đỏ nào ăn lại được. So với lúc đầu, Đen lời 9 điểm theo thang điểm thô.": "The Chariot moves across and takes the Chariot, and no Red piece can take back. Compared with the start, Black has gained 9 points by the rough scale.",
+  "Theo thang điểm thô Đen kém tới 10,5 điểm, và nếu Đỏ được đi thì Đỏ chiếu bí được trong năm nước (bộ luật chứng minh). Nhưng Tướng Đỏ chỉ còn một Sĩ, và hai Xe cùng Pháo Đen đều đang nhắm vào cung Đỏ.": "By the rough scale Black is 10.5 points behind, and if Red gets a move, Red can mate within five moves (proven by the rules). But Red's General has only one Advisor, and both Black Chariots and Black's Cannon are aimed at Red's palace.",
+  "Đen đi trước. Đang kém quân lại sắp bị chiếu bí, nên Đen phải chiếu liên tục: Xe chiếu đôi cùng Pháo; Sĩ che thì Xe kia ăn Sĩ; rồi một Xe bình theo Tướng chiếu bí.": "Black to move. Behind in material and about to be mated, Black must keep checking: a Chariot gives a double check together with the Cannon; when the Advisor blocks, the other Chariot takes it; then a Chariot moves across after the General for checkmate.",
+  "Cả ba nước đều chiếu. Sau nước thứ hai, Tướng Đỏ không ăn được Xe vì Pháo và Xe kia bảo vệ nó.": "All three moves are checks. After the second move Red's General cannot take the Chariot, because the Cannon and the other Chariot protect it.",
+  "Xe bình vào cột giữa: Xe chiếu, đồng thời làm ngòi cho Pháo chiếu (chiếu đôi). Đỏ có thể lấy Sĩ che hoặc đi Tướng; Pikafish chọn S6.5.": "The Chariot moves onto the central file: it checks and is also the screen for the Cannon's check (a double check). Red can block with the Advisor or move the General; Pikafish picks A6+5.",
+  "Xe kia bình sang ăn Sĩ che, chiếu. Tướng có hai cách tránh; Pikafish chọn Tg5-6.": "The other Chariot moves across, takes the blocking Advisor and checks. The General has two ways to step aside; Pikafish picks K5=6.",
+  "Xe sau bình theo Tướng, chiếu bí: ô phía trên nằm trên đường của cả hai Xe, còn ô Tướng vừa rời do Xe và Pháo giữ.": "The rear Chariot moves across after the General: checkmate. The point above it is on the lines of both Chariots, and the point it just left is covered by a Chariot and the Cannon.",
+  "Ngay trong khai cuộc, khi còn 30 quân, Đen đã hơn 5 điểm theo thang điểm thô. Tướng Đỏ đã rời hàng đáy và đứng ở cột giữa; Pháo Đen cùng cột chỉ còn thiếu ngòi, còn Pháo Đen kia đã xuống hàng đáy của Đỏ.": "Already in the opening, with 30 pieces on the board, Black is 5 points ahead by the rough scale. Red's General has left its back rank and stands on the central file; the Black Cannon on that file only lacks a screen, and the other Black Cannon is already on Red's back rank.",
+  "Đen đi trước. Mã nhảy vào cột giữa làm ngòi cho Pháo chiếu; Tượng che thì Mã rời đi, vừa chiếu vừa để Tượng làm ngòi: chiếu đôi; Tướng chạy sang cột bên thì Xe chiếu bí theo cột đó.": "Black to move. The Horse jumps onto the central file as the Cannon's screen with check; when an Elephant blocks, the Horse leaves, checking itself and leaving the Elephant as the screen: a double check; when the General runs to the next file, the Chariot mates along that file.",
+  "Cả ba nước đều chiếu. Sau nước thứ hai, Đỏ chỉ có thể đi Tướng, vì cả Mã lẫn Pháo đều đang chiếu. Ở nước đó, M5.7 cũng vẫn kịp chiếu bí.": "All three moves are checks. After the second, Red can only move the General, because both the Horse and the Cannon are giving check. On that move, H5+7 also mates in time.",
+  "Mã tiến vào cột giữa, làm ngòi cho Pháo chiếu. Tướng không chạy được, nên Đỏ chỉ còn lấy Tượng che (hai cách); Pikafish chọn Vs.5.": "The Horse advances onto the central file as the Cannon's screen with check. The General cannot run, so Red can only block with an Elephant (two ways); Pikafish picks -E+5.",
+  "Mã tiến rời cột giữa: Mã chiếu, và Tượng vừa che thành ngòi cho Pháo chiếu (chiếu đôi). Tướng có hai cách tránh; Pikafish chọn Tg5-4.": "The Horse advances off the central file: it checks, and the Elephant that just blocked becomes the Cannon's screen (a double check). The General has two ways to step aside; Pikafish picks K5=4.",
+  "Xe bình sang cột của Tướng, chiếu bí: Mã và Pháo giữ ô giữa, Xe giữ ô phía trên, còn ô phía dưới bị Sĩ của chính Đỏ chặn.": "The Chariot moves across to the General's file: checkmate. The Horse and the Cannon cover the central point, the Chariot covers the point above, and the point below is blocked by Red's own Advisor.",
+  "Theo thang điểm thô Đỏ kém 0,5 điểm. Một Mã Đỏ đã vào trong cung Đen; Xe Đỏ ở cột 6, thẳng phía trên là Pháo Đen; hai Pháo Đỏ đều đã qua sông.": "By the rough scale Red is 0.5 points behind. A Red Horse is already inside Black's palace; Red's Chariot is on file 6, with a Black Cannon straight above it; both Red Cannons have crossed the river.",
+  "Mã chiếu đẩy Tướng sang cột của Xe; Xe thí mình ăn Pháo để kéo Sĩ vào cột đó; rồi hai Pháo lần lượt bình sang cột đó, lấy Sĩ, sau đó lấy chính Pháo làm ngòi để chiếu bí.": "The Horse checks and drives the General onto the Chariot's file; the Chariot sacrifices itself by taking the Cannon, pulling an Advisor onto that file; then the two Cannons move across onto it in turn, using first the Advisor and then a Cannon as the screen for checkmate.",
+  "Cả bốn nước đều chiếu, và sau mỗi nước Đen chỉ có đúng một nước đáp hợp lệ. Mã ở hàng thứ hai của Đen giữ ô bên cạnh Tướng cho tới hết bài.": "All four moves are checks, and after each one Black has exactly one legal reply. The Horse on Black's second rank covers the point beside the General until the end.",
+  "Mã trước tiến chiếu. Hai Sĩ chặn hai ô, nên Tướng chỉ có một nước: Tg5-4.": "The front Horse advances with check. The two Advisors block two points, so the General has only one move: K5=4.",
+  "Xe tiến ăn Pháo, chiếu và thí mình. Tướng không còn ô để chạy, Đen chỉ còn lấy Sĩ ăn Xe (S5.4).": "The Chariot advances, takes the Cannon with check and offers itself. The General has no point left, so Black can only take the Chariot with the Advisor (A5+4).",
+  "Pháo bình sang cột của Tướng, chiếu qua ngòi Sĩ vừa ăn Xe. Đen chỉ còn dời Sĩ đi (S4/5).": "The Cannon moves across to the General's file and checks over the Advisor that took the Chariot. Black can only move the Advisor away (A4-5).",
+  "Pháo kia bình sang cột của Tướng làm ngòi: Pháo chiếu bí, vì Mã giữ ô bên cạnh và Pháo giữ ô trước mặt Tướng.": "The other Cannon moves across to the General's file as the screen: the Cannon gives checkmate, because the Horse covers the point beside the General and the Cannon covers the point in front of it.",
+  "Khai cuộc còn đủ 32 quân, hai bên ngang quân. Pháo Đỏ ở cột 1 đang nhắm Xe Đen qua ngòi Tốt Đỏ, nên Đen phải xử lý ngay; một Tốt Đen đã tới sát bờ sông, gần Xe Đỏ.": "An opening with all 32 pieces still on the board and material level. Red's Cannon on file 1 is aiming at Black's Chariot over a Red Soldier, so Black has to act at once; a Black Soldier has reached the river bank, close to Red's Chariot.",
+  "Đen đi trước. Xe ăn luôn con Tốt làm ngòi, nhắm Pháo đang được Mã bảo vệ; Tốt qua sông đánh Xe rồi đánh Pháo kia; Xe Đỏ về giữ Mã lại chặn chính chân Mã đó, Pháo mất quân bảo vệ và Xe ăn Pháo.": "Black to move. The Chariot takes the very Soldier that serves as the screen and aims at the Cannon, which a Horse protects; the Soldier crosses the river, attacks the Chariot and then the other Cannon; Red's Chariot comes back to guard the Horse but blocks that Horse's leg, so the Cannon loses its defender and the Chariot takes it.",
+  "Bộ luật kiểm tra: ở nước thứ hai, nếu ăn Pháo ngay (X7-9) thì Mã Đỏ ăn lại được Xe. Ở nước thứ tư, ăn Pháo đã an toàn, nhưng Pikafish thấy tiến Tốt đánh thêm Pháo kia trước thì tốt hơn.": "Rules check: on the second move, taking the Cannon at once (R7=9) would let Red's Horse take the Chariot back. On the fourth move taking the Cannon is already safe, but Pikafish finds it better to advance the Soldier and attack the other Cannon first.",
+  "Xe bình sang ăn chính con Tốt làm ngòi: Xe thoát đường Pháo, lại nhắm cả Pháo lẫn Mã Đỏ. Đỏ đáp B7.1.": "The Chariot moves across and takes the very Soldier that served as the screen: it escapes the Cannon's line and aims at both the Cannon and a Horse. Red answers P7+1.",
+  "Tốt tiến qua sông, đánh Xe Đỏ không có quân bảo vệ; Xe Đen ở cùng cột bảo vệ Tốt. Đỏ đáp X2/4, lui Xe về hàng đáy.": "The Soldier crosses the river and attacks Red's undefended Chariot; Black's Chariot on the same file protects the Soldier. Red answers R2-4, dropping the Chariot to its back rank.",
+  "Tốt bình sang cột 6, nhắm tiến xuống đánh Pháo kia. Đỏ đáp X2.2: Xe lên bảo vệ Mã, nhưng lại chặn chính chân Mã đó ở phía Pháo.": "The Soldier moves across to file 6, aiming to go down and attack the other Cannon. Red answers R2+2: the Chariot comes up to protect the Horse, but it blocks that very Horse's leg on the Cannon's side.",
+  "Tốt tiến xuống đánh Pháo ở cột đó, và được Xe Đen bảo vệ. Đỏ đáp P4/2, lui Pháo về hàng đáy.": "The Soldier advances and attacks the Cannon on that file, protected by Black's Chariot. Red answers C4-2, dropping the Cannon to its back rank.",
+  "Xe bình sang ăn Pháo; Mã Đỏ bị chặn chân nên không ăn lại được. So với lúc đầu, Đen lời 5,5 điểm theo thang điểm thô.": "The Chariot moves across and takes the Cannon; Red's Horse has its leg blocked, so it cannot take back. Compared with the start, Black has gained 5.5 points by the rough scale.",
+  "Tàn cuộc ít quân: theo thang điểm thô Đen hơn 6,5 điểm. Đỏ chỉ còn Pháo, hai Sĩ và hai Tượng; một Pháo Đen đứng cùng cột với Tướng Đỏ nhưng chưa có ngòi, và một Tốt Đen ở ngay sát cung Đỏ.": "An endgame with few pieces: by the rough scale Black is 6.5 points ahead. Red has only a Cannon, two Advisors and two Elephants left; one Black Cannon stands on Red's General's file but has no screen yet, and a Black Soldier is right beside Red's palace.",
+  "Đen đi trước. Tốt bình sang làm ngòi cho Pháo chiếu; Tướng tránh thì Mã chiếu tiếp; rồi Pháo bình theo Tướng chiếu bí.": "Black to move. The Soldier moves across as the Cannon's screen with check; when the General steps aside, the Horse checks; then the Cannon follows the General across for checkmate.",
+  "Cả ba nước đều chiếu, và sau mỗi nước Đỏ chỉ có đúng một nước đáp hợp lệ. Ở nước cuối, P5-4 cũng chiếu bí ngay.": "All three moves are checks, and after each one Red has exactly one legal reply. On the last move, C5=4 is also an immediate checkmate.",
+  "Tốt bình sang cột của Tướng, làm ngòi cho Pháo chiếu. Tướng chỉ có một nước: Tg4-5.": "The Soldier moves across onto the General's file as the screen for the Cannon's check. The General has only one move: K4=5.",
+  "Mã tiến chiếu. Tướng không quay lại được vì ô cũ nằm trên đường của Pháo, nên chỉ còn Tg5-6.": "The Horse advances with check. The General cannot go back because its old point is on the Cannon's line, so its only move is K5=6.",
+  "Pháo bình sang cột của Tướng, chiếu qua ngòi Sĩ Đỏ: chiếu bí, vì Mã giữ ô bên cạnh và Pháo giữ ô phía trên Tướng.": "The Cannon moves across to the General's file and checks over Red's Advisor: checkmate, because the Horse covers the point beside the General and the Cannon covers the point above it.",
+  "Khai cuộc còn 28 quân, Đỏ hơn 0,5 điểm theo thang điểm thô. Xe Đỏ ở cột 4 có đường thông thẳng tới hàng đáy của Đen; một Xe Đen đứng ở hàng thứ hai của Đen mà không có quân bảo vệ, cùng hàng với Sĩ giữa.": "An opening with 28 pieces left; Red is 0.5 points ahead by the rough scale. Red's Chariot on file 4 has a clear path up to Black's back rank; a Black Chariot stands undefended on Black's second rank, the same rank as the central Advisor.",
+  "Pháo lên hàng thứ hai của Đen, đánh Xe qua ngòi Sĩ; Xe chạy thì Mã nhảy lên dọa chiếu bí bằng hai nước; Đen lấy Xe kia ăn Mã để tránh, và Xe Đỏ ăn lại Xe đó.": "The Cannon goes up to Black's second rank and attacks the Chariot over the Advisor; when the Chariot runs, the Horse jumps forward and threatens mate in two ways; Black takes the Horse with the other Chariot to avoid it, and Red's Chariot takes that Chariot.",
+  "Bộ luật kiểm tra: sau nước M3.4, nếu Đen bỏ mặc thì M4.3 hoặc M4.6 chiếu bí ngay; Đen chỉ có ba nước tránh được. Nếu nhảy Mã ngay từ đầu, khi Pháo chưa lên, thì Đen có tới chín nước tránh. Sau nước cuối, Xe Đen còn ăn được một Tượng (X8-9).": "Rules check: after H3+4, if Black ignores it, H4+3 or H4+6 is checkmate at once; Black has only three moves that avoid it. If the Horse jumps right away, before the Cannon goes up, Black has nine moves that avoid mate. After the last move, Black's Chariot can still take an Elephant (R8=9).",
+  "Pháo tiến ba bước lên hàng thứ hai của Đen, lấy Sĩ Đen làm ngòi để đánh Xe không có quân bảo vệ. Pikafish chọn cho Đen X8.6, đưa Xe chạy sang phần sân Đỏ.": "The Cannon advances three steps to Black's second rank and attacks the undefended Chariot, using Black's Advisor as its screen. Pikafish picks R8+6 for Black, running the Chariot over to Red's side.",
+  "Mã tiến, dọa M4.3 hoặc M4.6 chiếu bí: Mã vừa rời đi thì Xe Đỏ giữ cả cột bên cạnh Tướng. Đen có ba nước tránh được; Pikafish chọn X1-6, lấy Xe ăn Mã.": "The Horse advances and threatens H4+3 or H4+6 with checkmate: once the Horse leaves, Red's Chariot holds the whole file next to the General. Black has three moves that avoid it; Pikafish picks R1=6, taking the Horse with the Chariot.",
+  "Theo thang điểm thô Đen kém 3,5 điểm, và Tướng Đen đang gặp nguy: nếu Đỏ được đi, Đỏ chiếu bí được trong hai nước (bộ luật chứng minh). Nhưng hai Xe Đen đều có đường thông xuống hàng đáy của Đỏ, và Mã Đen đã ở ngay trước mặt Tướng Đỏ.": "By the rough scale Black is 3.5 points behind, and Black's General is in danger: if Red gets a move, Red can mate within two moves (proven by the rules). But both Black Chariots have clear paths down to Red's back rank, and Black's Horse is right in front of Red's General.",
+  "Đen đi trước. Phải chiếu liên tục: một Xe thí mình ăn Sĩ, kéo Tướng sang bên; Mã nhảy ra chiếu và giữ ô giữa cung; rồi Xe kia xuống hàng đáy chiếu và ăn Tượng che để chiếu bí.": "Black to move. Black must keep checking: one Chariot sacrifices itself by taking the Advisor and pulls the General aside; the Horse jumps out with check and covers the middle of the palace; then the other Chariot goes down to the back rank with check and takes the blocking Elephant for checkmate.",
+  "Cả bốn nước đều chiếu, nên Đỏ không bao giờ có lượt để chiếu bí trước. Đen bỏ một Xe (9 điểm theo thang điểm thô) để đổi lấy chiếu bí.": "All four moves are checks, so Red never gets a turn to mate first. Black gives up a Chariot (9 points by the rough scale) in exchange for checkmate.",
+  "Xe tiến xuống ăn Sĩ, thí mình để chiếu. Đỏ có hai cách đỡ: Tướng ăn Xe hoặc ăn Mã; Pikafish chọn Tg5-4.": "The Chariot goes down and takes the Advisor, sacrificing itself to give check. Red has two answers: the General takes the Chariot or the Horse; Pikafish picks K5=4.",
+  "Mã lui chiếu; từ ô mới nó giữ cả ô Tướng đang đứng lẫn ô giữa cung. Tướng có hai cách đi; Pikafish chọn Tg4-5.": "The Horse steps back with check; from its new point it covers both the General's point and the middle of the palace. The General has two moves; Pikafish picks K4=5.",
+  "Xe kia tiến thẳng xuống hàng đáy, chiếu. Tướng không còn ô để chạy, Đỏ chỉ còn lấy Tượng che (V5/3).": "The other Chariot goes straight down to the back rank with check. The General has no point left, so Red can only block with the Elephant (E5-3).",
+  "Xe bình sang ăn Tượng che, chiếu bí: Mã giữ ô giữa cung và một ô ở hàng đáy, còn ô bên kia nằm trên đường của Xe.": "The Chariot moves across and takes the blocking Elephant: checkmate. The Horse covers the middle of the palace and one point on the back rank, and the point on the other side is on the Chariot's line.",
+  "Theo thang điểm thô Đen kém 8,5 điểm và không còn Sĩ, Tượng nào. Nhưng Pháo Đen đã ở hàng đáy của Đỏ, Mã và một Tốt Đen đều ở ngay sát cung Đỏ.": "By the rough scale Black is 8.5 points behind and has no Advisors or Elephants left. But Black's Cannon is on Red's back rank, and Black's Horse and a Soldier are right next to Red's palace.",
+  "Đen đi trước. Mã tiến chiếu; Xe Đỏ từ xa lui về chặn chân Mã thì bị kẹt tại đó; Pháo lui đánh Xe qua ngòi Mã; Xe chỉ còn nước ăn Mã, và Tốt ăn Xe.": "Black to move. The Horse advances with check; when the distant Red Chariot drops back to block the Horse's leg, it is stuck there; the Cannon steps back and attacks the Chariot over the Horse; the Chariot's only move is taking the Horse, and the Soldier takes the Chariot.",
+  "Bộ luật kiểm tra: sau nước P8/1, Đỏ có 38 nước đi, nhưng đi nước nào Đen cũng ăn được Xe. Ở cuối bài, không quân Đỏ nào ăn lại được Tốt.": "Rules check: after C8-1 Red has 38 legal moves, but whichever it plays, Black can take the Chariot. At the end no Red piece can take the Soldier back.",
+  "Mã tiến chiếu. Đỏ có hai cách đỡ; Pikafish chọn X4/8, đưa Xe về chặn chân Mã.": "The Horse advances with check. Red has two answers; Pikafish picks R4-8, bringing the Chariot back to block the Horse's leg.",
+  "Pháo lui một bước, lấy Mã làm ngòi để đánh Xe. Xe rời ô đó thì Mã lại chiếu, nên nước duy nhất của Xe là ăn Mã (X4-3).": "The Cannon steps back one rank and attacks the Chariot, using the Horse as its screen. If the Chariot leaves that point, the Horse checks again, so the Chariot's only move is taking the Horse (R4=3).",
+  "Tốt tiến ăn Xe, và không quân Đỏ nào ăn lại được. So với lúc đầu, Đen đổi Mã lấy Xe, lời 5 điểm theo thang điểm thô.": "The Soldier advances and takes the Chariot, and no Red piece can take back. Compared with the start, Black has traded a Horse for a Chariot, gaining 5 points by the rough scale.",
+  "Tàn cuộc còn 11 quân: theo thang điểm thô Đen hơn 10 điểm. Trên cột giữa chỉ còn một Tốt Đỏ đứng giữa hai Tướng; ăn được nó thì Tướng Đen giữ trọn cột giữa, vì hai Tướng không được đối mặt.": "An endgame with 11 pieces left: by the rough scale Black is 10 points ahead. Only a Red Soldier stands between the two Generals on the central file; once it is gone, Black's General holds the whole file, because the two Generals may not face each other.",
+  "Đen đi trước. Xe ăn Tốt chiếu, mở cột giữa cho Tướng Đen; nhờ Tướng ở xa bảo vệ, Xe áp sát Tướng Đỏ mà không bị Tướng ăn; Xe kia xuống chiếu theo hàng ngang, rồi hai Xe dồn Tướng sang cột bên chiếu bí.": "Black to move. The Chariot takes the Soldier with check and opens the central file for Black's General; protected by that faraway General, the Chariot comes right up to Red's General without being taken by it; the other Chariot comes down to check along the rank, and the two Chariots drive the General onto the next file for checkmate.",
+  "Cả sáu nước đều chiếu, và bộ luật chứng minh vét cạn: Đỏ đỡ cách nào cũng bị chiếu bí trong sáu nước. Ở nước thứ hai và thứ ba, Tướng Đỏ không ăn được Xe đứng sát mình, vì ăn là đối mặt Tướng Đen. Ở nước thứ năm, X5/1 cũng vẫn kịp chiếu bí.": "All six moves are checks, and the rules prove it exhaustively: whatever Red replies, it is mated within six moves. On the second and third moves Red's General cannot take the Chariot right next to it, because that would put it face to face with Black's General. On the fifth move, R5-1 also mates in time.",
+  "Xe bình sang ăn Tốt, chiếu dọc cột giữa. Đỏ chỉ có thể lấy Sĩ che (hai cách); Pikafish chọn S6.5.": "The Chariot moves across and takes the Soldier, checking along the central file. Red can only block with an Advisor (two ways); Pikafish picks A6+5.",
+  "Xe tiến ăn Sĩ che, chiếu ngay sát Tướng. Tướng không ăn được vì sẽ đối mặt Tướng Đen. Đỏ có hai cách đỡ; Pikafish chọn Tg5-6.": "The Chariot advances and takes the blocking Advisor, checking right next to the General. The General cannot take it because it would face Black's General. Red has two answers; Pikafish picks K5=6.",
+  "Xe tiến xuống hàng đáy, chiếu theo hàng ngang; Tướng vẫn không ăn được vì lý do đó. Tướng chỉ còn Tg6.1.": "The Chariot goes down to the back rank and checks along it; the General still cannot take it, for the same reason. The General's only move is K6+1.",
+  "Xe kia tiến xuống, chiếu theo hàng của Tướng. Đỏ có hai cách đỡ; Pikafish chọn S4.5.": "The other Chariot comes down and checks along the General's rank. Red has two answers; Pikafish picks A4+5.",
+  "Xe đó bình sang ăn Sĩ che, chiếu; Xe kia và Tướng Đen cùng bảo vệ nó. Tướng chỉ còn Tg6.1.": "That Chariot moves across and takes the blocking Advisor with check; the other Chariot and Black's General both protect it. The General's only move is K6+1.",
+  "Xe ở hàng đáy bình sang cột của Tướng, chiếu bí: ô phía dưới Tướng nằm trên đường của cả hai Xe, còn cột giữa do Xe kia và Tướng Đen giữ.": "The Chariot on the back rank moves across to the General's file: checkmate. The point below the General is on the lines of both Chariots, and the central file is held by the other Chariot and Black's General.",
+  "Đỏ hơn 9 điểm theo thang điểm thô. Tốt Đỏ đã vào cung Đen, cùng cột với Tướng Đen; Pháo Đỏ ở cuối cột đó, nhắm lên qua ngòi Sĩ Đỏ.": "Red is 9 points ahead by the rough scale. Red's Soldier is inside Black's palace, on the same file as Black's General; Red's Cannon is at the bottom of that file, aiming up over a Red Advisor as its screen.",
+  "Tốt tiến chiếu đẩy Tướng sang cột giữa; Tốt thí mình ăn Sĩ, buộc Sĩ kia ăn lại và đứng chặn ngay trước mặt Tướng; rồi Mã chiếu bí.": "The Soldier advances with check and drives the General to the central file; then it sacrifices itself by taking an Advisor, forcing the other Advisor to take it back and stand right in front of the General; then the Horse mates.",
+  "Cả ba nước đều chiếu. Ở nước đầu Tướng không ăn được Tốt vì Pháo bảo vệ; ở nước thứ hai cũng không ăn được vì sẽ đối mặt Tướng Đỏ.": "All three moves are checks. On the first move the General cannot take the Soldier because the Cannon protects it; on the second it cannot because it would face Red's General.",
+  "Tốt tiến một bước, chiếu. Tướng không ăn được Tốt vì Pháo Đỏ bảo vệ, nên chỉ còn Tg4-5.": "The Soldier advances one step with check. The General cannot take it because Red's Cannon protects it, so its only move is K4=5.",
+  "Tốt bình sang ăn Sĩ, thí mình để chiếu. Tướng không ăn được vì sẽ đối mặt Tướng Đỏ, nên Đen chỉ còn lấy Sĩ kia ăn Tốt (S6/5).": "The Soldier moves across and takes an Advisor, sacrificing itself to give check. The General cannot take it because it would face Red's General, so Black can only take the Soldier with the other Advisor (A6-5).",
+  "Mã tiến chiếu bí: ô bên cạnh Tướng nằm trên đường của Pháo, còn hai ô kia bị chính Sĩ và Pháo Đen chặn.": "The Horse advances: checkmate. The point beside the General is on the Cannon's line, and the other two are blocked by Black's own Advisor and Cannon.",
+  "Khai cuộc còn 29 quân, Đen hơn 1 điểm theo thang điểm thô. Mã Đen đang nhắm Mã Đỏ không có quân bảo vệ, nhưng Pháo Đỏ cũng nhắm Xe Đen qua ngòi Tốt giữa: ăn Mã ngay thì mất Xe.": "An opening with 29 pieces left; Black is 1 point ahead by the rough scale. Black's Horse is aiming at an undefended Red Horse, but Red's Cannon is also aiming at Black's Chariot over the central Soldier: taking the Horse at once loses the Chariot.",
+  "Đen đi trước. Tốt giữa tiến lên, rút mất ngòi của Pháo Đỏ và mở đường cho Xe đánh lại chính Pháo đó; Đen đỡ chiếu, lấy Pháo đuổi Xe Đỏ, rồi mới ăn Mã.": "Black to move. The central Soldier advances, taking away the Red Cannon's screen and opening the line for the Chariot to attack that very Cannon; Black answers the check, chases Red's Chariot with a Cannon, and only then takes the Horse.",
+  "Bộ luật kiểm tra: lúc đầu nếu ăn Mã ngay (M4.3) thì Pháo Đỏ ăn Xe (P2-9) mà không bị ăn lại. Theo Pikafish, ở nước cuối P3.5 ăn Tốt cũng tốt ngang ăn Mã.": "Rules check: at the start, taking the Horse at once (H4+3) lets Red's Cannon take the Chariot (C2=9) without being taken back. According to Pikafish, on the last move C3+5, taking a Soldier, is as good as taking the Horse.",
+  "Tốt giữa tiến một bước: Pháo Đỏ mất ngòi nên hết đánh được Xe, còn Xe Đen nhắm thẳng vào Pháo đó. Pikafish chọn cho Đỏ P2.3, đưa Pháo lên hàng đáy của Đen để chiếu.": "The central Soldier advances one step: Red's Cannon loses its screen and no longer attacks the Chariot, while Black's Chariot aims straight at that Cannon. Pikafish picks C2+3 for Red, taking the Cannon up to Black's back rank with check.",
+  "Lên Sĩ để đỡ chiếu: Sĩ rời hàng đáy nên Pháo Đỏ lại mất ngòi. Đỏ đáp X4-2, đưa Xe sang giữ Pháo.": "Moving the Advisor up answers the check: once it leaves the back rank, Red's Cannon loses its screen again. Red answers R4=2, moving the Chariot across to guard the Cannon.",
+  "Pháo lui một bước, lấy chính Sĩ vừa lên làm ngòi để đánh Xe Đỏ. Đỏ đáp X2/5, lui Xe tránh đi.": "The Cannon steps back one rank and uses the Advisor that just moved up as its screen to attack Red's Chariot. Red answers R2-5, pulling the Chariot away.",
+  "Mã tiến ăn Mã, và không quân Đỏ nào ăn lại được. So với lúc đầu, Đen lời 4 điểm theo thang điểm thô.": "The Horse advances and takes the Horse, and no Red piece can take back. Compared with the start, Black has gained 4 points by the rough scale.",
+  "Theo thang điểm thô Đỏ hơn 3 điểm, nhưng Tướng Đỏ đang gặp nguy: nếu Đen được đi, Đen chiếu bí được trong ba nước (bộ luật chứng minh). Xe, Pháo và Mã Đỏ đã áp sát cung Đen, nhưng Pháo lại đang chặn chân Mã nhà.": "By the rough scale Red is 3 points ahead, but Red's General is in danger: if Black gets a move, Black can mate within three moves (proven by the rules). Red's Chariot, Cannon and Horse are right up against Black's palace, but the Cannon is blocking its own Horse's leg.",
+  "Phải chiếu liên tục để Đen không có lượt rảnh: Xe lên hàng đáy chiếu; Pháo tiến chiếu rồi lui đi để Xe chiếu mở, vừa giữ nhịp chiếu vừa giải phóng chân Mã; cuối cùng Xe ăn Sĩ chiếu bí nhờ Mã bảo vệ.": "Red must keep checking so Black never gets a free move: the Chariot goes up to the back rank with check; the Cannon advances with check and then steps away for the Chariot's discovered check, keeping up the checks while freeing the Horse's leg; finally the Chariot takes the Advisor for checkmate, protected by the Horse.",
+  "Cả bốn nước đều chiếu, và sau mỗi nước Đen chỉ có đúng một nước đáp hợp lệ. Nếu Xe ăn Sĩ ngay ở nước thứ hai thì Pháo còn chặn chân Mã, nên Tướng ăn lại được Xe.": "All four moves are checks, and after each one Black has exactly one legal reply. If the Chariot takes the Advisor on the second move already, the Cannon still blocks the Horse's leg, so the General can take the Chariot back.",
+  "Xe tiến lên hàng đáy, chiếu. Tướng không còn ô để chạy, Đen chỉ còn lấy Sĩ che (S5/4).": "The Chariot goes up to the back rank with check. The General has no point left, so Black can only block with the Advisor (A5-4).",
+  "Pháo tiến lên hàng đáy, chiếu qua ngòi Sĩ vừa che. Mã giữ ô trước mặt Tướng, nên Đen chỉ còn dời Sĩ trở lại (S4.5).": "The Cannon advances to the back rank and checks over the Advisor that just blocked. The Horse covers the point in front of the General, so Black can only move the Advisor back (A4+5).",
+  "Pháo lui ăn Tốt, rời hàng đáy để Xe chiếu (chiếu mở); chân Mã cũng hết bị chặn. Đen lại chỉ còn lấy Sĩ che (S5/4).": "The Cannon steps back and takes a Soldier, leaving the back rank so the Chariot checks (a discovered check); the Horse's leg is free too. Black can again only block with the Advisor (A5-4).",
+  "Xe bình sang ăn Sĩ che, chiếu bí: Mã bảo vệ Xe và giữ ô trước mặt Tướng, còn ô bên kia nằm trên đường của Xe.": "The Chariot moves across and takes the blocking Advisor: checkmate. The Horse protects the Chariot and covers the point in front of the General, and the point on the other side is on the Chariot's line.",
+  "Theo thang điểm thô Đỏ kém 0,5 điểm, và Xe Đen đang nhắm ăn Xe Đỏ. Nhưng Tướng Đen đã rời hàng đáy, đứng cùng cột với một Pháo Đỏ; cột giữa thông suốt, nên Tướng Đỏ giữ trọn cột đó (hai Tướng không được đối mặt).": "By the rough scale Red is 0.5 points behind, and a Black Chariot is aiming to take Red's Chariot. But Black's General has left its back rank and stands on the same file as a Red Cannon; the central file is open, so Red's General holds that whole file (the two Generals may not face each other).",
+  "Xe bình sang chiếu đôi cùng Pháo, ăn luôn Xe che, rồi chịu để Tướng ăn; Mã chiếu đuổi Tướng về ô cũ, và nhảy vào làm ngòi cho Pháo chiếu bí.": "The Chariot moves across for a double check together with the Cannon, takes the Chariot that blocks, then lets the General take it; the Horse checks and chases the General back to its old point, then jumps in as the Cannon's screen for checkmate.",
+  "Cả bốn nước đều chiếu, và sau mỗi nước Đen chỉ có đúng một nước đáp hợp lệ. Suốt bài, Tướng Đen không bao giờ bước được vào cột giữa, vì sẽ đối mặt Tướng Đỏ.": "All four moves are checks, and after each one Black has exactly one legal reply. Throughout, Black's General can never step onto the central file, because it would face Red's General.",
+  "Xe bình sang cột của Tướng, tránh Xe Đen và chiếu đôi: Xe chiếu, đồng thời làm ngòi cho Pháo chiếu. Đen chỉ còn lấy Xe che (X2-4).": "The Chariot moves across to the General's file, getting away from Black's Chariot with a double check: it checks and is also the screen for the Cannon's check. Black can only block with the Chariot (R2=4).",
+  "Xe tiến ăn Xe che, vẫn chiếu đôi cùng Pháo. Tướng chỉ còn cách ăn Xe: Tg4.1.": "The Chariot advances and takes the blocking Chariot, still a double check together with the Cannon. The General can only take it: K4+1.",
+  "Mã lui chiếu. Cột giữa do Tướng Đỏ giữ, nên Tướng Đen chỉ còn quay về: Tg4/1.": "The Horse steps back with check. Red's General holds the central file, so Black's General can only go back: K4-1.",
+  "Mã lui vào cột của Tướng, làm ngòi cho Pháo chiếu bí: cả cột này nằm trên đường của Pháo, còn cột giữa do Tướng Đỏ giữ.": "The Horse steps back onto the General's file as the Cannon's screen: checkmate. That whole file is on the Cannon's line, and Red's General holds the central file.",
+  "Theo thang điểm thô Đỏ kém tới 7,5 điểm, và Tượng Đen đang đánh Xe Đỏ ở hàng đáy. Nhưng hai Xe Đỏ cùng nhắm vào Sĩ Đen ở cạnh Tướng: một Xe đã ở ngay hàng đáy, Xe kia ở cột 4 thông suốt.": "By the rough scale Red is 7.5 points behind, and a Black Elephant is attacking Red's Chariot on the back rank. But both Red Chariots aim at the Black Advisor beside the General: one is already on the back rank, the other has file 4 open all the way.",
+  "Hai Xe thay nhau chiếu: lần lượt ăn cả hai Sĩ, luôn bảo vệ nhau ở hàng đáy để Tướng không ăn được Xe nào, rồi dồn Tướng sang một bên và lên cao cho tới khi chiếu bí.": "The two Chariots take turns checking: they take both Advisors one after the other, always protecting each other on the back rank so the General can take neither, then drive the General to one side and upward until it is checkmate.",
+  "Cả bảy nước đều chiếu, và bộ luật chứng minh vét cạn: Đen đỡ cách nào cũng bị chiếu bí trong bảy nước. Ở nước cuối, X4/1 cũng chiếu bí ngay.": "All seven moves are checks, and the rules prove it exhaustively: whatever Black replies, it is mated within seven moves. On the last move, R4-1 is also an immediate checkmate.",
+  "Xe ở cột 4 tiến thẳng lên hàng đáy ăn Sĩ, chiếu. Xe kia bảo vệ nó, nên Tướng chỉ còn Tg5.1.": "The Chariot on file 4 goes straight up to the back rank and takes the Advisor with check. The other Chariot protects it, so the General's only move is K5+1.",
+  "Xe đó bình vào cột giữa, chiếu từ phía sau Tướng, vẫn được Xe kia bảo vệ. Tướng có hai cách tránh; Pikafish chọn Tg5-4.": "That Chariot moves onto the central file and checks from behind the General, still protected by the other Chariot. The General has two ways to step aside; Pikafish picks K5=4.",
+  "Xe bình tiếp, ăn nốt Sĩ và chiếu. Tướng chỉ còn quay về cột giữa: Tg4-5.": "The Chariot moves across again, takes the last Advisor and checks. The General can only go back to the central file: K4=5.",
+  "Xe kia bình vào cột giữa, lại chiếu từ phía sau Tướng. Xe ở cột 6 bảo vệ nó và giữ cột đó, nên Tướng chỉ còn Tg5-6.": "The other Chariot moves onto the central file and again checks from behind the General. The Chariot on file 6 protects it and holds that file, so the General's only move is K5=6.",
+  "Xe ở cột 6 lui một bước, chiếu theo hàng của Tướng. Hàng đáy đã có Xe kia giữ, nên Tướng chỉ còn Tg6.1.": "The Chariot on file 6 steps back one rank and checks along the General's rank. The other Chariot already holds the back rank, so the General's only move is K6+1.",
+  "Xe ở hàng đáy bình sang cột của Tướng, chiếu. Đen chỉ còn lấy Xe che (X8-6).": "The Chariot on the back rank moves across to the General's file with check. Black can only block with a Chariot (R8=6).",
+  "Xe kia bình sang ăn Xe che, chiếu bí: Tướng không ăn được Xe này vì Xe ở hàng đáy bảo vệ nó, còn ô bên cạnh bị Tượng của chính Đen chặn.": "The other Chariot moves across and takes the blocking Chariot: checkmate. The General cannot take this Chariot because the one on the back rank protects it, and the point beside the General is blocked by Black's own Elephant.",
+  "Theo thang điểm thô Đen hơn 6 điểm. Tướng Đỏ đứng ở góc cung, ô trước mặt bị chính Xe Đỏ chặn; một Pháo Đen ở mép bàn ngay trên hàng đáy của Đỏ, còn Xe Đen có đường thông xuống hàng đáy đó.": "By the rough scale Black is 6 points ahead. Red's General stands in a corner of its palace, with the point in front of it blocked by Red's own Chariot; a Black Cannon is at the edge of the board just above Red's back rank, and Black's Chariot has a clear path down to that back rank.",
+  "Đen đi trước. Xe thí mình ngay sát Tướng để kéo Tượng về làm ngòi; một Pháo lao xuống hàng đáy chiếu qua ngòi Tượng; Tượng bỏ đi thì Pháo kia xuống theo, lấy chính Pháo trước làm ngòi để chiếu bí.": "Black to move. The Chariot sacrifices itself right next to the General to pull an Elephant back as a screen; one Cannon rushes down to the back rank and checks over that Elephant; when the Elephant leaves, the other Cannon follows and uses the first Cannon itself as its screen for checkmate.",
+  "Cả ba nước đều chiếu, và sau mỗi nước Đỏ chỉ có đúng một nước đáp hợp lệ. Đen bỏ một Xe (9 điểm theo thang điểm thô) để đổi lấy chiếu bí. Ở nước thứ hai, P9.1 cũng vẫn kịp chiếu bí.": "All three moves are checks, and after each one Red has exactly one legal reply. Black gives up a Chariot (9 points by the rough scale) in exchange for checkmate. On the second move, C9+1 also mates in time.",
+  "Xe tiến xuống hàng đáy, thí mình sát Tướng để chiếu. Tướng không được ra khỏi cung để ăn, nên Đỏ chỉ còn lấy Tượng ăn Xe (V1/3).": "The Chariot goes down to the back rank and sacrifices itself right next to the General with check. The General may not leave the palace to take it, so Red can only take the Chariot with the Elephant (E1-3).",
+  "Một Pháo tiến thẳng xuống hàng đáy, chiếu qua ngòi Tượng vừa ăn Xe. Đỏ chỉ còn dời Tượng đi (V3.1).": "One Cannon goes straight down to the back rank and checks over the Elephant that just took the Chariot. Red can only move the Elephant away (E3+1).",
+  "Pháo kia tiến xuống hàng đáy, lấy Pháo trước làm ngòi để chiếu bí: ô bên cạnh Tướng nằm trên cùng đường chiếu, còn ô trước mặt bị Xe của chính Đỏ chặn.": "The other Cannon goes down to the back rank and uses the first Cannon as its screen for checkmate: the point beside the General is on the same line, and the point in front of it is blocked by Red's own Chariot.",
+  "Theo thang điểm thô Đỏ kém 1,5 điểm. Hai Xe Đỏ đã ở hàng đáy và hàng thứ hai của Đen, một Mã Đỏ đã vào cung Đen; Đen cũng có Xe và Pháo trong cung Đỏ.": "By the rough scale Red is 1.5 points behind. Red's two Chariots are on Black's back rank and second rank, and a Red Horse is inside Black's palace; Black also has a Chariot and a Cannon inside Red's palace.",
+  "Mã chiếu đẩy Tướng về cột giữa; Pháo ăn Tượng, đứng giữa Xe Đỏ và Tướng Đen; rồi Pháo lui để Xe chiếu (chiếu mở), Đen lo che thì Xe kia ăn Xe không có quân bảo vệ.": "The Horse checks and drives the General to the central file; the Cannon takes an Elephant and stands between a Red Chariot and Black's General; then the Cannon steps back so that Chariot checks (a discovered check), and while Black blocks, the other Chariot takes Black's undefended Chariot.",
+  "Bộ luật kiểm tra: ở nước thứ ba, nếu ăn Xe ngay thì Tượng Đen ăn được Pháo, và Đỏ chỉ ăn lại được Tượng. Lui Pháo chiếu trước thì vẫn ăn được Xe, vì cả hai cách che của Đen đều không cứu được nó. Sau nước cuối, nếu Mã Đen ăn Pháo (M6/7) thì Đỏ chiếu bí được trong ba nước.": "Rules check: on the third move, taking the Chariot at once would let Black's Elephant take the Cannon, and Red could only take the Elephant back. Stepping the Cannon back with check first still wins the Chariot, because neither of Black's two blocks saves it. After the last move, if Black's Horse takes the Cannon (H6-7), Red can mate within three moves.",
+  "Mã tiến chiếu. Tướng có hai cách đi; Pikafish chọn Tg6-5, về cột giữa.": "The Horse advances with check. The General has two moves; Pikafish picks K6=5, back to the central file.",
+  "Pháo tiến lên hàng đáy ăn Tượng, lấy Tốt Đen làm ngòi, và đứng giữa Xe Đỏ với Tướng Đen. Pikafish chọn cho Đen X4/3, đưa Xe về hàng thứ hai của mình.": "The Cannon advances to the back rank and takes an Elephant, using a Black Soldier as its screen, and stands between Red's Chariot and Black's General. Pikafish picks R4-3 for Black, bringing the Chariot back to its own second rank.",
+  "Pháo lui hai bước, mở đường cho Xe chiếu theo hàng đáy (chiếu mở). Đen chỉ có hai cách che; Pikafish chọn V5/7.": "The Cannon steps back two ranks and opens the Chariot's check along the back rank (a discovered check). Black has only two ways to block; Pikafish picks E5-7.",
+  "Xe kia bình sang ăn Xe không có quân bảo vệ. So với lúc đầu, Đỏ lời 11 điểm theo thang điểm thô, và còn dọa chiếu bí trong hai nước.": "The other Chariot moves across and takes the undefended Chariot. Compared with the start, Red has gained 11 points by the rough scale, and also threatens mate in two moves.",
+  "Theo thang điểm thô Đỏ hơn 2 điểm, nhưng Tướng Đỏ đang bị dọa chiếu bí ngay nước sau: một Xe Đen chỉ cần ăn Sĩ ở hàng đáy (X3-4), vì Tướng Đen đứng cùng cột bảo vệ Xe từ xa.": "By the rough scale Red is 2 points ahead, but Red's General is threatened with mate on the very next move: a Black Chariot only has to take the Advisor on the back rank (R3=4), because Black's General stands on the same file and protects it from afar.",
+  "Pháo bình vào cột của Tướng Đen để phá đòn chiếu bí; Đen chiếu mở thì Xe che cột giữa và nhắm lại Pháo Đen; rồi Tượng lên, vừa giải ghim cho Sĩ vừa đánh Xe kia; Xe Đen ăn Pháo thì Sĩ ăn lại Xe.": "The Cannon moves onto the file of Black's General and breaks the mate; when Black gives a discovered check, the Chariot blocks the central file and aims back at Black's Cannon; then the Elephant comes up, unpinning the Advisor and attacking the other Chariot; when a Black Chariot takes the Cannon, the Advisor takes that Chariot.",
+  "Bộ luật kiểm tra: sau nước P7-6, nếu Xe Đen vẫn ăn Sĩ thì Tướng Đỏ ăn được Xe. Trước nước V3.5, Sĩ giữa bị ghim nên không bảo vệ được Pháo. Sau nước cuối, Đen còn ăn được Mã (X7.2), nhưng Pikafish vẫn thấy Đỏ hơn rõ.": "Rules check: after C7=6, if the Black Chariot still takes the Advisor, Red's General can take the Chariot. Before E3+5 the central Advisor is pinned and cannot protect the Cannon. After the last move Black can still take the Horse (R7+2), but Pikafish still finds Red clearly ahead.",
+  "Pháo bình vào cột của Tướng Đen, chắn giữa Tướng đó và hàng đáy, nên X3-4 không còn chiếu bí. Pikafish chọn cho Đen X5-7: Xe rời cột giữa để Pháo chiếu (chiếu mở), đồng thời nhắm Mã Đỏ.": "The Cannon moves onto the file of Black's General and stands between that General and the back rank, so R3=4 is no longer mate. Pikafish picks R5=7 for Black: the Chariot leaves the central file so the Cannon checks (a discovered check), and aims at Red's Horse.",
+  "Xe bình vào cột giữa để che, đồng thời nhắm Pháo Đen. Đen đáp X3/2, lui Xe để đánh Pháo Đỏ.": "The Chariot moves onto the central file to block, and aims at Black's Cannon at the same time. Black answers R3-2, stepping the Chariot back to attack Red's Cannon.",
+  "Tượng lên cột giữa: có thêm quân che nên Sĩ hết bị ghim và bảo vệ được Pháo, còn Tượng thì đánh Xe kia. Pikafish chọn cho Đen X3-4, lấy Xe ăn Pháo.": "The Elephant comes up onto the central file: with one more piece in the way, the Advisor is no longer pinned and protects the Cannon, while the Elephant attacks the other Chariot. Pikafish picks R3=4 for Black, taking the Cannon with the Chariot.",
+  "Sĩ tiến ăn Xe. So với lúc đầu, Đỏ đổi Pháo lấy Xe, lời 4,5 điểm theo thang điểm thô.": "The Advisor advances and takes the Chariot. Compared with the start, Red has traded a Cannon for a Chariot, gaining 4.5 points by the rough scale.",
+  "Theo thang điểm thô Đen hơn 7 điểm, nhưng Tướng Đen đang gặp nguy: nếu Đỏ được đi, Đỏ chiếu bí được trong bốn nước (bộ luật chứng minh). Tướng Đỏ đứng ở góc cung, chỉ còn một Sĩ; Xe và Mã Đen đã ở ngay sát cung Đỏ.": "By the rough scale Black is 7 points ahead, but Black's General is in danger: if Red gets a move, Red can mate within four moves (proven by the rules). Red's General stands in a corner of its palace with only one Advisor; Black's Chariot and Horse are right next to Red's palace.",
+  "Đen đi trước. Phải chiếu liên tục để Đỏ không có lượt rảnh: Xe và Mã phối hợp dồn Tướng Đỏ sang bên kia cung, Xe ăn Sĩ nhờ Pháo bảo vệ, rồi Mã lui chiếu và Xe lui chiếu bí.": "Black to move. Black must keep checking so Red never gets a free move: the Chariot and the Horse work together to drive Red's General across the palace, the Chariot takes the Advisor with the Cannon's protection, then the Horse steps back with check and the Chariot steps back for checkmate.",
+  "Cả sáu nước đều chiếu, nên Đỏ không bao giờ có lượt để phản công. Sau nước thứ tư, Tướng Đỏ không ăn được Xe vì Pháo bảo vệ nó qua ngòi Tượng, cũng không ăn được Mã vì ô đó nằm trên đường của Xe.": "All six moves are checks, so Red never gets a turn to strike back. After the fourth move Red's General cannot take the Chariot because the Cannon protects it over the Elephant, nor take the Horse because that point is on the Chariot's line.",
+  "Xe tiến xuống hàng đáy, chiếu theo hàng ngang. Tướng Đỏ chỉ có một nước: Tg6.1.": "The Chariot advances to the back rank and checks along it. The Red General has only one move: K6+1.",
+  "Mã tiến chiếu. Đỏ có thể đi Tướng hoặc lấy Tượng chặn chân Mã; Pikafish chọn Tg6-5.": "The Horse advances with check. Red can move the General or block the Horse's leg with the Elephant; Pikafish picks K6=5.",
+  "Xe bình vào cột giữa, chiếu từ phía sau Tướng. Tướng không ăn được Xe vì Mã bảo vệ, nên chỉ còn Tg5-4.": "The Chariot moves onto the central file and checks from behind the General. The General cannot take it because the Horse protects it, so its only move is K5=4.",
+  "Xe bình sang ăn Sĩ, chiếu tiếp. Tướng chỉ còn Tg4-5.": "The Chariot moves across, takes the Advisor and checks again. The General's only move is K4=5.",
+  "Mã lui chiếu. Tướng có hai cách đi; Pikafish chọn Tg5.1.": "The Horse steps back with check. The General has two moves; Pikafish picks K5+1.",
+  "Xe lui chiếu bí: Mã bảo vệ Xe và giữ ô phía dưới Tướng, còn ô bên kia nằm trên đường của Xe.": "The Chariot steps back for checkmate: the Horse protects it and covers the point below the General, and the point on the other side is on the Chariot's line.",
+  "Theo thang điểm thô Đỏ hơn 2 điểm. Tốt Đỏ đã vào cung Đen, ngay trước Sĩ che Tướng; hai Xe Đỏ ở hai bên, một ở hàng đáy và một ở hàng thứ ba của Đen; Tướng Đỏ giữ cột của mình vì hai Tướng không được đối mặt.": "By the rough scale Red is 2 points ahead. Red's Soldier is inside Black's palace, right in front of the Advisor that shields the General; the two Red Chariots are on both sides, one on Black's back rank and one on its third rank; Red's General holds its own file, because the two Generals may not face each other.",
+  "Tốt thí mình ăn Sĩ để mở cung; hai Xe thay nhau chiếu theo hàng ngang, đẩy Tướng lên xuống; Pháo tiến vào hàng của Tướng chiếu qua ngòi Sĩ; rồi Xe lui chiếu và ăn Sĩ che để chiếu bí.": "The Soldier sacrifices itself by taking an Advisor to open the palace; the two Chariots take turns checking along the ranks and push the General up and down; the Cannon advances onto the General's rank and checks over an Advisor; then a Chariot steps back with check and takes the blocking Advisor for checkmate.",
+  "Cả bảy nước đều chiếu, và bộ luật chứng minh vét cạn: Đen đỡ cách nào cũng bị chiếu bí trong bảy nước. Suốt bài, Tướng Đen không bao giờ bước được sang cột của Tướng Đỏ, vì hai Tướng sẽ đối mặt.": "All seven moves are checks, and the rules prove it exhaustively: whatever Black replies, it is mated within seven moves. Throughout, Black's General can never step onto Red's General's file, because the two Generals would face each other.",
+  "Tốt tiến ăn Sĩ, thí mình để chiếu. Đen có ba cách đỡ; Pikafish chọn Tg5.1, Tướng ăn Tốt.": "The Soldier advances and takes an Advisor, sacrificing itself to give check. Black has three answers; Pikafish picks K5+1, the General taking the Soldier.",
+  "Xe tiến một bước, chiếu theo hàng của Tướng. Tướng có hai cách tránh; Pikafish chọn Tg5/1.": "The Chariot advances one step and checks along the General's rank. The General has two ways to step aside; Pikafish picks K5-1.",
+  "Xe đó tiến tiếp lên hàng đáy, chiếu. Tướng chỉ còn Tg5.1.": "The same Chariot advances to the back rank with check. The General's only move is K5+1.",
+  "Xe kia lui một bước, chiếu theo hàng của Tướng. Hàng đáy đã có Xe giữ, nên Tướng chỉ còn Tg5.1.": "The other Chariot steps back one rank and checks along the General's rank. The back rank is already held by a Chariot, so the General's only move is K5+1.",
+  "Pháo tiến thẳng lên hàng của Tướng, chiếu qua ngòi Sĩ. Tướng không còn ô để chạy, Đen chỉ còn dời Sĩ đi (S6/5).": "The Cannon advances straight up to the General's rank and checks over the Advisor. The General has no point left to run to, so Black can only move the Advisor away (A6-5).",
+  "Xe kia lại lui một bước, chiếu theo hàng của Tướng. Đen chỉ còn lấy Sĩ che (S5.4).": "The other Chariot steps back one more rank and checks along the General's rank. Black can only block with the Advisor (A5+4).",
+  "Xe bình sang ăn Sĩ che, chiếu bí: Tướng không ăn được Xe vì sẽ đối mặt Tướng Đỏ, Mã giữ ô phía sau Tướng, còn ô bên kia nằm trên đường của Xe.": "The Chariot moves across and takes the blocking Advisor: checkmate. The General cannot take the Chariot because it would face Red's General, the Horse covers the point behind the General, and the point on the other side is on the Chariot's line."
+ }
+}

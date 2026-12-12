@@ -1,0 +1,17 @@
+# Cờ Chill có gì mới
+
+Những thay đổi người học nhìn thấy được, mỗi dòng một thay đổi, mới nhất ở trên.
+Ngày là ngày bài đầu tiên của lô mở ra, hoặc ngày thay đổi được gộp vào bản chính.
+Thay đổi kỹ thuật nằm trong lịch sử Git, tình trạng hiện tại nằm trong `docs/PROJECT.md`.
+
+Các lô bài dưới đây do Claude (AI) soạn từ ván Pikafish tự đấu, nguồn ghi trong từng
+bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa có chuyên gia nào duyệt.
+
+## Tháng 12/2026
+
+- **22/12:** Thêm 35 bài luyện nhiều nước, mở 5 bài mỗi ngày tới 28/12: 23 bài chiếu hết, 12 bài ăn quân. Lô này có thêm bài khai cuộc, bài giữ an toàn cho Tướng và 8 bài khó (5–7 nước).
+- **16/12:** Thêm 30 bài luyện nhiều nước, mở 5 bài mỗi ngày tới 21/12: 21 bài chiếu hết, 9 bài ăn quân. Từ 19/12, chương nào cũng có ít nhất 10 bài nhiều nước.
+- **11/12:** Ứng dụng mở nhanh hơn: lời giải thích của bài nhiều nước chỉ tải khi bạn mở một bài.
+- **11/12:** Thêm 25 bài luyện nhiều nước, mở 5 bài mỗi ngày tới 15/12: 23 bài chiếu hết, 2 bài ăn quân.
+- **07/12:** Thêm 20 bài luyện nhiều nước, mở 5 bài mỗi ngày tới 10/12: 18 bài chiếu hết, 2 bài ăn quân.
+- **06/12:** Khi bạn đã đăng nhập, nước đi khác lời giải mẫu được Pikafish trên máy chủ xem giúp: nước cũng tốt thì không mất lượt thử, nước chưa đạt thì chỉ hiện nước đáp của đối thủ, không lộ lời giải.
