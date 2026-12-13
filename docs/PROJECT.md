@@ -49,6 +49,13 @@ hay mức sẵn sàng vận hành.
   chung cho mọi tài khoản. Xem bài không phải là hoàn thành hay đạt trình độ.
   Nhập tiến độ (`progress-import.js`) chỉ trả state mới qua cùng bộ sanitize
   với đồng bộ; Cài đặt hiện xem trước rồi mới `save()`.
+- Một tài khoản trên nhiều máy (`cloud-client.js`, `v5-ui.js`): bản giống bản đã lưu
+  không bị coi là thay đổi. Nháp chưa gửi giữ số phiên bản gốc của nó (khóa
+  `co-chill-account-<mã>-sync`); nếu máy chủ đã có bản khác thì phải hỏi người dùng, và
+  đóng trang không phải là chọn. Ẩn trang, hoặc có thay đổi lúc trang đang ẩn, thì gửi
+  ngay; mở lại trang thì kiểm tra phiên ngay. Hai tab cùng tài khoản dùng chung phiên bản; tab kia đăng xuất thì tab này ngừng
+  lưu. Hết phiên thì máy trở về đúng tiến độ khách của nó. `tools/test_two_devices.cjs`
+  chạy các tình huống này với máy chủ thật; sửa phần đồng bộ thì phải chạy nó.
 - Lớp UI bổ sung theo thứ tự: `v5-ui.js` (tài khoản/quản trị), `online-play.js`
   (PvP), `v6-learning-ui.js`, `v6-ui.js` (trình bày), `public-profile.js` (hồ sơ
   công khai, nạp cuối để thêm vào trang đã dựng). Khi đổi render, giữ các
@@ -359,6 +366,12 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
   không còn tài khoản nào đọc được thì xóa. Phòng đang chờ/đang chơi có người đó
   vẫn bị đóng, ván dở không được ghi kết quả.
 - Thống kê học do client đồng bộ, không chống gian lận.
+- Khi hai máy cùng có thay đổi thật, người dùng phải chọn giữ một bản; chưa có nút gộp
+  (muốn gộp thì xuất nháp, dùng bản máy chủ, rồi nhập lại file bằng "gộp"). Ẩn trang lúc
+  mất mạng thì thay đổi cuối nằm lại làm nháp trên máy đó. Nháp do phiên bản trước
+  13/12/2026 để lại được hỏi lại một lần. Xóa tài khoản không xóa bản nháp còn lưu trên
+  máy khác. Trang mở sẵn từ trước khi deploy chưa biết bài mới: nếu lưu từ trang đó thì
+  lượt làm các bài mới bị bỏ, nên sau khi cập nhật phải tải lại trang.
 - Nhập tiến độ chỉ nhận file xuất của Cờ Chill (`co-chill-personal-export` v1,
   `co-chill-account-export-v1`), tối đa 5 MB. Không nhập bài đang làm dở, ván
   chưa kết thúc, ván online, phản hồi, tên hồ sơ, đáp án hay quyền. File xuất cá
@@ -390,7 +403,7 @@ cần bổ sung liên hệ, phạm vi độ tuổi, quy trình yêu cầu xóa v
 | Học/chơi local với khách | localStorage: ván, nháp, lượt học, lịch ôn, sở thích |
 | Khách tham gia phòng online | Server: danh tính khách, tên hiển thị, phòng, biên bản, lời nhắn mẫu; cookie phòng 24 giờ; sau 30 ngày `prune-rooms` ẩn danh hoặc xóa |
 | Đăng nhập | SQLite: username, tên hiển thị, hash mật khẩu, phiên, tiến độ đồng bộ, phản hồi, nhật ký vận hành, mã hồ sơ công khai và lựa chọn công khai/riêng tư |
-| Bản nháp tài khoản trên thiết bị | Cache riêng theo tài khoản; không mã hóa |
+| Bản nháp tài khoản trên thiết bị | Cache riêng theo tài khoản; không mã hóa; đăng xuất thì xóa, hết phiên thì còn giữ |
 
 - Đăng ký không hỏi email, ngày sinh hay số điện thoại. Không tracker, không
   gửi dữ liệu người học cho AI hay để huấn luyện. Gửi phản hồi là thao tác chủ
@@ -458,7 +471,12 @@ cần bổ sung liên hệ, phạm vi độ tuổi, quy trình yêu cầu xóa v
 
 ## 7. Việc tiếp theo
 
-1. Nghiệm thu hai tài khoản trên hai thiết bị và hai mạng thật.
+1. Nghiệm thu tài khoản trên hai thiết bị và hai mạng thật. Đã làm (13/12/2026): test tự
+   động một tài khoản trên nhiều máy với máy chủ thật chạy tại máy phát triển
+   (`tools/test_two_devices.cjs`), và sửa các lỗi mất tiến độ, hỏi nhầm "chọn bản giữ" mà
+   test tìm ra; các tình huống chính đã chạy lại trên Edge thật ở máy đó. Còn lại: thử
+   tay bằng máy tính và điện thoại thật, trên hai mạng thật; nút gộp hai bản khi cả hai
+   máy đều có thay đổi.
 2. Xác minh GCP/Pikafish: version, path, NNUE, UCI handshake, timeout, tải.
 3. Email khôi phục mật khẩu: email đã xác minh, token một lần có hạn, chống dò
    tài khoản, rate limit, thu hồi phiên; cần chủ dự án duyệt dịch vụ gửi thư.
@@ -518,6 +536,13 @@ vào Git.
 
 ```powershell
 python tools/run_checks.py
+```
+
+Chỉ chạy phần một tài khoản trên nhiều máy (tự bật máy chủ riêng với database tạm, khoảng
+nửa phút):
+
+```powershell
+node tools/test_two_devices.cjs
 ```
 
 Kiểm tra một file thế cờ mới (chỉ luật, không ghi gì vào `web/`), xem

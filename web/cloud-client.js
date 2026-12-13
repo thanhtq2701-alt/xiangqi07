@@ -13,7 +13,7 @@
       this.fetcher = fetcher; this.notify = notify;
       this.session = {authenticated:false}; this.available = false;
       this.revision = 0; this.pending = null; this.sending = false; this.conflict = null;
-      this.epoch = 0; this.lastSaved = null;
+      this.epoch = 0; this.lastSaved = null; this.unanswered = null;
       this.stateReady = false; this.draftVersion = 0; this.readVersion = 0; this.writeVersion = 0;
       this.sendingEpoch = null; this.controllers = new Set(); this.authenticating = false; this.loggingOut = false;
     }
@@ -42,7 +42,7 @@
       // revision or queue, even if a mock/network ignores AbortController.
       this.epoch++; this.readVersion++;
       for (const controller of this.controllers) controller.abort();
-      this.session = session; this.stateReady = false; this.revision = 0; this.lastSaved = null;
+      this.session = session; this.stateReady = false; this.revision = 0; this.lastSaved = null; this.unanswered = null;
       this.sending = false; this.sendingEpoch = null;
       if (!preserveDraft) { this.pending = null; this.conflict = null; this.draftVersion++; }
     }
@@ -98,7 +98,11 @@
     }
     queue(state) {
       if (!this.session.authenticated || this.loggingOut) return;
-      this.pending = JSON.stringify(state); this.draftVersion++;
+      const text = JSON.stringify(state);
+      // Saving the copy the server already holds is not a change. Closing a page always saves, so an
+      // unchanged copy must not stay marked as unsent: after using another device it would be a false conflict.
+      if (!this.pending && !this.conflict && text === this.lastSaved) return;
+      this.pending = text; this.draftVersion++;
       this.notify(this.conflict ? 'conflict' : 'pending');
     }
     flush() {
@@ -116,12 +120,19 @@
           const payload = this.pending;
           this.notify('saving');
           this.writeVersion++;
-          const data = await this.request('/api/state', {method:'PUT',body:{revision:this.revision,state:JSON.parse(payload)}});
+          let data;
+          try { data = await this.request('/api/state', {method:'PUT',body:{revision:this.revision,state:JSON.parse(payload)}}); }
+          catch (error) {
+            if (epoch !== this.epoch) return false;
+            if (!(error.status >= 400 && error.status < 500)) this.unanswered = payload;
+            if (error.status === 409 && await this.confirmUnanswered(epoch)) continue;
+            throw error;
+          }
           if (epoch !== this.epoch) return false;
           if (!Number.isSafeInteger(data.revision) || data.revision !== this.revision + 1) {
             throw new ApiError('Máy chủ trả phiên bản không hợp lệ. Hãy kiểm tra lại hai bản tiến độ.', 409, {code:'invalid_revision'});
           }
-          this.revision = data.revision; this.lastSaved = payload;
+          this.revision = data.revision; this.lastSaved = payload; this.unanswered = null;
           if (this.pending === payload) this.pending = null;
           this.notify(this.pending ? 'pending' : 'saved');
         }
@@ -133,6 +144,15 @@
         else this.notify('offline');
         return false;
       } finally { if (this.sendingEpoch === epoch) {this.sending = false; this.sendingEpoch = null;} }
+    }
+    // A save can reach the server while its reply is lost (the phone changes network). The next save is then
+    // refused as a conflict with this device's own earlier copy: recognise that copy and go on from its revision.
+    async confirmUnanswered(epoch) {
+      if (!this.unanswered) return false;
+      const data = await this.request('/api/state');
+      if (epoch !== this.epoch || !Number.isSafeInteger(data.revision) || JSON.stringify(data.state) !== this.unanswered) return false;
+      this.revision = data.revision; this.lastSaved = this.unanswered; this.unanswered = null;
+      return true;
     }
     async useServer() {
       const draftVersion = this.draftVersion;
