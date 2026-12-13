@@ -166,6 +166,81 @@ test('the source state passed to apply is never mutated (account isolation)', ()
   assert.deepEqual(target, snapshot);
 });
 
+// Two copies of one account, as two machines can hold them after working apart.
+const other = { id: 'other-puzzle', skill: 'cannon', title: 'Khác', fen: 'demo', solution: 'b0c2' };
+function solved(state, p, start) {
+  const session = CC.createSession(p, { now: start });
+  session.answers = responses.slice(); session.candidate = p.solution;
+  return CC.finishPuzzle(CC.markSeen(state, p, { now: start }), CC.reveal(session), p, { now: start + 10000, success: true });
+}
+const game = (id, createdAt, moves, over = true) => {
+  let pos = XQ.Position.fromFen(XQ.START_FEN); const played = [];
+  for (const move of moves) { const next = pos.play(move); played.push({ move, before: pos.fen(), after: next.fen(), side: pos.turn }); pos = next; }
+  return { id, title: id, createdAt, mode: 'bot', player: 'w', initialFen: XQ.START_FEN, fen: pos.fen(), moves: played, status: { over, winner: null, reason: over ? 'x' : '' } };
+};
+
+test('two copies of an account merge into everything either one holds, once', () => {
+  const start = learner();
+  const server = CC.sanitize({ ...solved(clone(start), puzzle, T + 2 * L.DAY), games: [...start.games, game('phone', T + 3 * L.DAY, ['h2e2'])],
+    summaries: [...start.summaries, { id: 'sum-phone', kind: 'self_report', at: new Date(T + 3 * L.DAY).toISOString(), checks: [], note: 'phone' }] }, { now: NOW });
+  const draft = CC.sanitize({ ...solved(solved(clone(start), puzzle, T + 4 * L.DAY), other, T + L.DAY), games: [...start.games, game('pc', T + L.DAY, ['b2e2'])] }, { now: NOW });
+  const before = JSON.stringify([server, draft]), merged = I.mergeCopies(server, draft, { now: NOW });
+  assert.deepEqual(merged.games.map(g => g.id), ['g1', 'pc', 'phone'], 'in the order they were started');
+  assert.equal(merged.records['loose-rook'].attempts.length, 3);
+  assert.equal(merged.records['other-puzzle'].attempts.length, 1);
+  const inOrder = solved(solved(solved(CC.fresh(), puzzle, T), puzzle, T + 2 * L.DAY), puzzle, T + 4 * L.DAY).records['loose-rook'];
+  assert.equal(merged.records['loose-rook'].dueAt, inOrder.dueAt, 'the review date comes from the attempts of both, in time order');
+  assert.equal(merged.lineAttempts.length, 1);
+  assert.deepEqual(merged.summaries.map(s => s.id), ['sum1', 'sum-phone']);
+  assert.equal(JSON.stringify([server, draft]), before, 'the copies themselves are not changed');
+  const same = value => JSON.stringify(CC.sanitize(value, { now: NOW }));
+  assert.equal(same(I.mergeCopies(merged, draft, { now: NOW })), same(merged), 'merging again adds nothing');
+  assert.equal(same(I.mergeCopies(server, server, { now: NOW })), same(server));
+});
+
+test('the same game in two copies: the finished one stays, otherwise the longer one', () => {
+  const copy = (...games) => ({ ...CC.fresh(), games });
+  const merge = (a, b) => I.mergeCopies(copy(a), copy(b), { now: NOW }).games.map(g => [g.moves.length, g.status.over]);
+  const short = game('same', T, ['h2e2'], false), long = game('same', T, ['h2e2', 'h9g7'], false), resigned = game('same', T, ['h2e2'], true);
+  for (const [a, b, kept] of [[short, long, [2, false]], [long, resigned, [1, true]]]) { assert.deepEqual(merge(a, b), [kept]); assert.deepEqual(merge(b, a), [kept]); }
+  const merged = I.mergeCopies(copy({ ...resigned, favorite: true }), copy({ ...resigned, analysis: { mode: 'quick' } }), { now: NOW }).games[0];
+  assert.deepEqual([merged.favorite, merged.analysis.mode], [true, 'quick'], 'a mark or an analysis made on one machine stays');
+});
+
+test('merging keeps unfinished work and never reopens what the other machine finished', () => {
+  const e = C.exercises[0], f = C.exercises[1];
+  const begin = (exercise, now) => L.create(exercise, { now, firstExposure: true });
+  const unfinished = { ...CC.fresh(), lineSession: begin(e, T) }, later = { ...CC.fresh(), lineSession: begin(f, T + L.DAY) };
+  assert.equal(I.mergeCopies(unfinished, later, { now: NOW }).lineSession.exerciseId, f.id, 'the one worked on last');
+  assert.equal(I.mergeCopies(later, unfinished, { now: NOW }).lineSession.exerciseId, f.id);
+  let line = begin(e, T), now = T + 1000;
+  while (!line.solved) { line = L.submit(e, line, { move: e.nodes[line.nodeId].choices[0].move, answers: responses, now }).session; now += 1000; }
+  const done = L.finish(e, line, { now: now + 1000 }), finished = { ...CC.fresh(), lineSession: done.session, lineAttempts: [done.attempt] };
+  const stale = { ...CC.fresh(), lineSession: { ...begin(e, T), id: done.session.id } };
+  for (const merged of [I.mergeCopies(finished, stale, { now: NOW }), I.mergeCopies(stale, finished, { now: NOW })]) {
+    assert.equal(merged.lineSession.stage, 'finished');
+    assert.equal(merged.lineAttempts.length, 1);
+  }
+  const older = { ...CC.fresh(), lineSession: begin(f, T - L.DAY) };
+  assert.equal(I.mergeCopies(finished, older, { now: NOW }).lineSession.exerciseId, f.id, 'unfinished work comes before a finished exercise, which is in the history anyway');
+  const basic = p => ({ ...CC.fresh(), session: { ...CC.createSession(p, { now: T }), answers: responses.slice() } });
+  assert.deepEqual(I.mergeCopies(CC.fresh(), basic(puzzle), { now: NOW }).session.answers, responses);
+});
+
+test('an exercise kept for tomorrow on one machine stays kept after merging', () => {
+  const session = { ...CC.createSession(puzzle, { now: T }), answers: responses.slice(), candidate: 'a2a3', submissionCount: 3 };
+  session.puzzle = { ...session.puzzle, alternatives: [] };
+  const parked = CC.parkPuzzle(CC.markSeen(CC.fresh(), puzzle, { now: T }), session, puzzle, { now: T + 5000 });
+  assert.ok(parked.records['loose-rook'].pendingReview, 'the test parks an exercise');
+  // The other machine knows the exercise too, from an attempt before it was kept for later.
+  const server = solved(solved(CC.fresh(), other, T), puzzle, T - L.DAY);
+  for (const merged of [I.mergeCopies(server, parked, { now: NOW }), I.mergeCopies(parked, server, { now: NOW })]) {
+    assert.ok(merged.records['loose-rook'].pendingReview);
+    assert.equal(merged.records['loose-rook'].attempts.length, 1);
+    assert.equal(merged.records['other-puzzle'].attempts.length, 1);
+  }
+});
+
 test('unreadable, foreign or unsupported files are refused with a clear message', () => {
   const cases = [['', /trống/], ['{oops', /JSON/], ['[]', /Không nhận ra/], ['{"format":"other"}', /Không nhận ra/],
     ['{"format":"co-chill-personal-export","version":2}', /Phiên bản/], ['{"format":"co-chill-account-export-v1"}', /thiếu phần tiến độ/],

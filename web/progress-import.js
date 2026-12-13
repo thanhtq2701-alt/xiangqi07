@@ -194,5 +194,49 @@
         lineAttempts: imported.rejected.lineAttempts + imported.raw.lineAttempts.length - file.lineAttempts } };
   }
 
-  return Object.freeze({ MODES: MODES.slice(), parse, preview, apply });
+  // ---- Two copies of one account: the server's and this machine's unsent one ----
+  const at = value => Date.parse(value) || 0;
+  const both = (a, b) => union(a, b, item => item.id, Infinity);   // The sanitizer keeps its own limits.
+
+  // The same game in both: a finished one wins, then the longer one, then the analysed one.
+  function furtherGame(a, b) {
+    const rank = g => [g.status?.over ? 1 : 0, list(g.moves).length, g.analysis ? 1 : 0];
+    const x = rank(a), y = rank(b), i = x.findIndex((value, index) => value !== y[index]), kept = i >= 0 && y[i] > x[i] ? b : a;
+    return a.favorite || b.favorite ? { ...kept, favorite: true } : kept;
+  }
+
+  // There is one place for an exercise in progress: unfinished work comes first, then the one worked on last.
+  // An exercise that the other machine has finished is no longer in progress.
+  function inProgress(mine, theirs, done, worked) {
+    const finished = s => ['complete', 'summary', 'finished'].includes(s.stage);
+    return [mine, theirs].filter(s => s && (finished(s) || !done.has(s.id)))
+      .sort((a, b) => finished(a) - finished(b) || worked(b) - worked(a))[0] || null;
+  }
+
+  /** Everything either copy holds; nothing is saved here. Both copies belong to the account and come from
+   * this app, so games in progress and exercises kept for later stay, unlike with an imported file. */
+  function mergeCopies(server, draft, options = {}) {
+    const now = Number.isFinite(options.now) ? options.now : Date.now();
+    const base = Learning.sanitize(server, { now }), extra = Learning.sanitize(draft, { now }), records = { ...base.records };
+    for (const [id, record] of Object.entries(extra.records)) {
+      const current = records[id];
+      if (!current) { records[id] = record; continue; }
+      const parked = [current.pendingReview, record.pendingReview].filter(Boolean).sort((a, b) => at(b.parkedAt) - at(a.parkedAt))[0] || null;
+      records[id] = { ...current, seenCount: Math.max(current.seenCount, record.seenCount), pendingReview: parked,
+        lastSeenAt: at(record.lastSeenAt) > at(current.lastSeenAt) ? record.lastSeenAt : current.lastSeenAt,
+        attempts: both(current.attempts, record.attempts).sort(byTime) };
+    }
+    const lineAttempts = both(base.lineAttempts, extra.lineAttempts).sort(byTime);
+    const games = new Map(base.games.map(g => [g.id, g]));
+    for (const g of extra.games) games.set(g.id, games.has(g.id) ? furtherGame(games.get(g.id), g) : g);
+    const created = g => new Date(g.createdAt).getTime() || 0;
+    return Learning.sanitize({ ...base, records, lineAttempts,
+      lessonViews: both(base.lessonViews, extra.lessonViews),
+      summaries: both(base.summaries, extra.summaries).sort((a, b) => at(a.at) - at(b.at)),
+      games: [...games.values()].sort((a, b) => created(a) - created(b)),
+      session: inProgress(extra.session, base.session, new Set(Object.values(records).flatMap(r => r.attempts.map(a => a.id))), s => at(s.completedAt) || at(s.startedAt)),
+      lineSession: inProgress(extra.lineSession, base.lineSession, new Set(lineAttempts.map(a => a.id)), s => at(s.updatedAt)) }, { now });
+  }
+
+  return Object.freeze({ MODES: MODES.slice(), parse, preview, apply, mergeCopies });
 });

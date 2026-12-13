@@ -52,8 +52,10 @@ hay mức sẵn sàng vận hành.
 - Một tài khoản trên nhiều máy (`cloud-client.js`, `v5-ui.js`): bản giống bản đã lưu
   không bị coi là thay đổi. Nháp chưa gửi giữ số phiên bản gốc của nó (khóa
   `co-chill-account-<mã>-sync`); nếu máy chủ đã có bản khác thì phải hỏi người dùng, và
-  đóng trang không phải là chọn. Ẩn trang, hoặc có thay đổi lúc trang đang ẩn, thì gửi
-  ngay; mở lại trang thì kiểm tra phiên ngay. Hai tab cùng tài khoản dùng chung phiên bản; tab kia đăng xuất thì tab này ngừng
+  đóng trang không phải là chọn. Người dùng chọn gộp (`CCImport.mergeCopies`: hợp theo mã
+  từng ván và từng lượt làm, lịch ôn tính lại theo thời gian; ghi bằng đúng phiên bản vừa
+  đọc nên không đè lên máy thứ ba), dùng bản máy chủ, hoặc giữ bản của máy này. Ẩn trang,
+  hoặc có thay đổi lúc trang đang ẩn, thì gửi ngay; mở lại trang thì kiểm tra phiên ngay. Hai tab cùng tài khoản dùng chung phiên bản; tab kia đăng xuất thì tab này ngừng
   lưu. Hết phiên thì máy trở về đúng tiến độ khách của nó. `tools/test_two_devices.cjs`
   chạy các tình huống này với máy chủ thật; sửa phần đồng bộ thì phải chạy nó.
 - Lớp UI bổ sung theo thứ tự: `v5-ui.js` (tài khoản/quản trị), `online-play.js`
@@ -366,8 +368,9 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
   không còn tài khoản nào đọc được thì xóa. Phòng đang chờ/đang chơi có người đó
   vẫn bị đóng, ván dở không được ghi kết quả.
 - Thống kê học do client đồng bộ, không chống gian lận.
-- Khi hai máy cùng có thay đổi thật, người dùng phải chọn giữ một bản; chưa có nút gộp
-  (muốn gộp thì xuất nháp, dùng bản máy chủ, rồi nhập lại file bằng "gộp"). Ẩn trang lúc
+- Gộp hai bản tiến độ không biết thứ gì đã bị xóa, nên thứ xóa ở một máy có thể hiện lại;
+  mỗi loại bài chỉ giữ một bài đang làm dở (bài chưa xong trước, rồi tới bài làm gần đây
+  hơn); cài đặt lấy theo máy đang bấm gộp; bản gộp quá 2 MB thì chưa lưu. Ẩn trang lúc
   mất mạng thì thay đổi cuối nằm lại làm nháp trên máy đó. Nháp do phiên bản trước
   13/12/2026 để lại được hỏi lại một lần. Xóa tài khoản không xóa bản nháp còn lưu trên
   máy khác. Trang mở sẵn từ trước khi deploy chưa biết bài mới: nếu lưu từ trang đó thì
@@ -417,9 +420,9 @@ cần bổ sung liên hệ, phạm vi độ tuổi, quy trình yêu cầu xóa v
 - Owner/report thấy thống kê và danh sách/biên bản đã lọc, không thấy mật khẩu,
   token hay câu trả lời phản ánh riêng; report không có quyền quản trị. Người có
   quyền hệ điều hành vẫn đọc được database và backup.
-- Có xuất JSON cá nhân, xóa dữ liệu học trên thiết bị, xóa tài khoản (xác nhận
-  mật khẩu), xóa khách phòng. File xuất không chứa khóa đáp án; có thể nhập lại
-  vào tài khoản hoặc trình duyệt đang dùng sau khi xem trước và xác nhận. Có
+- Có xuất JSON cá nhân, xóa dữ liệu học (khách: trên thiết bị; đang đăng nhập: trong tài
+  khoản, trên mọi máy, câu hỏi xóa nói rõ điều đó), xóa tài khoản (xác nhận mật khẩu), xóa
+  khách phòng. File xuất không chứa khóa đáp án; có thể nhập lại vào tài khoản hoặc trình duyệt đang dùng sau khi xem trước và xác nhận. Có
   lệnh xem trước/xóa tài khoản không hoạt động 365 ngày và lệnh dọn phòng/khách
   sau 30 ngày (`prune-rooms`), đều chỉ xóa khi người vận hành xác nhận (với
   `prune-rooms`, người vận hành đã xác nhận bằng cron hằng ngày).
@@ -475,8 +478,8 @@ cần bổ sung liên hệ, phạm vi độ tuổi, quy trình yêu cầu xóa v
    động một tài khoản trên nhiều máy với máy chủ thật chạy tại máy phát triển
    (`tools/test_two_devices.cjs`), và sửa các lỗi mất tiến độ, hỏi nhầm "chọn bản giữ" mà
    test tìm ra; các tình huống chính đã chạy lại trên Edge thật ở máy đó. Còn lại: thử
-   tay bằng máy tính và điện thoại thật, trên hai mạng thật; nút gộp hai bản khi cả hai
-   máy đều có thay đổi.
+   tay bằng máy tính và điện thoại thật, trên hai mạng thật. Nút gộp hai bản khi cả hai
+   máy đều có thay đổi: đã làm (13/12/2026).
 2. Xác minh GCP/Pikafish: version, path, NNUE, UCI handshake, timeout, tải.
 3. Email khôi phục mật khẩu: email đã xác minh, token một lần có hạn, chống dò
    tài khoản, rate limit, thu hồi phiên; cần chủ dự án duyệt dịch vụ gửi thư.
