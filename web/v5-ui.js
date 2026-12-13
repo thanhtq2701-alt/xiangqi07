@@ -11,20 +11,26 @@ window.CCCloudUI = (() => {
     const bar = $('sync-status');
     if (bar) { bar.textContent = labels[value] || value; bar.dataset.status = value; }
     if (client.session.authenticated && ready) {
-      try { localStorage.setItem(KEY+'-sync', JSON.stringify({revision:client.revision,dirty:!!client.pending||!!client.conflict})); } catch {}
+      try { localStorage.setItem(KEY+'-sync', JSON.stringify({v:2,revision:client.revision,dirty:!!client.pending||!!client.conflict})); } catch {}
     }
     if (value === 'expired') {
       ready = false; booting=false; adminData=null; contentData=null; editingContent=null; adminError='';
       client.session = {authenticated:false};
-      KEY = guestKey; state = CC.fresh(); selected = null;
+      KEY = guestKey; state = guestState(); selected = null;
       toast('Phiên đã kết thúc, có thể do đăng nhập trên máy khác. Đăng nhập lại để lấy tiến độ; nháp của bạn được giữ riêng trên máy này.');
       go('account');
     }
   }
+  // Guest progress of this device, kept apart from every account.
+  function guestState() { try { return CC.sanitize(JSON.parse(localStorage.getItem(guestKey)||'null')); } catch { return CC.fresh(); } }
+  // What is on screen has nothing left to send; saving it again is not a change.
+  function markClean() { client.lastSaved = JSON.stringify({...state,preferences:prefs}); }
   function saveState(value) {
     if (!ready || !client.session.authenticated) return;
     client.queue({...value,preferences:prefs});
-    clearTimeout(timer); timer = setTimeout(() => client.flush(), 700);
+    clearTimeout(timer);
+    // Browsers slow down or stop the timers of a hidden page, so a change made there does not wait.
+    if (document.hidden) client.flush(); else timer = setTimeout(() => client.flush(), 700);
   }
   function sessionUser() { return client.session.authenticated ? client.session.user : null; }
   function snapshot() { return {client,status,ready}; }
@@ -43,20 +49,29 @@ window.CCCloudUI = (() => {
     const stillCurrent=()=>client.epoch===epoch&&sessionUser()?.id===uid;
     let cached = null, metadata = null;
     try { cached = JSON.parse(localStorage.getItem(storageKey)||'null'); metadata = JSON.parse(localStorage.getItem(storageKey+'-sync')||'null'); } catch {}
+    // The server revision this machine's copy started from; 0 when unknown, so that a draft is never sent without
+    // asking. Notes without v:2 come from older versions, which could name a newer revision than the draft's own.
+    const from = cached && metadata?.v === 2 && metadata.revision || 0;
     try {
       const remote = await client.readState();
       if(!stillCurrent())return;
       KEY=storageKey;
-      if (cached && metadata?.dirty) {
+      // A page can close after the server took its last save but before the reply arrived: equal copies are one copy.
+      const copy = value => JSON.stringify([CC.sanitize(value),CC.preferences(value?.preferences)]);
+      if (cached && metadata?.dirty && copy(cached) !== copy(remote.state)) {
         state = CC.sanitize(cached);
         prefs=CC.preferences(cached.preferences);
-        if (metadata.revision === remote.revision) client.queue({...state,preferences:prefs});
-        else { client.conflict = {message:'Bản nháp trên máy và bản máy chủ khác nhau.'}; client.pending = JSON.stringify({...state,preferences:prefs}); }
+        if (from === remote.revision) client.queue({...state,preferences:prefs});
+        else {
+          client.conflict = {message:'Bản nháp trên máy và bản máy chủ khác nhau.'}; client.pending = JSON.stringify({...state,preferences:prefs});
+          client.revision = from;   // Not the newer one just read: the next opening would take the draft for its successor.
+        }
       } else {
         state = CC.sanitize(remote.state);
         prefs = CC.preferences(remote.state?.preferences);
       }
       state.profile.name = user.displayName || state.profile.name;
+      if (!client.pending && !client.conflict) markClean();
       ready = true; updateStatus(client.conflict?'conflict':client.pending?'pending':'saved');
       localStorage.setItem(storageKey,JSON.stringify({...state,preferences:prefs}));
       if (client.pending && !client.conflict) await client.flush();
@@ -66,6 +81,8 @@ window.CCCloudUI = (() => {
       // Authenticated account only; a guest never receives another account's cached state.
       KEY=storageKey;state = cached ? CC.sanitize(cached) : CC.fresh();
       prefs=CC.preferences(cached?.preferences);
+      client.revision = from;
+      if (cached && metadata?.dirty) client.queue({...state,preferences:prefs}); else markClean();
       ready = true; updateStatus('offline');
       toast('Chưa tải được tiến độ máy chủ. Đang giữ bản nháp trên máy; mở Tài khoản để thử lại.');
     } finally { if(stillCurrent()){loading = false; booting=false; selected = null; render();} }
@@ -78,17 +95,24 @@ window.CCCloudUI = (() => {
     booting=false;
     render();
     const currentGame=activeGame();if(currentGame){tickGame(currentGame);maybeBot(currentGame);}
-    refreshTimer = setInterval(async () => {
-      if (!client.session.authenticated || document.hidden) return;
-      try {
-        const old = client.session.user.id, epoch=client.epoch, session = await client.request('/api/session');
-        if(epoch!==client.epoch)return;
-        if (!session.authenticated || session.user.id !== old) return client.expire();
-        client.session = session;
-        if (client.pending && !client.conflict) await client.flush();
-        if(route()[0]==='admin'&&['admin','report'].includes(session.user.role))await loadAdmin();
-      } catch { updateStatus('offline'); }
-    }, 15000);
+    refreshTimer = setInterval(checkSession, 15000);
+  }
+  async function checkSession() {
+    if (!client.session.authenticated || document.hidden) return;
+    try {
+      const old = client.session.user.id, epoch=client.epoch, session = await client.request('/api/session');
+      if(epoch!==client.epoch)return;
+      if (!session.authenticated || session.user.id !== old) return client.expire();
+      client.session = session;
+      if (client.pending && !client.conflict) await client.flush();
+      if(route()[0]==='admin'&&['admin','report'].includes(session.user.role))await loadAdmin();
+    } catch { updateStatus('offline'); }
+  }
+  async function recheckAccount() {
+    if (!client.session.authenticated) return;
+    await client.probe();
+    if (client.available && client.session.authenticated) await activate();
+    else client.expire();
   }
   async function loadPublished(){
     try{
@@ -161,7 +185,7 @@ window.CCCloudUI = (() => {
         if(!confirm('Thay bản nháp trên máy bằng bản máy chủ? Hãy xuất nháp trước nếu cần.'))return;
         const epoch=client.epoch,storageKey=KEY,remote=await client.useServer();
         if(epoch!==client.epoch||storageKey!==KEY)return;
-        state=CC.sanitize(remote);prefs=CC.preferences(remote?.preferences);
+        state=CC.sanitize(remote);prefs=CC.preferences(remote?.preferences);markClean();
         localStorage.setItem(storageKey,JSON.stringify({...state,preferences:prefs}));render();
       }
       if(action==='cloud-use-draft'){if(!confirm('Ghi bản nháp máy này lên máy chủ, thay phiên bản hiện tại?'))return;await client.useDraft({...state,preferences:prefs});render();}
@@ -185,6 +209,23 @@ window.CCCloudUI = (() => {
   });
   document.addEventListener('click',e=>{const a=e.target.closest('a[href="#account"]');if(a&&route()[0]!=='account')accountReturn=location.hash||'#home';});
   window.addEventListener('online',()=>{if(client.session.authenticated)client.flush();});
+  // A phone can freeze a page right after hiding it: send unsaved work now. On return, check the session at once.
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)return checkSession();clearTimeout(timer);client.flush();});
+  // Tabs of one account share this machine's copy, and app.js has already taken the state another tab wrote.
+  window.addEventListener('storage',event=>{
+    if(!ready||!client.session.authenticated)return;
+    if(event.key===KEY&&event.newValue===null){
+      // That tab signed out, or cleared its data. This tab is empty now and must never send that as the account's
+      // progress: it saves nothing until the server says who is signed in, once the other tab has had time to save.
+      ready=false;booting=true;clearTimeout(timer);render();setTimeout(recheckAccount,1500);return;
+    }
+    if(event.key!==KEY+'-sync'||client.pending||client.conflict)return;
+    try{
+      const sync=JSON.parse(event.newValue);if(!sync||sync.dirty||!(sync.revision>client.revision))return;
+      const saved=CC.preferences(JSON.parse(localStorage.getItem(KEY)||'null')?.preferences),changed=JSON.stringify(saved)!==JSON.stringify(prefs);
+      client.revision=sync.revision;prefs=saved;markClean();if(changed)render();
+    }catch{}
+  });
   window.addEventListener('hashchange',()=>{if(route()[0]==='admin'&&['admin','report'].includes(sessionUser()?.role))loadAdmin();});
   return {init,save:saveState,refreshChrome,snapshot,sessionUser,account,admin,editor,help,privacy,feedbackForm,loadAdmin};
 })();

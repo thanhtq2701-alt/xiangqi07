@@ -35,6 +35,8 @@ def main():
                 [sys.executable, 'tools/check_browser_rules.py', '--node', args.node]]
     commands += [[args.node, '--check', str(p.relative_to(ROOT))] for p in sorted((ROOT / 'web').glob('*.js'))]
     commands += [[args.node, 'tools/' + name + '.cjs'] for name in JS_TESTS]
+    # One account on several machines: the real server on this computer, with a temporary database.
+    commands += [[args.node, 'tools/test_two_devices.cjs', '--python', sys.executable]]
     results = []
     for command in commands:
         started = time.monotonic()
