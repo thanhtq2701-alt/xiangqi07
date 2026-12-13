@@ -98,7 +98,7 @@ class Machine {
 /** One page of the app. */
 class Tab {
   constructor(machine, hash) {
-    Object.assign(this, { machine, dead: false, listeners: {}, windowListeners: {}, timers: new Map(), intervals: [], elements: new Map() });
+    Object.assign(this, { machine, dead: false, listeners: {}, windowListeners: {}, timers: new Map(), intervals: [], elements: new Map(), questions: [], agrees: true });
     const tab = this, on = list => (type, listener) => (list[type] ??= []).push(listener);
     const element = () => new Proxy({ innerHTML: '', textContent: '', value: '', hidden: false, dataset: {}, style: {}, children: [], childNodes: [],
       classList: { add() {}, remove() {}, toggle() {}, contains: () => false } }, {
@@ -118,7 +118,7 @@ class Tab {
       sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} }, fetch: (url, options) => machine.request(tab, url, options),
       setTimeout: (run, delay = 0) => { tab.timers.set(++ids, { run, delay }); return ids; }, clearTimeout: id => tab.timers.delete(id),
       setInterval: (run, delay) => tab.intervals.push({ run, delay }), clearInterval() {}, requestAnimationFrame: () => 0, scrollTo() {}, alert() {}, prompt: () => null,
-      confirm: () => true,
+      confirm: question => { tab.questions.push(question); return tab.agrees; },
       FormData: class extends Map { constructor(form) { super(Object.entries(form.values)); } getAll(key) { return this.has(key) ? [this.get(key)] : []; } },
       addEventListener: on(this.windowListeners), removeEventListener() {}, dispatchEvent() {} });
     this.page.window = this.page.self = this.page;
@@ -215,7 +215,7 @@ test('opening, choosing and closing send nothing when there is nothing new', asy
 });
 
 test('work done on two machines is kept until the user chooses, even if the page is closed first', async () => {
-  for (const [choice, kept] of [['cloud-use-server', 'both,phone-1'], ['cloud-use-draft', 'both,pc-offline']]) {
+  for (const [choice, kept] of [['cloud-merge', 'both,pc-offline,phone-1'], ['cloud-use-server', 'both,phone-1'], ['cloud-use-draft', 'both,pc-offline']]) {
     const name = choice.replace(/-/g, '_'), pc = new Machine('PC'), phone = new Machine('phone');
     let page = await pc.open('#account');
     await page.register(name);
@@ -231,6 +231,7 @@ test('work done on two machines is kept until the user chooses, even if the page
     assert.equal(page.status, 'expired');
     await page.login(name);
     assert.equal(page.status, 'conflict');
+    assert.equal(page.run('location.hash'), '#account', 'the user sees the choice at once');
     for (let opened = 0; opened < 2; opened++) {
       await page.close();
       page = await pc.open('#account');
@@ -248,6 +249,107 @@ test('work done on two machines is kept until the user chooses, even if the page
     assert.equal(page.games, kept);
     await page.close();
   }
+});
+
+test('merging is repeated, not forced, when yet another machine saves in between', async () => {
+  const pc = new Machine('PC'), phone = new Machine('phone');
+  let page = await pc.open('#account');
+  await page.register('three_ways');
+  await page.play('both').wait();
+  pc.online = false;
+  await page.play('pc-offline').wait();
+  const other = await phone.open('#account');
+  await other.login('three_ways');
+  await other.play('phone-1').wait();
+  pc.online = true;
+  await page.sessionCheck();
+  await page.login('three_ways');
+  assert.equal(page.status, 'conflict');
+  // The save of another machine arrives right after this page has read the copy it merges with.
+  const csrf = page.client.session.csrf, request = pc.request.bind(pc);
+  let interfered = false;
+  pc.request = async (tab, url, options = {}) => {
+    const reply = await request(tab, url, options);
+    if (tab && url === '/api/state' && !interfered) {
+      interfered = true;
+      const { state } = await pc.saved();
+      await pc.replace(csrf, { ...state, games: [...state.games, { ...state.games[0], id: 'late', createdAt: Date.now() }] });
+    }
+    return reply;
+  };
+  await page.click('cloud-merge');
+  assert.equal(page.status, 'conflict');
+  assert.equal(await pc.progress(), 'both,phone-1,late', 'nothing was overwritten');
+  // The second time the network fails after the reading: merged here, sent later.
+  pc.failing = (url, method) => url === '/api/state' && method === 'PUT';
+  await page.click('cloud-merge');
+  assert.deepEqual([page.status, page.games], ['offline', 'both,pc-offline,phone-1,late']);
+  assert.match(page.document.getElementById('toast').textContent, /khi có mạng/);
+  pc.failing = null;
+  await page.sessionCheck();
+  assert.equal(page.status, 'saved');
+  assert.equal(await pc.progress(), 'both,pc-offline,phone-1,late');
+  const { revision } = await pc.saved();
+  await page.close();
+  assert.equal((await pc.saved()).revision, revision, 'a merged copy is not a change of its own');
+  page = await phone.open('#account');
+  await page.login('three_ways');
+  assert.deepEqual([page.status, page.games], ['saved', 'both,pc-offline,phone-1,late']);
+});
+
+test('a merge over the size limit changes nothing and says so', async () => {
+  const pc = new Machine('PC'), phone = new Machine('phone');
+  const many = (tab, prefix) => { tab.run(`for(let i=0;i<3600;i++)state.games.push({id:'${prefix}-'+i,title:'Ván thử số '+i,createdAt:Date.now(),mode:'local',player:'w',initialFen:XQ.START_FEN,fen:XQ.START_FEN,moves:[],status:{over:true,winner:null,reason:'test'},clock:{enabled:false}});save();`); return tab; };
+  const page = await pc.open('#account');
+  await page.register('very_long');
+  pc.online = false;
+  await many(page, 'pc').wait();
+  const other = await phone.open('#account');
+  await other.login('very_long');
+  await many(other, 'phone').wait();
+  assert.equal(other.status, 'saved', 'one copy alone fits');
+  pc.online = true;
+  await page.sessionCheck();
+  await page.login('very_long');
+  const before = (await pc.saved()).revision;
+  await page.click('cloud-merge');
+  assert.equal(page.status, 'conflict');
+  assert.match(page.document.getElementById('toast').textContent, /2 MB/);
+  assert.equal((await pc.saved()).revision, before);
+  assert.equal(page.run('state.games.length'), 3600);
+});
+
+test('deleting says whether it clears this browser or the account, and cancelling keeps everything', async () => {
+  const pc = new Machine('PC'), page = await pc.open('#settings');
+  const main = () => page.document.getElementById('main').innerHTML;
+  await page.play('guest-1').wait();
+  assert.doesNotMatch(main(), /trong tài khoản, trên mọi máy/);
+  page.agrees = false;
+  for (const action of ['delete-learning', 'delete']) { await page.click(action); assert.match(page.questions.pop(), /trên trình duyệt này/); }
+  assert.equal(page.games, 'guest-1');
+  await page.register('says_where');
+  await page.play('account-1').wait();
+  page.run("location.hash='#settings'");
+  await idle();
+  assert.match(main(), /các nút xóa ở đây xóa trong tài khoản, trên mọi máy/);
+  for (const action of ['delete-learning', 'delete']) { await page.click(action); assert.match(page.questions.pop(), /trong tài khoản, trên mọi máy/); }
+  await page.wait();
+  assert.equal(await pc.progress(), 'account-1');
+  page.agrees = true;
+  // Learning history includes the multi-move exercises; games stay.
+  page.run(`(()=>{const e=CCCurriculum.exercises[0],answers=['Tôi thấy quân bị bắt.','Giành quân.','Đối thủ che.'];let s=CCLine.create(e),now=Date.now()+1000;
+    while(!s.solved){s=CCLine.submit(e,s,{move:e.nodes[s.nodeId].choices[0].move,answers,now}).session;now+=1000;}
+    const done=CCLine.finish(e,s,{now});Object.assign(state,{lineSession:done.session,lineAttempts:[done.attempt],lessonViews:[{id:CCCurriculum.lessons[0].id,at:new Date().toISOString(),kind:'viewed'}]});save();})()`);
+  await page.wait();
+  assert.equal((await pc.saved()).state.lineAttempts.length, 1);
+  await page.click('delete-learning');
+  await page.wait();
+  const left = (await pc.saved()).state;
+  assert.deepEqual([left.lineAttempts, left.lineSession, left.lessonViews, left.records, left.games.length], [[], null, [], {}, 1]);
+  await page.click('delete');
+  await page.wait();
+  assert.equal(await pc.progress(), '');
+  assert.equal(pc.guestProgress(), 'guest-1', 'the account was cleared, not this browser\'s guest progress');
 });
 
 test('a draft noted by an older version of the app is never sent without asking', async () => {

@@ -167,6 +167,15 @@
       if (draftVersion !== this.draftVersion) return this.draftChanged();
       this.conflict = null; this.queue(state); return this.flush();
     }
+    async mergeDraft(merge) {
+      // Only called after the user chose to merge. Written over the very revision it was made from, so a
+      // machine that saves in between is a new conflict, never overwritten.
+      const draftVersion = this.draftVersion, data = await this.readState();
+      if (draftVersion !== this.draftVersion) return this.draftChanged();
+      const merged = merge(data.state);
+      this.conflict = null; this.queue(merged); await this.flush();
+      return merged;
+    }
     draftChanged() {
       const message = 'Bản nháp vừa có thay đổi trong lúc tải. Đã giữ bản mới; hãy chọn lại bản cần dùng.';
       this.conflict = {message}; this.notify('conflict');

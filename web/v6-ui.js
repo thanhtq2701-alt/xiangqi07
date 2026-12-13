@@ -110,7 +110,7 @@
     'Đang tải tiến độ':'Loading progress', 'Đã đồng bộ':'Synced',
     'Có thay đổi chưa đồng bộ':'Changes waiting to sync', 'Đang đồng bộ…':'Syncing…',
     'Mất kết nối · nháp vẫn ở máy này':'Offline · draft kept on this device',
-    'Có hai bản tiến độ · cần chọn bản giữ':'Progress conflict · choose which version to keep',
+    'Có hai bản tiến độ · mở Tài khoản để gộp':'Two copies of your progress · open Account to merge them',
     'Phiên đăng nhập đã kết thúc':'Your sign-in session has ended',
     'Khách · lưu trên thiết bị':'Guest · saved on this device',
     'Đang mở Cờ Chill và kiểm tra phiên đăng nhập…':'Opening Cờ Chill and checking your session…',
