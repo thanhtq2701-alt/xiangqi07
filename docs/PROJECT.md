@@ -58,6 +58,14 @@ hay mức sẵn sàng vận hành.
   hoặc có thay đổi lúc trang đang ẩn, thì gửi ngay; mở lại trang thì kiểm tra phiên ngay. Hai tab cùng tài khoản dùng chung phiên bản; tab kia đăng xuất thì tab này ngừng
   lưu. Hết phiên thì máy trở về đúng tiến độ khách của nó. `tools/test_two_devices.cjs`
   chạy các tình huống này với máy chủ thật; sửa phần đồng bộ thì phải chạy nó.
+- Trang mở từ trước khi deploy: bài mà trang chưa biết (hoặc chỉ biết phiên bản cũ hơn)
+  thì không kiểm được, nên `sanitize` cất lượt làm, nháp và bài hướng dẫn đã xem đó vào
+  `state.carried`, không hiện, không tính và không bỏ; trang biết bài kiểm lại như mọi
+  lượt khác. Chỗ nào cần toàn bộ dữ liệu (gộp, chuyển dữ liệu khách) thì dùng
+  `CC.withCarried`. `v5-ui.js` (`checkPage`) so danh sách file `?v=` của trang với
+  `index.html` máy chủ đang phát, khi người dùng quay lại và mỗi 10 phút. Khác thì tải sẵn
+  file mới, rồi tự tải lại trang lúc người dùng quay lại, tối đa một lần cho mỗi lần
+  deploy trên mỗi tab; đang chơi, đang phân tích, đang nhập file hay đang gõ thì chỉ hiện nút.
 - Lớp UI bổ sung theo thứ tự: `v5-ui.js` (tài khoản/quản trị), `online-play.js`
   (PvP), `v6-learning-ui.js`, `v6-ui.js` (trình bày), `public-profile.js` (hồ sơ
   công khai, nạp cuối để thêm vào trang đã dựng). Khi đổi render, giữ các
@@ -373,8 +381,9 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
   hơn); cài đặt lấy theo máy đang bấm gộp; bản gộp quá 2 MB thì chưa lưu. Ẩn trang lúc
   mất mạng thì thay đổi cuối nằm lại làm nháp trên máy đó. Nháp do phiên bản trước
   13/12/2026 để lại được hỏi lại một lần. Xóa tài khoản không xóa bản nháp còn lưu trên
-  máy khác. Trang mở sẵn từ trước khi deploy chưa biết bài mới: nếu lưu từ trang đó thì
-  lượt làm các bài mới bị bỏ, nên sau khi cập nhật phải tải lại trang.
+  máy khác. Trang mở từ trước khi deploy chưa hiện lượt làm các bài mới cho tới khi được
+  tải lại, và có thể bỏ một cài đặt mới thêm; trang chạy code trước bản sửa 14/12/2026 vẫn
+  bỏ lượt làm bài mới khi lưu. Deploy chỉ đổi `index.html` thì trang đang mở không nhận ra.
 - Nhập tiến độ chỉ nhận file xuất của Cờ Chill (`co-chill-personal-export` v1,
   `co-chill-account-export-v1`), tối đa 5 MB. Không nhập bài đang làm dở, ván
   chưa kết thúc, ván online, phản hồi, tên hồ sơ, đáp án hay quyền. File xuất cá

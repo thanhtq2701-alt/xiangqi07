@@ -96,6 +96,7 @@ window.CCCloudUI = (() => {
     render();
     const currentGame=activeGame();if(currentGame){tickGame(currentGame);maybeBot(currentGame);}
     refreshTimer = setInterval(checkSession, 15000);
+    setInterval(checkPage, 600000);
   }
   async function checkSession() {
     if (!client.session.authenticated || document.hidden) return;
@@ -108,6 +109,28 @@ window.CCCloudUI = (() => {
       if(route()[0]==='admin'&&['admin','report'].includes(session.user.role))await loadAdmin();
     } catch { updateStatus('offline'); }
   }
+  // Every script and style is named with its content version, so the list a page was opened with tells which Cờ Chill it runs.
+  const fileList=html=>[...html.matchAll(/(?:src|href)="([\w-]+\.(?:js|css)\?v=[0-9a-f]{8})"/g)].map(([,file])=>file);
+  const opened=fileList(document.head?.innerHTML||'').join();
+  let updated=false;
+  // A page can stay open for weeks and miss what was deployed since: newer exercises, corrected faults.
+  async function checkPage(mayReload){
+    if(!opened||document.hidden)return;
+    try{
+      const reply=await fetch(location.pathname,{cache:'no-store'}),files=reply.ok?fileList(await reply.text()):[],current=files.join();
+      if(!current)return;
+      // All of it is in the browser's cache before a reload: a network that fails halfway must not leave half a page.
+      if(current!==opened)await Promise.all(files.map(async file=>{const part=await fetch(file);if(!part.ok)throw new Error(file);await part.arrayBuffer();}));
+      updated=current!==opened;$('page-update').hidden=!updated;
+      // One reload by itself for each deploy at most, whatever the browser or a proxy does with the page.
+      if(!updated||!mayReload||occupied()||sessionStorage.getItem('co-chill-reloaded')===current)return;
+      sessionStorage.setItem('co-chill-reloaded',current);await reload();
+    }catch{}   // No network: this page goes on and asks again later.
+  }
+  // Progress is saved at every step; what a reload would interrupt or lose is a game, an analysis or unsent text.
+  function occupied(){return document.hidden||busy||!!analysisTask||!!importDraft||!!activeGame()||!!window.CCOnline?.isLive()||[...document.querySelectorAll('main input,main textarea')].some(field=>field.value!==field.defaultValue);}
+  // Unsent work goes first, or the new page would take it for a second copy of the progress.
+  async function reload(){clearTimeout(timer);await client.flush();reloading=true;location.reload();}
   async function recheckAccount() {
     if (!client.session.authenticated) return;
     await client.probe();
@@ -165,7 +188,7 @@ window.CCCloudUI = (() => {
     event.preventDefault();const error=form.querySelector('.form-error'), submit=form.querySelector('[type=submit],button');
     const data=Object.fromEntries(new FormData(form));error.textContent='';if(submit)submit.disabled=true;
     try {
-      if (kind==='login'||kind==='register') { ready=false;adminData=null;contentData=null;await client.authenticate(kind,data);await activate();if(client.session.authenticated){go(client.conflict?'account':accountReturn.replace(/^#/,''));toast(client.conflict?'Hai máy đều có tiến độ mới. Bấm Gộp hai bản để giữ cả hai.':'Đã đăng nhập. Tiến độ được lưu riêng theo tài khoản.');} }
+      if (kind==='login'||kind==='register') { ready=false;adminData=null;contentData=null;await client.authenticate(kind,data);if(updated)return await reload();await activate();if(client.session.authenticated){go(client.conflict?'account':accountReturn.replace(/^#/,''));toast(client.conflict?'Hai máy đều có tiến độ mới. Bấm Gộp hai bản để giữ cả hai.':'Đã đăng nhập. Tiến độ được lưu riêng theo tài khoản.');} }
       if (kind==='account') { if(!data.newPassword)delete data.newPassword;if(!data.currentPassword)delete data.currentPassword;const result=await client.request('/api/account',{method:'PATCH',body:data});if(result.csrf)client.session=result;else client.session.user=result.user;state.profile.name=result.user.displayName;save();render();toast('Đã cập nhật tài khoản.'); }
       if (kind==='delete') {if(!confirm('Xóa vĩnh viễn tài khoản và tiến độ trên máy chủ?'))return;await client.request('/api/account',{method:'DELETE',body:{password:data.password}});await signOut(true);toast('Đã xóa tài khoản và dữ liệu.');}
       if (kind==='feedback') { await client.request('/api/feedback',{method:'POST',body:{category:data.category,message:data.message,context:{route:data.context,puzzleId:state.session?.puzzleId||null}}});form.reset();toast('Đã gửi phản hồi cho quản trị. Câu trả lời học tập không bị đính kèm.'); }
@@ -178,6 +201,7 @@ window.CCCloudUI = (() => {
     if(!/^(cloud-|admin-|feedback-|content-)/.test(action))return;
     target.disabled=true;
     try {
+      if(action==='cloud-reload')await reload();
       if(action==='cloud-reconnect'){await client.probe();if(client.session.authenticated)await activate();else updateStatus(client.available?'guest':'static');render();}
       if(action==='cloud-sync'){if(client.conflict)go('account');else if(!client.stateReady){await activate();}else {await client.flush();render();}}
       if(action==='cloud-export-draft')download('co-chill-nhap-ca-nhan.json',JSON.stringify(CC.safeExport(state),null,2));
@@ -205,8 +229,9 @@ window.CCCloudUI = (() => {
       if(action==='cloud-export'){const data=await client.request('/api/export');download('co-chill-tai-khoan.json',JSON.stringify(data,null,2));}
       if(action==='cloud-import-guest'){
         const guest=CC.sanitize(JSON.parse(localStorage.getItem(guestKey)||'null'));
-        if(!guest.games.length&&!Object.keys(guest.records).length&&!guest.session&&!guest.lineSession&&!guest.lineAttempts?.length&&!guest.lessonViews?.length)return toast('Không có dữ liệu khách để chuyển.');
-        if(state.games.length||Object.keys(state.records).length||state.session||state.lineSession||state.lineAttempts?.length||state.lessonViews?.length)return toast('Tài khoản đã có tiến độ. Hãy xuất hai bản để đối chiếu; chưa tự hợp nhất vì có thể trùng hoặc khác chủ.');
+        const used=copy=>{const all=CC.withCarried(copy);return !!(all.games.length||Object.keys(all.records).length||all.session||all.lineSession||all.lineAttempts.length||all.lessonViews.length);};
+        if(!used(guest))return toast('Không có dữ liệu khách để chuyển.');
+        if(used(state))return toast('Tài khoản đã có tiến độ. Hãy xuất hai bản để đối chiếu; chưa tự hợp nhất vì có thể trùng hoặc khác chủ.');
         if(!confirm(`Dữ liệu khách trên máy này có ${guest.games.length} ván và ${Object.keys(guest.records).length} hình cơ bản, ${guest.lineAttempts?.length||0} lượt nhiều bước. Xác nhận đây là dữ liệu của bạn và chuyển vào tài khoản?`))return;
         state=guest;state.profile.name=sessionUser().displayName;save();await client.flush();render();
       }
@@ -222,7 +247,11 @@ window.CCCloudUI = (() => {
   document.addEventListener('click',e=>{const a=e.target.closest('a[href="#account"]');if(a&&route()[0]!=='account')accountReturn=location.hash||'#home';});
   window.addEventListener('online',()=>{if(client.session.authenticated)client.flush();});
   // A phone can freeze a page right after hiding it: send unsaved work now. On return, check the session at once.
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)return checkSession();clearTimeout(timer);client.flush();});
+  document.addEventListener('visibilitychange',async()=>{
+    if(document.hidden){clearTimeout(timer);client.flush();return;}
+    const user=sessionUser()?.id;await checkSession();
+    checkPage(user===sessionUser()?.id);   // Not when the session just ended: the page says why, and reloads after the sign-in.
+  });
   // Tabs of one account share this machine's copy, and app.js has already taken the state another tab wrote.
   window.addEventListener('storage',event=>{
     if(!ready||!client.session.authenticated)return;

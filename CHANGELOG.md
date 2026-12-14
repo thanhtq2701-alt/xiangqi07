@@ -11,6 +11,7 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 - **22/12:** Thêm 35 bài luyện nhiều nước, mở 5 bài mỗi ngày tới 28/12: 23 bài chiếu hết, 12 bài ăn quân. Lô này có thêm bài khai cuộc, bài giữ an toàn cho Tướng và 8 bài khó (5–7 nước).
 - **16/12:** Thêm 30 bài luyện nhiều nước, mở 5 bài mỗi ngày tới 21/12: 21 bài chiếu hết, 9 bài ăn quân. Từ 19/12, chương nào cũng có ít nhất 10 bài nhiều nước.
+- **14/12:** Trang mở sẵn từ trước khi Cờ Chill cập nhật không còn làm mất lượt làm các bài mới. Quay lại trang đó là trang tự tải bản mới; nếu bạn đang chơi hoặc đang gõ thì chỉ hiện nút "Cờ Chill vừa cập nhật · Tải lại trang".
 - **13/12:** Khi hai máy đều có tiến độ mới, bạn bấm "Gộp hai bản" để giữ ván cờ, lượt làm bài và lịch ôn của cả hai, không còn phải bỏ một bản.
 - **13/12:** Nút xóa dữ liệu nói rõ xóa ở đâu: đang đăng nhập thì xóa trong tài khoản, trên mọi máy. "Xóa lịch sử học" nay xóa cả lượt làm các bài nhiều nước.
 - **13/12:** Sửa lỗi có thể làm mất tiến độ khi dùng một tài khoản trên hai máy hoặc hai tab: không còn hỏi nhầm "chọn bản giữ", và không bản nào bị ghi đè khi bạn chưa chọn.

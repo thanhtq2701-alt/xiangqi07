@@ -62,7 +62,8 @@
   }
 
   function fresh() {
-    return { version: 2, records: {}, session: null, lineSession: null, lineAttempts: [], lessonViews: [], games: [], summaries: [], profile: { name: '' } };
+    return { version: 2, records: {}, session: null, lineSession: null, lineAttempts: [], lessonViews: [],
+      carried: { lineSession: null, lineAttempts: [], lessonViews: [] }, games: [], summaries: [], profile: { name: '' } };
   }
 
   function copyState(state) {
@@ -483,6 +484,23 @@
     return result;
   }
 
+  // A page can stay open while Cờ Chill is updated, and then receive work on exercises that only newer pages have. It
+  // cannot check that work, so sanitize() sets it apart in `carried`, as written: not shown, not counted, and never
+  // dropped, because the next save would erase it for good. A page that has the exercise checks it like any other.
+  function carry(work, id, at, now) {
+    return validId(work.id) && validId(id) && time(at) !== null && time(at) <= now + 300000 ? safeJson(work, 0) : null;
+  }
+
+  // The state with carried work back in its ordinary place, for whoever checks, merges or exports all of it.
+  function withCarried(state) {
+    const carried = plain(state.carried) ? state.carried : {};
+    const all = key => [state, carried].flatMap(part => Array.isArray(part[key]) ? part[key] : []);
+    // There is one place for an exercise in progress: unfinished work first, then what this page did last.
+    const drafts = [carried.lineSession, state.lineSession].filter(plain);
+    return { ...state, lineSession: drafts.filter(draft => draft.stage !== 'finished').pop() || drafts.pop() || null,
+      lineAttempts: all('lineAttempts'), lessonViews: all('lessonViews'), carried: null };
+  }
+
   function sanitize(raw, options) {
     const result = fresh();
     if (!plain(raw) || raw.version !== 2) return result;
@@ -499,23 +517,30 @@
     const curriculum = typeof globalThis !== 'undefined' && globalThis.CCCurriculum ||
       (typeof module !== 'undefined' && module.exports ? require('./curriculum.js') : null);
     if (lineApi && curriculum) {
-      const exercise = raw.lineSession && curriculum.findExercise(raw.lineSession.exerciseId);
-      if (exercise) result.lineSession = lineApi.restore(exercise, raw.lineSession, { now: timestamp });
+      const { carried } = result, all = withCarried(raw);
+      const newer = (exercise, work) => !exercise || Number.isInteger(work.version) && work.version > exercise.version;
+      for (const draft of [plain(raw.carried) && raw.carried.lineSession, raw.lineSession].filter(plain)) {
+        const exercise = curriculum.findExercise(draft.exerciseId);
+        if (newer(exercise, draft)) { carried.lineSession = carry(draft, draft.exerciseId, draft.updatedAt, timestamp) || carried.lineSession; continue; }
+        const restored = lineApi.restore(exercise, draft, { now: timestamp }), unfinished = result.lineSession && result.lineSession.stage !== 'finished';
+        if (restored && !(unfinished && restored.stage === 'finished')) result.lineSession = restored;
+      }
       const seenAttempts = new Set();
       // Oldest first, so each review date is replayed from the attempts before it.
-      const lineRaw = (Array.isArray(raw.lineAttempts) ? raw.lineAttempts : []).slice(-2000)
-        .map((attempt, index) => ({ attempt, index, at: plain(attempt) ? time(attempt.completedAt) || 0 : 0 }))
-        .sort((a, b) => a.at - b.at || a.index - b.index).map(entry => entry.attempt);
+      const lineRaw = all.lineAttempts.filter(plain).map((attempt, index) => ({ attempt, index, at: time(attempt.completedAt) || 0 }))
+        .sort((a, b) => a.at - b.at || a.index - b.index).slice(-2000).map(entry => entry.attempt);
       for (const attempt of lineRaw) {
-        const item = attempt && curriculum.findExercise(attempt.puzzleId);
-        const clean = item && lineApi.sanitizeAttempt(item, attempt, { now: timestamp, previous: result.lineAttempts });
-        if (clean && !seenAttempts.has(clean.id)) { seenAttempts.add(clean.id); result.lineAttempts.push(clean); }
+        const item = curriculum.findExercise(attempt.puzzleId), unknown = newer(item, attempt);
+        const clean = unknown ? carry(attempt, attempt.puzzleId, attempt.completedAt, timestamp)
+          : lineApi.sanitizeAttempt(item, attempt, { now: timestamp, previous: result.lineAttempts });
+        if (clean && !seenAttempts.has(clean.id)) { seenAttempts.add(clean.id); (unknown ? carried : result).lineAttempts.push(clean); }
       }
       const seenLessons = new Set();
-      result.lessonViews = (Array.isArray(raw.lessonViews) ? raw.lessonViews : []).filter(view => {
-        if (!plain(view) || !curriculum.findLesson(view.id) || seenLessons.has(view.id) || time(view.at) === null || time(view.at) > timestamp + 300000) return false;
-        seenLessons.add(view.id); return true;
-      }).map(view => ({ id: view.id, at: iso(time(view.at)), kind: 'viewed' }));
+      for (const view of all.lessonViews.filter(plain)) {
+        if (!validId(view.id) || seenLessons.has(view.id) || time(view.at) === null || time(view.at) > timestamp + 300000) continue;
+        seenLessons.add(view.id);
+        (curriculum.findLesson(view.id) ? result : carried).lessonViews.push({ id: view.id, at: iso(time(view.at)), kind: 'viewed' });
+      }
     }
     // 200 is a display/archive boundary, not permission to erase older games.
     result.games = Array.isArray(raw.games) ? raw.games.filter(plain).map(game => safeJson(game, 0)) : [];
@@ -533,5 +558,5 @@
     return result;
   }
 
-  return { DAY, INTERVALS: INTERVALS.slice(), fresh, sanitize, createSession, canReveal, reveal, markSeen, finishPuzzle, recommend, summarizeSession, nextVietnamDay, reviewDueAt, weekCalendar, parkPuzzle, resumeParked };
+  return { DAY, INTERVALS: INTERVALS.slice(), fresh, sanitize, withCarried, createSession, canReveal, reveal, markSeen, finishPuzzle, recommend, summarizeSession, nextVietnamDay, reviewDueAt, weekCalendar, parkPuzzle, resumeParked };
 });

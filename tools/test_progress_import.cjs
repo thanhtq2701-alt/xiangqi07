@@ -227,6 +227,23 @@ test('merging keeps unfinished work and never reopens what the other machine fin
   assert.deepEqual(I.mergeCopies(CC.fresh(), basic(puzzle), { now: NOW }).session.answers, responses);
 });
 
+test('merging and exporting include work that only a newer page can check', () => {
+  const source = learner(), unknown = (id, at) => ({ ...clone(source.lineAttempts[0]), id, puzzleId: 'not-here-yet', completedAt: new Date(at).toISOString() });
+  const copy = (...attempts) => CC.sanitize({ ...clone(source), lineAttempts: [...clone(source.lineAttempts), ...attempts] }, { now: NOW });
+  const both = unknown('line:new:1', T + 60000), server = copy(both, unknown('line:new:2', T + 120000)), draft = copy(both, unknown('line:new:3', T + 90000));
+  draft.carried.lineSession = { ...L.create(C.exercises[0], { now: T }), id: 'line:new:4', exerciseId: 'not-here-yet' };
+  draft.carried.lessonViews = [{ id: 'lesson-not-here-yet', at: new Date(T).toISOString(), kind: 'viewed' }];
+  const merged = I.mergeCopies(server, draft, { now: NOW });
+  assert.deepEqual(merged.carried.lineAttempts.map(a => a.id), ['line:new:1', 'line:new:3', 'line:new:2']);
+  assert.equal(merged.carried.lineSession.id, 'line:new:4');
+  assert.equal(merged.lineAttempts.length, 1);
+  const file = E.safeExport(merged);
+  assert.deepEqual(file.lineAttempts.map(a => a.puzzleId), [C.exercises[0].id, 'not-here-yet', 'not-here-yet', 'not-here-yet']);
+  assert.equal(file.lineDraft.exerciseId, 'not-here-yet');
+  assert.deepEqual(file.lessonViews.map(v => v.id), [C.lessons[0].id, 'lesson-not-here-yet']);
+  assert.equal(I.apply(merged, I.parse(exported(source), { now: NOW }), 'merge', { now: NOW }).carried.lineAttempts.length, 3, 'an import keeps it');
+});
+
 test('an exercise kept for tomorrow on one machine stays kept after merging', () => {
   const session = { ...CC.createSession(puzzle, { now: T }), answers: responses.slice(), candidate: 'a2a3', submissionCount: 3 };
   session.puzzle = { ...session.puzzle, alternatives: [] };

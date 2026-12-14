@@ -20,8 +20,18 @@ const test = (name, fn) => tests.push({ name, fn });
 const turn = () => new Promise(resolve => setImmediate(resolve));
 
 // The page's own scripts, in the page's own order.
-const SCRIPTS = [...fs.readFileSync(path.join(WEB, 'index.html'), 'utf8').matchAll(/<script src="([^"?]+)/g)]
-  .map(([, file]) => new vm.Script(fs.readFileSync(path.join(WEB, file), 'utf8'), { filename: file }));
+const INDEX = fs.readFileSync(path.join(WEB, 'index.html'), 'utf8'), FILES = [...INDEX.matchAll(/<script src="([^"?]+)/g)].map(([, file]) => file);
+const compile = change => FILES.map(file => new vm.Script(change(file, fs.readFileSync(path.join(WEB, file), 'utf8')), { filename: file }));
+// The same page as it was before the last deploy: its pack does not have the newest exercise yet.
+let newest = '';
+const older = (file, source) => {
+  if (file !== 'curriculum-pack.js') return source;
+  const [before, json, after] = source.split(/\/\*PACK-JSON-(?:START|END)\*\//), pack = JSON.parse(json);
+  newest = pack.exercises.pop().id;
+  return before + '/*PACK-JSON-START*/' + JSON.stringify(pack) + '/*PACK-JSON-END*/' + after;
+};
+const CURRENT = { index: INDEX, scripts: compile((file, source) => source) };
+const OLD = { index: INDEX.replace(/curriculum-pack\.js\?v=[0-9a-f]{8}/, 'curriculum-pack.js?v=00000000'), scripts: compile(older) };
 
 let base = '', open = 0, machines = 0;
 // Until no request is open and the replies have been handled.
@@ -35,8 +45,8 @@ class Machine {
     Object.assign(this, { name, address, storage: new Map(), cookies: new Map(), tabs: new Set(), online: true, failing: null, loseReplies: false });
   }
 
-  async open(hash = '#home') {
-    const tab = new Tab(this, hash);
+  async open(hash = '#home', version = CURRENT) {
+    const tab = new Tab(this, hash, version);
     this.tabs.add(tab);
     await idle();
     return tab;
@@ -59,7 +69,7 @@ class Machine {
       open++;
       let done = false;
       const finish = settle => { if (done) return; done = true; open--; if (!tab?.dead) settle(); };
-      const request = http.request(base + url, { method, agent: false, localAddress: this.address, headers: { ...headers, Origin: base,
+      const request = http.request(new URL(url, base), { method, agent: false, localAddress: this.address, headers: { ...headers, Origin: base,
         ...(this.cookies.size ? { Cookie: [...this.cookies].map(([k, v]) => k + '=' + v).join('; ') } : {}),
         ...(body === undefined ? {} : { 'Content-Length': Buffer.byteLength(body) }) } }, response => {
         const chunks = [];
@@ -70,7 +80,7 @@ class Machine {
             if (value && !/max-age=0/i.test(cookie)) this.cookies.set(name, value); else this.cookies.delete(name);
           }
           const text = Buffer.concat(chunks).toString('utf8');
-          finish(() => resolve({ ok: response.statusCode < 400, status: response.statusCode, headers: { get: name => response.headers[name.toLowerCase()] ?? null }, json: async () => JSON.parse(text), text: async () => text }));
+          finish(() => resolve({ ok: response.statusCode < 400, status: response.statusCode, headers: { get: name => response.headers[name.toLowerCase()] ?? null }, json: async () => JSON.parse(text), text: async () => text, arrayBuffer: async () => Buffer.concat(chunks) }));
         });
       });
       request.on('error', error => finish(() => reject(new TypeError(error.message))));
@@ -97,32 +107,35 @@ class Machine {
 
 /** One page of the app. */
 class Tab {
-  constructor(machine, hash) {
-    Object.assign(this, { machine, dead: false, listeners: {}, windowListeners: {}, timers: new Map(), intervals: [], elements: new Map(), questions: [], agrees: true });
+  constructor(machine, hash, version) {
+    Object.assign(this, { machine, dead: false, listeners: {}, windowListeners: {}, timers: new Map(), intervals: [], elements: new Map(), questions: [], agrees: true,
+      fields: [], session: new Map(), reloads: 0, asked: false });
     const tab = this, on = list => (type, listener) => (list[type] ??= []).push(listener);
     const element = () => new Proxy({ innerHTML: '', textContent: '', value: '', hidden: false, dataset: {}, style: {}, children: [], childNodes: [],
       classList: { add() {}, remove() {}, toggle() {}, contains: () => false } }, {
       get: (target, key) => key in target ? target[key] : typeof key === 'symbol' ? undefined : /^(querySelectorAll|getElementsBy)/.test(key) ? () => [] :
         /^(parent|first|last|next|previous)/.test(key) ? null : () => null });
-    this.document = { hidden: false, readyState: 'complete', title: '', documentElement: element(), body: element(), head: element(), querySelector: () => null, querySelectorAll: () => [],
+    this.document = { hidden: false, readyState: 'complete', title: '', documentElement: element(), body: element(), head: Object.assign(element(), { innerHTML: version.index }), querySelector: () => null, querySelectorAll: selector => selector.includes('textarea') ? tab.fields : [],
       getElementById: id => { if (!tab.elements.has(id)) tab.elements.set(id, element()); return tab.elements.get(id); },
       createElement: element, createTextNode: element, createDocumentFragment: element, createTreeWalker: () => ({ nextNode: () => null }), addEventListener: on(this.listeners) };
     let current = hash;
-    const location = { href: base + '/', origin: base, protocol: 'http:', pathname: '/', get hash() { return current; },
+    this.document.getElementById('page-update').hidden = true;   // As in index.html.
+    // A reload is counted; the test opens the new page itself. `asked`: the browser would ask before leaving.
+    const location = { reload: () => { tab.reloads++; tab.fire(tab.windowListeners, 'beforeunload', { preventDefault() { tab.asked = true; } }); }, href: base + '/', origin: base, protocol: 'http:', pathname: '/', get hash() { return current; },
       set hash(value) { const next = value.startsWith('#') ? value : '#' + value; if (next !== current) { current = next; setImmediate(() => tab.fire(tab.windowListeners, 'hashchange', {})); } } };
     let ids = 0;
     this.page = vm.createContext({ console, Date, AbortController, DOMException, URL, Blob, TextEncoder, queueMicrotask, structuredClone, crypto: globalThis.crypto,
       document: this.document, location, navigator: { onLine: true, language: 'vi', userAgent: 'test' }, history: { replaceState() {} }, innerWidth: 1200,
       matchMedia: () => ({ matches: false, addEventListener() {} }), MutationObserver: class { observe() {} disconnect() {} }, Node: { TEXT_NODE: 3, ELEMENT_NODE: 1 }, NodeFilter: { SHOW_TEXT: 4, SHOW_ELEMENT: 1 },
       localStorage: { getItem: key => machine.storage.get(key) ?? null, setItem: (key, value) => machine.write(tab, key, value), removeItem: key => machine.write(tab, key, null) },
-      sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} }, fetch: (url, options) => machine.request(tab, url, options),
+      sessionStorage: { getItem: key => tab.session.get(key) ?? null, setItem: (key, value) => tab.session.set(key, value), removeItem: key => tab.session.delete(key) }, fetch: (url, options) => machine.request(tab, url, options),
       setTimeout: (run, delay = 0) => { tab.timers.set(++ids, { run, delay }); return ids; }, clearTimeout: id => tab.timers.delete(id),
       setInterval: (run, delay) => tab.intervals.push({ run, delay }), clearInterval() {}, requestAnimationFrame: () => 0, scrollTo() {}, alert() {}, prompt: () => null,
       confirm: question => { tab.questions.push(question); return tab.agrees; },
       FormData: class extends Map { constructor(form) { super(Object.entries(form.values)); } getAll(key) { return this.has(key) ? [this.get(key)] : []; } },
       addEventListener: on(this.windowListeners), removeEventListener() {}, dispatchEvent() {} });
     this.page.window = this.page.self = this.page;
-    for (const script of SCRIPTS) script.runInContext(this.page);
+    for (const script of version.scripts) script.runInContext(this.page);
   }
 
   run(source) { return vm.runInContext(source, this.page); }
@@ -136,6 +149,7 @@ class Tab {
   async sessionCheck() { for (const { run, delay } of this.intervals) if (delay === 15000) run(); await idle(); }
 
   async hide() { this.document.hidden = true; this.fire(this.listeners, 'visibilitychange', {}); await idle(); }
+  async comeBack() { await this.hide(); await this.show(); }
   async show() { this.document.hidden = false; this.fire(this.listeners, 'visibilitychange', {}); await idle(); }
   // The system stops the page: no event, no timer, and no reply is read any more.
   async kill() { this.dead = true; this.timers.clear(); this.machine.tabs.delete(this); await idle(); }
@@ -162,6 +176,12 @@ class Tab {
 
   // A finished game kept by the app's own save(), then the time it needs to reach the server.
   play(...ids) { for (const id of ids) this.run(`state.games.push({id:'${id}',title:'${id}',createdAt:Date.now(),mode:'local',player:'w',initialFen:XQ.START_FEN,fen:XQ.START_FEN,moves:[],status:{over:true,winner:null,reason:'test'},clock:{enabled:false}});save();`); return this; }
+  // The newest exercise, solved and finished.
+  solveNewest() { this.run(`(()=>{const e=CCCurriculum.findExercise('${newest}'),answers=['Quân bị bắt.','Giành quân.','Đối thủ che.'];let now=Date.now()-600000,s=CCLine.create(e,{now});
+    while(!s.solved){s=CCLine.submit(e,s,{move:e.nodes[s.nodeId].choices[0].move,answers,now}).session;now+=1000;}
+    const done=CCLine.finish(e,s,{now,previous:state.lineAttempts});state.lineSession=done.session;state.lineAttempts.push(done.attempt);save();})()`); return this; }
+  get exercises() { return this.run("state.lineAttempts.map(a=>a.puzzleId).join(',')"); }
+  get notice() { return !this.document.getElementById('page-update').hidden; }
   get games() { return this.run("state.games.map(g=>g.id).join(',')"); }
   get status() { return this.run('CCCloudUI.snapshot().status'); }
   get client() { return this.run('CCCloudUI.snapshot().client'); }
@@ -601,6 +621,144 @@ test('a new password ends the session on the other machine and refuses the old p
   assert.match(await page.login('new_password'), /chưa đúng/);
   assert.equal(await page.login('new_password', PASSWORD + '-2'), '');
   assert.equal(page.games, 'one,two');
+});
+
+test('a page opened before a deploy keeps work on exercises it does not know', async () => {
+  // One account: the PC's old page learns of the phone's sign-in by its 15 s check, so it has not looked for a newer page yet.
+  const pc = new Machine('PC'), phone = new Machine('phone');
+  let page = await pc.open('#account', OLD);
+  await page.register('old_page');
+  const other = await phone.open('#account');
+  await other.login('old_page');
+  await other.solveNewest().wait();
+  await page.sessionCheck();
+  await page.login('old_page');
+  const { revision } = await pc.saved();
+  await page.close();
+  assert.equal((await pc.saved()).revision, revision, 'carrying it along is not a change');
+  page = await pc.open('#home', OLD);
+  await page.play('a-game').wait();
+  assert.deepEqual([page.status, page.exercises], ['saved', ''], 'what cannot be checked is not counted');
+  await page.close();
+  page = await pc.open();
+  assert.deepEqual([page.status, page.games, page.exercises], ['saved', 'a-game', newest]);
+  // Two tabs of one browser, for an account and for a guest.
+  for (const name of ['old_tab', null]) {
+    const machine = new Machine('PC'), old = await machine.open('#account', OLD);
+    if (name) await old.register(name);
+    const fresh = await machine.open();
+    await fresh.solveNewest().wait();
+    await old.play('a-game').wait();
+    assert.equal(fresh.exercises, newest, 'the new tab still shows it after taking the old tab\'s copy');
+    fresh.run(`state.lineSession=CCLine.create(CCCurriculum.findExercise('${newest}'));save();`);
+    await idle();
+    await old.play('another').wait();
+    await old.close(); await fresh.close();
+    page = await machine.open();
+    assert.deepEqual([page.games, page.exercises, page.run('state.lineSession?.stage')], ['a-game,another', newest, 'reflect']);
+  }
+});
+
+test('clearing the learning history on an old page clears what it carries too', async () => {
+  const pc = new Machine('PC'), old = await pc.open('#home', OLD), fresh = await pc.open();
+  await fresh.solveNewest().wait();
+  await old.play('kept').wait();
+  await old.click('delete-learning');
+  await old.wait();
+  const page = await pc.open();
+  assert.deepEqual([page.games, page.exercises, fresh.exercises], ['kept', '', '']);
+});
+
+test('guest progress never replaces account work that an old page only carries', async () => {
+  const pc = new Machine('PC'), phone = new Machine('phone'), page = await pc.open('#account', OLD);
+  await page.play('guest').wait();
+  await page.register('only_carried');
+  const other = await phone.open('#account');
+  await other.login('only_carried');
+  await other.solveNewest().wait();
+  await page.sessionCheck();
+  await page.login('only_carried');
+  await page.click('cloud-import-guest');
+  assert.match(page.document.getElementById('toast').textContent, /Tài khoản đã có tiến độ/);
+  assert.equal(page.games, '');
+});
+
+test('an old page reloads when the user comes back, after fetching everything; a current page never does', async () => {
+  for (const name of [null, 'comes_back']) for (const version of [OLD, CURRENT]) {
+    const pc = new Machine('PC'), page = await pc.open('#account', version), request = pc.request.bind(pc), asked = [];
+    if (name) await page.register(name + (version === OLD ? '_old' : ''));
+    await page.play('one').wait();
+    pc.request = (tab, url, options) => { asked.push(url); return request(tab, url, options); };
+    await page.comeBack();
+    const files = asked.filter(url => !url.startsWith('/'));
+    assert.deepEqual([page.reloads, page.notice], version === OLD ? [1, true] : [0, false]);
+    assert.deepEqual(files, version === OLD ? [...INDEX.matchAll(/"([\w-]+\.(?:js|css)\?v=[0-9a-f]{8})"/g)].map(([, file]) => file) : []);
+    await page.comeBack();
+    assert.equal(page.reloads, version === OLD ? 1 : 0, 'given the same old page again, it does not reload at every return');
+  }
+});
+
+test('an old page never reloads in the middle of something, and then offers a button', async () => {
+  const live = "state.games.push({id:'live',title:'live',createdAt:Date.now(),mode:'local',player:'w',initialFen:XQ.START_FEN,fen:XQ.START_FEN,moves:[],status:{over:false},clock:{enabled:false}});save();";
+  for (const [what, begin, end] of [['a game', live, 'state.games=[];save()'], ['an online game', 'window.CCOnline={...CCOnline,isLive:()=>true}', 'window.CCOnline={...CCOnline,isLive:()=>false}'],
+    ['an analysis', 'analysisTask={route:location.hash,controller:new AbortController()}', 'analysisTask=null'], ['the bot thinking', 'busy=true', 'busy=false'],
+    ['a file to import', 'importDraft={}', 'importDraft=null'], ['typed text']]) {
+    const page = await new Machine('PC').open('#home', OLD);
+    if (begin) page.run(begin); else page.fields = [{ value: 'typed', defaultValue: '' }];
+    await page.comeBack();
+    assert.deepEqual([page.reloads, page.notice], [0, true], what);
+    if (end) page.run(end); else page.fields = [];
+    await page.comeBack();
+    assert.equal(page.reloads, 1, what + ' is over');
+  }
+  // A page that is never left asks every ten minutes, and only shows the button.
+  const page = await new Machine('PC').open('#home', OLD);
+  for (const { run, delay } of page.intervals) if (delay === 600000) run();
+  await idle();
+  assert.deepEqual([page.reloads, page.notice], [0, true]);
+  page.run(live);
+  await page.click('cloud-reload');
+  assert.deepEqual([page.reloads, page.asked], [1, false], 'the user chose it: no second question, even during a game');
+});
+
+test('unsent work goes out before an old page reloads', async () => {
+  const pc = new Machine('PC'), page = await pc.open('#account', OLD);
+  await page.register('sends_first');
+  page.play('just-now');                    // Its 0.7 s pause is still running.
+  await page.click('cloud-reload');
+  assert.equal(page.reloads, 1);
+  assert.equal(await pc.progress(), 'just-now');
+});
+
+test('when the session ended elsewhere, an old page says so first and reloads at the sign-in', async () => {
+  const pc = new Machine('PC'), phone = new Machine('phone'), page = await pc.open('#account', OLD);
+  await page.register('told_first');
+  await page.play('one').wait();
+  await (await phone.open('#account')).login('told_first');
+  await page.comeBack();
+  assert.deepEqual([page.status, page.reloads, page.notice], ['expired', 0, true]);
+  assert.match(page.document.getElementById('toast').textContent, /Phiên đã kết thúc/);
+  assert.equal(await page.login('told_first'), '');
+  assert.equal(page.reloads, 1);
+  await page.close();
+  const next = await pc.open('#account');
+  assert.deepEqual([next.status, next.games], ['saved', 'one']);
+});
+
+test('an old page goes on as it is when the new one cannot be fetched whole', async () => {
+  const pc = new Machine('PC'), page = await pc.open('#home', OLD), request = pc.request.bind(pc);
+  const answer = (url, status, text) => (tab, asked, options) => asked.startsWith(url) && !(url === '/' && asked !== '/') ?
+    Promise.resolve({ ok: status < 400, status, text: async () => text, arrayBuffer: async () => Buffer.from(text) }) : request(tab, asked, options);
+  for (const [what, reply] of [['no network', () => Promise.reject(new TypeError('Failed to fetch'))],
+    ['the network fails halfway', (tab, url, options) => url.startsWith('v6-ui.js') ? Promise.reject(new TypeError('Failed to fetch')) : request(tab, url, options)],
+    ['the page is refused', answer('/', 502, INDEX)], ['one file is refused', answer('app.js', 502, '')], ['another page answers', answer('/', 200, '<h1>Bảo trì</h1>')]]) {
+    pc.request = reply;
+    await page.comeBack();
+    assert.deepEqual([page.reloads, page.notice], [0, false], what);
+  }
+  pc.request = request;
+  await page.comeBack();
+  assert.equal(page.reloads, 1, 'it asks again the next time');
 });
 
 test('an online game goes on from the machine that signed in last', async () => {
