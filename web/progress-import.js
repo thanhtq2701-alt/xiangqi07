@@ -217,7 +217,7 @@
    * this app, so games in progress and exercises kept for later stay, unlike with an imported file. */
   function mergeCopies(server, draft, options = {}) {
     const now = Number.isFinite(options.now) ? options.now : Date.now();
-    const base = Learning.sanitize(server, { now }), extra = Learning.sanitize(draft, { now }), records = { ...base.records };
+    const [base, extra] = [server, draft].map(copy => Learning.withCarried(Learning.sanitize(copy, { now }))), records = { ...base.records };
     for (const [id, record] of Object.entries(extra.records)) {
       const current = records[id];
       if (!current) { records[id] = record; continue; }

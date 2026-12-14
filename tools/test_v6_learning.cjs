@@ -49,6 +49,27 @@ function curriculumOn(clock){const vm=require('node:vm'),fs=require('node:fs'),n
 // "Needs more content" is checked on 6/12/2026, before the first Claude batch opened (Soldier 5, Opening 10), so it
 // stays tested once every real chapter has ten exercises; opening by day is tested in test_curriculum_pack.cjs.
 test('chapter level needs ten distinct exercises; repeats do not manufacture content',()=>{const e=C.exercises[0],a=L.finish(e,solve(e),{now:T+10000}).attempt;const progress=C.chapterProgress('rook',Array(20).fill(a));assert.equal(progress.completed,1);assert.equal(progress.required,10);assert.equal(progress.level,1);assert.equal(progress.thresholdMet,false);assert.equal(progress.needsMoreContent,C.findChapter('rook').exerciseIds.length<10);const owner=curriculumOn('2026-12-06T00:00:00Z');assert.equal(owner.chapterProgress('pawn',[]).needsMoreContent,true);assert.equal(owner.chapterProgress('opening-foundation',[]).needsMoreContent,false);});
+test('work on an exercise this page does not know is carried apart, untouched, until a page knows it',()=>{
+ const e=C.exercises[0],known=L.finish(e,solve(e),{now:T+10000}),now=T+20000,keep=state=>CC.sanitize(clone(state),{now});
+ const later={...clone(known.attempt),id:'line:new:1',puzzleId:'not-here-yet'},changed={...clone(known.attempt),id:'line:new:2',version:e.version+1},outdated={...clone(known.attempt),id:'line:old:1',version:e.version-1};
+ const draft={...clone(start(e)),id:'line:new:3',exerciseId:'not-here-yet'},view={id:'lesson-not-here-yet',at:new Date(T).toISOString()};
+ const raw={...CC.fresh(),lineSession:draft,lineAttempts:[later,known.attempt,changed,outdated,later],lessonViews:[view,view]},state=keep(raw);
+ assert.deepEqual(state.lineAttempts.map(a=>a.id),[known.attempt.id],'only checked work counts; a version older than the exercise is still refused');
+ assert.equal(state.lineSession,null);assert.deepEqual(state.lessonViews,[]);
+ assert.deepEqual(state.carried.lineAttempts,[later,changed]);assert.deepEqual(state.carried.lineSession,draft);assert.equal(state.carried.lessonViews.length,1);
+ assert.deepEqual(keep(state),state,'saving and opening again changes nothing');
+ // The page that has the exercise: stand in for it by giving the carried work a known name.
+ const back=JSON.parse(JSON.stringify(state).replaceAll('not-here-yet"',e.id+'"'));back.carried.lineAttempts.pop();back.carried.lessonViews[0].id=C.lessons[0].id;
+ const opened=keep(back);assert.equal(opened.lineAttempts.length,2);assert.equal(opened.lineSession.stage,'reflect');assert.equal(opened.lessonViews.length,1);assert.deepEqual(opened.carried,CC.fresh().carried);
+ // Once known, it is checked like any other work: a forged history is refused.
+ back.carried.lineAttempts[0].history[0].move='a0a9';assert.equal(keep(back).lineAttempts.length,1);
+ // Unfinished carried work is not hidden by an exercise finished since; unfinished work begun since takes its place.
+ const own=id=>({...clone(start(C.exercises[1])),id});
+ assert.equal(keep({...back,lineSession:known.session}).lineSession.stage,'reflect');assert.equal(keep({...back,lineSession:own('line:own:1')}).lineSession.id,'line:own:1');
+ assert.deepEqual(keep({...state,lineSession:known.session}).carried.lineSession,draft);assert.equal(keep({...state,lineSession:known.session}).lineSession.stage,'finished');
+ // Junk is not carried.
+ for(const bad of [{...later,id:''},{...later,puzzleId:null},{...later,completedAt:'soon'},{...later,completedAt:new Date(now+3600000).toISOString()},'text',null])assert.deepEqual(keep({...CC.fresh(),lineAttempts:[bad]}),CC.fresh());
+});
 test('personal export includes only visited moves and own reflections, never the answer tree',()=>{const e=C.exercises[0],done=L.finish(e,solve(e),{now:T+10000});const data=E.safeExport({...CC.fresh(),lineSession:done.session,lineAttempts:[done.attempt],lessonViews:[]});assert.equal(data.lineAttempts.length,1);assert.deepEqual(data.lineAttempts[0].answers,responses);const text=JSON.stringify(data);for(const field of ['nodes','rejectedMoves','choices','exampleLine','solution','why'])assert.equal(text.includes('"'+field+'"'),false);});
 function completeAt(e,t,{assisted=false,previous=[]}={}){let s=L.create(e,{now:t,firstExposure:!previous.length}),now=t+1000;if(assisted){s=L.submit(e,s,{move:e.nodes[s.nodeId].rejectedMoves[0],answers:responses,now}).session;now+=1000;}while(!s.solved){s=L.submit(e,s,{move:e.nodes[s.nodeId].choices[0].move,answers:responses,now}).session;now+=1000;}return L.finish(e,s,{now:now+1000,previous}).attempt;}
 const days=a=>Math.round((Date.parse(a.dueAt)-Date.parse(a.completedAt))/L.DAY);

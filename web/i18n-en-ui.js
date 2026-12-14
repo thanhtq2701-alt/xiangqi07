@@ -261,6 +261,7 @@
     "Cần xác nhận xóa.": "Deletion must be confirmed.",
     "Cần đăng nhập để dùng máy chủ. Chọn máy cơ bản để chơi không cần tài khoản.": "Sign in to use the server engine. Choose the basic engine to play without an account.",
     "Cộng đồng": "Community",
+    "Cờ Chill vừa cập nhật · Tải lại trang": "Cờ Chill was updated · Reload the page",
     "Cờ Chill cần JavaScript để hiển thị bàn cờ và lưu phiên học.": "Cờ Chill needs JavaScript to show the board and save your study sessions.",
     "Cờ Chill · Chơi một ván, hiểu thêm một chút": "Cờ Chill · Play a game, understand a little more",
     "Cờ Chill · Trang chủ": "Cờ Chill · Home",
