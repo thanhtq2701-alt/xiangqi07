@@ -98,7 +98,9 @@ const KEEP = new Set(['bạn', 'đối thủ', '. Chọn Vào chơi để tham g
   'hình cờ đã đến lúc ôn', 'LƯỢT', 'TỰ QUAN SÁT ·', 'Suy nghĩ ban đầu', 'đề nghị hòa. Bên còn lại xác nhận trong 15 giây; đồng hồ vẫn chạy.',
   '· đã kiểm tra', 'vị trí ·', 'nước đầu phù hợp mẫu, không hỗ trợ ·', 'bài', 'mục)', 'Đến lượt', 'ván ·', '· phiên bản', 'Chương', 'chương',
   'hình minh họa ·', 'Biến mẫu đã kiểm chứng:', 'Cấp', '· chưa hiệu chỉnh; không phải Elo.', '· chưa hiệu chỉnh',
-  'Đã đổi sang cấp', 'sau 10 ván gần nhất ở cấp', 'thắng,', 'thua.']);
+  'Đã đổi sang cấp', 'sau 10 ván gần nhất ở cấp', 'thắng,', 'thua.',
+  // Thanh's City building name: kept in Vietnamese in English mode (the city has no English yet); data-no-translate in the footer sign.
+  'Quảng trường']);
 // Full runtime text built from the KEEP pieces above (and similar), as the user sees it.
 const RUNTIME = ['3 hình đến hạn', 'Nước bạn chọn: P2-5', 'Phòng 0123456789', 'Bạn cầm Đỏ', 'Bạn cầm Đen · Đỏ đến lượt', 'Bạn đang xem ván · Đen đến lượt',
   'Bạn đề nghị hòa · hiệu lực 15 giây.', 'Đối thủ đề nghị hòa · hiệu lực 15 giây.', 'Bạn đề nghị đi lại.', 'Đối thủ đề nghị đi lại.',
