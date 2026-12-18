@@ -9,7 +9,7 @@ import unittest
 from urllib.parse import urlsplit
 
 from app.cloud_store import CloudStore, totp, verify_password, metrics, SCRYPT_PREFIX
-from co_chill_server import CloudApplication
+from co_chill_server import CloudApplication, delete_account_by_username
 from app.rules import START_FEN
 from app.static_version import content_version
 
@@ -436,6 +436,32 @@ class CloudTests(unittest.TestCase):
         self.assertEqual(status, 201)
         self.assertIn('; Secure', headers['Set-Cookie'])
         self.assertIn('Strict-Transport-Security', headers)
+
+    def test_operator_delete_account_previews_then_deletes_like_self_deletion(self):
+        self.client.register('Kid1')
+        self.client.request('/api/state', 'PUT', {'revision': 0, 'state': {'version': 3}})
+        self.client.request('/api/feedback', 'POST', {'category': 'other', 'message': 'hello'})
+        other = Client(self.app, '127.0.0.3')
+        other.register('player2')
+        preview = delete_account_by_username(self.app.store, 'kid1')
+        self.assertEqual((preview['username'], preview['displayName'], preview['role']), ('kid1', 'Người chơi', 'user'))
+        self.assertTrue(preview['hasProgress'])
+        self.assertEqual((preview['feedback'], preview['onlineGames'], preview['deleted']), (1, 0, False))
+        self.assertEqual(self.client.request('/api/state')[0], 200, 'a preview changes nothing')
+        self.assertTrue(delete_account_by_username(self.app.store, 'KID1', confirm=True)['deleted'])
+        self.assertEqual(self.client.request('/api/state')[0], 401, 'the deleted account session ends')
+        with self.app.store.connect() as db:
+            self.assertEqual([row['username'] for row in db.execute('SELECT username FROM users')], ['player2'])
+            for table in ('states', 'feedback'):
+                self.assertEqual(db.execute(f'SELECT COUNT(*) FROM {table} WHERE user_id NOT IN (SELECT id FROM users)').fetchone()[0], 0, table)
+        self.assertEqual(other.request('/api/state')[0], 200, 'other accounts are untouched')
+        with self.assertRaises(ValueError):
+            delete_account_by_username(self.app.store, 'kid1', confirm=True)
+        self.admin()
+        with self.assertRaises(ValueError):
+            delete_account_by_username(self.app.store, 'owner', confirm=True)
+        with self.app.store.connect() as db:
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM users WHERE username='owner'").fetchone()[0], 1)
 
     def test_metric_threshold_dedup_and_no_fake_level(self):
         first = {'id': 'a1', 'success': True, 'assisted': False, 'firstExposure': True}
