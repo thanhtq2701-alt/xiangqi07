@@ -70,7 +70,7 @@ test('the one-time question appears only for members who have not chosen', () =>
   assert.match(P.promptHTML({ ...base, profileVisibility: 'unset' }), /Giữ riêng tư/);
   for (const user of [{ ...base, profileVisibility: 'public' }, { ...base, profileVisibility: 'private' }, { ...base, role: 'admin', profileVisibility: 'unset' }, null])
     assert.equal(P.promptHTML(user), '');
-  assert.match(P.SIGNUP_NOTE, /bật sẵn/);
+  assert.match(P.SIGNUP_NOTE, /tắt sẵn/, 'new accounts start private (owner decision 18/12/2026)');
 });
 
 let failed = 0;

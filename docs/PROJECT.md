@@ -191,7 +191,7 @@ Tóm từ câu trả lời V6 của chủ sản phẩm; không tự đổi câu 
 | Đồng bộ chơi/học, không lẫn danh tính | Có revision/conflict và phạm vi local từng người |
 | Xuất/xóa dữ liệu của mình | Có; backup phải xử lý xóa riêng |
 | Nhập file tiến độ cũ tự động | Có nhập file xuất của Cờ Chill trong Cài đặt: xem trước, chọn gộp hoặc thay thế, xác nhận dữ liệu của mình; vẫn có chuyển guest trong cùng origin và nhập ký phổ |
-| Công khai display name/avatar; lịch sử public/private | Có hồ sơ công khai `#u/<mã ngẫu nhiên>`: tên hiển thị, tháng tham gia, thắng/thua/hòa và 20 ván online đã kết thúc (xem biên bản). Tài khoản mới công khai mặc định; tài khoản cũ riêng tư tới khi tự chọn; tên đối thủ theo cài đặt của đối thủ (chủ dự án chốt 19/11/2026). Chưa có avatar |
+| Công khai display name/avatar; lịch sử public/private | Có hồ sơ công khai `#u/<mã ngẫu nhiên>`: tên hiển thị, tháng tham gia, thắng/thua/hòa và 20 ván online đã kết thúc (xem biên bản). Tài khoản mới riêng tư mặc định (chủ dự án đổi ngày 18/12/2026; từ 19/11/2026 tới đó là công khai mặc định), tài khoản đã chọn giữ lựa chọn, tài khoản chưa từng chọn riêng tư tới khi tự chọn; tên đối thủ theo cài đặt của đối thủ (chủ dự án chốt 19/11/2026). Chưa có avatar |
 | Phản hồi/report lưu và xuất riêng | Có quản trị phản hồi |
 | Gom ván người chơi làm dữ liệu học | Không tự bật; cần đồng ý rõ ràng; không gửi dữ liệu huấn luyện |
 
@@ -464,8 +464,8 @@ cần bổ sung liên hệ, phạm vi độ tuổi, quy trình yêu cầu xóa v
 - Mật khẩu băm scrypt có salt; token ngẫu nhiên lưu bản băm. Cookie HttpOnly,
   SameSite, Secure khi có HTTPS; một phiên mỗi tài khoản; server kiểm tra
   Origin, CSRF và vai trò. Tên, nước đi, lời nhắn trong phòng được người tham
-  gia và người xem thấy; suy nghĩ sau ván không công khai. Hồ sơ công khai (nếu
-  bật) cho mọi người có link thấy tên hiển thị, tháng tham gia và ván online đã
+  gia và người xem thấy; suy nghĩ sau ván không công khai. Hồ sơ công khai (tắt
+  sẵn ở tài khoản mới từ 18/12/2026; nếu bật) cho mọi người có link thấy tên hiển thị, tháng tham gia và ván online đã
   kết thúc; không có tên đăng nhập, mã tài khoản, tiến độ học hay câu trả lời.
 - Owner/report thấy thống kê và danh sách/biên bản đã lọc, không thấy mật khẩu,
   token hay câu trả lời phản ánh riêng; report không có quyền quản trị. Người có

@@ -11,6 +11,7 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 - **29/12:** Thêm 35 bài luyện nhiều nước, mở 5 bài mỗi ngày tới 04/01/2027: 23 bài chiếu hết, 12 bài ăn quân, 13 bài khó (5–7 nước). Lô này có thêm 9 bài An toàn Tướng, 5 bài khai cuộc và 2 bài Tốt. Ở bài ăn quân mà bên kia ăn lại được ngay, lời giải ghi số điểm còn lời sau nước ăn lại đó.
 - **22/12:** Thêm 35 bài luyện nhiều nước, mở 5 bài mỗi ngày tới 28/12: 23 bài chiếu hết, 12 bài ăn quân. Lô này có thêm bài khai cuộc, bài giữ an toàn cho Tướng và 8 bài khó (5–7 nước).
+- **18/12:** Tài khoản mới có hồ sơ công khai tắt sẵn: không ai xem được tên và các ván online của bạn qua link cho tới khi bạn bật trong Tài khoản. Tài khoản đã có giữ nguyên lựa chọn.
 - **18/12:** Nút "Bắt đầu chơi →" ở trang chủ mở thẳng bài mẫu, không còn qua trang hướng dẫn trước.
 - **16/12:** Thêm 30 bài luyện nhiều nước, mở 5 bài mỗi ngày tới 21/12: 21 bài chiếu hết, 9 bài ăn quân. Từ 19/12, chương nào cũng có ít nhất 10 bài nhiều nước.
 - **15/12:** Chân trang có biển dẫn về Thanh's City (Quảng trường) và liên kết tới bốn sản phẩm khác: Science Lab, Quote Sim, Dual Face, The Oval.

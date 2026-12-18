@@ -1,7 +1,8 @@
 /* Public profile (#u/<publicId>) and the account controls for it.
  * Owner decisions 19/11/2026: a random public id (never the username), only
  * server-recorded online games, opponents shown according to their own setting,
- * new accounts public by default, older accounts asked once until they choose.
+ * older accounts asked once until they choose. New accounts start private
+ * (owner decision 18/12/2026, reversing the public default).
  * Loaded last so it can add to pages rendered by the other layers.
  * Browser: CCPublic. Node: require('./public-profile.js') for the pure helpers. */
 (function (root, factory) {
@@ -69,7 +70,7 @@
       + `<div class="button-row"><button type="button" class="primary" data-public-action="visibility" data-value="public">Công khai</button><button type="button" class="secondary" data-public-action="visibility" data-value="private">Giữ riêng tư</button></div><p class="subtle">Đổi lại bất cứ lúc nào trong Tài khoản.</p></section>`;
   }
 
-  const SIGNUP_NOTE = '<p class="subtle">Hồ sơ công khai bật sẵn: chỉ tên hiển thị và các ván online đã kết thúc. Tắt bất cứ lúc nào trong Tài khoản.</p>';
+  const SIGNUP_NOTE = '<p class="subtle">Hồ sơ công khai tắt sẵn: không ai xem được tên hiển thị và các ván online của bạn qua link. Bật bất cứ lúc nào trong Tài khoản.</p>';
 
   let installed = false, current = { id: null, data: null, error: '', loading: false }, open = null;
 

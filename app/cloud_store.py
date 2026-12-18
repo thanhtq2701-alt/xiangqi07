@@ -222,6 +222,7 @@ class CloudStore:
             ''')
             # Public profile (owner decisions 19/11/2026). Existing accounts start 'unset' and are
             # shown as private until the person chooses; the public id is random, never the username.
+            # New accounts start private (owner decision 18/12/2026, reversing the public default).
             columns = {row[1] for row in db.execute('PRAGMA table_info(users)')}
             if 'public_id' not in columns:
                 db.execute('ALTER TABLE users ADD COLUMN public_id TEXT')
@@ -278,7 +279,7 @@ class CloudStore:
         uid, now = secrets.token_hex(16), time.time()
         try:
             db.execute('INSERT INTO users(id,username,display_name,password_hash,role,created_at,last_activity,public_id,profile_visibility) VALUES (?,?,?,?,?,?,?,?,?)',
-                       (uid, name, display, hashed, role, now, now, new_public_id(), 'public' if role == 'user' else 'private'))
+                       (uid, name, display, hashed, role, now, now, new_public_id(), 'private'))
         except sqlite3.IntegrityError:
             raise APIError(409, 'Tên đăng nhập đã được dùng. Hãy chọn tên khác.', 'username_taken')
         db.execute('INSERT INTO states(user_id) VALUES (?)', (uid,))
