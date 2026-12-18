@@ -186,6 +186,20 @@ test('a changed custom lesson pauses the old draft without revealing or completi
   assert.equal(app.run('Object.keys(state.records).length'),0);
 });
 
+test('the home start button opens the sample exercise directly, without choosing a level for the learner',async()=>{
+  const app=harness({initialHash:'#home'});await settle();
+  const sample=new Function(fs.readFileSync(path.join(__dirname,'../web/fixtures.js'),'utf8')+';return FIXTURES;')()[0];
+  app.run(`FIXTURES.push(${JSON.stringify(sample)});render();`);
+  const first=app.run('puzzleBank()[0].id');
+  assert.ok(app.element('main').innerHTML.includes(`<button class="primary" data-action="start" data-value="${first}">Bắt đầu chơi →</button>`));
+  const target={dataset:{action:'start',value:first},disabled:false};
+  await app.dispatch('click',{target:{closest:selector=>selector==='[data-action]'?target:null}});
+  assert.equal(app.run('location.hash').replace(/^#/,''),'learn','the stub location does not add the # a browser adds');
+  assert.equal(app.run('state.session.puzzleId'),first);
+  assert.equal(app.run('state.session.stage'),'reflect');
+  assert.equal(app.run('prefs.level'),'intermediate','the hint level stays the default until the learner picks one');
+});
+
 test('a withdrawn custom lesson keeps its draft but removes grading controls',async()=>{
   const app=harness();await settle();
   app.run(`state.session=CC.createSession(${JSON.stringify(publishedPuzzle())});publishedPuzzles=[];publishedLoaded=true;location.hash='#learn';render();`);
