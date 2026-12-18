@@ -1,4 +1,5 @@
-"""Public profile: owner decisions 19/11/2026 (random id, online games only, opponent privacy)."""
+"""Public profile: owner decisions 19/11/2026 (random id, online games only, opponent privacy);
+new accounts private by default since 18/12/2026."""
 import json
 from pathlib import Path
 import sqlite3
@@ -39,12 +40,19 @@ class PublicProfileTests(unittest.TestCase):
     def public(self, client, public_id):
         return client.request('/api/public/' + public_id)
 
-    def test_new_accounts_are_public_with_a_random_id_not_the_username(self):
+    def go_public(self, *clients):
+        for client in clients:
+            status, result, _ = client.request('/api/account/visibility', 'POST', {'visibility': 'public'})
+            self.assertEqual(status, 200, result)
+
+    def test_new_accounts_are_private_with_a_random_id_not_the_username(self):
         self.a.register('alice')
         user = self.me(self.a)
-        self.assertEqual(user['profileVisibility'], 'public')
+        self.assertEqual(user['profileVisibility'], 'private')
         self.assertRegex(user['publicId'], r'^[0-9a-f]{12}$')
         self.assertNotIn('alice', user['publicId'])
+        self.assertEqual(self.public(self.anon, user['publicId'])[0], 404, 'nobody sees a new profile until its owner turns it on')
+        self.go_public(self.a)
         status, profile, _ = self.public(self.anon, user['publicId'])
         self.assertEqual(status, 200, profile)
         self.assertEqual(profile['displayName'], 'alice')
@@ -79,6 +87,7 @@ class PublicProfileTests(unittest.TestCase):
     def test_games_and_opponents_follow_each_players_own_setting(self):
         self.a.register('alice')
         self.b.register('bobby')
+        self.go_public(self.a, self.b)
         self.play(self.a, self.b, loser=self.b)
         self.play(self.a, self.b, loser=self.a)
         alice, bobby = self.me(self.a), self.me(self.b)
@@ -95,6 +104,7 @@ class PublicProfileTests(unittest.TestCase):
 
     def test_guest_and_deleted_opponents_get_neutral_labels(self):
         self.a.register('alice')
+        self.go_public(self.a)
         self.c.guest('Khách Lan')
         self.play(self.a, self.c)
         self.b.register('bobby')
@@ -132,6 +142,7 @@ class PublicProfileTests(unittest.TestCase):
     def test_public_list_is_capped_and_carries_replayable_moves(self):
         self.a.register('alice')
         self.b.register('bobby')
+        self.go_public(self.a)
         for _ in range(21):
             self.play(self.a, self.b)
         profile = self.public(self.anon, self.me(self.a)['publicId'])[1]

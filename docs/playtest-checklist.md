@@ -15,6 +15,10 @@ thử, và tài liệu này không thu dữ liệu của người chơi.
   người tổ chức. Tên hiển thị dùng biệt danh, không dùng tên thật.
 - Giấy ghi chép: mỗi người chơi một mã (A, B, C…), không ghi họ tên, tuổi, trường
   hay thông tin liên hệ.
+- Nếu cho người chơi đấu với nhau: chỉ dùng phòng riêng. Người tổ chức mở thẻ "Chơi
+  trực tuyến", ở khung "Mời một người bạn" giữ "Riêng · vào bằng mã", bấm "Tạo phòng"
+  rồi đưa mã cho hai người chơi; họ vào bằng "Vào phòng có sẵn". Dặn người chơi không
+  bấm "Tìm người chơi" trên trang đó, vì nút này ghép với bất kỳ ai đang online.
 
 ## Luồng một người mới
 
@@ -31,9 +35,8 @@ trừ khi họ kẹt quá 2 phút; nếu phải nhắc, ghi lại đã nhắc g�
      phần giải thích hay bỏ qua; mất khoảng bao lâu.
 3. **Tạo tài khoản** (cần cho máy cấp 1). "Đăng nhập / đăng ký" ở thanh trên cùng.
    - Quan sát: có hiểu "Tên đăng nhập" khác "Tên hiển thị" không; có vướng ở
-     "Mật khẩu · ít nhất 10 ký tự" không; có thấy dòng hồ sơ công khai bật sẵn không.
-     Nếu nhóm thử chọn để hồ sơ riêng tư: "Tài khoản" → khung "Hồ sơ công khai" →
-     "Chuyển sang riêng tư"; ghi người chơi có tự làm được không.
+     "Mật khẩu · ít nhất 10 ký tự" không; có đọc dòng "Hồ sơ công khai tắt sẵn" không.
+     Hồ sơ của tài khoản mới đã riêng tư, không cần chuyển.
 4. **Chơi với máy cấp 1.** "Chơi" → "Bộ tính nước": chọn "Máy chủ · cần tài
    khoản" → chọn cấp 1 → chọn thời gian (nên chọn "Không giới hạn thời gian" cho
    lần đầu) → "Bắt đầu chơi →". Chơi tới hết ván, hoặc "Xin thua" nếu hết giờ buổi.
