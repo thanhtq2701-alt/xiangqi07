@@ -208,6 +208,39 @@ Tóm từ câu trả lời V6 của chủ sản phẩm; không tự đổi câu 
 - Chat chỉ có tin nhắn trung tính định sẵn. Chặn engine/coaching của app trong
   ván, nhưng không ngăn được thiết bị/engine ngoài. Giao hữu, không xếp hạng.
 
+### Thanh's City
+
+- Cờ Chill là công trình **Quảng trường** (mã `quang-truong`) của Thanh's City
+  (https://thanhcity.onrender.com/#quang-truong), một thành phố 3D dẫn đường tới các
+  sản phẩm của chủ dự án. Thành phố chỉ dẫn đường: không dùng chung đăng nhập, cơ sở
+  dữ liệu hay theo dõi người dùng.
+- Biển dẫn về thành phố nằm ở chân trang (`<footer>` trong `web/index.html`; nội dung
+  do `citySign()` trong `web/app.js` ghi). Danh sách các sản phẩm khác là một hằng số
+  duy nhất, `CITY_PRODUCTS` trong `web/app.js`; sau này thay bằng danh sách chung của
+  thành phố (chưa có). Biển chỉ là liên kết mở ở tab mới: không cookie, không lưu gì,
+  không gọi mạng thêm.
+- Muốn đổi tên, địa chỉ hay phạm vi của Cờ Chill, hoặc câu giới thiệu trên thành phố
+  ("Chơi cờ tướng, học từ nước đi của mình"): báo chủ dự án trước, không tự đổi một
+  phía; bên thành phố sửa rồi báo các repo sửa danh sách của mình.
+- Bản tin tuần của thành phố lấy tư liệu từ `CHANGELOG.md`. Mỗi PR làm thay đổi thứ
+  người dùng thấy được thì thêm một dòng: mỗi dòng một thay đổi, viết cho người dùng,
+  đủ gọn để chép sang bản tin. Ngày là ngày lên `main`; lô bài hẹn ngày mở thì ghi
+  ngày mở (các dòng có ngày trong tương lai là tư liệu cho phần "tuần sau"). Chỉ ghi
+  điều đã merge; không phóng đại, không ghi số người dùng hay hiệu quả chưa đo. Repo
+  không viết bản tin và không sửa repo của thành phố.
+- Hướng phát triển của Cờ Chill (chủ dự án chốt tháng 12/2026):
+  - Đây là sản phẩm chính lúc này. Thứ tự: chuẩn bị một buổi chơi thử với nhóm thử
+    nhỏ, buổi thử, rồi sửa theo danh sách chỗ vướng trước khi thêm tính năng mới.
+    Chưa ghi là có người dùng thật cho tới khi buổi thử thật sự diễn ra.
+  - Mỗi tuần một lô bài. Lô nào rơi vào quãng tạm dừng theo lịch của chủ dự án thì
+    soạn và merge xong trước quãng đó, hoặc tạm dừng (§7, việc 5).
+  - Các việc khác ở §7 giữ thứ tự của repo; việc cần trả tiền hay dịch vụ ngoài (ví
+    dụ dịch vụ gửi thư) cần chủ dự án duyệt.
+  - Giải đấu: lõi giải đấu của Dual Face, một sản phẩm khác trong thành phố, được viết
+    để Cờ Chill chép về sau. Chưa làm cho tới khi Cờ Chill thật sự cần giải đấu; không
+    tách mã chỉ vì "sau này dùng chung".
+  - Miễn phí cho người dùng, không quảng cáo.
+
 ## 3. Luật và ký phổ
 
 Nguồn đã tra cứu:
