@@ -432,7 +432,9 @@ cần bổ sung liên hệ, phạm vi độ tuổi, quy trình yêu cầu xóa v
 - Có xuất JSON cá nhân, xóa dữ liệu học (khách: trên thiết bị; đang đăng nhập: trong tài
   khoản, trên mọi máy, câu hỏi xóa nói rõ điều đó), xóa tài khoản (xác nhận mật khẩu), xóa
   khách phòng. File xuất không chứa khóa đáp án; có thể nhập lại vào tài khoản hoặc trình duyệt đang dùng sau khi xem trước và xác nhận. Có
-  lệnh xem trước/xóa tài khoản không hoạt động 365 ngày và lệnh dọn phòng/khách
+  lệnh xem trước/xóa tài khoản không hoạt động 365 ngày, lệnh xem trước/xóa một tài
+  khoản theo yêu cầu khi người dùng không tự xóa được, ví dụ quên mật khẩu
+  (`delete-account`, cách dùng trong `deploy/DEPLOY_GCP_VI.md`), và lệnh dọn phòng/khách
   sau 30 ngày (`prune-rooms`), đều chỉ xóa khi người vận hành xác nhận (với
   `prune-rooms`, người vận hành đã xác nhận bằng cron hằng ngày).
 - Database và backup là hai nơi khác nhau: yêu cầu xóa phải được áp dụng lại khi

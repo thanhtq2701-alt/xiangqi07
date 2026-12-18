@@ -215,6 +215,36 @@ và lịch bảo trì:
 
 Không khôi phục database trong khi service đang ghi; không đưa backup vào repo.
 
+## Xóa tài khoản theo yêu cầu
+
+Dùng khi người dùng không tự xóa được tài khoản của mình, ví dụ quên mật khẩu,
+hoặc khi cha mẹ hay người giám hộ yêu cầu xóa tài khoản của con. Xác nhận yêu
+cầu đến từ đúng người trước khi chạy. Lệnh không dừng service.
+
+Thay `TEN_DANG_NHAP` bằng tên đăng nhập thật. Không gõ thêm dấu `<` hay `>`:
+bash coi đó là chuyển hướng và báo `syntax error near unexpected token`.
+
+Lần đầu luôn xem trước; lệnh này không xóa gì:
+
+```bash
+cd /var/www/html
+.venv/bin/python co_chill_server.py delete-account --db /var/www/html/var/co_chill_accounts.sqlite3 --username TEN_DANG_NHAP
+```
+
+Lệnh in tên đăng nhập, tên hiển thị, ngày tạo, lần hoạt động cuối, có tiến độ
+đồng bộ hay không, số phản hồi và số ván online đã kết thúc. Đúng người thì chạy
+lại đúng lệnh đó, thêm `--confirm` ở cuối.
+
+Lệnh xóa đúng những gì người dùng tự xóa tài khoản sẽ xóa: tài khoản, phiên đăng
+nhập, tiến độ đồng bộ và phản hồi; phòng đang mở có người đó bị đóng; ván đã kết
+thúc với người khác được giữ cho họ dưới tên "Người chơi đã xóa". Lệnh từ chối
+owner admin. Tên đăng nhập không tồn tại thì báo lỗi và không đổi gì.
+
+Backup cũ vẫn giữ bản trước khi xóa cho tới khi tự xoá sau 14 ngày; file
+`manual-*` không tự xoá. Ghi ngày và tên đăng nhập của mỗi yêu cầu xóa ở chỗ
+riêng của người vận hành (không đưa vào repo). Nếu phải khôi phục một backup,
+chạy lại lệnh này cho mọi yêu cầu xóa nhận sau ngày của backup đó.
+
 ## 6. Gia hạn chứng chỉ
 
 Certbot đã được cấu hình tự gia hạn. Kiểm tra và mô phỏng gia hạn:
