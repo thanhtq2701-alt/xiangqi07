@@ -724,9 +724,34 @@ class LocalThreadedServer(ThreadingMixIn, WSGIServer):
     request_queue_size = 128
 
 
+def delete_account_by_username(store, username, confirm=False):
+    """Operator deletion on request, e.g. from a parent when the learner forgot the password.
+
+    Preview by default. With confirm, removes exactly what the account's own deletion
+    (DELETE /api/account) removes; backups keep older copies until they rotate.
+    """
+    with store.connect(True) as db:
+        user = db.execute('SELECT * FROM users WHERE username=?', (username,)).fetchone()
+        if not user:
+            raise ValueError('No account with this username; nothing changed.')
+        if user['role'] == 'admin':
+            raise ValueError('The owner admin cannot be deleted here; hand the role over on the server first.')
+        state = db.execute('SELECT data FROM states WHERE user_id=?', (user['id'],)).fetchone()
+        summary = {'username': user['username'], 'displayName': user['display_name'], 'role': user['role'],
+                   'createdAt': utc(user['created_at']), 'lastActivity': utc(user['last_activity']) if user['last_activity'] else None,
+                   'hasProgress': bool(state and state['data'] not in ('', '{}')),
+                   'feedback': db.execute('SELECT COUNT(*) FROM feedback WHERE user_id=?', (user['id'],)).fetchone()[0],
+                   'onlineGames': len(OnlineRooms.results_in_db(db, user['id'])), 'deleted': False}
+        if confirm:
+            OnlineRooms.delete_identity_in_db(db, user['id'])
+            store.delete_user(db, user['id'])
+            summary['deleted'] = True
+        return summary
+
+
 def main():
     parser = argparse.ArgumentParser(description='Cờ Chill accounts, sync and website (single-instance SQLite pilot)')
-    parser.add_argument('command', nargs='?', choices=('serve', 'create-admin', 'create-report', 'backup', 'prune-inactive', 'prune-rooms', 'generate-admin-totp'), default='serve')
+    parser.add_argument('command', nargs='?', choices=('serve', 'create-admin', 'create-report', 'backup', 'prune-inactive', 'prune-rooms', 'delete-account', 'generate-admin-totp'), default='serve')
     parser.add_argument('--host', default='127.0.0.1')
     parser.add_argument('--port', type=int, default=int(os.environ.get('PORT', '8769')))
     parser.add_argument('--db', default=os.environ.get('CO_CHILL_DB_PATH', str(ROOT / 'var/co_chill_accounts.sqlite3')))
@@ -772,6 +797,18 @@ def main():
                     OnlineRooms.delete_identity_in_db(db, uid)
                     store.delete_user(db, uid)
             print(f'{len(ids)} inactive accounts ' + ('deleted.' if args.confirm else 'eligible. Run with --confirm to delete. Admin owner is excluded.'))
+    elif args.command == 'delete-account':
+        if not args.username:
+            parser.error('--username is required')
+        try:
+            info = delete_account_by_username(store, args.username, confirm=args.confirm)
+        except ValueError as exc:
+            parser.error(str(exc))
+        print(f"Account: {info['username']} | display name: {info['displayName']} | role: {info['role']}")
+        print(f"Created {info['createdAt']} | last activity {info['lastActivity'] or 'never'}")
+        print(f"Synced progress: {'yes' if info['hasProgress'] else 'no'} | feedback: {info['feedback']} | finished online games: {info['onlineGames']}")
+        print('Deleted. Finished online games stay for the other player under the deleted-player name. Backups still hold old copies until they rotate.'
+              if info['deleted'] else 'Preview only; nothing changed. Check the details above, then run again with --confirm to delete this account.')
     elif args.command == 'prune-rooms':
         if args.days < 1:
             parser.error('--days must be at least 1')
