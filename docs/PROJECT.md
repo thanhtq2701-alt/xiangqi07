@@ -463,7 +463,8 @@ nhập; ai không đăng nhập được thì nhờ người đã giới thiệu
 tuổi và người dưới 16 tuổi cần cha mẹ hoặc người giám hộ đồng ý, người vận hành xóa
 theo yêu cầu trong vòng 7 ngày bằng lệnh `delete-account`, mỗi bản sao lưu giữ 14
 ngày. Câu "chậm nhất 14 ngày" chỉ đúng khi thư mục backup không còn file `manual-*`
-cũ (file đó không tự xóa). Chưa có kênh liên hệ dùng được mà không cần đăng nhập.
+hay file tên khác (không bắt đầu bằng `cochill-`) cũ hơn 14 ngày, vì cron không tự
+xóa các file đó. Chưa có kênh liên hệ dùng được mà không cần đăng nhập.
 
 | Cách dùng | Dữ liệu |
 |---|---|
