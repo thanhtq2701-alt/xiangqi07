@@ -448,8 +448,14 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
 
 ## 5. Dữ liệu và quyền riêng tư
 
-Mô tả hành vi code, không phải chứng nhận tuân thủ. Trước pilot, người vận hành
-cần bổ sung liên hệ, phạm vi độ tuổi, quy trình yêu cầu xóa và thời hạn backup.
+Mô tả hành vi code, không phải chứng nhận tuân thủ. Trang "Dữ liệu và quyền riêng
+tư" (`#privacy`) ghi liên hệ, phạm vi độ tuổi, quy trình yêu cầu xóa và thời hạn
+backup (chủ dự án chốt 18/12/2026): liên hệ qua phản hồi trong Trợ giúp (cần đăng
+nhập; ai không đăng nhập được thì nhờ người đã giới thiệu Cờ Chill chuyển lời), từ 8
+tuổi và người dưới 16 tuổi cần cha mẹ hoặc người giám hộ đồng ý, người vận hành xóa
+theo yêu cầu trong vòng 7 ngày bằng lệnh `delete-account`, mỗi bản sao lưu giữ 14
+ngày. Câu "chậm nhất 14 ngày" chỉ đúng khi thư mục backup không còn file `manual-*`
+cũ (file đó không tự xóa). Chưa có kênh liên hệ dùng được mà không cần đăng nhập.
 
 | Cách dùng | Dữ liệu |
 |---|---|
