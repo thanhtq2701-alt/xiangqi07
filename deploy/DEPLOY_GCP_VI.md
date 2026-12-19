@@ -159,7 +159,7 @@ Backup chứa dữ liệu tài khoản/người học. Cron Production chạy l�
 ghi vào `backups/cron.log`. Sửa lịch bằng `crontab -e`:
 
 ```cron
-15 20 * * * cd /var/www/html && .venv/bin/python co_chill_server.py backup --db /var/www/html/var/co_chill_accounts.sqlite3 --output /home/thanhtq2701/backups/cochill-$(date +\%F).sqlite3 >> /home/thanhtq2701/backups/cron.log 2>&1 && find /home/thanhtq2701/backups -name "cochill-*.sqlite3" -mtime +12 -delete
+15 20 * * * umask 077 && cd /var/www/html && .venv/bin/python co_chill_server.py backup --db /var/www/html/var/co_chill_accounts.sqlite3 --output /home/thanhtq2701/backups/cochill-$(date +\%F).sqlite3 >> /home/thanhtq2701/backups/cron.log 2>&1 && find /home/thanhtq2701/backups -name "cochill-*.sqlite3" -mtime +12 -delete
 ```
 
 `-mtime +12` xoá bản đã đủ 13 ngày; cron chạy mỗi ngày một lần nên không bản nào
