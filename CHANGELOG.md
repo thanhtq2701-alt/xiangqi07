@@ -7,6 +7,10 @@ Thay đổi kỹ thuật nằm trong lịch sử Git, tình trạng hiện tại
 Các lô bài dưới đây do Claude (AI) soạn từ ván Pikafish tự đấu, nguồn ghi trong từng
 bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa có chuyên gia nào duyệt.
 
+## Tháng 1/2027
+
+- **18/01:** Thêm 35 bài luyện nhiều nước, mở 5 bài mỗi ngày tới 24/01: 25 bài chiếu hết, 10 bài ăn quân, 5 bài khó (5–7 nước). Lô này có thêm 7 bài tàn cuộc, 6 bài khai cuộc và 4 bài Tốt.
+
 ## Tháng 12/2026
 
 - **29/12:** Thêm 35 bài luyện nhiều nước, mở 5 bài mỗi ngày tới 04/01/2027: 23 bài chiếu hết, 12 bài ăn quân, 13 bài khó (5–7 nước). Lô này có thêm 9 bài An toàn Tướng, 5 bài khai cuộc và 2 bài Tốt. Ở bài ăn quân mà bên kia ăn lại được ngay, lời giải ghi số điểm còn lời sau nước ăn lại đó.

@@ -307,11 +307,11 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
   khai; người vận hành chưa có công cụ ẩn một hồ sơ ngoài khóa tài khoản.
 - Chưa có LLM chấm tư duy/cá nhân hóa, bảy cấp bot đã hiệu chỉnh bằng số đo,
   hay số đo thời gian chờ thật của hàng đợi bot (hạn 10 giây mới kiểm bằng engine giả).
-- Kho bài: 12 cơ bản, 9 hướng dẫn, 217 bài nhiều lượt (2 thí điểm + 70 bài của
-  chủ dự án + 145 bài Claude soạn: lô 07/12/2026 mở 5 bài mỗi ngày tới 10/12, lô
+- Kho bài: 12 cơ bản, 9 hướng dẫn, 252 bài nhiều lượt (2 thí điểm + 70 bài của
+  chủ dự án + 180 bài Claude soạn: lô 07/12/2026 mở 5 bài mỗi ngày tới 10/12, lô
   11/12/2026 tới 15/12, lô 16/12/2026 tới 21/12, lô 22/12/2026 tới 28/12, lô
-  29/12/2026 tới 04/01/2027). Từ 19/12/2026 mọi chương có ít nhất 10 bài; khi mở
-  hết, chương ít bài nhất là Tốt (16 bài). Các chương Xe, Pháo, Mã, An toàn Tướng và
+  29/12/2026 tới 04/01/2027, lô 18/01/2027 tới 24/01/2027). Từ 19/12/2026 mọi chương
+  có ít nhất 10 bài; khi mở hết, chương ít bài nhất là Tốt (20 bài). Các chương Xe, Pháo, Mã, An toàn Tướng và
   Đường thoát của Tướng gợi ý lại 12 bài cơ bản theo kỹ năng; chương Tốt và
   Khai cuộc chưa có bài cơ bản cùng kỹ năng. Hình minh họa luật chỉ được bộ luật
   kiểm tra tính hợp lệ, không phải nội dung chiến thuật được chuyên gia thẩm
@@ -342,7 +342,8 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
 - Bài do Claude soạn (lô đầu 07/12/2026: 20 bài, 18 chiếu hết, 2 ăn quân; lô
   11/12/2026: 25 bài, 23 chiếu hết, 2 ăn quân, 2 bài khó; lô 16/12/2026: 30 bài,
   21 chiếu hết, 9 ăn quân, 5 bài khó; lô 22/12/2026: 35 bài, 23 chiếu hết, 12 ăn
-  quân, 8 bài khó; lô 29/12/2026: 35 bài, 23 chiếu hết, 12 ăn quân, 13 bài khó):
+  quân, 8 bài khó; lô 29/12/2026: 35 bài, 23 chiếu hết, 12 ăn quân, 13 bài khó; lô
+  18/01/2027: 35 bài, 25 chiếu hết, 10 ăn quân, 5 bài khó):
   không chuyên gia
   hay người chơi giỏi duyệt từng nước, chủ dự án chỉ xem nhanh trong PR. Bài ăn quân
   là lựa chọn của Pikafish ở 800 nghìn nút, không chứng minh là tốt nhất; ngưỡng 2
@@ -368,6 +369,13 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
   một script ghép từ dữ kiện đã kiểm (bộ luật: chiếu, số cách đỡ, quân bị nhắm, đòn
   chiếu bí bị dọa hoặc bị gỡ; Pikafish: nước khác gần tốt bằng, nước đáp sau biến),
   rồi Claude đọc lại; vài nước yên lặng chưa có lý do vì dữ kiện không chỉ ra được.
+  Ngày 19/12/2026 (lô 18/01/2027, soạn xong trước quãng tạm dừng theo lịch của chủ
+  dự án): ba lượt thường cho 46 + 44 + 46 = 136 ứng viên, 6 thế Tốt dẫn đòn, 4 thế
+  dùng được; lô lấy 12 bài từ ba lượt này (cả 4 bài Tốt) và 23 bài từ thế chưa dùng
+  của các lượt trước. Bộ luật còn ghi khi một nước yên lặng giúp quân tránh bị ăn hoặc
+  làm quân đang bị nhắm có quân bảo vệ; ba nước yên lặng có lý do lấy từ Pikafish (đối
+  thủ dọa gì nếu người học bỏ lượt, người học dọa gì sau nước đó), và câu chữ ghi rõ
+  là "Pikafish thấy".
   Ngày mở bài theo đồng
   hồ của thiết bị. Pack được tách từ ngày 10/12/2026: với 180 bài, phần tải cùng
   trang (`web/curriculum-pack.js`) 400 KB (nén gzip khoảng 30 KB), 8 file lời giải
@@ -546,7 +554,7 @@ cũ (file đó không tự xóa). Chưa có kênh liên hệ dùng được mà 
 5. Bài trung/nâng cao thật: đã nhập 70 bài của chủ dự án (20/11/2026) với kết
    thúc chiếu hết hoặc hơn quân, bản tiếng Anh đã duyệt. Chấm nước ngoài cây bằng
    bộ luật và Pikafish trên máy chủ: đã làm (05/12/2026, §2). Công cụ cho lô bài do
-   Claude soạn và ngày mở bài: đã làm (06/12/2026, §2, §8). Lô đầu 20 bài (07/12/2026), lô hai 25 bài (11/12/2026), lô ba 30 bài (16/12/2026; chương Tốt lên 10), lô bốn 35 bài (22/12/2026; thêm 7 bài khai cuộc, 7 bài An toàn Tướng, 4 bài Tốt), lô năm 35 bài (29/12/2026; thêm 5 bài khai cuộc, 9 bài An toàn Tướng, 2 bài Tốt). Lô tiếp theo mở 18/01/2027 (tạm dừng theo lịch của chủ dự án). Còn lại: thêm bài
+   Claude soạn và ngày mở bài: đã làm (06/12/2026, §2, §8). Lô đầu 20 bài (07/12/2026), lô hai 25 bài (11/12/2026), lô ba 30 bài (16/12/2026; chương Tốt lên 10), lô bốn 35 bài (22/12/2026; thêm 7 bài khai cuộc, 7 bài An toàn Tướng, 4 bài Tốt), lô năm 35 bài (29/12/2026; thêm 5 bài khai cuộc, 9 bài An toàn Tướng, 2 bài Tốt), lô sáu 35 bài (18/01/2027; soạn và merge trước quãng tạm dừng theo lịch của chủ dự án; thêm 6 bài khai cuộc, 7 bài tàn cuộc, 4 bài Tốt). Không lô nào mở trong quãng tạm dừng; lô sau lô sáu soạn sau quãng đó. Còn lại: thêm bài
    Tốt (thế Tốt dẫn đòn vẫn hiếm, khoảng 2–3% ứng viên), bài ăn quân, bài khó và bài khai cuộc,
    mỗi tuần một lô. Tách pack: đã làm (10/12/2026, lời giải theo chương chỉ tải khi mở bài);
    còn có thể gộp nhãn kiểm chứng và nguồn lặp lại để phần tải cùng trang nhỏ thêm.
