@@ -555,7 +555,7 @@ xóa các file đó. Chưa có kênh liên hệ dùng được mà không cần 
 5. Bài trung/nâng cao thật: đã nhập 70 bài của chủ dự án (20/11/2026) với kết
    thúc chiếu hết hoặc hơn quân, bản tiếng Anh đã duyệt. Chấm nước ngoài cây bằng
    bộ luật và Pikafish trên máy chủ: đã làm (05/12/2026, §2). Công cụ cho lô bài do
-   Claude soạn và ngày mở bài: đã làm (06/12/2026, §2, §8). Lô đầu 20 bài (07/12/2026), lô hai 25 bài (11/12/2026), lô ba 30 bài (16/12/2026; chương Tốt lên 10), lô bốn 35 bài (22/12/2026; thêm 7 bài khai cuộc, 7 bài An toàn Tướng, 4 bài Tốt), lô năm 35 bài (29/12/2026; thêm 5 bài khai cuộc, 9 bài An toàn Tướng, 2 bài Tốt), lô sáu 35 bài (18/01/2027; soạn và merge trước quãng tạm dừng theo lịch của chủ dự án; thêm 6 bài khai cuộc, 7 bài tàn cuộc, 4 bài Tốt). Không lô nào mở trong quãng tạm dừng; lô sau lô sáu soạn sau quãng đó. Còn lại: thêm bài
+   Claude soạn và ngày mở bài: đã làm (06/12/2026, §2, §8). Lô đầu 20 bài (07/12/2026), lô hai 25 bài (11/12/2026), lô ba 30 bài (16/12/2026; chương Tốt lên 10), lô bốn 35 bài (22/12/2026; thêm 7 bài khai cuộc, 7 bài An toàn Tướng, 4 bài Tốt), lô năm 35 bài (29/12/2026; thêm 5 bài khai cuộc, 9 bài An toàn Tướng, 2 bài Tốt), lô sáu 35 bài (18/01/2027; soạn và merge trước quãng tạm dừng theo lịch của chủ dự án; thêm 6 bài khai cuộc, 7 bài tàn cuộc, 4 bài Tốt). Không phải soạn hay merge lô nào trong quãng tạm dừng; lô sau lô sáu soạn sau quãng đó. Còn lại: thêm bài
    Tốt (thế Tốt dẫn đòn vẫn hiếm, khoảng 2–3% ứng viên), bài ăn quân, bài khó và bài khai cuộc,
    mỗi tuần một lô. Tách pack: đã làm (10/12/2026, lời giải theo chương chỉ tải khi mở bài);
    còn có thể gộp nhãn kiểm chứng và nguồn lặp lại để phần tải cùng trang nhỏ thêm.
