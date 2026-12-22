@@ -122,7 +122,10 @@ const RUNTIME = ['3 hình đến hạn', 'Nước bạn chọn: P2-5', 'Phòng 0
   'nước đầu phù hợp mẫu, không hỗ trợ · 3/6 bài', '(3 mục)', 'Đã lưu tự đánh giá. (1 mục)', 'Đến lượt bạn', 'Đến lượt đối thủ', 'Đỏ đến lượt',
   '3 ván · 5 lượt học', 'draft · phiên bản 2',
   'Số đếm từ dữ liệu đã đồng bộ; chưa xác minh kỹ năng, Elo hoặc hiệu quả học. Không dùng tài khoản thử để tuyên bố tác động sản phẩm.', 'Chương 1', '7 chương', '3 hình minh họa · Cơ bản', 'Biến mẫu đã kiểm chứng: 2/5 nửa nước',
-  'Cấp 3 · chưa hiệu chỉnh; không phải Elo.', 'Cấp 4', 'Cấp 5 · chưa hiệu chỉnh', 'Đã đổi sang cấp 3 sau 10 ván gần nhất ở cấp 2: 7 thắng, 2 thua.', 'Trung cấp · mức dự kiến · tối đa 3 quyết định', 'Khó · mức dự kiến · tối đa 6 quyết định', 'Khó · mức dự kiến · tối đa 5 lượt của bạn', 'Trung cấp · mức dự kiến · tối đa 4 lượt của bạn'];
+  'Cấp 3 · chưa hiệu chỉnh; không phải Elo.', 'Cấp 4', 'Cấp 5 · chưa hiệu chỉnh', 'Đã đổi sang cấp 3 sau 10 ván gần nhất ở cấp 2: 7 thắng, 2 thua.', 'Trung cấp · mức dự kiến · tối đa 3 quyết định', 'Khó · mức dự kiến · tối đa 6 quyết định', 'Khó · mức dự kiến · tối đa 5 lượt của bạn', 'Trung cấp · mức dự kiến · tối đa 4 lượt của bạn',
+  // Buttons whose label and arrow are one text at runtime: empty(…, label) prints "label →".
+  'Mở thư viện →', 'Chọn bài khác →', 'Quay lại ván →', 'Mở dữ liệu →', 'Mở hành trình →', 'Hành trình →', 'Bài học →', 'Quay lại phòng →',
+  'Đỏ đến lượt · bị chiếu', 'Đen đến lượt · bị chiếu'];
 
 test('every interface and server message fragment translates', () => {
   const sources = [];

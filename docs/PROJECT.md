@@ -97,9 +97,9 @@ Tóm từ câu trả lời V6 của chủ sản phẩm; không tự đổi câu 
 | Quyết định | Trạng thái |
 |---|---|
 | Giữ logo/cover, font rõ dấu Việt, cover rộng đầu trang | Có; không thay chữ thương hiệu trong ảnh |
-| Vào bằng màn tài khoản/khách, không tự vào Home | Có; chọn khách không giả tạo tài khoản server |
+| Vào bằng màn tài khoản/khách, không tự vào Home | Có; chọn khách không giả tạo tài khoản server; ô khách đứng trước ô tài khoản (chủ dự án duyệt 22/12/2026) |
 | Ba theme ấm/lạnh/tối, dễ tìm trong cài đặt | Có thẻ chọn/xem trước và lưu theo hồ sơ |
-| Tiếng Việt trước, có chế độ tiếng Anh | Giao diện, bài học và thông báo server có tiếng Anh, được `tools/test_i18n_en.cjs` kiểm tra |
+| Tiếng Việt trước, có chế độ tiếng Anh | Giao diện, bài học và thông báo server có tiếng Anh, được `tools/test_i18n_en.cjs` kiểm tra; link `/?lang=en` hoặc `/?lang=vi` chọn ngôn ngữ cho lượt xem đó, không đổi lựa chọn đã lưu; bấm VI/EN thì bỏ `lang` khỏi địa chỉ |
 | Thêm bàn cờ/hình thay văn bản dài | Bàn cờ ví dụ, thẻ chương, icon; chưa có minh họa riêng cho mọi bài |
 | Giao diện V7 (chủ dự án duyệt 21/11/2026) | Đỏ sơn mài, ngọc, vàng và gỗ; quân cờ nổi, ô màu ở trang chủ và trang Chơi, đường học dạng quân cờ, linh vật Pet Chill (SVG tự vẽ). Lớp CSS cuối `web/style.css`; theme lạnh giữ màu xanh |
 | Chơi giữ đối thủ, đồng hồ, ký phổ, hòa/thua | Có; PvP từ trạng thái server |
@@ -414,6 +414,10 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
   xếp hàng: 200 người p95 ~3,2 s. 400 người chưa đo được tin cậy vì chính máy
   đo bị quá tải.
 - Ghép cộng đồng theo thời gian, chưa theo trình độ.
+- Khung trang viết sẵn bằng tiếng Việt và chỉ được dịch khi script tải xong, nên mở bản
+  tiếng Anh trên mạng chậm vẫn thấy tiếng Việt trước. Giả lập 4G chậm trên máy tính của
+  chủ dự án ngày 22/12/2026: màn đầu hiện sau khoảng 3 giây với CPU bình thường, 3–9 giây
+  khi CPU chậm đi 4 lần (số đo dao động). Chưa đo trên điện thoại thật.
 - Cookie phòng khách 24 giờ. Giữ phòng và biên bản có khách 30 ngày (chủ dự án
   chốt 19/11/2026) bằng lệnh `prune-rooms`: xem trước, chỉ xóa khi có
   `--confirm`; trên production, cron chạy hằng ngày lúc 20:45 UTC sau backup 20:15

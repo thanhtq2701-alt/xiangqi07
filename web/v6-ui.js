@@ -10,7 +10,7 @@
   const ENTRY_KEY = 'co-chill-entry-v6';
   const LANGUAGE_PREFIX = 'co-chill-interface-language-v6:';
   const dictionary = {
-    'Trang chủ':'Home', 'Chơi':'Play', 'Chơi cờ':'Play chess', 'Bài học':'Lessons',
+    'Trang chủ':'Home', 'Chơi':'Play', 'Chơi cờ':'Play Xiangqi', 'Bài học':'Lessons',
     'Ván của tôi':'My games', 'Ôn tập':'Review', 'Hành trình học':'Learning journey',
     'Tiến độ':'Progress', 'Cách học & luật':'How to learn & rules', 'Cài đặt':'Settings',
     'Về Cờ Chill':'About Cờ Chill', 'Của tôi':'My space', 'Góc của bạn':'Your space',
@@ -64,7 +64,7 @@
     'Nền tối dịu, quân cờ dễ phân biệt.':'A calm dark surface with distinct pieces.',
     'Chọn màu để xem ngay. Tùy chọn được lưu cùng hồ sơ hiện tại.':'Preview a theme instantly. Preferences are saved for the current profile.',
     'Chọn cách bắt đầu':'Choose how to begin', 'Chơi một ván, học từ nước đi của mình.':'Play a game. Learn from your own moves.',
-    'Một không gian để chơi, suy nghĩ và tiến bộ.':'A space to play, reflect and improve.',
+    'Một không gian để chơi, suy nghĩ và tiến bộ.':'A space to play Xiangqi (Chinese chess), reflect and improve.',
     'Tiếp tục với tài khoản':'Continue with an account', 'Đăng nhập hoặc tạo tài khoản':'Sign in or create an account',
     'Lưu tiến độ và tiếp tục trên thiết bị khác.':'Save your progress and continue on another device.',
     'Tiếp tục với tư cách khách':'Continue as a guest', 'Bắt đầu ngay trên thiết bị này.':'Start here on this device.',
@@ -130,7 +130,7 @@
     language:'<path d="M3 5h11M8 3v2M5 5c0 5 3 8 7 10M12 5c0 5-3 8-7 10M13 21l4-11 4 11M15 17h4"/>',
     palette:'<circle cx="12" cy="12" r="9"/><circle cx="8" cy="8" r="1"/><circle cx="14" cy="6" r="1"/><circle cx="18" cy="11" r="1"/><path d="M6 14h4v5"/>'
   };
-  let installed = false, language = 'vi', scope = 'guest', guestSelected = false;
+  let installed = false, language = 'vi', scope = 'guest', guestSelected = false, linked = null;
   const memoryLanguages = new Map(), originalText = new WeakMap(), originalAttributes = new WeakMap();
   let originalTitle = null, decorating = false;
   const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -157,15 +157,26 @@
   function storageRead(key) { try { return root.localStorage?.getItem(key); } catch { return null; } }
   function storageWrite(key,value) { try { root.localStorage?.setItem(key,value); return true; } catch { return false; } }
   function currentUser() { return root.CCCloudUI?.sessionUser?.() || null; }
+  // ?lang=en or ?lang=vi in the address, for a link shared with other readers: it wins for this visit and saves nothing.
+  function linkLanguage() {
+    try { const value=new URLSearchParams(root.location.search).get('lang'); return ['vi','en'].includes(value) ? value : null; } catch { return null; }
+  }
+  // Pressing VI or EN takes over: the address drops ?lang, so a reload keeps that choice.
+  function forgetLink() {
+    if (!linked) return;
+    linked=null;
+    try { const url=new URL(root.location.href); url.searchParams.delete('lang'); root.history.replaceState(root.history.state,'',url); } catch {}
+  }
   function readLanguage() {
     const nextScope = languageKey(currentUser());
-    const stored = memoryLanguages.get(nextScope) || storageRead(nextScope);
+    const stored = linked || memoryLanguages.get(nextScope) || storageRead(nextScope);
     scope = nextScope; language = stored === 'en' ? 'en' : 'vi';
     if (document.documentElement) document.documentElement.lang=language;
     return language;
   }
   function setLanguage(value) {
     if (!['vi','en'].includes(value)) return false;
+    forgetLink();
     scope=languageKey(currentUser()); language=value; memoryLanguages.set(scope,value); storageWrite(scope,value);
     refresh(false); return true;
   }
@@ -248,7 +259,7 @@
     return `<img class="pet-chill" src="${mood==='think'?'pet-chill-think.svg?v=56abc932':'pet-chill.svg?v=61f375a1'}" width="120" height="120" alt="" aria-hidden="true">`;
   }
   function entryHTML(available) {
-    return `<section class="v6-entry">${cover()}<div class="v6-entry-body"><div class="v6-entry-title">${mascot()}<p class="eyebrow">CỜ CHILL</p><h1>Chọn cách bắt đầu</h1><p>Một không gian để chơi, suy nghĩ và tiến bộ.</p></div><div class="v6-entry-options"><section class="v6-entry-option"><span class="v6-illustration">${icon('user')}</span><h2>Tiếp tục với tài khoản</h2><p>Lưu tiến độ và tiếp tục trên thiết bị khác.</p>${available?'<a href="#account" class="primary">Đăng nhập hoặc tạo tài khoản</a>':'<button class="primary" type="button" disabled>Đăng nhập hoặc tạo tài khoản</button>'}</section><section class="v6-entry-option"><span class="v6-illustration">${icon('guest')}</span><h2>Tiếp tục với tư cách khách</h2><p>Bắt đầu ngay trên thiết bị này.</p><button type="button" class="${available?'secondary':'primary'}" data-v6-action="guest">Tiếp tục với tư cách khách</button><small>Tiến độ khách được lưu trong trình duyệt này.</small></section></div>${!available?'<p class="v6-entry-notice" role="status">Bản xem trước chưa có dịch vụ tài khoản. Bạn có thể chơi và học với chế độ khách.</p>':''}<div class="v6-entry-footer"><a href="#privacy">Cách lưu dữ liệu</a><a href="#help">Trợ giúp</a></div></div></section>`;
+    return `<section class="v6-entry">${cover()}<div class="v6-entry-body"><div class="v6-entry-title">${mascot()}<p class="eyebrow">CỜ CHILL</p><h1>Chọn cách bắt đầu</h1><p>Một không gian để chơi, suy nghĩ và tiến bộ.</p></div><div class="v6-entry-options"><section class="v6-entry-option"><span class="v6-illustration">${icon('guest')}</span><h2>Tiếp tục với tư cách khách</h2><p>Bắt đầu ngay trên thiết bị này.</p><button type="button" class="${available?'secondary':'primary'}" data-v6-action="guest">Tiếp tục với tư cách khách</button><small>Tiến độ khách được lưu trong trình duyệt này.</small></section><section class="v6-entry-option"><span class="v6-illustration">${icon('user')}</span><h2>Tiếp tục với tài khoản</h2><p>Lưu tiến độ và tiếp tục trên thiết bị khác.</p>${available?'<a href="#account" class="primary">Đăng nhập hoặc tạo tài khoản</a>':'<button class="primary" type="button" disabled>Đăng nhập hoặc tạo tài khoản</button>'}</section></div>${!available?'<p class="v6-entry-notice" role="status">Bản xem trước chưa có dịch vụ tài khoản. Bạn có thể chơi và học với chế độ khách.</p>':''}<div class="v6-entry-footer"><a href="#privacy">Cách lưu dữ liệu</a><a href="#help">Trợ giúp</a></div></div></section>`;
   }
   function themePicker(selected) {
     const descriptions={warm:'Nền giấy dó, sơn đỏ và gỗ bàn cờ.',cool:'Sắc xanh trầm trên nền xám lạnh.',dark:'Nền tối dịu, quân cờ dễ phân biệt.'};
@@ -264,7 +275,8 @@
     const page=typeof route==='function'?route()[0]:'home';
     const gated=shouldShowEntry({booting:typeof booting!=='undefined'&&booting,user:currentUser(),guest:guestSelected,page});
     document.body?.classList?.toggle('v6-entry-active',gated);
-    if (gated && !main.querySelector?.('.v6-entry')) {
+    // Another layer may have added its list to the page after the start screen went up: the start screen stands alone.
+    if (gated && !(main.querySelector?.('.v6-entry') && main.children?.length===1)) {
       const available=!!root.CCCloudUI?.snapshot?.().client?.available;
       main.innerHTML=entryHTML(available);
       document.title='Chọn cách bắt đầu · Cờ Chill';
@@ -284,7 +296,7 @@
   }
   function install() {
     if (installed) return; installed=true;
-    guestSelected=storageRead(ENTRY_KEY)==='guest'; readLanguage();
+    guestSelected=storageRead(ENTRY_KEY)==='guest'; linked=linkLanguage(); readLanguage();
     const baseHome=home, baseSettings=settings, baseRender=render;
     home=function v6Home() {
       const old=baseHome();
