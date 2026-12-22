@@ -113,8 +113,8 @@
       if(name==='return-room'){go('online/'+code(value));refresh();return;}
       if(name==='copy-invite'){const href=root.location.href;try{const clipboard=root.navigator?.clipboard;if(typeof clipboard?.writeText!=='function')throw new Error('clipboard unavailable');await clipboard.writeText(href);toast('Đã sao chép link mời');}catch{toast('Không thể sao chép tự động. Hãy tự chép link: '+href);}return;}
       if(name==='resign'&&!confirm('Đầu hàng ván trực tuyến này? Kết quả sẽ được ghi là thua.'))return;
-      if(name==='delete-guest'&&!confirm('Xóa phiên khách và dữ liệu phòng có tên khách này trên máy chủ? Biên bản liên quan của đối thủ cũng bị xóa.'))return;
-      if(['join','watch','history','delete-guest'].includes(name)){await mutate(async token=>{if(name==='history')await importHistory();else if(name==='delete-guest'){await request('/guest','DELETE');if(token===epoch){remember('');session=null;room=null;listing=null;lastSession=0;}}else await join(value,name==='watch');});return;}
+      if(name==='delete-guest'&&!confirm('Xóa phiên khách và dữ liệu phòng có tên khách này trên máy chủ? Nếu đối thủ có tài khoản, ván đã xong vẫn được giữ cho họ và tên bạn đổi thành "Người chơi đã xóa". Ván giữa hai khách bị xóa. Bản ván đối thủ đã lưu trước đó vẫn còn tên bạn.'))return;
+      if(['join','watch','history','delete-guest'].includes(name)){await mutate(async token=>{if(name==='history')await importHistory();else if(name==='delete-guest'){await request('/guest','DELETE',{});if(token===epoch){remember('');session=null;room=null;listing=null;lastSession=0;}}else await join(value,name==='watch');});if(name==='delete-guest')refresh();return;}
       await action(name,name==='resign'?{confirm:true}:name==='chat'?{message:value}:name==='kick'?{userId:value}:{});
     },true);
     document.addEventListener('submit',async event=>{

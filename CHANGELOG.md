@@ -14,6 +14,8 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 ## Tháng 12/2026
 
 - **29/12:** Thêm 35 bài luyện nhiều nước, mở 5 bài mỗi ngày tới 04/01/2027: 23 bài chiếu hết, 12 bài ăn quân, 13 bài khó (5–7 nước). Lô này có thêm 9 bài An toàn Tướng, 5 bài khai cuộc và 2 bài Tốt. Ở bài ăn quân mà bên kia ăn lại được ngay, lời giải ghi số điểm còn lời sau nước ăn lại đó.
+- **22/12:** Sửa lỗi nút "Xóa phiên khách trên máy chủ" không xóa được gì và chỉ báo "Yêu cầu cần JSON.". Nay phiên khách được xóa thật, rồi trang hiện lại ô chọn tên.
+- **22/12:** Câu hỏi trước khi xóa phiên khách nói đúng điều sẽ xảy ra: đối thủ có tài khoản vẫn giữ ván đã xong và tên bạn được thay trên máy chủ, ván giữa hai khách bị xóa, bản đối thủ đã lưu trước đó thì không đổi. Trước đây câu này ghi sai là ván của đối thủ cũng bị xóa.
 - **22/12:** Link `cochill.vn/?lang=en` mở thẳng bản tiếng Anh cho lượt xem đó, không đổi ngôn ngữ bạn đã lưu. Bấm VI hoặc EN là đổi lại như thường.
 - **22/12:** Bản tiếng Anh ghi rõ trò chơi là Xiangqi (Chinese chess) ngay ở màn đầu, và dịch nốt các nút có mũi tên, chữ "bị chiếu" trong ván và thẻ bài đang làm dở.
 - **22/12:** Màn đầu gọn hơn: ô khách đứng trước ô tài khoản, ít phải cuộn mới thấy nút bắt đầu.

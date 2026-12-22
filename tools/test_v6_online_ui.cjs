@@ -61,4 +61,27 @@ test('players in a live game poll every tick; spectators and waiting rooms poll 
     app.timers[0]();await settle();app.timers[0]();await settle();
     assert.equal(polls(app)-before,expected,label);}
 });
+test('deleting a guest session says what the opponent keeps; cancelling sends nothing',async()=>{
+  // The server keeps a finished game for an account, without the guest's name, and deletes it when both are guests.
+  const app=harness();await settle();let asked='';app.sandbox.confirm=message=>{asked=message;return false;};
+  await app.click('delete-guest');
+  assert.equal(app.requests.some(r=>r.options.method==='DELETE'),false);
+  assert.doesNotMatch(asked,/của đối thủ cũng bị xóa/);
+  assert.match(asked,/đối thủ có tài khoản, ván đã xong vẫn được giữ cho họ và tên bạn đổi thành "Người chơi đã xóa"/);
+  assert.match(asked,/Ván giữa hai khách bị xóa/);
+  assert.match(asked,/đối thủ đã lưu trước đó vẫn còn tên bạn/);
+});
+test('confirming the deletion sends JSON, which the server requires, then asks for a name again',async()=>{
+  let guest=true;
+  const app=harness({responder:async(url,{method,headers,body})=>{
+    if(url==='/api/rooms/session'&&!guest)return response({authenticated:false,guest:false,user:null,csrf:null});
+    if(url!=='/api/rooms/guest'||method!=='DELETE')return null;
+    if(headers['Content-Type']!=='application/json'||!body)return response({error:'Yêu cầu cần JSON.'},415);
+    guest=false;return response({deleted:true,guest:false});
+  }});
+  await settle();await app.click('delete-guest');
+  const html=app.element('main').innerHTML;
+  assert.equal(guest,false,'the server accepted the request');
+  assert.doesNotMatch(html,/role="alert"/);assert.match(html,/Chọn tên để vào phòng/);
+});
 (async()=>{let failed=0;for(const {name,fn} of tests){try{await fn();console.log('PASS '+name);}catch(e){failed++;console.error('FAIL '+name,e);}}console.log(`${tests.length-failed}/${tests.length} V6 online UI checks passed`);process.exitCode=failed?1:0;})();
