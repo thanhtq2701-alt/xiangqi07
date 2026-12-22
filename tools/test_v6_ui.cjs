@@ -12,8 +12,8 @@ const tests=[];const test=(name,fn)=>tests.push({name,fn});
 const response=data=>({ok:true,status:200,headers:{get:()=> 'application/json'},json:async()=>data});
 const account=id=>({authenticated:true,user:{id,username:'user_'+id,displayName:'Player '+id,role:'user'},csrf:'test-csrf'});
 async function settle(){for(let i=0;i<40;i++)await Promise.resolve();}
-function harness({session={authenticated:false},available=true,initialHash='#home',initialStorage={},answer=null,scripts=[]}={}){
-  const listeners={},elements=new Map(),storage=new Map(Object.entries(initialStorage)),writes=[];
+function harness({session={authenticated:false},available=true,initialHash='#home',initialSearch='',initialStorage={},answer=null,scripts=[]}={}){
+  const listeners={},elements=new Map(),storage=new Map(Object.entries(initialStorage)),writes=[],replaced=[];
   function element(id){if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',hidden:false,dataset:{},classList:{toggle(){}},setAttribute(){},focus(){}});return elements.get(id);}
   const fetcher=async(url,options={})=>{
     if(answer){const reply=await answer(url,options);if(reply)return reply;}
@@ -24,7 +24,8 @@ function harness({session={authenticated:false},available=true,initialHash='#hom
     throw new Error('Unexpected test request '+url);
   };
   const document={getElementById:element,documentElement:{dataset:{},lang:'vi'},body:{classList:{toggle(){}}},querySelector:()=>null,querySelectorAll:()=>[],addEventListener:(kind,fn)=>(listeners[kind]??=[]).push(fn),hidden:false};
-  const sandbox={CC,XQ,FIXTURES:[],document,location:{hash:initialHash},console,Date,AbortController,
+  const location={hash:initialHash,search:initialSearch,href:'https://example.test/'+initialSearch+initialHash};
+  const sandbox={CC,XQ,FIXTURES:[],document,location,history:{state:null,replaceState:(state,title,url)=>replaced.push(String(url))},URL,URLSearchParams,console,Date,AbortController,
     CoChillCloud:{...Cloud,Client:class extends Cloud.Client{constructor(options){super({...options,fetcher});}}},
     localStorage:{getItem:key=>storage.get(key)||null,setItem:(key,value)=>{writes.push({key,value});storage.set(key,value);},removeItem:key=>storage.delete(key)},
     setInterval(){},setTimeout(){return 1;},clearTimeout(){},confirm:()=>true,
@@ -32,7 +33,7 @@ function harness({session={authenticated:false},available=true,initialHash='#hom
     addEventListener(){},scrollTo(){}};
   sandbox.window=sandbox;vm.createContext(sandbox);
   for(const name of [...scripts,'app.js','v5-ui.js','v6-ui.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../web',name),'utf8'),sandbox,{filename:name});
-  return {run:s=>vm.runInContext(s,sandbox),api:sandbox.CCV6UI,storage,writes,element,document,client:()=>sandbox.CCCloudUI.snapshot().client,
+  return {run:s=>vm.runInContext(s,sandbox),api:sandbox.CCV6UI,storage,writes,replaced,element,document,client:()=>sandbox.CCCloudUI.snapshot().client,
     async dispatch(kind,event){for(const listener of listeners[kind]||[])await listener(event);}};
 }
 
@@ -105,6 +106,47 @@ test('one account does not inherit another account language',async()=>{
   assert.equal(app.api.language(),'en');
   app.client().session={authenticated:false};app.api.refresh();
   assert.equal(app.api.language(),'vi');
+});
+// A link shared with English readers: https://cochill.vn/?lang=en
+test('a link with ?lang=en opens in English for this visit and saves nothing',async()=>{
+  const guest=harness({initialSearch:'?lang=en'});await settle();
+  assert.equal(guest.api.language(),'en');assert.equal(guest.document.documentElement.lang,'en');
+  assert.deepEqual(guest.writes.filter(w=>w.key.startsWith('co-chill-interface-language')),[],'a link never changes a saved language');
+  const key=UI.languageKey({id:'A'}),signedIn=harness({session:account('A'),initialSearch:'?from=readme&lang=en',initialStorage:{[key]:'vi'}});await settle();
+  assert.equal(signedIn.api.language(),'en','the link still wins once the session has loaded');
+  assert.equal(signedIn.storage.get(key),'vi');
+  assert.equal(harness({initialSearch:'?lang=vi',initialStorage:{[UI.languageKey(null)]:'en'}}).api.language(),'vi');
+});
+test('only en and vi are accepted from a link; anything else keeps the saved language or Vietnamese',()=>{
+  for(const initialSearch of ['','?lang=','?lang=EN','?lang=en-US','?lang=fr','?lang=%3Cb%3E','?language=en']){
+    assert.equal(harness({initialSearch}).api.language(),'vi',initialSearch);
+    assert.equal(harness({initialSearch,initialStorage:{[UI.languageKey(null)]:'en'}}).api.language(),'en',initialSearch);
+  }
+});
+test('pressing VI or EN takes over from the link and cleans the address, so a reload keeps the choice',async()=>{
+  const app=harness({initialSearch:'?lang=en&from=readme',initialHash:'#lessons'});await settle();
+  assert.equal(app.api.language(),'en');
+  assert.equal(app.api.setLanguage('vi'),true);app.api.refresh();
+  assert.equal(app.api.language(),'vi');assert.equal(app.storage.get(UI.languageKey(null)),'vi');
+  assert.deepEqual(app.replaced,['https://example.test/?from=readme#lessons']);
+  app.client().session=account('B');app.api.refresh();
+  assert.equal(app.api.language(),'vi','the link no longer applies to an account that signs in later');
+});
+test('the start screen stands alone, even when another layer added its list above it',async()=>{
+  // online-play.js refreshes before v6-learning-ui.js adds the list of #lessons, #review or #profile (found 22/12/2026).
+  const app=harness({initialHash:'#lessons'});await settle();
+  const main=app.element('main'),entry=main.innerHTML;assert.match(entry,/^<section class="v6-entry">/);
+  main.querySelector=selector=>selector==='.v6-entry'&&main.innerHTML.includes('class="v6-entry"')?{}:null;
+  main.children=[{},{}];main.innerHTML='<section>Học theo chương</section>'+entry;app.api.refresh();
+  assert.equal(main.innerHTML,entry);
+  main.children=[{}];main.innerHTML=entry+'<!-- same page -->';app.api.refresh();
+  assert.equal(main.innerHTML,entry+'<!-- same page -->','a start screen that is already alone is not rebuilt');
+});
+test('the start screen names the game in English and offers the guest start first',()=>{
+  assert.match(UI.t('Một không gian để chơi, suy nghĩ và tiến bộ.','en'),/Xiangqi \(Chinese chess\)/);
+  assert.equal(UI.t('Chơi cờ','en'),'Play Xiangqi');
+  for(const html of [UI.entryHTML(true),UI.entryHTML(false)])
+    assert.ok(html.indexOf('data-v6-action="guest"')<html.indexOf('Đăng nhập hoặc tạo tài khoản'),'on a phone only the first card fits the first screen');
 });
 test('theme preview preserves settings values and queues account sync',async()=>{
   const app=harness({session:account('A'),initialHash:'#settings'});await settle();

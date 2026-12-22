@@ -945,6 +945,7 @@
     "ván đã đồng bộ": "synced games",
     "· Bạn vẫn có thể": "· You can still",
     "· bị chiếu": "· in check",
+    "bị chiếu": "in check",
     "· tối đa": "· up to",
     "· điểm động viên theo lượt luyện, không phải Elo hoặc trình độ. Trình độ tự chọn:": "· encouragement points earned per practice attempt, not Elo or a skill level. Self-selected level:",
     "Ô cờ không hợp lệ.": "Invalid point.",
@@ -1405,6 +1406,8 @@
     [/^Người xem · (\d+)$/, m => `Spectators · ${m[1]}`],
     [/^· (.+)$/, (m, t) => `· ${t(m[1])}`],
     [/^(.+) ·$/, (m, t) => `${t(m[1])} ·`],
+    // A button label and its arrow are one text, e.g. empty(…, 'Mở thư viện') prints "Mở thư viện →".
+    [/^(.+) →$/, (m, t) => `${t(m[1])} →`],
     [/^TỰ QUAN SÁT · LƯỢT (\d+)\/(\d+)$/, m => `YOUR OBSERVATION · ATTEMPT ${m[1]}/${m[2]}`],
     [/^Máy gặp sự cố\. Đồng hồ tạm dừng; ván chưa bị tính thua\. (.+)$/, (m, t) => `The engine ran into a problem. The clock is paused; the game is not counted as a loss. ${t(m[1])}`],
     [/^\((\d+) mục\)$/, m => `(${plural(m[1], 'item', 'items')})`],
