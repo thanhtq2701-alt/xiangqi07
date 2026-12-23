@@ -51,6 +51,30 @@ test('spectators cannot send moves',async()=>{const app=harness({hash:'#online/'
 test('direct reload into learning restores server membership and blocks every curriculum route',async()=>{const app=harness({hash:'#lessons',memberRoom:initialRoom({status:'playing'})});await settle();assert.equal(app.api.isLive(),true);for(const page of ['course','chapter','chapter-lesson'])assert.equal(app.api.blocks(page),true);assert.match(app.element('main').innerHTML,/trực tuyến đang diễn ra/);});
 
 test('quiet startup refresh restores an invite room after account boot finishes',async()=>{const app=harness({hash:'#online/'+code,memberRoom:initialRoom({status:'playing'}),booting:true});await settle();assert.equal(app.requests.length,0);app.sandbox.booting=false;await app.api.refresh({quiet:true});await settle();assert.equal(app.api.isLive(),true);assert.equal(app.api.snapshot().room.code,code);});
+test('the lobby and an invite link ask the server as soon as the account check ends',async()=>{
+  // Reloading #online used to say that a server is needed, and stay so, while the server was running (found 23/12/2026).
+  for(const [hash,ready] of [['#online',/data-online-form="create"/],['#online/'+code,/Bạn được mời vào phòng/]]){
+    const app=harness({hash,booting:true}),html=()=>app.element('main').innerHTML;await settle();assert.equal(app.requests.length,0);
+    app.sandbox.booting=false;app.sandbox.render();
+    assert.match(html(),/Đang kiểm tra máy chủ/);assert.doesNotMatch(html(),/Cần máy chủ/);
+    await settle();assert.match(html(),ready);
+    assert.equal(app.requests.some(r=>r.options.method==='POST'),false,'opening a page takes no seat');
+  }
+});
+test('a name being typed on an invite page is not erased by polling',async()=>{
+  const app=harness({hash:'#online/'+code,booting:true,responder:async url=>url==='/api/rooms/session'?response({authenticated:false,guest:false,user:null,csrf:null}):null});
+  await settle();app.sandbox.booting=false;app.sandbox.render();await settle();
+  assert.match(app.element('main').innerHTML,/Chọn tên để vào phòng/);
+  app.element('main').innerHTML='typed name';assert.ok(app.timers.length);
+  for(const tick of app.timers){tick();await settle();}
+  assert.equal(app.element('main').innerHTML,'typed name');
+});
+test('without a server the page asks once and drawing it again asks no more',async()=>{
+  const app=harness({responder:async()=>({ok:true,status:200,headers:{get:()=> 'text/html'},json:async()=>({})})});await settle();
+  assert.equal(app.requests.length,1);
+  for(let i=0;i<3;i++){app.sandbox.render();await settle();}
+  assert.equal(app.requests.length,1);assert.match(app.element('main').innerHTML,/Cần máy chủ Cờ Chill để mở phòng/);
+});
 test('background polling does not erase account forms or lobby drafts',async()=>{const app=harness({hash:'#online/'+code,memberRoom:initialRoom({status:'playing'})});await settle();app.sandbox.location.hash='#account';app.element('main').innerHTML='typed account draft';await app.api.refresh({quiet:true});assert.equal(app.element('main').innerHTML,'typed account draft');app.sandbox.location.hash='#online';app.element('main').innerHTML='typed room draft';await app.api.refresh({quiet:true});assert.equal(app.element('main').innerHTML,'typed room draft');});
 test('changing accounts immediately discards previous room identity and board',async()=>{const app=harness({hash:'#online/'+code,memberRoom:initialRoom({status:'playing'})});await settle();assert.ok(app.api.snapshot().room);app.switchAccount();assert.equal(app.api.snapshot().room,null);assert.equal(app.api.snapshot().session,null);assert.equal(app.api.isLive(),false);});
 test('static hosting is labeled unavailable rather than pretending a server exists',async()=>{const app=harness({responder:async()=>({ok:true,status:200,headers:{get:()=> 'text/html'},json:async()=>({})})});await settle();assert.match(app.api.snapshot().problem,/chưa chạy máy chủ phòng cờ/);assert.equal(app.api.snapshot().session,null);});

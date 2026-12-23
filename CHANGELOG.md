@@ -14,6 +14,8 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 ## Tháng 12/2026
 
+- **23/12:** Mở link mời vào phòng lần đầu rồi chọn "Tiếp tục với tư cách khách" thì ở lại đúng trang của phòng đó. Trước đây trang nhảy về trang chủ và mất link phòng. Link tới bài học hay trang khác cũng vậy.
+- **23/12:** Tải lại trang "Chơi trực tuyến" thì sảnh hiện ra ngay. Trước đây trang báo "Cần máy chủ Cờ Chill để mở phòng" dù máy chủ vẫn chạy, tới khi bấm "Thử kết nối lại".
 - **23/12:** Trong phòng online, tên mỗi người giữ nguyên như lúc vào phòng; đổi tên giữa chừng không làm chữ trong phòng đổi theo. Hai người chơi vẫn thấy tên nhau, còn ai chỉ vào xem phòng công khai thì hiện là "Người xem 1", "Người xem 2".
 - **23/12:** Tên hiển thị không nhận link, email, tên ứng dụng nhắn tin hoặc quá 5 chữ số. Tài khoản đã có tên như vậy vẫn đăng nhập được, nhưng trong phòng online hiện là "Người chơi" cho tới khi đổi tên.
 - **23/12:** Nút "Tìm người chơi" và danh sách phòng bỏ qua phòng chờ mà người tạo đã rời đi, nên hai người đang chờ gặp được nhau.

@@ -79,6 +79,19 @@ test('first visit gates home, guest choice persists without creating an account'
   assert.match(app.element('main').innerHTML,/v6-home/);
   assert.equal(app.client().session.authenticated,false);
 });
+test('choosing guest keeps the page that a link opened, such as a room invite',async()=>{
+  // The button used to lead home, so a friend who opened an invite for the first time lost the room (found 23/12/2026).
+  const choose=async initialHash=>{
+    const app=harness({initialHash});await settle();assert.match(app.element('main').innerHTML,/v6-entry/);
+    const button={dataset:{v6Action:'guest'},closest(){return this;}};
+    await app.dispatch('click',{target:{closest:selector=>selector==='[data-v6-action]'?button:null},preventDefault(){}});
+    assert.equal(app.storage.get(UI.ENTRY_KEY),'guest');return app;
+  };
+  assert.equal((await choose('#online/012345ABCD')).run('location.hash'),'#online/012345ABCD');
+  const lessons=await choose('#lessons');assert.equal(lessons.run('location.hash'),'#lessons');
+  assert.doesNotMatch(lessons.element('main').innerHTML,/v6-entry|v6-home/);
+  assert.equal((await choose('')).run('location.hash'),'home','without a link the home page opens, as before');
+});
 test('saved guest choice keeps the home cover and four actions on reload',async()=>{
   const app=harness({initialStorage:{[UI.ENTRY_KEY]:'guest'}});await settle();
   const html=app.element('main').innerHTML;

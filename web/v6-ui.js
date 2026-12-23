@@ -338,7 +338,8 @@
       if(action==='language'){event.preventDefault();setLanguage(button.dataset.value);}
       if(action==='guest'){
         event.preventDefault(); if(typeof booting!=='undefined'&&booting)return;
-        guestSelected=true;storageWrite(ENTRY_KEY,'guest');go('home');
+        // Stay on the page that a link opened, such as a room invite.
+        guestSelected=true;storageWrite(ENTRY_KEY,'guest');go(route().join('/'));root.scrollTo?.(0,0);
       }
     });
     document.addEventListener('change',event=>{
