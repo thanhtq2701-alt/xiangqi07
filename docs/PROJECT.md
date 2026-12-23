@@ -116,7 +116,9 @@ Tóm từ câu trả lời V6 của chủ sản phẩm; không tự đổi câu 
 - 12 bài cũ là bài cơ bản. Hai bài nhiều lượt thí điểm có cây quyết định hợp
   lệ, mục tiêu chiếu hết bằng chuỗi chiếu liên tục, 3–4 lượt quyết định trên
   các nhánh được duyệt; cả hai cùng một họ chiến thuật.
-- 70 bài nhiều lượt do chủ dự án soạn và duyệt (nhập 20/11/2026): 35 chiếu hết,
+- 70 bài nhiều lượt từ file Excel của chủ dự án (nhập 20/11/2026; chủ dự án tự làm
+  khoảng 20–30 bài; công cụ AI dựa theo đó làm các bài còn lại cùng phần phân tích và
+  hướng dẫn, chủ dự án soát từng bài trước khi nhập): 35 chiếu hết,
   35 ăn quân/giành ưu thế; 50 trung cấp, 20 khó; 62 bài Đỏ đi trước, 8 bài Đen
   đi trước (bàn cờ đặt bên người học ở dưới). Quyết định của chủ dự án
   20/11/2026: trước khi giải chỉ hiện mục tiêu chuẩn sinh từ dữ liệu ("Đen đi
@@ -178,8 +180,8 @@ Tóm từ câu trả lời V6 của chủ sản phẩm; không tự đổi câu 
   cơ bản để giả bảy cấp. Máy cơ bản (chạy trên thiết bị) luôn tìm 1 nửa nước; ô chọn
   "Mức tìm kiếm cơ bản" đã bỏ (21/11/2026), ván cũ lưu độ sâu 2 vẫn chơi tiếp như cũ.
 - LLM cá nhân hóa/nhận xét lập luận chưa có provider, key hay rubric. Lời giải
-  hiện là mẫu dựa trên luật/cây bài, hoặc lời giải thích chủ dự án tự viết cho
-  70 bài nhập từ file Excel (quyết định 19/11/2026).
+  hiện là mẫu dựa trên luật/cây bài, hoặc lời giải thích trong file Excel của chủ
+  dự án cho 70 bài (quyết định 19/11/2026; phần nào do AI viết: xem §6).
 
 ### Tài khoản và dữ liệu
 
@@ -225,13 +227,15 @@ Tóm từ câu trả lời V6 của chủ sản phẩm; không tự đổi câu 
 - Bản tin tuần của thành phố lấy tư liệu từ `CHANGELOG.md`. Mỗi PR làm thay đổi thứ
   người dùng thấy được thì thêm một dòng: mỗi dòng một thay đổi, viết cho người dùng,
   đủ gọn để chép sang bản tin. Ngày là ngày lên `main`; lô bài hẹn ngày mở thì ghi
-  ngày mở (các dòng có ngày trong tương lai là tư liệu cho phần "tuần sau"). Chỉ ghi
+  ngày mở kèm năm ở mục "Đã lên lịch" đầu file (tư liệu cho phần "tuần sau"), tới ngày
+  mở thì chuyển dòng xuống tháng của nó. Chỉ ghi
   điều đã merge; không phóng đại, không ghi số người dùng hay hiệu quả chưa đo. Repo
   không viết bản tin và không sửa repo của thành phố.
 - Hướng phát triển của Cờ Chill (chủ dự án chốt tháng 12/2026):
   - Đây là sản phẩm chính lúc này. Thứ tự: chuẩn bị một buổi chơi thử với nhóm thử
     nhỏ, buổi thử, rồi sửa theo danh sách chỗ vướng trước khi thêm tính năng mới.
-    Chưa ghi là có người dùng thật cho tới khi buổi thử thật sự diễn ra.
+    Chưa ghi là có người dùng thật cho tới khi buổi thử thật sự diễn ra. Bạn bè của chủ
+    dự án đã thử ứng dụng, chưa ghi lại kết quả nào.
   - Mỗi tuần một lô bài. Lô nào rơi vào quãng tạm dừng theo lịch của chủ dự án thì
     soạn và merge xong trước quãng đó, hoặc tạm dừng (§7, việc 5).
   - Các việc khác ở §7 giữ thứ tự của repo; việc cần trả tiền hay dịch vụ ngoài (ví
@@ -503,16 +507,20 @@ xóa các file đó. Chưa có kênh liên hệ dùng được mà không cần 
 
 ## 6. AI, nguồn nội dung và bên thứ ba
 
-- Codex, Claude và GitHub Copilot hỗ trợ code, kiểm thử và tài liệu; chủ dự án
-  duyệt thay đổi.
+- Codex, Claude và GitHub Copilot viết gần như toàn bộ code và kiểm thử, cùng tài liệu;
+  Gemini dùng rất ít, để lấy thông tin chung. Chủ dự án đưa ý tưởng, quyết định, duyệt
+  thay đổi và chỉ tự sửa code khi có chỗ lỗi. Lịch sử Git chỉ ghi đồng tác giả AI từ
+  28/10 tới 06/12/2026 (38 commit), nên không kể hết phần AI đã làm. Các commit đầu
+  không có dòng đó, nhưng `AI_USAGE.md` ở commit thứ hai (e66c6c0, 08/10/2026) ghi rõ
+  Codex viết ứng dụng, còn chủ dự án đưa ý tưởng, cách học và quy trình mong muốn.
 - Luật Python/JavaScript quyết định nước hợp lệ. Máy cơ bản là tìm kiếm
   heuristic nông, không phải Pikafish hay ML. `app/pikafish.py` là adapter của
   dự án, không chứa binary, NNUE hay mã Pikafish; test dùng tiến trình UCI giả,
   không chứng minh sức cờ. Kiểm tra giấy phép binary, source và weights trước
   khi tải hoặc phân phối.
-- Giải thích dùng template với bằng chứng luật/biến đã kiểm tra, hoặc lời của
-  chủ dự án (70 bài nhập từ file Excel, nguồn ghi trong bài: ván tự đấu
-  Pikafish hoặc tự dựng). Bản tiếng Anh của phần này do Claude dịch, chủ dự án
+- Giải thích dùng template với bằng chứng luật/biến đã kiểm tra, hoặc lời trong
+  file Excel của chủ dự án (70 bài, §2: một phần do chủ dự án viết, một phần do
+  công cụ AI; nguồn thế cờ ghi trong bài: ván tự đấu Pikafish hoặc tự dựng). Bản tiếng Anh của phần này do Claude dịch, chủ dự án
   đã duyệt (20/11/2026). Trước khi tích
   hợp LLM cần provider, sự đồng ý dữ liệu, schema bằng chứng, rubric, bộ kiểm
   thử chống bịa và phương án template khi lỗi; mọi nhận định nước/điểm/biến
@@ -521,11 +529,13 @@ xóa các file đó. Chưa có kênh liên hệ dùng được mà không cần 
   (không lấy từ sách hay kho ván ngoài), lời giải là biến Pikafish chọn ở 800 nghìn
   nút, chiếu hết được bộ luật chứng minh; câu chữ do Claude viết, chưa qua chuyên
   gia. Pikafish là phần mềm GPL-3.0 chạy riêng trên máy, không nằm trong repo.
-- Bài học và 12 bài cơ bản là nội dung tự dựng; không scrape kho ván hay sao
+- Bài học và 12 bài cơ bản là nội dung tự dựng của dự án; 12 bài cơ bản do Codex
+  soạn (nhãn `synthetic-codex-v1`). Không scrape kho ván hay sao
   chép chú giải/sách. Thống kê/cấp/lịch ôn là quy tắc thử nghiệm; không công bố
   Elo, số người dùng hay hiệu quả chưa đo.
 - Logo và cover (`web/logo-co-chill.webp`, `web/cover-co-chill.webp`) do chủ
-  sản phẩm cung cấp. Bản WebP 02/11/2026 bỏ chữ "CLB CỜ TƯỚNG"; chữ 兵 và 士
+  sản phẩm cung cấp, ảnh gốc tạo bằng ChatGPT (thông tin ghi trong file PNG đầu tiên,
+  còn trong lịch sử Git). Bản WebP 02/11/2026 bỏ chữ "CLB CỜ TƯỚNG"; chữ 兵 và 士
   trên ảnh bìa vẽ bằng font Ma Shan Zheng (SIL Open Font License 1.1), chỉ có
   trong ảnh. Linh vật Pet Chill (`web/pet-chill*.svg`) là SVG tự vẽ cho dự án.
 - Font: bản cắt nhỏ (chữ Latin, tiếng Việt và khoảng 30 chữ Hán của quân cờ) của
@@ -540,8 +550,9 @@ xóa các file đó. Chưa có kênh liên hệ dùng được mà không cần 
   [networks](https://github.com/official-pikafish/Networks),
   [WCAG](https://www.w3.org/WAI/WCAG22/quickref/). Dẫn nguồn không cấp quyền
   sao chép hay chứng nhận tuân thủ.
-- Chủ dự án chưa chọn giấy phép mã nguồn; repo không có `LICENSE`. Không thêm
-  license hoặc dataset bên ngoài khi chưa được duyệt.
+- Giấy phép (chủ dự án chọn 22/12/2026, ghi trong [LICENSE](../LICENSE)): mã nguồn
+  theo MIT; bài tập, bài học, hình ảnh và logo giữ mọi quyền. Không thêm license hoặc
+  dataset bên ngoài khi chưa được duyệt.
 
 ## 7. Việc tiếp theo
 
@@ -556,7 +567,7 @@ xóa các file đó. Chưa có kênh liên hệ dùng được mà không cần 
    tài khoản, rate limit, thu hồi phiên; cần chủ dự án duyệt dịch vụ gửi thư.
 4. Nhập tiến độ: đã có xem trước, gộp/thay thế và kiểm tra theo bộ sanitize;
    còn thiếu nhập bài đang dở/ván chưa kết thúc và chưa thử với file lớn thật.
-5. Bài trung/nâng cao thật: đã nhập 70 bài của chủ dự án (20/11/2026) với kết
+5. Bài trung/nâng cao thật: đã nhập 70 bài từ file Excel của chủ dự án (20/11/2026) với kết
    thúc chiếu hết hoặc hơn quân, bản tiếng Anh đã duyệt. Chấm nước ngoài cây bằng
    bộ luật và Pikafish trên máy chủ: đã làm (05/12/2026, §2). Công cụ cho lô bài do
    Claude soạn và ngày mở bài: đã làm (06/12/2026, §2, §8). Lô đầu 20 bài (07/12/2026), lô hai 25 bài (11/12/2026), lô ba 30 bài (16/12/2026; chương Tốt lên 10), lô bốn 35 bài (22/12/2026; thêm 7 bài khai cuộc, 7 bài An toàn Tướng, 4 bài Tốt), lô năm 35 bài (29/12/2026; thêm 5 bài khai cuộc, 9 bài An toàn Tướng, 2 bài Tốt), lô sáu 35 bài (18/01/2027; soạn và merge trước quãng tạm dừng theo lịch của chủ dự án; thêm 6 bài khai cuộc, 7 bài tàn cuộc, 4 bài Tốt). Không phải soạn hay merge lô nào trong quãng tạm dừng; lô sau lô sáu soạn sau quãng đó. Còn lại: thêm bài

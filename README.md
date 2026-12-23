@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="web/cover-co-chill.webp" alt="Cờ Chill" width="720">
+<img src="web/cover-co-chill.webp" alt="Cờ Chill" width="320">
 
 # 帥 Cờ Chill
 
@@ -14,11 +14,23 @@
 ![SQLite](https://img.shields.io/badge/SQLite-local%20data-003B57?logo=sqlite&logoColor=white)
 ![Tiếng Việt · English](https://img.shields.io/badge/UI-Ti%E1%BA%BFng%20Vi%E1%BB%87t%20%C2%B7%20English-c0392b)
 
-### [🏮 Play now at cochill.vn](https://cochill.vn)
+### [🏮 Play now at cochill.vn](https://cochill.vn/?lang=en)
 
-Một công trình của Thanh's City: [Quảng trường](https://thanhcity.onrender.com/#quang-truong).
+Part of Thanh's City, a 3D city that links my projects: [Quảng trường (the Square)](https://thanhcity.onrender.com/#quang-truong).
 
 </div>
+
+**Cờ Chill is a free web app for learning Xiangqi (Chinese chess).** After a game, or in an exercise, you write down what you see and what you plan, then choose a move. The solution stays hidden until you answer or ask for help. It is for people who are learning the game, starting with how the pieces move. The app is in Vietnamese first, with a full English mode.
+
+This is my project, built with AI tools. [How it was built](#-how-it-was-built) says what they did, what I did, and what nobody has checked yet.
+
+### 🀄 Try this first
+
+No account needed.
+
+1. Open [cochill.vn in English](https://cochill.vn/?lang=en) and choose **Continue as a guest**.
+2. Choose **Start playing →**. Answer three short questions about a small position, pick a move on the board and submit. The explanation opens after that, or when you ask for help. New to Xiangqi? Choose **View how the pieces move** under the board first.
+3. Go to **Home** and choose **Play Xiangqi** for a whole game against the light bot.
 
 <br>
 
@@ -30,7 +42,7 @@ Một công trình của Thanh's City: [Quảng trường](https://thanhcity.onr
 
 ## 🧧 Why Cờ Chill
 
-Most puzzle apps tell you right or wrong and move on. Cờ Chill slows down at the moment that matters: you read the position, write down your plan, try your move, and only then see an explanation grounded in checked lines. Then you retry, practise a related position and come back for review a few days later.
+Cờ Chill slows down at the moment that matters: you read the position, write down your plan, try your move, and then see an explanation grounded in checked lines. Then you retry, practice a related position and come back for review a few days later.
 
 ```mermaid
 flowchart LR
@@ -50,13 +62,13 @@ flowchart LR
 <td width="50%" valign="top">
 
 ### 車 Play
-Signed-in players face a **7-level bot** that moves up or down based on their last 10 games at a level; guests play a light bot on their own device. Or play two players on one device, or in friendly online rooms where the server owns moves, clocks and results.
+Signed-in players face a **7-level bot** that runs on [Pikafish](https://github.com/official-pikafish/Pikafish), an existing engine made by other people. The level moves up or down based on their last 10 games at it. Guests play a light bot on their own device. Or play two players on one device, or in friendly online rooms where the server owns moves, clocks and results.
 
 </td>
 <td width="50%" valign="top">
 
 ### 炮 Learn by chapter
-Opening, middlegame and endgame chapters for the Rook, Cannon, Horse, Pawn, King safety and coordination, with multi-move exercises from a single decision up to five to seven.
+Eight chapters: the opening, the middlegame (Chariot, Cannon, Horse, Soldier, General safety, coordination) and the endgame. Basic exercises ask for one move; multi-move exercises ask for three to seven.
 
 </td>
 </tr>
@@ -64,7 +76,7 @@ Opening, middlegame and endgame chapters for the Rook, Cannon, Horse, Pawn, King
 <td valign="top">
 
 ### 兵 Reflection before answers
-No solution is shown before you have thought it through, and no coaching appears during a live game.
+The solution stays hidden until you answer or ask for help, and asking for help is recorded. No coaching appears during a live game.
 
 </td>
 <td valign="top">
@@ -78,7 +90,7 @@ Positions you finish come back at growing intervals (1 / 2 / 7 / 14 / 30 days), 
 <td valign="top">
 
 ### 帥 Rules own the truth
-Python and JavaScript rules are cross-checked on every change. Explanations are built only from checked lines, never invented moves or evaluations.
+The movement rules in Python and JavaScript are compared on every change, and every move in a solution is checked by them.
 
 </td>
 <td valign="top">
@@ -94,11 +106,11 @@ Play as a guest with no account, or sign in to sync. Export, import with preview
 
 <table>
 <tr>
-<td width="50%"><img src="docs/images/play.webp" alt="A game against the bot, with clock and move list"></td>
-<td width="50%"><img src="docs/images/lessons.webp" alt="The learning journey: chapters shown as carved pieces along a winding path"></td>
+<td width="50%"><img src="docs/images/play.webp" alt="An online game between two guests, with clocks and the move list"></td>
+<td width="50%"><img src="docs/images/lessons.webp" alt="The learning journey: one card for each chapter"></td>
 </tr>
 <tr>
-<td align="center"><sub><b>Play</b>: focus on the game; learning opens after it ends.</sub></td>
+<td align="center"><sub><b>Play</b>: an online room; lessons stay closed until the game ends.</sub></td>
 <td align="center"><sub><b>Learning journey</b>: pick any chapter, in any order.</sub></td>
 </tr>
 <tr>
@@ -106,7 +118,7 @@ Play as a guest with no account, or sign in to sync. Export, import with preview
 <td width="50%" align="center"><img src="docs/images/mobile.webp" alt="Cờ Chill on a phone" width="220"></td>
 </tr>
 <tr>
-<td align="center"><sub><b>Home</b>: one tap to start, no account needed.</sub></td>
+<td align="center"><sub><b>Home</b>: start with a small position, no account needed.</sub></td>
 <td align="center"><sub><b>Phone</b>: the same app with a bottom tab bar.</sub></td>
 </tr>
 </table>
@@ -115,23 +127,83 @@ Play as a guest with no account, or sign in to sync. Export, import with preview
 
 <div align="center">
 
-| 🧩 **12** | 📖 **9** | 🎯 **182** | 🤖 **7** | 🌐 **2** |
+| 🧩 **12** | 📖 **9** | 🎯 **252** | 🤖 **7** | 🌐 **2** |
 |:---:|:---:|:---:|:---:|:---:|
 | basic exercises | lessons | multi-move exercises | bot levels | languages |
 
 </div>
 
-70 of the multi-move exercises were written and reviewed by the project owner. 110 more were written by Claude (AI) from Pikafish self-play (some games start without a few Chariots, Horses or Cannons, as each exercise's source says) and open 5 a day; their checkmates are proven by the rules, and they are not reviewed by an expert. The other 2 are early pilot positions built for the app; their checkmates are proven by checking every defence with the rules engine, without Pikafish, and they are not reviewed by an expert. The app checks the rules, checkmates and material of every exercise, not its quality.
+Of the 252 multi-move exercises, 152 were open on 22 December 2026. The other 100 are already merged and open on set days, the last on 24 January 2027.
+
+Where they come from:
+
+- **70** come from my workbook. I worked out about 20 to 30 of them by hand. AI tools made the rest from those examples, including the analysis and hints, and I checked each one before adding it.
+- **180** were written by Claude (AI) from games that Pikafish, a Xiangqi engine, played against itself. Some of those games started without a few pieces, as each exercise's source says. The rules prove the checkmates. Where the goal is to win material, the solution is the line Pikafish chose, not a proven best line.
+- **2** are early test positions built for the app. Their checkmates are proven by checking every defense.
+
+No Xiangqi expert has reviewed any of them. The app checks the rules, checkmates and material of every exercise, not its quality.
+
+## 🔎 Worth a look
+
+- **The same movement rules in two languages.** They exist in Python for the server and in JavaScript for the browser. [`tools/check_browser_rules.py`](tools/check_browser_rules.py) compares them on every change. Repetition is judged only in the browser.
+- **One account on two devices.** [`tools/test_two_devices.cjs`](tools/test_two_devices.cjs) runs 27 tests, including conflicts and merging when both devices have new progress.
+- **Exercises that state their source.** In [`web/curriculum-pack.js`](web/curriculum-pack.js), every exercise says where its position comes from, how its solution was checked, and that no expert has reviewed it.
+
+## 🔧 How it was built
+
+**What AI did**
+
+- Claude, OpenAI Codex and GitHub Copilot wrote nearly all of the code and tests, and documentation too. I changed code myself only when something failed. Gemini was used very little, for general information.
+- Codex wrote the 12 basic exercises. Claude wrote 180 of the multi-move exercises and translated the first 70 into English.
+- The cover and logo started as images made with ChatGPT.
+- The commit history shows only part of this. Up to pull request #75, 38 of the 150 commits (merges not counted) name Claude or Copilot as co-author. The first commits have no such line, but a [note from the first day](https://github.com/thanhtq2701-alt/xiangqi07/blob/e66c6c060ef71e52db3b5f944a1cad4c5ecca9b3/AI_USAGE.md) says that Codex generated the app. Commits after 6 December 2026 have none either, though some name Claude in the title.
+
+**What I did**
+
+- Came up with the idea, the learning approach and the workflow before there was any code. The same note records this.
+- Decided how the app behaves. Two examples: a multi-move exercise first shows only its goal, not the idea behind the solution (20 November 2026), and a new account stays private until the player makes it public (18 December 2026). The dated decisions are in [docs/PROJECT.md](docs/PROJECT.md) (in Vietnamese).
+- Worked out about 20 to 30 of the first 70 exercises by hand and checked all the others before adding them ([#33](https://github.com/thanhtq2701-alt/xiangqi07/pull/33)).
+- Played the bot and asked for easier levels ([#44](https://github.com/thanhtq2701-alt/xiangqi07/pull/44)).
+- Merged every pull request and put the website online ([deployment guide](deploy/DEPLOY_GCP_VI.md), in Vietnamese).
+
+**What nobody has checked yet**
+
+- No Xiangqi expert has reviewed the lessons or the exercises.
+- No other programmer has reviewed the code: none of the pull requests up to #75 has a review.
+- The bot levels have not been measured against rated players.
+- Friends of mine have tried the app, but no results were recorded, so nothing here claims that it helps people learn.
+- Online rooms were tested under load only on a laptop, with simulated players.
 
 ## 🔍 Honest by design
 
-- The bot levels are not calibrated against real players and carry no Elo. The server bot uses [Pikafish](https://github.com/official-pikafish/Pikafish), a separate open-source engine that is not included in this repository.
-- Explanations are templates, the project owner's own notes, or AI-written text for the exercises the owner did not write. There is no trained AI coach.
+- The bot levels are not calibrated against real players and carry no Elo. The server bot uses [Pikafish](https://github.com/official-pikafish/Pikafish), a separate GPL-3.0 engine that is not included in this repository.
+- Explanations are templates, my own notes, or AI-written text prepared in advance. There is no trained AI coach.
+- Perpetual chase and mixed repetition are not fully judged. The app marks those cases for review instead of guessing a result, and online rooms have no repetition rule yet.
 - The review schedule and progress signals are simple, experimental rules. No measured learning impact is claimed.
+
+## 💻 Run it yourself
+
+You need Python 3.12 or newer. There is nothing to install.
+
+```bash
+git clone --depth 1 https://github.com/thanhtq2701-alt/xiangqi07.git
+cd xiangqi07
+python co_chill_server.py serve --port 8769
+```
+
+Then open <http://127.0.0.1:8769/?lang=en>. On macOS or Linux the command may be `python3`. Accounts and their games are stored in a local SQLite file under `var/`. The 7 bot levels need an account and a separately installed Pikafish; the light bot works without either.
+
+To run every check, you also need Node.js (the version is in [`.nvmrc`](.nvmrc)):
+
+```bash
+python tools/run_checks.py
+```
 
 ## 📜 License
 
-No license has been chosen yet, so the code, content and artwork are not licensed for reuse.
+- **Code:** MIT, see [LICENSE](LICENSE).
+- **Exercises, lessons, artwork and logo:** all rights reserved. The MIT License does not cover them.
+- **Fonts:** SIL Open Font License 1.1, see [docs/licenses](docs/licenses).
 
 <div align="center">
 <br>

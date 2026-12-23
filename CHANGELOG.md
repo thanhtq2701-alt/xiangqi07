@@ -7,13 +7,13 @@ Thay đổi kỹ thuật nằm trong lịch sử Git, tình trạng hiện tại
 Các lô bài dưới đây do Claude (AI) soạn từ ván Pikafish tự đấu, nguồn ghi trong từng
 bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa có chuyên gia nào duyệt.
 
-## Tháng 1/2027
+## Đã lên lịch: đã gộp vào bản chính, mở đúng ngày ghi ở từng dòng
 
-- **18/01:** Thêm 35 bài luyện nhiều nước, mở 5 bài mỗi ngày tới 24/01: 25 bài chiếu hết, 10 bài ăn quân, 5 bài khó (5–7 nước). Lô này có thêm 7 bài tàn cuộc, 6 bài khai cuộc và 4 bài Tốt.
+- **18/01/2027:** Thêm 35 bài luyện nhiều nước, mở 5 bài mỗi ngày tới 24/01: 25 bài chiếu hết, 10 bài ăn quân, 5 bài khó (5–7 nước). Lô này có thêm 7 bài tàn cuộc, 6 bài khai cuộc và 4 bài Tốt.
+- **29/12/2026:** Thêm 35 bài luyện nhiều nước, mở 5 bài mỗi ngày tới 04/01/2027: 23 bài chiếu hết, 12 bài ăn quân, 13 bài khó (5–7 nước). Lô này có thêm 9 bài An toàn Tướng, 5 bài khai cuộc và 2 bài Tốt. Ở bài ăn quân mà bên kia ăn lại được ngay, lời giải ghi số điểm còn lời sau nước ăn lại đó.
 
 ## Tháng 12/2026
 
-- **29/12:** Thêm 35 bài luyện nhiều nước, mở 5 bài mỗi ngày tới 04/01/2027: 23 bài chiếu hết, 12 bài ăn quân, 13 bài khó (5–7 nước). Lô này có thêm 9 bài An toàn Tướng, 5 bài khai cuộc và 2 bài Tốt. Ở bài ăn quân mà bên kia ăn lại được ngay, lời giải ghi số điểm còn lời sau nước ăn lại đó.
 - **22/12:** Sửa lỗi nút "Xóa phiên khách trên máy chủ" không xóa được gì và chỉ báo "Yêu cầu cần JSON.". Nay phiên khách được xóa thật, rồi trang hiện lại ô chọn tên.
 - **22/12:** Câu hỏi trước khi xóa phiên khách nói đúng điều sẽ xảy ra: đối thủ có tài khoản vẫn giữ ván đã xong và tên bạn được thay trên máy chủ, ván giữa hai khách bị xóa, bản đối thủ đã lưu trước đó thì không đổi. Trước đây câu này ghi sai là ván của đối thủ cũng bị xóa.
 - **22/12:** Link `cochill.vn/?lang=en` mở thẳng bản tiếng Anh cho lượt xem đó, không đổi ngôn ngữ bạn đã lưu. Bấm VI hoặc EN là đổi lại như thường.
