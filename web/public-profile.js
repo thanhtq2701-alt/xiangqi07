@@ -57,7 +57,7 @@
     const visible = user.profileVisibility === 'public';
     const link = origin + '/#u/' + user.publicId;
     return `<section class="panel separation public-account" id="public-profile-settings"><h2>Hồ sơ công khai</h2>`
-      + `<p>${visible ? 'Đang công khai: ai có link đều xem được tên hiển thị và các ván online đã kết thúc của bạn.' : 'Đang riêng tư: không ai xem được hồ sơ của bạn; trong lịch sử của người khác, bạn hiện là "Người chơi ẩn".'}</p>`
+      + `<p>${visible ? 'Đang công khai: ai có link đều xem được tên hiển thị và các ván online đã kết thúc của bạn.' : 'Đang riêng tư: không ai xem được hồ sơ của bạn. Trên hồ sơ công khai của người khác, bạn hiện là "Người chơi ẩn"; người đã chơi với bạn vẫn thấy tên hiển thị của bạn.'}</p>`
       + (visible ? `<p class="public-link"><code>${html(link)}</code></p><div class="button-row"><a class="secondary" href="#u/${user.publicId}">Xem hồ sơ của tôi</a><button type="button" class="secondary" data-public-action="copy" data-value="${html(link)}">Sao chép link</button><button type="button" class="quiet" data-public-action="visibility" data-value="private">Chuyển sang riêng tư</button></div>`
         : `<div class="button-row"><button type="button" class="secondary" data-public-action="visibility" data-value="public">Công khai hồ sơ</button></div>`)
       + `<p class="subtle">Không hiện tên đăng nhập, tiến độ học hay câu trả lời của bạn. Link dùng mã ngẫu nhiên.</p></section>`;

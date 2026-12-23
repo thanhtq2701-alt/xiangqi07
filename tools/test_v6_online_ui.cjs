@@ -17,7 +17,7 @@ function harness({hash='#online',memberRoom=null,responder=null,booting=false}={
     esc:v=>String(v??'').replace(/[<>"&]/g,c=>({'<':'&lt;','>':'&gt;','"':'&quot;','&':'&amp;'}[c])),
     heading:t=>'<h1>'+t+'</h1>',empty:(t,c,l)=>t+' '+c+' '+l,
     boardHTML:()=>'<div data-square="a3">board</div>',notationTable:()=>'<table>notation</table>',activeGame:()=>null,
-    render:()=>{element('main').innerHTML='legacy';},save:()=>{sandbox.saved=(sandbox.saved||0)+1;},toast:msg=>{sandbox.toastText=msg;},
+    reasonText:require('../web/public-profile.js').reasonText,render:()=>{element('main').innerHTML='legacy';},save:()=>{sandbox.saved=(sandbox.saved||0)+1;},toast:msg=>{sandbox.toastText=msg;},
     $:element,route:()=>sandbox.location.hash.slice(1).split('/'),go:value=>{sandbox.location.hash='#'+value;sandbox.render();},
     setInterval:fn=>timers.push(fn),setTimeout:()=>1,clearTimeout(){},addEventListener(){},confirm:()=>true,
     sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},FormData:class extends Map{constructor(form){super(Object.entries(form.values));}},
@@ -84,6 +84,12 @@ test('players in a live game poll every tick; spectators and waiting rooms poll 
     const app=harness({hash:'#online/'+code,memberRoom:initialRoom(extra)});await settle();const before=polls(app);
     app.timers[0]();await settle();app.timers[0]();await settle();
     assert.equal(polls(app)-before,expected,label);}
+});
+test('a finished room says why the game ended in words, never with the code from the server',async()=>{
+  for(const [reason,winner,text] of [['resigned','b','Đen thắng · Xin thua'],['timeout','w','Đỏ thắng · Hết giờ'],['disconnected','w','Đỏ thắng · Mất kết nối'],['draw_agreed',null,'Ván đã kết thúc · Hòa thỏa thuận'],['room_closed',null,'Ván đã kết thúc · Phòng đã đóng'],['Chiếu hết','w','Đỏ thắng · Chiếu hết']]){
+    const app=harness({hash:'#online/'+code,memberRoom:initialRoom({status:'finished',result:{over:true,winner,reason}})});await settle();
+    assert.equal(app.element('main').innerHTML.match(/<p class="notice">([^<]*)<\/p>/)[1],text);
+  }
 });
 test('loading finished games again renames only a deleted opponent, and saves only then',async()=>{
   const record=(id,opponent)=>({id:'online-'+id,gameId:id,mode:'online',serverVerified:true,player:'w',initialFen:XQ.START_FEN,moves:[{move:'a3a4',side:'w'}],status:{over:true,winner:'b',reason:'resigned'},endedAt:1790000000,opponent});

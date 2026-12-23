@@ -1262,7 +1262,7 @@
     "Hòa thỏa thuận": "Draw agreed",
     "Phòng đã đóng": "Room closed",
     "Đang công khai: ai có link đều xem được tên hiển thị và các ván online đã kết thúc của bạn.": "Public: anyone with the link can see your display name and your finished online games.",
-    "Đang riêng tư: không ai xem được hồ sơ của bạn; trong lịch sử của người khác, bạn hiện là \"Người chơi ẩn\".": "Private: nobody can see your profile; in other players' history you appear as \"Hidden player\".",
+    "Đang riêng tư: không ai xem được hồ sơ của bạn. Trên hồ sơ công khai của người khác, bạn hiện là \"Người chơi ẩn\"; người đã chơi với bạn vẫn thấy tên hiển thị của bạn.": "Private: nobody can see your profile. On other players' public profiles you appear as \"Hidden player\"; people you have played with still see your display name.",
     "Xem hồ sơ của tôi": "View my profile",
     "Sao chép link": "Copy link",
     "Chuyển sang riêng tư": "Make private",
