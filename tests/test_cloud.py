@@ -6,6 +6,7 @@ from pathlib import Path
 import tempfile
 import time
 import unittest
+from unittest.mock import patch
 from urllib.parse import urlsplit
 
 from app.cloud_store import CloudStore, totp, verify_password, metrics, SCRYPT_PREFIX
@@ -109,6 +110,11 @@ class CloudTests(unittest.TestCase):
         for path in ('/api/state', '/api/export', '/api/admin/users'):
             self.assertEqual(self.client.request(path)[0], 401, path)
 
+    def test_a_file_name_that_the_system_refuses_is_not_found(self):
+        # A null character or a very long name is an error on Linux with Python 3.12, which was answered as 500.
+        for path in ('/%00', '/app.js%00', '/\0', '/' + 'a' * 300 + '.js'):
+            self.assertEqual(self.client.request(path)[0], 404, repr(path[:20]))
+
     def test_static_files_are_cached_only_for_their_current_version(self):
         web = Path(__file__).resolve().parents[1] / 'web'
         forever = 'public, max-age=31536000, immutable'
@@ -136,6 +142,27 @@ class CloudTests(unittest.TestCase):
         self.assertEqual(self.client.request('/api/state', 'PUT', raw=b'{"revision":0,"state":{"score":NaN}}')[0], 400)
         self.assertEqual(self.client.request('/api/state', 'PUT', {'revision': 0, 'state': {'__proto__': {'admin': True}}})[0], 400)
         self.assertEqual(self.client.request('/api/state', 'PUT', {'revision': 0, 'state': {'large': 'x' * (2 * 1024 * 1024)}})[0], 413)
+
+    def test_malformed_token_and_revision_are_refused_without_a_server_error(self):
+        self.client.register()
+        for revision, expected in ((2 ** 63 - 1, 409), (2 ** 63, 400), (10 ** 30, 400)):
+            self.assertEqual(self.client.request('/api/state', 'PUT', {'revision': revision, 'state': {}})[0], expected, revision)
+        self.client.csrf = 'é' * 64
+        for path, method in (('/api/state', 'PUT'), ('/api/engine/analyze', 'POST'), ('/api/rooms', 'POST')):
+            status, result, _ = self.client.request(path, method, {})
+            self.assertEqual((status, result['code']), (403, 'csrf_rejected'), path)
+
+    def test_half_an_emoji_does_not_stop_the_sync(self):
+        # The page cuts a name in the title of a saved game at a fixed length, which can fall inside an emoji.
+        # That half could not be stored, so every later save of the learner failed with 500 (found 23/12/2026).
+        self.client.register()
+        send = lambda path, method, data: self.client.request(path, method, raw=json.dumps(data).encode())[0]
+        for revision, (name, stored) in enumerate((('An \ud83d', 'An ?'), ('An \ude00 😀', 'An ? 😀'), ('An 😀', 'An 😀'))):
+            self.assertEqual(send('/api/state', 'PUT', {'revision': revision, 'state': {'profile': {'name': name}}}), 200)
+            self.assertEqual(self.client.request('/api/state')[1]['state'], {'profile': {'name': stored}})
+        self.assertEqual(send('/api/account', 'PATCH', {'displayName': 'An \ud83d'}), 200)
+        self.assertEqual(send('/api/feedback', 'POST', {'category': 'interface', 'message': 'Nút khó bấm \ud83d'}), 201)
+        self.assertEqual(self.client.request('/api/state', 'PUT', raw=b'{"revision":3,"state":{"name":"\xed\xa0\xbd"}}')[0], 400)
 
     def test_single_session_and_expiry(self):
         self.client.register()
@@ -174,6 +201,19 @@ class CloudTests(unittest.TestCase):
         status, payload, headers = attacker.request('/api/auth/login', 'POST', {'username': 'player1', 'password': PASSWORD})
         self.assertEqual(status, 429)
         self.assertIn('Retry-After', headers)
+
+    def test_wrong_passwords_from_one_address_do_not_lock_the_owner_out(self):
+        self.client.register()
+        login = lambda ip, password: Client(self.app, ip).request('/api/auth/login', 'POST', {'username': 'player1', 'password': password})[0]
+        self.assertEqual([login('203.0.113.9', 'incorrect') for _ in range(11)], [401] * 10 + [429])
+        self.assertEqual(login('198.51.100.7', PASSWORD), 200)
+
+    def test_wrong_passwords_from_many_addresses_still_meet_a_limit(self):
+        self.client.register()
+        login = lambda ip: Client(self.app, ip).request('/api/auth/login', 'POST', {'username': 'player1', 'password': 'incorrect'})[0]
+        with patch('app.cloud_store.verify_password', return_value=False):  # the limit is tested here, not the slow hash
+            self.assertEqual([login(f'203.0.113.{n % 10}') for n in range(100)], [401] * 100)
+            self.assertEqual(login('198.51.100.7'), 429)
 
     def test_password_change_rotates_session_and_username_requires_old_password(self):
         self.client.register()

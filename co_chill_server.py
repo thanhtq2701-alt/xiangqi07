@@ -36,6 +36,11 @@ GUEST_ROOM_SECONDS = 24 * 3600
 MAX_BODY = MAX_STATE_BYTES + 65536
 
 
+def same_token(given, expected):
+    # compare_digest() raises an error on text that is not ASCII, so compare the bytes.
+    return hmac.compare_digest(given.encode(), expected.encode())
+
+
 class MemoryRateLimit:
     """Fixed-window counter in this process, for room polls only.
 
@@ -149,7 +154,10 @@ class CloudApplication:
             raw = environ['wsgi.input'].read(size)
             if len(raw) != size:
                 raise ValueError('short body')
-            data = json.loads(raw, parse_constant=lambda value: (_ for _ in ()).throw(ValueError(value)))
+            data = json.loads(raw.decode(), parse_constant=lambda value: (_ for _ in ()).throw(ValueError(value)))
+            if b'\\ud' in raw.lower():
+                # Half an emoji, cut by a length limit in the page, cannot be stored: it becomes '?'.
+                data = json.loads(json.dumps(data, ensure_ascii=False).encode('utf-8', 'replace'))
         except (UnicodeDecodeError, ValueError, RecursionError):
             raise APIError(400, 'JSON không hợp lệ.')
         if not isinstance(data, dict):
@@ -177,10 +185,10 @@ class CloudApplication:
                 if method not in ('GET', 'HEAD'):
                     raise APIError(405, 'Phương thức không được hỗ trợ.')
                 relative = 'index.html' if path == '/' else unquote(path).lstrip('/')
-                if '\\' in relative or any(part.startswith('.') for part in relative.split('/')):
+                if '\\' in relative or '\0' in relative or any(part.startswith('.') for part in relative.split('/')):
                     raise APIError(404, 'Không tìm thấy trang.')
                 file = (self.static_root / relative).resolve()
-                if not file.is_relative_to(self.static_root) or file.suffix.lower() not in {'.html', '.js', '.css', '.svg', '.png', '.jpg', '.jpeg', '.webp', '.ico', '.woff2'} or not file.is_file():
+                if not file.is_relative_to(self.static_root) or file.suffix.lower() not in {'.html', '.js', '.css', '.svg', '.png', '.jpg', '.jpeg', '.webp', '.ico', '.woff2'} or not os.path.isfile(file):
                     raise APIError(404, 'Không tìm thấy trang.')
                 mime = {'.js': 'text/javascript', '.css': 'text/css'}.get(file.suffix, mimetypes.guess_type(file.name)[0] or 'application/octet-stream')
                 if mime.startswith('text/'):
@@ -203,7 +211,10 @@ class CloudApplication:
                 if path == '/api/auth/login':
                     identity = data.get('username', '')
                     identity = identity.lower() if isinstance(identity, str) else ''
-                    self.store.throttle('auth-user', identity[:100], 10, 900)
+                    # Counted per address first, so that a stranger's wrong passwords do not lock the owner out;
+                    # the second limit covers many addresses that try the same account.
+                    self.store.throttle('auth-user-ip', identity[:100] + ' ' + ip, 10, 900)
+                    self.store.throttle('auth-user', identity[:100], 100, 900)
                 elif path == '/api/auth/register':
                     self.store.throttle('register-ip', ip, 20, 3600)
             token = self.read_cookie(environ)
@@ -218,7 +229,7 @@ class CloudApplication:
                     actor = dict(actor) if actor else None
                 if actor:
                     csrf = environ.get('HTTP_X_CSRF_TOKEN', '')
-                    if not csrf or not hmac.compare_digest(csrf, actor['csrf']):
+                    if not csrf or not same_token(csrf, actor['csrf']):
                         raise APIError(403, 'Mã bảo vệ phiên không hợp lệ. Hãy tải lại trang.', 'csrf_rejected')
                 if actor and self.rooms.has_live_context(actor):
                     raise APIError(409, 'Kết thúc hoặc rời phần xem ván trực tuyến trước khi mở máy phân tích.', 'live_online_no_coaching')
@@ -237,7 +248,7 @@ class CloudApplication:
                     if not user:
                         raise APIError(401, 'Phiên đã hết hạn hoặc tài khoản vừa đăng nhập ở thiết bị khác.', 'session_expired')
                     csrf = environ.get('HTTP_X_CSRF_TOKEN', '')
-                    if not csrf or not hmac.compare_digest(csrf, user['csrf']):
+                    if not csrf or not same_token(csrf, user['csrf']):
                         raise APIError(403, 'Mã bảo vệ phiên không hợp lệ. Hãy tải lại trang.', 'csrf_rejected')
                 status, result, extra = self.dispatch(db, user, token, path, method, data, environ)
             return self.response(start_response, status, result, headers=extra)
@@ -320,7 +331,7 @@ class CloudApplication:
             self.room_reads.hit(actor['id'], 180, 60)
         if write:
             csrf = environ.get('HTTP_X_CSRF_TOKEN', '')
-            if not csrf or not hmac.compare_digest(csrf, actor['csrf']):
+            if not csrf or not same_token(csrf, actor['csrf']):
                 raise APIError(403, 'Mã bảo vệ phiên phòng không hợp lệ. Hãy tải lại trang.', 'csrf_rejected')
         if path == '/api/rooms/guest' and method == 'DELETE':
             if not guest or user:

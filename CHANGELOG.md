@@ -14,6 +14,8 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 ## Tháng 12/2026
 
+- **23/12:** Người ở mạng khác nhập sai mật khẩu của bạn 10 lần không còn làm bạn bị chặn đăng nhập. Số lần thử nay đếm theo từng địa chỉ mạng, thêm một mức chung cao hơn cho mỗi tài khoản.
+- **23/12:** Sửa lỗi một emoji bị cắt đôi trong dữ liệu, ví dụ trong tên ván online đã lưu, làm tiến độ không lưu được lên máy chủ nữa. Nay phần hỏng thành dấu "?" và tiến độ vẫn được lưu.
 - **23/12:** Nút kết thúc sớm một ván ghi "Đầu hàng", giống phòng online; bản tiếng Anh ghi đúng là "Resign" thay vì "Resigned".
 - **23/12:** Ván online đã xong ghi lý do bằng chữ (Xin thua, Hết giờ, Mất kết nối…) ở phòng, ở trang ván và trong danh sách ván. Trước đây hiện mã như "resigned".
 - **23/12:** Nhãn của 70 bài từ file Excel nói rõ phần lớn bài được làm cùng công cụ AI; lời giải vẫn do chủ dự án duyệt.

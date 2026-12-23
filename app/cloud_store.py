@@ -349,7 +349,7 @@ class CloudStore:
 
     def save_state(self, db, uid, data):
         revision, value = data.get('revision'), data.get('state')
-        if not isinstance(revision, int) or isinstance(revision, bool) or revision < 0 or not isinstance(value, dict):
+        if not isinstance(revision, int) or isinstance(revision, bool) or not 0 <= revision < 2 ** 63 or not isinstance(value, dict):
             raise APIError(400, 'Cần phiên bản revision và state dạng object.')
         validate_json(value)
         serialized = json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(',', ':'))
