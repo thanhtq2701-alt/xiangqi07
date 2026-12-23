@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 from app.cloud_store import APIError
-from app.online_rooms import DELETED_NAME, GUEST_PREFIX, OnlineRooms, MESSAGES
+from app.online_rooms import DELETED_NAME, GUEST_PREFIX, OnlineRooms, MESSAGES, SPECTATOR_NAME
 from app.rules import Position, START_FEN
 
 
@@ -234,6 +234,54 @@ class OnlineRoomTests(unittest.TestCase):
         self.assert_api(403, 'room_forbidden', lambda: self.rooms.snapshot(self.c, self.code))
         self.assert_api(403, 'room_forbidden', lambda: self.rooms.join(self.c, self.code, spectator=True))
 
+    def test_names_in_a_room_stay_as_they_were_on_entering(self):
+        # Renaming between two preset messages, or leaving and coming back, must not become free chat.
+        code = self.rooms.create(self.a, {'visibility': 'public'})['code']
+        self.rooms.join(self.b, code)
+        r = self.rooms.action({**self.b, 'displayName': 'Câu thứ nhất'}, code, 'chat', {'message': 'hello'})
+        self.assertEqual(r['messages'][-1]['displayName'], 'Hai')
+        self.rooms.action(self.b, code, 'leave')
+        r = self.rooms.join({**self.b, 'displayName': 'Câu thứ hai'}, code)
+        self.assertEqual({p['displayName'] for p in r['players'].values()}, {'Một', 'Hai'}, 'players still see each other')
+
+    def test_spectators_have_a_name_only_in_a_private_room(self):
+        viewer = {**self.c, 'displayName': 'Vy'}
+        for visibility, shown in (('public', SPECTATOR_NAME + ' 1'), ('private', 'Vy')):
+            code = self.rooms.create(self.a, {'visibility': visibility})['code']
+            r = self.rooms.join(viewer, code, spectator=True)
+            self.assertEqual([x['displayName'] for x in r['spectators']], [shown])
+            r = self.rooms.action({**viewer, 'displayName': 'Một câu khác'}, code, 'chat', {'message': 'hello'})
+            self.assertEqual(r['messages'][-1]['displayName'], shown)
+            r = self.rooms.join({**viewer, 'displayName': 'Một câu khác'}, code, spectator=True)
+            self.assertEqual([x['displayName'] for x in r['spectators']], [shown])
+            if visibility == 'public':
+                r = self.rooms.join(self.b, code, spectator=True)
+                self.assertEqual(r['spectators'][-1]['displayName'], SPECTATOR_NAME + ' 2', 'the host can tell them apart')
+                r = self.rooms.join(viewer, code)
+                self.assertIn('Vy', {p['displayName'] for p in r['players'].values()}, 'a player has a name')
+                self.rooms.action(viewer, code, 'leave')
+            self.rooms.action(self.a, code, 'leave')
+
+    def test_public_list_gives_no_name_or_account_id(self):
+        self.rooms.create(self.a, {'visibility': 'public'})
+        [row] = self.rooms.list_public(self.b)['rooms']
+        self.assertEqual(set(row), {'code', 'status', 'options', 'openSeat'})
+        self.assertTrue(row['openSeat'])
+
+    def test_list_and_matching_skip_a_waiting_room_whose_player_is_gone(self):
+        gone = self.rooms.match(self.a, {'preset': 'blitz'})['code']
+        listed = lambda user: [r['code'] for r in self.rooms.list_public(user)['rooms']]
+        self.now += 60  # a browser lets a hidden page poll only about once a minute
+        self.assertEqual(listed(self.b), [gone])
+        self.now += 60
+        self.assertEqual(listed(self.b), [])
+        waiting = self.rooms.match(self.b, {'preset': 'blitz'})['code']
+        self.now += 1
+        self.assertEqual(self.rooms.match(self.c, {'preset': 'blitz'})['code'], waiting, 'two people who are there meet')
+        self.assertNotEqual(waiting, gone)
+        self.rooms.snapshot(self.a, gone)
+        self.assertEqual(set(listed(self.b)), {gone, waiting}, 'the room is offered again once its player is back')
+
     def test_takeback_requires_consent_and_preserves_valid_position(self):
         self.started()
         self.move(self.red, 'a3a4')
@@ -293,6 +341,16 @@ class OnlineRoomTests(unittest.TestCase):
         self.assertEqual(games[0]['opponent'], DELETED_NAME)
         self.assertEqual(self.rooms.history(self.red)['games'], [])
         self.assert_api(404, 'room_not_found', lambda: self.rooms.snapshot(self.black, self.code))
+
+    def test_deletion_removes_the_name_of_someone_who_only_passed_through(self):
+        code = self.rooms.create(self.a)['code']
+        self.rooms.join(self.b, code)
+        self.rooms.action(self.b, code, 'leave')
+        self.rooms.delete_identity(self.b['id'])
+        with self.rooms.connect() as db:
+            data = db.execute('SELECT data FROM online_rooms WHERE code=?', (code,)).fetchone()['data']
+        self.assertNotIn(self.b['id'], data)
+        self.assertNotIn(self.b['displayName'], data)
 
     def finished(self, first, second):
         code = self.rooms.create(first)['code']

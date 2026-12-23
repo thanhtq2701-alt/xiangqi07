@@ -20,12 +20,13 @@
   function blocks(page){return isLive()&&PROTECTED.has(page);}
   function millis(value){return Math.max(0,Math.ceil(Number(value||0)/1000));}
   function clockLabel(value){const s=millis(value);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+  const gameTitle=record=>'Giao hữu với '+String(record.opponent||'người chơi').slice(0,60);
   function historyGame(record,XQ){
     if(!record||record.serverVerified!==true||record.mode!=='online'||record.id!=='online-'+record.gameId||!record.status?.over||!['w','b'].includes(record.player)||!Array.isArray(record.moves)||record.moves.length>600)throw new Error('Biên bản máy chủ không hợp lệ.');
     let p=XQ.Position.fromFen(record.initialFen);const moves=[];
     for(const entry of record.moves){if(entry.side!==p.turn)throw new Error('Biên bản sai lượt.');const before=p.fen(),side=p.turn;p=p.play(entry.move);moves.push({move:entry.move,before,after:p.fen(),side});}
     const date=Number(record.endedAt)*1000;if(!Number.isFinite(date)||date<946684800000)throw new Error('Biên bản thiếu thời gian.');
-    return {id:record.id,title:'Giao hữu với '+String(record.opponent||'người chơi').slice(0,60),createdAt:new Date(date).toISOString(),mode:'online',player:record.player,depth:1,initialFen:record.initialFen,fen:p.fen(),moves,status:{...record.status},clock:{w:0,b:0,last:date,enabled:false,increment:0},invalidMoves:[],serverVerified:true,roomCode:record.roomCode};
+    return {id:record.id,title:gameTitle(record),createdAt:new Date(date).toISOString(),mode:'online',player:record.player,depth:1,initialFen:record.initialFen,fen:p.fen(),moves,status:{...record.status},clock:{w:0,b:0,last:date,enabled:false,increment:0},invalidMoves:[],serverVerified:true,roomCode:record.roomCode};
   }
   function currentAuth(){const c=root.CCCloudUI?.snapshot?.();return String(c?.client?.epoch||0)+':'+String(root.CCCloudUI?.sessionUser?.()?.id||'guest');}
   function syncAuth(){const key=currentAuth();if(key!==authKey){authKey=key;epoch++;session=null;room=null;listing=null;chosen=null;lastSession=0;lastHistory='';problem='';inviteMessage='';}return epoch;}
@@ -46,7 +47,10 @@
     if(!session?.user)return;const token=epoch,uid=session.user.id,records=await request('/history');if(token!==epoch||session?.user?.id!==uid)return;
     // Auth changes are checked again before writing to the active learner's store.
     if(currentAuth()!==authKey)return;
-    let added=0;for(const raw of records.games||[]){if(state.games.some(g=>g.id===raw.id))continue;try{state.games.push(historyGame(raw,XQ));added++;}catch{problem='Một biên bản không vượt qua kiểm tra luật; bản gốc vẫn ở máy chủ.';}}
+    let added=0;for(const raw of records.games||[]){const saved=state.games.find(g=>g.id===raw.id);
+      // A saved game keeps the opponent's name until the server says that player was deleted.
+      if(saved){if(raw.opponent==='Người chơi đã xóa'&&saved.title!==gameTitle(raw)){saved.title=gameTitle(raw);added++;}continue;}
+      try{state.games.push(historyGame(raw,XQ));added++;}catch{problem='Một biên bản không vượt qua kiểm tra luật; bản gốc vẫn ở máy chủ.';}}
     if(added)save();
   }
   async function refresh({quiet=false}={}){
@@ -113,7 +117,7 @@
       if(name==='return-room'){go('online/'+code(value));refresh();return;}
       if(name==='copy-invite'){const href=root.location.href;try{const clipboard=root.navigator?.clipboard;if(typeof clipboard?.writeText!=='function')throw new Error('clipboard unavailable');await clipboard.writeText(href);toast('Đã sao chép link mời');}catch{toast('Không thể sao chép tự động. Hãy tự chép link: '+href);}return;}
       if(name==='resign'&&!confirm('Đầu hàng ván trực tuyến này? Kết quả sẽ được ghi là thua.'))return;
-      if(name==='delete-guest'&&!confirm('Xóa phiên khách và dữ liệu phòng có tên khách này trên máy chủ? Nếu đối thủ có tài khoản, ván đã xong vẫn được giữ cho họ và tên bạn đổi thành "Người chơi đã xóa". Ván giữa hai khách bị xóa. Bản ván đối thủ đã lưu trước đó vẫn còn tên bạn.'))return;
+      if(name==='delete-guest'&&!confirm('Xóa phiên khách và dữ liệu phòng có tên khách này trên máy chủ? Nếu đối thủ có tài khoản, ván đã xong vẫn được giữ cho họ và tên bạn đổi thành "Người chơi đã xóa". Ván giữa hai khách bị xóa. Bản ván đối thủ đã lưu trước đó vẫn còn tên bạn cho tới khi họ tải lại ván online.'))return;
       if(['join','watch','history','delete-guest'].includes(name)){await mutate(async token=>{if(name==='history')await importHistory();else if(name==='delete-guest'){await request('/guest','DELETE',{});if(token===epoch){remember('');session=null;room=null;listing=null;lastSession=0;}}else await join(value,name==='watch');});if(name==='delete-guest')refresh();return;}
       await action(name,name==='resign'?{confirm:true}:name==='chat'?{message:value}:name==='kick'?{userId:value}:{});
     },true);

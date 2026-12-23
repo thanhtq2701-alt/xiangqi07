@@ -16,7 +16,7 @@ import sqlite3
 import threading
 import time
 
-from app.cloud_store import APIError
+from app.cloud_store import APIError, safe_name
 from app.rules import Position, START_FEN, other
 
 PRESETS = {'bullet': (60, 0), 'blitz': (300, 3), 'rapid': (600, 5), 'untimed': (0, 0)}
@@ -25,9 +25,11 @@ MESSAGES = {'hello': 'Chào bạn!', 'good_luck': 'Chúc bạn chơi vui!',
             'please_wait': 'Bạn chờ một chút nhé.', 'bye': 'Hẹn gặp lại!'}
 DISCONNECT_SECONDS = 30
 DRAW_SECONDS = 15
+WAITING_SECONDS = 90  # a browser lets a hidden page poll only about once a minute
 GUEST_PREFIX = 'guest_'
 DELETED_PREFIX = 'deleted_'
 DELETED_NAME = 'Người chơi đã xóa'
+SPECTATOR_NAME = 'Người xem'
 GUEST_RETENTION_DAYS = 30  # owner decision 19/11/2026
 
 
@@ -154,8 +156,9 @@ class OnlineRooms:
         uid = user.get('id')
         if not isinstance(uid, str) or not re.fullmatch(r'[A-Za-z0-9_-]{3,100}', uid):
             raise APIError(401, 'Hãy chọn tài khoản hoặc phiên khách trước khi vào phòng.', 'authentication_required')
-        name = user.get('displayName', user.get('display_name', user.get('username', 'Người chơi')))
-        return {'id': uid, 'displayName': str(name).strip()[:60] or 'Người chơi'}
+        name = str(user.get('displayName', user.get('display_name', user.get('username', '')))).strip()[:60]
+        # A name saved before cloud_store.safe_name existed is not shown to other people.
+        return {'id': uid, 'displayName': name if name and safe_name(name) else 'Người chơi'}
 
     def _save(self, db, room):
         db.execute('INSERT INTO online_rooms VALUES (?,?,?,?,?) ON CONFLICT(code) DO UPDATE SET '
@@ -178,6 +181,23 @@ class OnlineRooms:
     @staticmethod
     def _member(room, uid):
         return OnlineRooms._side(room, uid) or uid in room['spectators']
+
+    @staticmethod
+    def _entering(room, person, spectator=False):
+        """How a person is named in this room: fixed on first entering, so that renaming is not free
+        chat. Someone who only watches a public room gets a number in place of a name."""
+        if spectator and room['visibility'] == 'public':
+            if person['id'] in room['spectators']:
+                return room['spectators'][person['id']]
+            room['watched'] = room.get('watched', 0) + 1
+            return {**person, 'displayName': f"{SPECTATOR_NAME} {room['watched']}"}
+        return {**person, 'displayName': room.setdefault('names', {}).setdefault(person['id'], person['displayName'])}
+
+    @staticmethod
+    def _deserted(room, now):
+        """A waiting room where nobody seated has polled lately: there is no one to play with."""
+        return room['status'] == 'waiting' and all(
+            now - room['seen'].get(p['id'], 0) > WAITING_SECONDS for p in room['players'].values() if p)
 
     def _require_member(self, room, uid):
         if uid in room['banned'] or not self._member(room, uid):
@@ -288,6 +308,7 @@ class OnlineRooms:
         room = {'code': code, 'gameId': secrets.token_hex(16), 'ownerId': person['id'],
                 'visibility': visibility, 'status': 'waiting', 'revision': 0,
                 'players': {side: person, other(side): None}, 'spectators': {}, 'banned': [],
+                'names': {person['id']: person['displayName']},
                 'options': {'preset': preset, 'seconds': seconds, 'increment': increment},
                 'ready': [], 'initialFen': START_FEN, 'fen': START_FEN, 'moves': [],
                 'clock': {'w': seconds * 1000, 'b': seconds * 1000, 'at': now},
@@ -307,8 +328,8 @@ class OnlineRooms:
             for row in db.execute("SELECT data FROM online_rooms WHERE visibility='public' AND status!='finished' ORDER BY updated_at DESC LIMIT 50").fetchall():
                 room = json.loads(row['data'])
                 self._tick_and_save_changes(db, room, self.clock())
-                if person['id'] not in room['banned'] and room['status'] != 'finished':
-                    rooms.append({'code': room['code'], 'players': room['players'], 'status': room['status'],
+                if person['id'] not in room['banned'] and room['status'] != 'finished' and not self._deserted(room, self.clock()):
+                    rooms.append({'code': room['code'], 'status': room['status'],
                                   'options': room['options'], 'openSeat': any(p is None for p in room['players'].values())})
             mine = []
             for row in db.execute("SELECT data FROM online_rooms WHERE status IN ('waiting','playing','paused')"):
@@ -355,14 +376,14 @@ class OnlineRooms:
             elif spectator:
                 if len(room['spectators']) >= 30 and person['id'] not in room['spectators']:
                     raise APIError(409, 'Phòng đã đủ người xem.')
-                room['spectators'][person['id']] = person
+                room['spectators'][person['id']] = self._entering(room, person, spectator=True)
                 room['revision'] += 1
             else:
                 if room['status'] != 'waiting' or all(room['players'].values()):
                     raise APIError(409, 'Phòng đã đủ người chơi hoặc ván đã bắt đầu.', 'room_full')
                 if self._busy_elsewhere(db, person['id'], room['code']):
                     raise APIError(409, 'Hãy rời phòng trước trước khi nhận lời mời này.', 'already_in_room')
-                room['players'][next(s for s, p in room['players'].items() if p is None)] = person
+                room['players'][next(s for s, p in room['players'].items() if p is None)] = self._entering(room, person)
                 room['spectators'].pop(person['id'], None)
                 room['ready'] = []
                 room['revision'] += 1
@@ -517,8 +538,9 @@ class OnlineRooms:
                 recent = [m for m in room['messages'] if m['userId'] == person['id'] and now - m['at'] < 10]
                 if len(recent) >= 3:
                     raise APIError(429, 'Hãy đợi một chút trước khi gửi tiếp.', 'chat_limited')
+                shown = room['players'][side] if side else room['spectators'][person['id']]
                 room['messages'].append({'id': secrets.token_hex(8), 'userId': person['id'],
-                                         'displayName': person['displayName'], 'message': MESSAGES[message], 'at': now})
+                                         'displayName': shown['displayName'], 'message': MESSAGES[message], 'at': now})
                 room['messages'] = room['messages'][-100:]
             elif action == 'kick':
                 if person['id'] != room['ownerId']:
@@ -675,8 +697,10 @@ class OnlineRooms:
             room = json.loads(row['data'])
             if OnlineRooms._side(room, user_id):
                 db.execute('DELETE FROM online_rooms WHERE code=?', (row['code'],))
-            elif user_id in room['spectators'] or user_id in room['banned'] or any(m['userId'] == user_id for m in room['messages']):
+            elif (user_id in room['spectators'] or user_id in room['banned'] or user_id in room.get('names', {})
+                  or any(m['userId'] == user_id for m in room['messages'])):
                 room['spectators'].pop(user_id, None)
+                room.get('names', {}).pop(user_id, None)
                 room['seen'].pop(user_id, None)
                 room['banned'] = [x for x in room['banned'] if x != user_id]
                 room['messages'] = [m for m in room['messages'] if m['userId'] != user_id]
