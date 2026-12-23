@@ -101,11 +101,12 @@ class OnlineHttpTests(unittest.TestCase):
         return r
 
     def test_names_cannot_carry_contact_details(self):
-        for name in ('Gọi 0900 000 000', 'Số ０９００１１', 'ban@mail.vn', 'fb.com/abc', 'www.abc.com', 'Kết bạn ZALO nhé', 'z.a.l.o'):
+        for name in ('Gọi 0900 000 000', 'Số ０９００１１', 'ban@mail.vn', 'fb.com/abc', 'www.abc.com', 'Kết bạn ZALO nhé', 'z.a.l.o',
+                     'www.abc.xyz', 'WeChat: Minh', 'Skype Minh', 'Snap chat Na'):
             self.assertEqual(self.a.guest(name)[0], 400, name)
             self.assertEqual(self.b.request('/api/auth/register', 'POST', {'username': 'player_b', 'password': PASSWORD,
                                             'displayName': name})[0], 400, name)
-        for i, name in enumerate(('Na lớp 3A', 'Minh 2012', 'Bé Na 🌸', 'T.Anh (K9) :)', 'Ngọc-Hà_07 <3')):
+        for i, name in enumerate(('Na lớp 3A', 'Minh 2012', 'Bé Na 🌸', 'T.Anh (K9) :)', 'Ngọc-Hà_07 <3', 'Caroline', 'N.Linh')):
             self.assertEqual(HttpClient(self.app, f'127.0.1.{i + 1}').guest(name)[0], 201, name)
         self.assertEqual(self.c.register('player_c')[0], 201)
         self.assertEqual(self.c.request('/api/account', 'PATCH', {'displayName': 'Zalo 0900000000'})[0], 400)

@@ -114,8 +114,9 @@ def username(value):
 
 # A display name is the one text of their own that people show each other in a room, and players may be
 # children: no phone number, link, e-mail or messaging app. A deterrent; it cannot judge meaning.
-NAME_LINK = re.compile(r'[@/]|\.(com|net|org|vn|me|gg|io)\b')
-MESSAGING_APPS = re.compile('zalo|facebook|messenger|telegram|discord|tiktok|instagram|whatsapp|viber')
+NAME_LINK = re.compile(r'[@/]|\bwww\.|\.(com|net|org|vn|me|gg|io)\b')
+MESSAGING_APPS = re.compile('zalo|facebook|messenger|telegram|discord|tiktok|instagram|whatsapp|viber'
+                            '|wechat|skype|snapchat')
 
 
 def safe_name(value):

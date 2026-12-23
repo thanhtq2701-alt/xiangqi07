@@ -4,7 +4,7 @@
 
 # 帥 Cờ Chill
 
-### Learn Xiangqi by thinking through the position, not by skipping to the answer.
+### Learn Xiangqi (Chinese chess) by thinking through the position, not by skipping to the answer.
 
 *Chơi một ván, học từ nước đi của mình.*
 
@@ -15,8 +15,6 @@
 ![Tiếng Việt · English](https://img.shields.io/badge/UI-Ti%E1%BA%BFng%20Vi%E1%BB%87t%20%C2%B7%20English-c0392b)
 
 ### [🏮 Play now at cochill.vn](https://cochill.vn/?lang=en)
-
-Part of Thanh's City, a 3D city that links my projects: [Quảng trường (the Square)](https://thanhcity.onrender.com/#quang-truong).
 
 </div>
 
@@ -29,7 +27,7 @@ This is my project, built with AI tools. [How it was built](#-how-it-was-built) 
 No account needed.
 
 1. Open [cochill.vn in English](https://cochill.vn/?lang=en) and choose **Continue as a guest**.
-2. Choose **Start playing →**. Answer three short questions about a small position, pick a move on the board and submit. The explanation opens after that, or when you ask for help. New to Xiangqi? Choose **View how the pieces move** under the board first.
+2. Choose **Start playing →**. Answer three short questions about a small position, pick a move on the board and submit. The explanation opens after that, or when you ask for help. New to Xiangqi? Choose **View how the pieces move** above the board first.
 3. Go to **Home** and choose **Play Xiangqi** for a whole game against the light bot.
 
 <br>
@@ -82,7 +80,7 @@ The solution stays hidden until you answer or ask for help, and asking for help 
 <td valign="top">
 
 ### 馬 Spaced review
-Positions you finish come back at growing intervals (1 / 2 / 7 / 14 / 30 days), and the ones you needed help with return sooner.
+A position you solve alone at the first try comes back after 1 day, then 2, 7, 14 and 30. If you needed help or another try, it comes back within 2 days and the count starts again.
 
 </td>
 </tr>
@@ -137,8 +135,8 @@ Of the 252 multi-move exercises, 152 were open on 22 December 2026. The other 10
 
 Where they come from:
 
-- **70** come from my workbook. I worked out about 20 to 30 of them by hand. AI tools made the rest from those examples, including the analysis and hints, and I checked each one before adding it.
-- **180** were written by Claude (AI) from games that Pikafish, a Xiangqi engine, played against itself. Some of those games started without a few pieces, as each exercise's source says. The rules prove the checkmates. Where the goal is to win material, the solution is the line Pikafish chose, not a proven best line.
+- **70** come from my workbook. I worked out about 20 to 30 of them by hand. AI tools made the rest from those examples, including the analysis and hints, and I checked each one before adding it. Of the 70 positions, 35 come from games that Pikafish, a Xiangqi engine, played against itself; the other 35 were constructed.
+- **180** were written by Claude (AI) from games that Pikafish played against itself. Some of those games started without a few pieces, as each exercise's source says. The rules prove the checkmates. Where the goal is to win material, the solution is the line Pikafish chose, not a proven best line.
 - **2** are early test positions built for the app. Their checkmates are proven by checking every defense.
 
 No Xiangqi expert has reviewed any of them. The app checks the rules, checkmates and material of every exercise, not its quality.
@@ -156,19 +154,19 @@ No Xiangqi expert has reviewed any of them. The app checks the rules, checkmates
 - Claude, OpenAI Codex and GitHub Copilot wrote nearly all of the code and tests, and documentation too. I changed code myself only when something failed. Gemini was used very little, for general information.
 - Codex wrote the 12 basic exercises. Claude wrote 180 of the multi-move exercises and translated the first 70 into English.
 - The cover and logo started as images made with ChatGPT.
-- The commit history shows only part of this. Up to pull request #75, 38 of the 150 commits (merges not counted) name Claude or Copilot as co-author. The first commits have no such line, but a [note from the first day](https://github.com/thanhtq2701-alt/xiangqi07/blob/e66c6c060ef71e52db3b5f944a1cad4c5ecca9b3/AI_USAGE.md) says that Codex generated the app. Commits after 6 December 2026 have none either, though some name Claude in the title.
+- The commit history shows much less AI work than there was. Only 38 of the 150 commits up to pull request #75 (merges not counted) name Claude or Copilot as co-author, but AI wrote nearly all the code in the others too. The first commits have no such line, though a [note from the first day](https://github.com/thanhtq2701-alt/xiangqi07/blob/e66c6c060ef71e52db3b5f944a1cad4c5ecca9b3/AI_USAGE.md) says that Codex generated the app. Commits after 6 December 2026 have none either.
 
 **What I did**
 
-- Came up with the idea, the learning approach and the workflow before there was any code. The same note records this.
+- Came up with the idea, the learning approach and the workflow before there was any code. The same note, which Codex wrote, records this.
 - Decided how the app behaves. Two examples: a multi-move exercise first shows only its goal, not the idea behind the solution (20 November 2026), and a new account stays private until the player makes it public (18 December 2026). The dated decisions are in [docs/PROJECT.md](docs/PROJECT.md) (in Vietnamese).
-- Worked out about 20 to 30 of the first 70 exercises by hand and checked all the others before adding them ([#33](https://github.com/thanhtq2701-alt/xiangqi07/pull/33)).
+- Worked out about 20 to 30 of the first 70 exercises by hand and checked the rest of those 70, which AI tools made, before adding them ([#33](https://github.com/thanhtq2701-alt/xiangqi07/pull/33)).
 - Played the bot and asked for easier levels ([#44](https://github.com/thanhtq2701-alt/xiangqi07/pull/44)).
-- Merged every pull request and put the website online ([deployment guide](deploy/DEPLOY_GCP_VI.md), in Vietnamese).
+- Merged every pull request and put cochill.vn online ([deployment guide](deploy/DEPLOY_GCP_VI.md), in Vietnamese).
 
 **What nobody has checked yet**
 
-- No Xiangqi expert has reviewed the lessons or the exercises.
+- No Xiangqi expert has reviewed the lessons or the exercises. I only looked quickly through the 180 that Claude wrote.
 - No other programmer has reviewed the code: none of the pull requests up to #75 has a review.
 - The bot levels have not been measured against rated players.
 - Friends of mine have tried the app, but no results were recorded, so nothing here claims that it helps people learn.
@@ -209,5 +207,7 @@ python tools/run_checks.py
 <br>
 
 **[cochill.vn](https://cochill.vn)** · Vietnamese-first, with a full English mode · *Mỗi lần hiểu thêm một chút.*
+
+Part of Thanh's City, a 3D city that links my projects: [Quảng trường (the Square)](https://thanhcity.onrender.com/#quang-truong).
 
 </div>

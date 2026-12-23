@@ -3,7 +3,7 @@
  * Exercises from the owner's workbook (part worked out by hand, most made with AI tools, all reviewed by the
  * project owner) and Claude-written batches from tools/curriculum_claude/ (labelled in each exercise);
  * the app checks rules, checkmate and material.
- * en: English by exercise id and field path (reviewed by the project owner); web/content-en.js
+ * en: English by exercise id and field path (the workbook's part reviewed by the project owner); web/content-en.js
  * turns it into exercises#<id>.<path> entries. texts: the file and content version of each chapter's
  * explanation texts (curriculum-text-<chapter>.js), which web/curriculum.js loads when an exercise of
  * that chapter opens. Browser: CCCurriculumPack. Node: require('./curriculum-pack.js'). */

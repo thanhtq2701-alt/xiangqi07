@@ -14,6 +14,9 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 ## Tháng 12/2026
 
+- **23/12:** Ở bài cơ bản, link "Xem luật đi quân" nằm ngay trên bàn cờ. Trước đây phải cuộn qua bàn cờ mới thấy.
+- **23/12:** 12 bài cơ bản ghi rõ là do AI (Codex) soạn, thay cho "Bài tự dựng". Câu dưới lời giải các bài nhiều nước ghi đúng cho mọi bài: lời giải soạn sẵn, câu trả lời tự do chưa được AI chấm.
+- **23/12:** Trang "Dữ liệu và quyền riêng tư" và câu hỏi trước khi xóa phiên khách nói thêm: nếu đối thủ là khách, bản ván trong trình duyệt của họ vẫn giữ tên bạn.
 - **23/12:** Người ở mạng khác nhập sai mật khẩu của bạn 10 lần không còn làm bạn bị chặn đăng nhập. Số lần thử nay đếm theo từng địa chỉ mạng, thêm một mức chung cao hơn cho mỗi tài khoản.
 - **23/12:** Sửa lỗi một emoji bị cắt đôi trong dữ liệu, ví dụ trong tên ván online đã lưu, làm tiến độ không lưu được lên máy chủ nữa. Nay phần hỏng thành dấu "?" và tiến độ vẫn được lưu.
 - **23/12:** Nút kết thúc sớm một ván ghi "Đầu hàng", giống phòng online; bản tiếng Anh ghi đúng là "Resign" thay vì "Resigned".
@@ -23,7 +26,7 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 - **23/12:** Mở link mời vào phòng lần đầu rồi chọn "Tiếp tục với tư cách khách" thì ở lại đúng trang của phòng đó. Trước đây trang nhảy về trang chủ và mất link phòng. Link tới bài học hay trang khác cũng vậy.
 - **23/12:** Tải lại trang "Chơi trực tuyến" thì sảnh hiện ra ngay. Trước đây trang báo "Cần máy chủ Cờ Chill để mở phòng" dù máy chủ vẫn chạy, tới khi bấm "Thử kết nối lại".
 - **23/12:** Trong phòng online, tên mỗi người giữ nguyên như lúc vào phòng; đổi tên giữa chừng không làm chữ trong phòng đổi theo. Hai người chơi vẫn thấy tên nhau, còn ai chỉ vào xem phòng công khai thì hiện là "Người xem 1", "Người xem 2".
-- **23/12:** Tên hiển thị không nhận link, email, tên ứng dụng nhắn tin hoặc quá 5 chữ số. Tài khoản đã có tên như vậy vẫn đăng nhập được, nhưng trong phòng online hiện là "Người chơi" cho tới khi đổi tên.
+- **23/12:** Tên hiển thị không nhận email, các dạng link và tên ứng dụng nhắn tin phổ biến, hoặc quá 5 chữ số. Đây chỉ là rào cản, không chặn được mọi cách viết. Tài khoản đã có tên như vậy vẫn đăng nhập được, nhưng trong phòng online hiện là "Người chơi" cho tới khi đổi tên.
 - **23/12:** Nút "Tìm người chơi" và danh sách phòng bỏ qua phòng chờ mà người tạo đã rời đi, nên hai người đang chờ gặp được nhau.
 - **23/12:** Khi đối thủ đã xóa tài khoản, nút "Tải ván đã hoàn tất của tôi" đổi luôn tên họ trong ván bạn đã lưu thành "Người chơi đã xóa".
 - **23/12:** Sửa lỗi tên đối thủ có mã HTML có thể làm trang ván đã lưu tự chuyển đi nơi khác. Nay tên luôn hiện đúng như chữ được gõ.
