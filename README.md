@@ -147,6 +147,8 @@ No Xiangqi expert has reviewed any of them. The app checks the rules, checkmates
 - **One account on two devices.** [`tools/test_two_devices.cjs`](tools/test_two_devices.cjs) runs 27 tests, including conflicts and merging when both devices have new progress.
 - **Exercises that state their source.** In [`web/curriculum-pack.js`](web/curriculum-pack.js), every exercise says where its position comes from, how its solution was checked, and that no expert has reviewed it.
 
+[docs/ENGINEERING.md](docs/ENGINEERING.md) explains the first two, and how slow room polling was fixed, in about two pages.
+
 ## 🔧 How it was built
 
 **What AI did**

@@ -6,7 +6,8 @@ thiệu chung ở [README](../README.md); vận hành máy chủ ở
 [deploy/DEPLOY_GCP_VI.md](../deploy/DEPLOY_GCP_VI.md); thuật ngữ dịch ở
 [I18N_GLOSSARY.md](I18N_GLOSSARY.md); định dạng nhập thế cờ ở
 [POSITION_IMPORT.md](POSITION_IMPORT.md); thiết kế bot nhiều cấp ở
-[BOT_LEVELS.md](BOT_LEVELS.md). Tài liệu lịch sử nằm trong
+[BOT_LEVELS.md](BOT_LEVELS.md); ba vấn đề kỹ thuật, viết bằng tiếng Anh, ở
+[ENGINEERING.md](ENGINEERING.md). Tài liệu lịch sử nằm trong
 [`old/`](../old/README.md) và không mô tả trạng thái hiện tại.
 
 Website Production được chủ dự án xác nhận đang chạy tại cochill.vn. Source và
