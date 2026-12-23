@@ -14,6 +14,7 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 ## Tháng 12/2026
 
+- **23/12:** Trang Bài học không còn gọi các bài nhiều nước là "bài tự dựng", và bỏ câu cũ nói nội dung mới chỉ có tiếng Việt: mọi bài đều có bản tiếng Anh.
 - **23/12:** Ở bài cơ bản, link "Xem luật đi quân" nằm ngay trên bàn cờ. Trước đây phải cuộn qua bàn cờ mới thấy.
 - **23/12:** 12 bài cơ bản ghi rõ là do AI (Codex) soạn, thay cho "Bài tự dựng". Câu dưới lời giải các bài nhiều nước ghi đúng cho mọi bài: lời giải soạn sẵn, câu trả lời tự do chưa được AI chấm.
 - **23/12:** Trang "Dữ liệu và quyền riêng tư" và câu hỏi trước khi xóa phiên khách nói thêm: nếu đối thủ là khách, bản ván trong trình duyệt của họ vẫn giữ tên bạn.

@@ -18,7 +18,7 @@
 
 </div>
 
-**Cờ Chill is a free web app for learning Xiangqi (Chinese chess).** After a game, or in an exercise, you write down what you see and what you plan, then choose a move. The solution stays hidden until you answer or ask for help. It is for people who are learning the game, starting with how the pieces move. The app is in Vietnamese first, with a full English mode.
+**Cờ Chill is a free web app for learning Xiangqi (Chinese chess).** After a game, or in an exercise, you write down what you see and what you plan, then choose a move. The solution stays hidden until you solve it or ask for help. It is for people who are learning the game, starting with how the pieces move. The app is in Vietnamese first, with a full English mode.
 
 This is my project, built with AI tools. [How it was built](#-how-it-was-built) says what they did, what I did, and what nobody has checked yet.
 
@@ -27,7 +27,7 @@ This is my project, built with AI tools. [How it was built](#-how-it-was-built) 
 No account needed.
 
 1. Open [cochill.vn in English](https://cochill.vn/?lang=en) and choose **Continue as a guest**.
-2. Choose **Start playing →**. Answer three short questions about a small position, pick a move on the board and submit. The explanation opens after that, or when you ask for help. New to Xiangqi? Choose **View how the pieces move** above the board first.
+2. Choose **Start playing →**. Answer three short questions about a small position, pick a move on the board and submit. The explanation opens when you solve it or ask for help. New to Xiangqi? Choose **View how the pieces move** above the board first.
 3. Go to **Home** and choose **Play Xiangqi** for a whole game against the light bot.
 
 <br>
@@ -74,7 +74,7 @@ Eight chapters: the opening, the middlegame (Chariot, Cannon, Horse, Soldier, Ge
 <td valign="top">
 
 ### 兵 Reflection before answers
-The solution stays hidden until you answer or ask for help, and asking for help is recorded. No coaching appears during a live game.
+The solution stays hidden until you solve it or ask for help, and asking for help is recorded. No coaching appears during a live game.
 
 </td>
 <td valign="top">
@@ -166,7 +166,7 @@ No Xiangqi expert has reviewed any of them. The app checks the rules, checkmates
 
 **What nobody has checked yet**
 
-- No Xiangqi expert has reviewed the lessons or the exercises. I only looked quickly through the 180 that Claude wrote.
+- No Xiangqi expert has reviewed the lessons or the exercises. I looked through all 252 multi-move exercises myself and approved them, which is not an expert review.
 - No other programmer has reviewed the code: none of the pull requests up to #75 has a review.
 - The bot levels have not been measured against rated players.
 - Friends of mine have tried the app, but no results were recorded, so nothing here claims that it helps people learn.

@@ -100,6 +100,9 @@ test('a signed-in learner gets a Pikafish verdict that never shows the best move
  assert.deepEqual(read(a,'[state.lineSession.stage,state.lineSession.failureCount,state.lineSession.candidate]'),['reflect',1,null]);
  assert.match(a.html(),/giữ ưu thế gần bằng nước tốt nhất\./);assert.match(a.html(),/Không tính lần sai\./);
  assert.match(a.html(),/Bài đi theo nhánh soạn sẵn; hãy tìm nhánh đó\./,'true for every exercise, whoever wrote it');});
+test('the Lessons page claims nothing untrue about who made the exercises or their language',()=>{
+ // Most positions come from games that Pikafish played, and every exercise has English now (found 23/12/2026).
+ const a=harness();a.run("go('lessons')");assert.match(a.html(),/<p class="subtle">Bài có kiểm tra luật; mức khó dự kiến/);assert.doesNotMatch(a.html(),/tự dựng|vẫn bằng tiếng Việt/);});
 test('the note under a solution is true for every exercise, whoever wrote it',()=>{
  // It said "by template", also under the owner's exercises and those that Claude wrote (found 23/12/2026).
  const claude=C.exercises.find(e=>C.isReleased(e)&&/Claude/.test(e.verification));
