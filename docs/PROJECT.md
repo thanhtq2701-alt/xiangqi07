@@ -356,7 +356,7 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
   quân, 8 bài khó; lô 29/12/2026: 35 bài, 23 chiếu hết, 12 ăn quân, 13 bài khó; lô
   18/01/2027: 35 bài, 25 chiếu hết, 10 ăn quân, 5 bài khó):
   không chuyên gia
-  hay người chơi giỏi duyệt từng nước, chủ dự án chỉ xem nhanh trong PR. Bài ăn quân
+  hay người chơi giỏi duyệt từng nước; chủ dự án đã tự xem và duyệt các bài. Bài ăn quân
   là lựa chọn của Pikafish ở 800 nghìn nút, không chứng minh là tốt nhất; ngưỡng 2
   Tốt và gợi ý chương là quy tắc thử. Chạy thử 12 phút: chỉ khoảng 1/5 thế chiếu hết
   là chuỗi chiếu liên tục và rất ít thế Tốt dẫn đòn, nên chương Tốt cần chạy lâu
