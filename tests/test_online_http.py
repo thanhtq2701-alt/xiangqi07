@@ -100,6 +100,21 @@ class OnlineHttpTests(unittest.TestCase):
         self.black = self.b if self.red is self.a else self.a
         return r
 
+    def test_names_cannot_carry_contact_details(self):
+        for name in ('Gọi 0900 000 000', 'Số ０９００１１', 'ban@mail.vn', 'fb.com/abc', 'www.abc.com', 'Kết bạn ZALO nhé', 'z.a.l.o'):
+            self.assertEqual(self.a.guest(name)[0], 400, name)
+            self.assertEqual(self.b.request('/api/auth/register', 'POST', {'username': 'player_b', 'password': PASSWORD,
+                                            'displayName': name})[0], 400, name)
+        for i, name in enumerate(('Na lớp 3A', 'Minh 2012', 'Bé Na 🌸', 'T.Anh (K9) :)', 'Ngọc-Hà_07 <3')):
+            self.assertEqual(HttpClient(self.app, f'127.0.1.{i + 1}').guest(name)[0], 201, name)
+        self.assertEqual(self.c.register('player_c')[0], 201)
+        self.assertEqual(self.c.request('/api/account', 'PATCH', {'displayName': 'Zalo 0900000000'})[0], 400)
+        # A name saved before this rule still signs in, but a room does not show it.
+        with self.app.store.connect(True) as db:
+            db.execute("UPDATE users SET display_name='Zalo 0900000000' WHERE username='player_c'")
+        status, room, _ = self.c.request('/api/rooms', 'POST', {'visibility': 'public'})
+        self.assertEqual((status, [p['displayName'] for p in room['players'].values() if p]), (201, ['Người chơi']))
+
     def test_capabilities_and_anonymous_room_boundary(self):
         self.assertTrue(self.a.request('/api/health')[1]['rooms']['enabled'])
         self.assertTrue(self.a.request('/api/session')[1]['capabilities']['onlineRooms'])

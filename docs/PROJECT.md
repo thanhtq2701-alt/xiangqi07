@@ -209,6 +209,13 @@ Tóm từ câu trả lời V6 của chủ sản phẩm; không tự đổi câu 
   hoặc server restart thì tạm dừng; cần cả hai sẵn sàng để tiếp tục.
 - Chat chỉ có tin nhắn trung tính định sẵn. Chặn engine/coaching của app trong
   ván, nhưng không ngăn được thiết bị/engine ngoài. Giao hữu, không xếp hạng.
+- Tên hiển thị là chữ tự do duy nhất người trong phòng đọc được của nhau. Từ 23/12/2026,
+  tên được chốt lúc vào phòng nên đổi tên không thành cách nhắn tin; hai người chơi vẫn
+  thấy tên nhau, còn người chỉ xem phòng công khai hiện là "Người xem" kèm số. Tên không nhận
+  link, email, tên ứng dụng nhắn tin hay quá 5 chữ số (`safe_name` trong
+  `app/cloud_store.py`); tài khoản cũ có tên như vậy hiện là "Người chơi" trong phòng.
+- Danh sách phòng công khai không gửi tên hay mã tài khoản. Danh sách và nút Tìm người
+  chơi bỏ qua phòng chờ mà người ngồi trong đó không còn hoạt động quá 90 giây.
 
 ### Thanh's City
 
@@ -418,6 +425,11 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
   xếp hàng: 200 người p95 ~3,2 s. 400 người chưa đo được tin cậy vì chính máy
   đo bị quá tải.
 - Ghép cộng đồng theo thời gian, chưa theo trình độ.
+- Quy tắc tên hiển thị chỉ là rào cản, không hiểu nghĩa: tên vẫn có thể là một câu ngắn,
+  số viết bằng chữ hoặc chữ viết lách. Mỗi người chỉ hiện một tên trong một phòng, nhưng
+  người lạ vẫn có thể tạo phiên khách mới (tối đa 20 phiên mỗi giờ từ một mạng) để vào
+  bằng tên khác. Chưa có nút báo cáo hay người kiểm duyệt. Dữ liệu phòng gửi cho người
+  trong phòng còn chứa mã tài khoản nội bộ, giao diện không hiện mã này.
 - Khung trang viết sẵn bằng tiếng Việt và chỉ được dịch khi script tải xong, nên mở bản
   tiếng Anh trên mạng chậm vẫn thấy tiếng Việt trước. Giả lập 4G chậm trên máy tính của
   chủ dự án ngày 22/12/2026: màn đầu hiện sau khoảng 3 giây với CPU bình thường, 3–9 giây
@@ -431,7 +443,8 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
 - Xóa tài khoản hoặc khách: ván đã kết thúc chung với người khác được ẩn danh
   ("Người chơi đã xóa", mã ngẫu nhiên riêng từng ván) cho đối thủ giữ lại; ván
   không còn tài khoản nào đọc được thì xóa. Phòng đang chờ/đang chơi có người đó
-  vẫn bị đóng, ván dở không được ghi kết quả.
+  vẫn bị đóng, ván dở không được ghi kết quả. Bản ván đối thủ đã lưu vào tiến độ của họ
+  chỉ đổi tên khi họ tải lại ván online (nút Tải ván đã hoàn tất của tôi, hoặc sau ván kế tiếp).
 - Thống kê học do client đồng bộ, không chống gian lận.
 - Gộp hai bản tiến độ không biết thứ gì đã bị xóa, nên thứ xóa ở một máy có thể hiện lại;
   mỗi loại bài chỉ giữ một bài đang làm dở (bài chưa xong trước, rồi tới bài làm gần đây

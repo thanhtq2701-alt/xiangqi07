@@ -39,6 +39,11 @@ function harness({guest=CC.fresh(),session={authenticated:false},remote=CC.fresh
     async dispatch(kind,event){for(const listener of listeners[kind]||[])await listener(event);}};
 }
 
+test('a game title with markup, such as an opponent name, stays text on the game page',async()=>{
+  const app=harness({initialHash:'#home'});await settle();
+  const html=app.run(`gameView({id:'online-x',title:'Giao hữu với <meta http-equiv=refresh content=0;url=/api/health>',mode:'online',player:'w',depth:1,initialFen:XQ.START_FEN,fen:XQ.START_FEN,moves:[],status:{over:true,winner:'w',reason:'resigned'},clock:{w:0,b:0,last:0,enabled:false,increment:0},createdAt:'2026-12-23T00:00:00.000Z'})`);
+  assert.doesNotMatch(html,/<meta/);assert.match(html,/Giao hữu với &lt;meta http-equiv=refresh/);
+});
 test('two players on one device: the board follows the side to move unless auto-flip is off',async()=>{
   const app=harness({initialHash:'#home'});await settle();
   app.run(`state.games.push({id:'local1',title:'Ván hai người một máy',createdAt:Date.now(),mode:'local',player:'w',initialFen:XQ.START_FEN,fen:XQ.START_FEN,moves:[],status:{over:false,winner:null,reason:''},clock:{enabled:false}});location.hash='#game/local1';render();`);

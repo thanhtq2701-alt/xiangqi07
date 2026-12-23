@@ -14,6 +14,12 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 ## Tháng 12/2026
 
+- **23/12:** Trong phòng online, tên mỗi người giữ nguyên như lúc vào phòng; đổi tên giữa chừng không làm chữ trong phòng đổi theo. Hai người chơi vẫn thấy tên nhau, còn ai chỉ vào xem phòng công khai thì hiện là "Người xem 1", "Người xem 2".
+- **23/12:** Tên hiển thị không nhận link, email, tên ứng dụng nhắn tin hoặc quá 5 chữ số. Tài khoản đã có tên như vậy vẫn đăng nhập được, nhưng trong phòng online hiện là "Người chơi" cho tới khi đổi tên.
+- **23/12:** Nút "Tìm người chơi" và danh sách phòng bỏ qua phòng chờ mà người tạo đã rời đi, nên hai người đang chờ gặp được nhau.
+- **23/12:** Khi đối thủ đã xóa tài khoản, nút "Tải ván đã hoàn tất của tôi" đổi luôn tên họ trong ván bạn đã lưu thành "Người chơi đã xóa".
+- **23/12:** Sửa lỗi tên đối thủ có mã HTML có thể làm trang ván đã lưu tự chuyển đi nơi khác. Nay tên luôn hiện đúng như chữ được gõ.
+- **23/12:** Trang "Dữ liệu và quyền riêng tư" nói rõ ai thấy tên bạn trong phòng online và tên bạn còn lại ở đâu sau khi xóa tài khoản.
 - **22/12:** Sửa lỗi nút "Xóa phiên khách trên máy chủ" không xóa được gì và chỉ báo "Yêu cầu cần JSON.". Nay phiên khách được xóa thật, rồi trang hiện lại ô chọn tên.
 - **22/12:** Câu hỏi trước khi xóa phiên khách nói đúng điều sẽ xảy ra: đối thủ có tài khoản vẫn giữ ván đã xong và tên bạn được thay trên máy chủ, ván giữa hai khách bị xóa, bản đối thủ đã lưu trước đó thì không đổi. Trước đây câu này ghi sai là ván của đối thủ cũng bị xóa.
 - **22/12:** Link `cochill.vn/?lang=en` mở thẳng bản tiếng Anh cho lượt xem đó, không đổi ngôn ngữ bạn đã lưu. Bấm VI hoặc EN là đổi lại như thường.

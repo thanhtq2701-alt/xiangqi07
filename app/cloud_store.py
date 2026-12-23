@@ -15,6 +15,7 @@ import secrets
 import sqlite3
 import struct
 import time
+import unicodedata
 from pathlib import Path
 
 USERNAME = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{2,29}\Z")
@@ -111,9 +112,24 @@ def username(value):
     return value.lower()
 
 
+# A display name is the one text of their own that people show each other in a room, and players may be
+# children: no phone number, link, e-mail or messaging app. A deterrent; it cannot judge meaning.
+NAME_LINK = re.compile(r'[@/]|\.(com|net|org|vn|me|gg|io)\b')
+MESSAGING_APPS = re.compile('zalo|facebook|messenger|telegram|discord|tiktok|instagram|whatsapp|viber')
+
+
+def safe_name(value):
+    plain = unicodedata.normalize('NFKD', value.casefold())
+    letters = ''.join(c for c in plain if c.isalpha())
+    return (not NAME_LINK.search(plain) and sum(c.isdigit() for c in plain) <= 5
+            and not MESSAGING_APPS.search(letters))
+
+
 def display_name(value):
     if not isinstance(value, str) or not 1 <= len(value.strip()) <= 60 or any(ord(c) < 32 for c in value):
         raise APIError(400, 'Tên hiển thị cần từ 1 đến 60 ký tự.')
+    if not safe_name(value):
+        raise APIError(400, 'Tên hiển thị không được có link, email, tên ứng dụng nhắn tin, dấu @, dấu / hoặc quá 5 chữ số.')
     return value.strip()
 
 

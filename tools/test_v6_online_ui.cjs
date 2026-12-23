@@ -61,6 +61,16 @@ test('players in a live game poll every tick; spectators and waiting rooms poll 
     app.timers[0]();await settle();app.timers[0]();await settle();
     assert.equal(polls(app)-before,expected,label);}
 });
+test('loading finished games again renames only a deleted opponent, and saves only then',async()=>{
+  const record=(id,opponent)=>({id:'online-'+id,gameId:id,mode:'online',serverVerified:true,player:'w',initialFen:XQ.START_FEN,moves:[{move:'a3a4',side:'w'}],status:{over:true,winner:'b',reason:'resigned'},endedAt:1790000000,opponent});
+  let games=[record('g1','An'),record('g2','Bình')];
+  const app=harness({responder:async url=>url==='/api/rooms/history'?response({games}):null});await settle();
+  const titles=()=>app.sandbox.state.games.map(g=>g.title);
+  await app.click('history');assert.deepEqual(titles(),['Giao hữu với An','Giao hữu với Bình']);
+  const saved=app.sandbox.saved;games=[record('g1','Người chơi đã xóa'),record('g2','Tên mới của Bình')];
+  await app.click('history');assert.deepEqual(titles(),['Giao hữu với Người chơi đã xóa','Giao hữu với Bình']);assert.equal(app.sandbox.saved,saved+1);
+  await app.click('history');assert.equal(app.sandbox.saved,saved+1);assert.equal(titles().length,2);
+});
 test('deleting a guest session says what the opponent keeps; cancelling sends nothing',async()=>{
   // The server keeps a finished game for an account, without the guest's name, and deletes it when both are guests.
   const app=harness();await settle();let asked='';app.sandbox.confirm=message=>{asked=message;return false;};
