@@ -98,7 +98,12 @@ test('a signed-in learner gets a Pikafish verdict that never shows the best move
  if(author!==reply)assert.equal(a.html().includes(author),false,'the best move stays hidden');assert.match(a.html(),/tìm kiếm có giới hạn; không phải chứng minh/);
  score=420;choose(a,t.move);a.action('submit');await settled();
  assert.deepEqual(read(a,'[state.lineSession.stage,state.lineSession.failureCount,state.lineSession.candidate]'),['reflect',1,null]);
- assert.match(a.html(),/giữ ưu thế gần bằng nước tốt nhất\./);assert.match(a.html(),/Không tính lần sai\./);});
+ assert.match(a.html(),/giữ ưu thế gần bằng nước tốt nhất\./);assert.match(a.html(),/Không tính lần sai\./);
+ assert.match(a.html(),/Bài đi theo nhánh soạn sẵn; hãy tìm nhánh đó\./,'true for every exercise, whoever wrote it');});
+test('the note under a solution is true for every exercise, whoever wrote it',()=>{
+ // It said "by template", also under the owner's exercises and those that Claude wrote (found 23/12/2026).
+ const claude=C.exercises.find(e=>C.isReleased(e)&&/Claude/.test(e.verification));
+ for(const e of [C.exercises[0],C.findExercise('mid-opening-01'),claude]){const a=startLine(e.id);solveLine(a,e);assert.match(a.html(),/Lời giải soạn sẵn; chưa chấm chất lượng câu trả lời tự do bằng AI\./,e.id);}});
 test('when Pikafish is busy the move keeps waiting and can be checked again',async()=>{const t=offTree();let busy=true;
  const cloud={session:{authenticated:true},pending:false,flush:async()=>true,request:async()=>{if(busy)throw new Error('Máy phân tích đang bận. Bản nháp của bạn vẫn được giữ.');return engineResult(t,100);}};
  const a=harness({cloud});a.run(`go('line/${t.e.id}')`);a.action('start',t.e.id);answer(a);choose(a,t.move);a.action('submit');await settled();

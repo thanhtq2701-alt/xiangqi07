@@ -212,7 +212,7 @@ Tóm từ câu trả lời V6 của chủ sản phẩm; không tự đổi câu 
 - Tên hiển thị là chữ tự do duy nhất người trong phòng đọc được của nhau. Từ 23/12/2026,
   tên được chốt lúc vào phòng nên đổi tên không thành cách nhắn tin; hai người chơi vẫn
   thấy tên nhau, còn người chỉ xem phòng công khai hiện là "Người xem" kèm số. Tên không nhận
-  link, email, tên ứng dụng nhắn tin hay quá 5 chữ số (`safe_name` trong
+  email, các dạng link và ứng dụng nhắn tin phổ biến, hay quá 5 chữ số (`safe_name` trong
   `app/cloud_store.py`); tài khoản cũ có tên như vậy hiện là "Người chơi" trong phòng.
 - Danh sách phòng công khai không gửi tên hay mã tài khoản. Danh sách và nút Tìm người
   chơi bỏ qua phòng chờ mà người ngồi trong đó không còn hoạt động quá 90 giây.
@@ -444,7 +444,8 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
   ("Người chơi đã xóa", mã ngẫu nhiên riêng từng ván) cho đối thủ giữ lại; ván
   không còn tài khoản nào đọc được thì xóa. Phòng đang chờ/đang chơi có người đó
   vẫn bị đóng, ván dở không được ghi kết quả. Bản ván đối thủ đã lưu vào tiến độ của họ
-  chỉ đổi tên khi họ tải lại ván online (nút Tải ván đã hoàn tất của tôi, hoặc sau ván kế tiếp).
+  chỉ đổi tên khi họ tải lại ván online (nút Tải ván đã hoàn tất của tôi, hoặc sau ván kế tiếp);
+  đối thủ là khách thì ván bị xóa khỏi máy chủ, còn bản trong trình duyệt của họ giữ tên cũ.
 - Thống kê học do client đồng bộ, không chống gian lận.
 - Gộp hai bản tiến độ không biết thứ gì đã bị xóa, nên thứ xóa ở một máy có thể hiện lại;
   mỗi loại bài chỉ giữ một bài đang làm dở (bài chưa xong trước, rồi tới bài làm gần đây

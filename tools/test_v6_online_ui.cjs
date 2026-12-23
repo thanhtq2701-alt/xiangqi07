@@ -110,6 +110,8 @@ test('deleting a guest session says what the opponent keeps; cancelling sends no
   assert.match(asked,/đối thủ có tài khoản, ván đã xong vẫn được giữ cho họ và tên bạn đổi thành "Người chơi đã xóa"/);
   assert.match(asked,/Ván giữa hai khách bị xóa/);
   assert.match(asked,/đối thủ đã lưu trước đó vẫn còn tên bạn/);
+  // The game is gone from the server when the opponent is a guest too, so the copy in their browser is never renamed.
+  assert.match(asked,/Nếu đối thủ là khách, bản trong trình duyệt của họ vẫn giữ tên bạn\./);
 });
 test('confirming the deletion sends JSON, which the server requires, then asks for a name again',async()=>{
   let guest=true;

@@ -219,6 +219,29 @@ test('the home start button opens the sample exercise directly, without choosing
   assert.equal(app.run('prefs.level'),'intermediate','the hint level stays the default until the learner picks one');
 });
 
+test('a basic exercise says which AI wrote it, and the link to the piece rules comes before the board',async()=>{
+  // "Bài tự dựng" read as if the owner had made it, and the link stood below the board (found 23/12/2026).
+  const app=harness({initialHash:'#home'});await settle();
+  const basic=new Function(fs.readFileSync(path.join(__dirname,'../web/fixtures.js'),'utf8')+';return FIXTURES;')();
+  const shown=puzzle=>{app.run(`FIXTURES.splice(0,FIXTURES.length,${JSON.stringify(puzzle)});state.session=CC.createSession(FIXTURES[0]);location.hash='#learn';render();`);return app.element('main').innerHTML;};
+  for(const puzzle of basic){
+    const html=shown(puzzle),link=html.indexOf('href="#rules"');
+    assert.match(html,/Bài do AI \(Codex\) soạn · chưa được chuyên gia duyệt sư phạm\./,puzzle.id);
+    assert.ok(link>0&&link<html.indexOf('data-square='),'the link comes before the board');
+    assert.equal(html.indexOf('href="#rules"',link+1),-1,'one link is enough');
+  }
+  app.run(`publishedPuzzles=[${JSON.stringify(publishedPuzzle())}];`);
+  const own=shown(publishedPuzzle());assert.match(own,/Bài do chủ website biên tập và duyệt/);assert.doesNotMatch(own,/Codex/);
+  for(const page of ['about','howto'])assert.match(app.run(page+'()'),/do AI \(Codex\) soạn/,page);
+});
+
+test('the privacy page says whose copy of a finished game keeps a deleted name',async()=>{
+  // The server deletes a game once no account is left in it, so a guest's saved copy is never renamed (found 23/12/2026).
+  const app=harness({initialHash:'#privacy'});await settle();const html=app.element('main').innerHTML;
+  assert.match(html,/Ván online đã kết thúc với người có tài khoản được giữ cho họ dưới tên "Người chơi đã xóa"/);
+  assert.match(html,/Nếu đối thủ là khách, ván bị xóa khỏi máy chủ, nhưng bản trong trình duyệt của họ vẫn giữ tên bạn\./);
+});
+
 test('a withdrawn custom lesson keeps its draft but removes grading controls',async()=>{
   const app=harness();await settle();
   app.run(`state.session=CC.createSession(${JSON.stringify(publishedPuzzle())});publishedPuzzles=[];publishedLoaded=true;location.hash='#learn';render();`);
