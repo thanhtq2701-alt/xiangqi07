@@ -83,8 +83,14 @@ test('every tree is valid line-v1 and ends as its objective says', () => {
     assert.equal(e.proof.pikafishVerified, false);
     assert.equal(e.proof.expertReviewed, false);
     assert.match(e.verification, e.proof.author === 'claude' ? /^Bài do Claude \(AI\) soạn từ ván tự đấu Pikafish.*chưa qua chuyên gia/
-      : /tác giả duyệt.*Pikafish ngoài ứng dụng.*chưa qua chuyên gia/);
+      : /^Thuộc bộ 70 bài của chủ dự án, phần lớn làm cùng công cụ AI\. Lời giải do tác giả duyệt.*Pikafish ngoài ứng dụng.*chưa qua chuyên gia/);
   }
+});
+
+test('the English credit of the owner\'s 70 exercises names the AI tools and never says that the author built them', () => {
+  assert.equal(owner.length, 70);
+  for (const e of owner) assert.match(PACK.en[e.id].verification, /^From the project owner's set of 70 exercises, most of them made with AI tools\. Solution reviewed by the author/, e.id);
+  assert.doesNotMatch(JSON.stringify(PACK.en), /Built by the author/);
 });
 
 test('nothing shown before reflection gives the solution away', () => {

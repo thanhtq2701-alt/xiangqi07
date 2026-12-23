@@ -14,6 +14,10 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 ## Tháng 12/2026
 
+- **23/12:** Nút kết thúc sớm một ván ghi "Đầu hàng", giống phòng online; bản tiếng Anh ghi đúng là "Resign" thay vì "Resigned".
+- **23/12:** Ván online đã xong ghi lý do bằng chữ (Xin thua, Hết giờ, Mất kết nối…) ở phòng, ở trang ván và trong danh sách ván. Trước đây hiện mã như "resigned".
+- **23/12:** Nhãn của 70 bài từ file Excel nói rõ phần lớn bài được làm cùng công cụ AI; lời giải vẫn do chủ dự án duyệt.
+- **23/12:** Khung "Hồ sơ công khai" trong Tài khoản nói đúng ai còn thấy tên bạn khi bạn để riêng tư.
 - **23/12:** Mở link mời vào phòng lần đầu rồi chọn "Tiếp tục với tư cách khách" thì ở lại đúng trang của phòng đó. Trước đây trang nhảy về trang chủ và mất link phòng. Link tới bài học hay trang khác cũng vậy.
 - **23/12:** Tải lại trang "Chơi trực tuyến" thì sảnh hiện ra ngay. Trước đây trang báo "Cần máy chủ Cờ Chill để mở phòng" dù máy chủ vẫn chạy, tới khi bấm "Thử kết nối lại".
 - **23/12:** Trong phòng online, tên mỗi người giữ nguyên như lúc vào phòng; đổi tên giữa chừng không làm chữ trong phòng đổi theo. Hai người chơi vẫn thấy tên nhau, còn ai chỉ vào xem phòng công khai thì hiện là "Người xem 1", "Người xem 2".

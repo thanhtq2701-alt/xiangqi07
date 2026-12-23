@@ -114,10 +114,10 @@ SIDES = {'đỏ': 'w', 'đen': 'b'}
 # for "the learner ends ahead in material", not an engine evaluation.
 VALUES = {'r': 9, 'c': 4.5, 'h': 4, 'a': 2, 'e': 2, 'p': 1, 'k': 0}
 VERIFICATION = {
-    'mate': ('Lời giải do tác giả duyệt, có đối chiếu Pikafish ngoài ứng dụng; ứng dụng kiểm tra luật và chiếu bí; chưa qua chuyên gia.',
-             'Solution reviewed by the author and compared with Pikafish outside the app; the app checks the rules and the checkmate; not reviewed by an expert.'),
-    'material': ('Lời giải do tác giả duyệt, có đối chiếu Pikafish ngoài ứng dụng; ứng dụng kiểm tra luật và quân lực cuối biến; chưa qua chuyên gia.',
-                 'Solution reviewed by the author and compared with Pikafish outside the app; the app checks the rules and the material at the end of the line; not reviewed by an expert.'),
+    'mate': ('Thuộc bộ 70 bài của chủ dự án, phần lớn làm cùng công cụ AI. Lời giải do tác giả duyệt, có đối chiếu Pikafish ngoài ứng dụng; ứng dụng kiểm tra luật và chiếu bí; chưa qua chuyên gia.',
+             'From the project owner\'s set of 70 exercises, most of them made with AI tools. Solution reviewed by the author and compared with Pikafish outside the app; the app checks the rules and the checkmate; not reviewed by an expert.'),
+    'material': ('Thuộc bộ 70 bài của chủ dự án, phần lớn làm cùng công cụ AI. Lời giải do tác giả duyệt, có đối chiếu Pikafish ngoài ứng dụng; ứng dụng kiểm tra luật và quân lực cuối biến; chưa qua chuyên gia.',
+                 'From the project owner\'s set of 70 exercises, most of them made with AI tools. Solution reviewed by the author and compared with Pikafish outside the app; the app checks the rules and the material at the end of the line; not reviewed by an expert.'),
 }
 # Label of a Claude-written batch exercise (owner decision 05/12/2026).
 VERIFICATION_CLAUDE = {
@@ -754,10 +754,12 @@ def compact(value):
 
 def render_pack(pack):
     """The core pack. One exercise and one translation per line: compact, and a change shows up as a readable diff."""
-    authors = (' * Exercises authored and reviewed by the project owner; the app checks rules, checkmate and material.\n'
+    authors = (' * Exercises from the owner\'s workbook (part worked out by hand, most made with AI tools, all reviewed by the\n'
+               ' * project owner); the app checks rules, checkmate and material.\n'
                if not pack['source'].get('batches') else
-               ' * Exercises from the owner\'s workbook (authored and reviewed by the project owner) and Claude-written\n'
-               ' * batches from tools/curriculum_claude/ (labelled in each exercise); the app checks rules, checkmate and material.\n')
+               ' * Exercises from the owner\'s workbook (part worked out by hand, most made with AI tools, all reviewed by the\n'
+               ' * project owner) and Claude-written batches from tools/curriculum_claude/ (labelled in each exercise);\n'
+               ' * the app checks rules, checkmate and material.\n')
     body = ('{\n"format":' + compact(pack['format']) + ',\n"source":' + compact(pack['source'])
             + ',\n"texts":' + compact(pack['texts'])
             + ',\n"exercises":[\n' + ',\n'.join(compact(ex) for ex in pack['exercises'])

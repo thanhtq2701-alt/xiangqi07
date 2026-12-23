@@ -8,6 +8,8 @@ const vm = require('node:vm');
 const Cloud = require('../web/cloud-client.js');
 const XQ = require('../web/xiangqi.js');
 const CC = {...require('../web/learning.js'), ...require('../web/experience.js'), ...require('../web/game-tools.js')};
+const {reasonText} = require('../web/public-profile.js'), english = require('../web/i18n-en-ui.js'), shell = require('../web/v6-ui.js');
+const inEnglish = text => english.translate(text, s => shell.t(s, 'en'));
 const tests=[]; const test=(name,fn)=>tests.push({name,fn});
 const response=data=>({ok:true,status:200,headers:{get:()=> 'application/json'},json:async()=>data});
 const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject};};
@@ -43,6 +45,18 @@ test('a game title with markup, such as an opponent name, stays text on the game
   const app=harness({initialHash:'#home'});await settle();
   const html=app.run(`gameView({id:'online-x',title:'Giao hữu với <meta http-equiv=refresh content=0;url=/api/health>',mode:'online',player:'w',depth:1,initialFen:XQ.START_FEN,fen:XQ.START_FEN,moves:[],status:{over:true,winner:'w',reason:'resigned'},clock:{w:0,b:0,last:0,enabled:false,increment:0},createdAt:'2026-12-23T00:00:00.000Z'})`);
   assert.doesNotMatch(html,/<meta/);assert.match(html,/Giao hữu với &lt;meta http-equiv=refresh/);
+});
+test('the button that ends a game early reads Resign in English, and the result reads Resigned',async()=>{
+  const app=harness({initialHash:'#home'});await settle();
+  const html=app.run(`gameView({id:'b1',title:'Ván với máy',mode:'bot',player:'w',depth:1,initialFen:XQ.START_FEN,fen:XQ.START_FEN,moves:[],status:{over:false,winner:null,reason:''},clock:{enabled:false},createdAt:'2026-12-23T00:00:00Z'})`);
+  assert.equal(inEnglish(html.match(/data-action="resign"[^>]*>([^<]+)</)[1]),'Resign');
+  assert.equal(inEnglish('Xin thua'),'Resigned');
+});
+test('a saved online game shows its result in words, on its page and in the list',async()=>{
+  // The server sends codes such as "resigned"; they were shown as they are, in both languages (found 23/12/2026).
+  const app=harness({initialHash:'#home'});await settle();app.run('window').CCPublic={reasonText};
+  app.run(`state.games.push({id:'online-g1',title:'Giao hữu với Bình',createdAt:'2026-12-23T00:00:00Z',mode:'online',player:'w',depth:1,initialFen:XQ.START_FEN,fen:XQ.START_FEN,moves:[],status:{over:true,winner:'w',reason:'resigned'},clock:{enabled:false}});location.hash='#mistakes';render();`);
+  for(const html of [app.element('main').innerHTML,app.run('gameView(state.games[0])')]){assert.match(html,/Giao hữu với Bình/);assert.match(html,/Xin thua/);assert.doesNotMatch(html,/resigned/);}
 });
 test('two players on one device: the board follows the side to move unless auto-flip is off',async()=>{
   const app=harness({initialHash:'#home'});await settle();

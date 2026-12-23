@@ -39,7 +39,7 @@ trừ khi họ kẹt quá 2 phút; nếu phải nhắc, ghi lại đã nhắc g�
      Hồ sơ của tài khoản mới đã riêng tư, không cần chuyển.
 4. **Chơi với máy cấp 1.** "Chơi" → "Bộ tính nước": chọn "Máy chủ · cần tài
    khoản" → chọn cấp 1 → chọn thời gian (nên chọn "Không giới hạn thời gian" cho
-   lần đầu) → "Bắt đầu chơi →". Chơi tới hết ván, hoặc "Xin thua" nếu hết giờ buổi.
+   lần đầu) → "Bắt đầu chơi →". Chơi tới hết ván, hoặc "Đầu hàng" nếu hết giờ buổi.
    - Quan sát: có tìm ra chỗ chọn máy và cấp không; có hiểu vì sao không có gợi ý
      trong ván không; máy đi nhanh hay chậm; người chơi thấy dễ, vừa hay khó; ván
      kết thúc thế nào và sau khoảng bao nhiêu nước.
