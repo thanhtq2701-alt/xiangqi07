@@ -37,11 +37,32 @@
     return validate(position,{engine:'browser-basic',engine_name:'Máy cơ bản trên thiết bị',fallback:true,status:'fallback',confidence:'limited',best_move:raw.bestMove,
       candidates:lines.slice(0,3),selected:lines.find(x=>x.move===selectedMove)||null,search:{depth:raw.depth,exhaustive_root:false},warnings:['Tìm kiếm nông; chưa chứng minh nước tối ưu.']});
   }
+  // The on-device review of a guest's own game (local-review.js). It tried every legal move, so every equally good
+  // move stays an accepted answer. An unfinished search has no candidates: it teaches nothing.
+  function device(position, selectedMove, analyze) {
+    const raw=analyze(position,{selected:selectedMove});
+    const lines=raw.ranked.map(x=>({...x,depth:raw.depth,perspective:position.turn,bound:'exact'})),best=lines[0];
+    const same=x=>x===best||(best.score_type==='mate'?x.score_type==='mate'&&x.score===best.score:(difference(best,x)??Infinity)<=35);
+    return validate(position,{engine:'browser-review',engine_name:'Máy trên thiết bị',fallback:true,status:raw.complete?'fallback':'incomplete',confidence:'limited',
+      best_move:raw.bestMove,candidates:lines.filter(same),selected:lines.find(x=>x.move===selectedMove)||null,search:{depth:raw.depth,exhaustive_root:raw.complete},
+      warnings:['Thử mọi nước của bạn rồi theo các nước ăn quân và chiếu; chưa chứng minh nước tối ưu.']});
+  }
+  // What one move of a game can teach: a mate missed, a mate allowed, or material lost. Null when the move was fine,
+  // when nothing better was left, or when the game was already decided by `decided` points for either side.
+  // A mate counts only as an exact engine fact of at most three moves, so the learner can follow it on the board.
+  function mistake(best, played, {flag=80,decided=Infinity}={}) {
+    if (!best||!played||best.move===played.move) return null;
+    const mateIn=line=>line.score_type==='mate'&&(!line.bound||line.bound==='exact')&&line.score!==0&&Math.abs(line.score)<=3?line.score:null;
+    if (mateIn(best)>0) return played.score_type==='mate'&&played.score>0?null:{kind:'missed_mate',mateIn:mateIn(best),loss:null};
+    if (mateIn(played)<0) return best.score_type==='mate'||best.score<=-decided?null:{kind:'allowed_mate',mateIn:-mateIn(played),loss:null};
+    const loss=difference(best,played);
+    return loss===null||loss<flag||best.score<=-decided||played.score>=decided?null:{kind:'loss',loss};
+  }
   function requireStrong(result) {
     if (!result || result.fallback !== false || !['ready','terminal'].includes(result.status)) {
       throw new Error('Pikafish chưa sẵn sàng. Giữ lại ván và thử lại sau; máy cơ bản không thay thế phân tích mạnh.');
     }
     return result;
   }
-  return {validate,difference,local,requireStrong};
+  return {validate,difference,local,device,mistake,requireStrong};
 });

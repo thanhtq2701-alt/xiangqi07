@@ -25,7 +25,10 @@ hay mức sẵn sàng vận hành.
   `tools/check_browser_rules.py`.
 - Bằng chứng phân tích: `app/pikafish.py` và `web/engine-client.js`. Kiểm tra
   mọi PV hợp lệ, góc nhìn điểm, mate/cp và bound; không để LLM tự chế nước hay
-  điểm.
+  điểm. Ván của khách được xem lại ngay trên thiết bị bằng `web/local-review.js`
+  (28/12/2026): thử mọi nước hợp lệ của người chơi rồi theo tiếp các nước ăn quân và
+  chiếu. Nó chỉ thấy lỗi mất quân, bỏ lỡ hoặc để bị chiếu hết; không phải Pikafish và
+  không kết luận nước tốt nhất (số đo ở §4).
 - Học: phiên bài cơ bản ở `learning.js` + `experience.js`; bài nhiều lượt ở
   `line-practice.js`; `curriculum.js` chứa nội dung và cây đáp án.
   `web/fixtures.js` sinh bằng `python tools/export_preview_fixtures.py`, không
@@ -67,10 +70,18 @@ hay mức sẵn sàng vận hành.
   `index.html` máy chủ đang phát, khi người dùng quay lại và mỗi 10 phút. Khác thì tải sẵn
   file mới, rồi tự tải lại trang lúc người dùng quay lại, tối đa một lần cho mỗi lần
   deploy trên mỗi tab; đang chơi, đang phân tích, đang nhập file hay đang gõ thì chỉ hiện nút.
-- Lớp UI bổ sung theo thứ tự: `v5-ui.js` (tài khoản/quản trị), `online-play.js`
-  (PvP), `v6-learning-ui.js`, `v6-ui.js` (trình bày), `public-profile.js` (hồ sơ
-  công khai, nạp cuối để thêm vào trang đã dựng). Khi đổi render, giữ các
+- Lớp UI bổ sung theo thứ tự: `board-motion.js` (quân trượt, máy đợi trước khi đi, đưa
+  kết quả ván vào màn hình), `v5-ui.js` (tài khoản/quản trị), `online-play.js` (PvP),
+  `v6-learning-ui.js`,
+  `beginner-ui.js` (làm quen quân cờ, luật và hướng dẫn bằng hình, việc tiếp theo),
+  `v6-ui.js` (trình bày), `public-profile.js` (hồ sơ công khai, nạp cuối để thêm vào
+  trang đã dựng). Khi đổi render, giữ các
   lớp bảo vệ; phần học phải tôn trọng `activeGame` và guard `CCOnline`.
+- Hình và lời kể (28/12/2026): `piece-guide.js` vẽ bảy quân và các bàn cờ minh họa,
+  `lesson-steps.js` biến lời giải thành từng bước trên bàn cờ. Cả hai lấy mọi ô đi được
+  và mọi thế cờ từ `XQ.Position`; câu kể chỉ nói điều thấy trên bàn (quân nào đi, ăn quân
+  nào, có chiếu không). Test: `tools/test_beginner.cjs`, `tools/test_board_steps.cjs`,
+  `tools/test_local_review.cjs`.
 - PvP: server giữ phòng, ván, revision/nonce và đồng hồ; không lấy JSON của
   client làm ván chính thức. Review phải khớp `online-<gameId>` đã kết thúc trên
   server.
@@ -93,16 +104,74 @@ Tóm từ câu trả lời V6 của chủ sản phẩm; không tự đổi câu 
 - Chủ sản phẩm duyệt trước push/deploy, DNS, thay máy, chi phí, chuyển dữ liệu
   thật hoặc gửi email. Không khôi phục cơ chế tự duyệt cũ.
 
+### Người dùng, vòng học và sơ đồ sử dụng (28/12/2026)
+
+Chủ dự án chuyển lại nhận xét của người chơi thử (một người trong đó chưa biết chơi cờ
+tướng) và yêu cầu làm rõ sản phẩm dành cho ai, dùng lúc nào, khác ở đâu.
+
+- **Dành cho ai:** trước hết là người Việt mới học, chưa đọc được chữ trên quân, hoặc
+  biết luật nhưng hay thua mà không rõ vì sao. Người đã chơi được vẫn có bot nhiều cấp,
+  phòng online và bài nhiều nước, nhưng các trang đầu viết cho hai nhóm kia trước.
+- **Dùng lúc nào:** khi có khoảng 15 phút (ước lượng, chưa đo): chơi một ván, nhìn lại
+  một nước, tự tìm nước tốt hơn; một, hai ngày sau gặp lại nước đó.
+- **Khác ở đâu:** bài học lấy từ chính ván của người chơi; ứng dụng hỏi suy nghĩ trước rồi
+  mới mở lời giải; nước đi được bộ luật và máy kiểm tra, trang ghi rõ là máy nào.
+- **Thấy mình đổi khác bằng gì:** "Vòng học của bạn" ở trang chủ và các cặp nước cũ – nước
+  mới ở trang Tiến độ. Hai chỗ này chỉ đếm việc của chính người đó, không so với ai và
+  không nói học có hiệu quả.
+
+Một người mới đi từ lúc mở trang tới lần ôn đầu tiên:
+
+```mermaid
+flowchart TD
+    A["Màn đầu: ứng dụng làm gì, dành cho ai, một ví dụ tự chạy"] -->|"Bắt đầu ngay"| B{"Bạn chơi cờ tướng tới đâu rồi?"}
+    B -->|"Chưa biết chơi"| C["Làm quen bảy quân cờ: hình vẽ, chữ, đi thử từng quân"]
+    C --> D["Mục tiêu của ván cờ"] --> E["Ván với máy: không tính giờ, hiện chỗ đi được"]
+    B -->|"Biết luật, hay thua"| E
+    B -->|"Chơi được rồi"| F["Chọn đối thủ, thời gian, hoặc nhập ván cũ"]
+    E --> G["Kết quả ván"]
+    F --> G
+    G -->|"Tìm nước đáng học nhất"| H["Một nước của bạn, vẽ trên bàn cờ"]
+    H -->|"Tự tìm nước tốt hơn"| I["Ba câu ngắn, từng câu một, rồi đi thử"]
+    I --> J["Lời giải đi từng nước trên bàn cờ"] --> K["Hẹn ôn sau một, hai ngày"] --> L["Trang chủ: việc tiếp theo"]
+    L --> E
+```
+
+Trang chủ luôn đưa đúng một việc, lấy việc đầu tiên còn đúng (`home()` trong `app.js`,
+`nextStep()` trong `beginner-ui.js`):
+
+```mermaid
+flowchart LR
+    A["Ván đang chơi"] --> B["Hình đến hẹn ôn"] --> C["Bài đang làm dở"] --> D["Chưa học hết bảy quân (người mới)"] --> E["Chưa có ván nào"] --> F["Ván gần nhất chưa xem lại"] --> G["Nước chưa luyện"] --> H["Chơi thêm một ván"]
+```
+
+Khi người dùng vướng:
+
+| Người dùng gặp | Ứng dụng làm |
+|---|---|
+| Không nhận ra chữ trên quân | Nút Hình vẽ / Chữ Việt / Chữ Hán ngay dưới bàn cờ |
+| Không biết quân đi được đâu | Bấm vào quân: chấm xanh là chỗ đi được, vòng đỏ là quân ăn được; tắt được trong Cài đặt |
+| Bấm quân đối thủ hoặc chỗ trống trước | Nói đó là quân gì, bên nào đang đến lượt; câu nhắc không che quân của mình, không chặn cú bấm |
+| Đi sai luật | Nói luật nào chặn nước đó, không gợi ý nước khác |
+| Không thấy máy vừa đi gì | Quân trượt tới chỗ mới, máy đợi khoảng một giây, dòng dưới bàn kể nước vừa đi |
+| Ván xong khi đang ở cuối trang | Trang tự đưa kết quả và nút "Tìm nước đáng học nhất" vào màn hình, sau khi nước cuối đã đi xong |
+| Học trên điện thoại thấp | Bàn cờ, câu hỏi và nút đi tiếp ở chung một màn hình; thanh đầu trang trôi đi khi làm bài |
+| Cầm điện thoại nằm ngang | Cả bàn cờ vừa chiều cao màn hình; đồng hồ, biên bản hoặc câu hỏi nằm bên phải; menu cạnh trang tạm ẩn |
+| Không biết trả lời ba câu hỏi | Chọn câu có sẵn, viết tự do, hoặc "Tôi chưa biết" để nhận câu hỏi nhỏ hơn |
+| Bỏ dở giữa chừng | Ván, câu trả lời và bước đang làm được giữ; trang chủ đưa về đúng chỗ |
+| Máy không thấy nước nào đáng học | Nói rõ điều đó chưa chứng minh ván hoàn hảo; mời xem lại cả ván hoặc chơi tiếp |
+| Máy tính hoặc điện thoại đang tắt hiệu ứng | Quân không trượt, ví dụ không tự chạy |
+
 ### UI và thông tin
 
 | Quyết định | Trạng thái |
 |---|---|
 | Giữ logo/cover, font rõ dấu Việt, cover rộng đầu trang | Có; không thay chữ thương hiệu trong ảnh |
-| Vào bằng màn tài khoản/khách, không tự vào Home | Có; chọn khách không giả tạo tài khoản server; ô khách đứng trước ô tài khoản (chủ dự án duyệt 22/12/2026) |
+| Vào bằng màn tài khoản/khách, không tự vào Home | Có; chọn khách không giả tạo tài khoản server; phần khách đứng trước phần tài khoản (chủ dự án duyệt 22/12/2026). Từ 28/12/2026 màn này nói ứng dụng làm gì, dành cho ai, kèm một ví dụ tự chạy; sau đó hỏi một câu để mở đúng chỗ |
 | Ba theme ấm/lạnh/tối, dễ tìm trong cài đặt | Có thẻ chọn/xem trước và lưu theo hồ sơ |
 | Tiếng Việt trước, có chế độ tiếng Anh | Giao diện, bài học và thông báo server có tiếng Anh, được `tools/test_i18n_en.cjs` kiểm tra; link `/?lang=en` hoặc `/?lang=vi` chọn ngôn ngữ cho lượt xem đó, không đổi lựa chọn đã lưu; bấm VI/EN thì bỏ `lang` khỏi địa chỉ |
-| Thêm bàn cờ/hình thay văn bản dài | Bàn cờ ví dụ, thẻ chương, icon; chưa có minh họa riêng cho mọi bài |
-| Giao diện V7 (chủ dự án duyệt 21/11/2026) | Đỏ sơn mài, ngọc, vàng và gỗ; quân cờ nổi, ô màu ở trang chủ và trang Chơi, đường học dạng quân cờ, linh vật Pet Chill (SVG tự vẽ). Lớp CSS cuối `web/style.css`; theme lạnh giữ màu xanh |
+| Thêm bàn cờ/hình thay văn bản dài | Bàn cờ ví dụ, thẻ chương, icon. Từ 28/12/2026: hình bảy quân, luật bằng bàn cờ nhỏ, lời giải đi từng nước trên bàn; chưa có minh họa riêng cho mọi bài |
+| Giao diện V7 (chủ dự án duyệt 21/11/2026) | Đỏ sơn mài, ngọc, vàng và gỗ; quân cờ nổi, ô màu ở trang chủ và trang Chơi, đường học dạng quân cờ, linh vật Pet Chill (SVG tự vẽ). Theme lạnh giữ màu xanh. Phần thêm 28/12/2026 nằm sau lớp V7 ở cuối `web/style.css` (quân hình vẽ, thẻ từng bước, màn đầu, khoảng cách giữa các nút), không đổi bảng màu |
 | Chơi giữ đối thủ, đồng hồ, ký phổ, hòa/thua | Có; PvP từ trạng thái server |
 | Tự lật bàn mỗi lượt khi hai người cùng máy | Có; mặc định bật (chủ dự án chốt 19/11/2026), tắt bằng công tắc ngay dưới bàn hoặc trong Cài đặt; khi bật thì ẩn nút lật thủ công |
 | Dashboard học gọn, calendar tuần; admin đầy đủ | Có dashboard và lịch tuần (thứ Hai–Chủ nhật, giờ Việt Nam: lượt đã luyện mỗi ngày, hình cần ôn từ hôm nay) trên trang Tiến độ; chưa đúng mọi bố cục đã chốt |
@@ -141,7 +210,8 @@ Tóm từ câu trả lời V6 của chủ sản phẩm; không tự đổi câu 
   Claude (AI) soạn từ ván tự đấu Pikafish; …; chưa qua chuyên gia".
 - Độ khó mục tiêu: cơ bản 1–2 quyết định, trung cấp 3–4, khó/nâng cao 5–7 (chủ
   dự án chốt 5–7 ngày 20/11/2026). Không kéo dài giả bằng nước vô nghĩa.
-- Chỉ ba câu suy nghĩ ban đầu, sau đó chọn nước và xem phản ứng đối thủ. Sai
+- Chỉ ba câu suy nghĩ ban đầu, hiện từng câu một và có câu trả lời sẵn để chọn
+  (28/12/2026), sau đó chọn nước và xem phản ứng đối thủ. Sai
   giữ checkpoint; sau ba lần sai đặt lại gốc và hẹn ngày sau. Nhánh hợp lệ
   ngoài cây duyệt được giữ để kiểm chứng, không bị kết luận sai bằng máy nông.
 - Chấm nước ngoài cây (chủ dự án chốt 05/12/2026): ở lượt cuối bài chiếu hết,
@@ -159,7 +229,8 @@ Tóm từ câu trả lời V6 của chủ sản phẩm; không tự đổi câu 
   khác, máy bận hoặc khách vẫn chờ kiểm chứng; không dùng máy cơ bản để chấm. Máy
   chủ trả cả nước tốt nhất về trình duyệt (như mọi bài, đáp án vốn nằm trong
   source); giao diện chỉ dùng để so điểm.
-- Lời giải mở sau suy nghĩ và nước ứng viên. Hoàn thành cả chuỗi mới ghi lần
+- Lời giải mở sau suy nghĩ và nước ứng viên, đi từng nước trên bàn cờ; bản đầy đủ bằng chữ
+  nằm ngay dưới. Hoàn thành cả chuỗi mới ghi lần
   thử/lịch ôn; xem lời giải và có trợ giúp được ghi rõ. Có lưu nháp/khôi phục.
 - Bài liên quan ưu tiên phù hợp/chưa gặp nhưng không hiển thị nhãn đã gặp/chưa
   gặp. Sau bài nhiều lượt, gợi ý trước bài cơ bản cùng kỹ năng; mỗi chương có
@@ -168,7 +239,8 @@ Tóm từ câu trả lời V6 của chủ sản phẩm; không tự đổi câu 
   Không nhân bản bài để đạt 10. EXP/cấp là heuristic, không phải Elo hay ML.
 - Chờ engine tối đa mong muốn 10 giây/nước. Bot máy chủ và review tài khoản
   bật `requireStrong`; API báo lỗi khả dụng nếu adapter fallback, không thay
-  bằng tìm kiếm nông. Bài cơ bản có nhãn vẫn chạy local.
+  bằng tìm kiếm nông. Bài cơ bản có nhãn vẫn chạy local. Khách không dùng engine
+  máy chủ: ván của khách do thiết bị xem lại và trang ghi rõ điều đó (28/12/2026).
 - 7 cấp bot máy chủ (21/11/2026, xem BOT_LEVELS.md): giới hạn số nút + chọn ngẫu
   nhiên trong các nước tốt nhất; người mới bắt đầu ở cấp 2; mặc định tự đổi cấp
   theo 10 ván gần nhất ở cùng cấp (thắng ≥7 lên, thua ≥6 xuống), tắt được và luôn
@@ -242,8 +314,10 @@ Tóm từ câu trả lời V6 của chủ sản phẩm; không tự đổi câu 
 - Hướng phát triển của Cờ Chill (chủ dự án chốt tháng 12/2026):
   - Đây là sản phẩm chính lúc này. Thứ tự: chuẩn bị một buổi chơi thử với nhóm thử
     nhỏ, buổi thử, rồi sửa theo danh sách chỗ vướng trước khi thêm tính năng mới.
-    Chưa ghi là có người dùng thật cho tới khi buổi thử thật sự diễn ra. Bạn bè của chủ
-    dự án đã thử ứng dụng, chưa ghi lại kết quả nào.
+    Chưa ghi là có người dùng thật cho tới khi buổi thử thật sự diễn ra. Vài người đã thử
+    ứng dụng và gửi nhận xét, chủ dự án chuyển lại ngày 28/12/2026; các chỗ vướng đó đã sửa
+    trong bản cùng ngày (mục "Người dùng, vòng học và sơ đồ sử dụng"). Chưa đo gì, và chưa
+    ai thử lại bản đã sửa.
   - Mỗi tuần một lô bài. Lô nào rơi vào quãng tạm dừng theo lịch của chủ dự án thì
     soạn và merge xong trước quãng đó, hoặc tạm dừng (§7, việc 5).
   - Các việc khác ở §7 giữ thứ tự của repo; việc cần trả tiền hay dịch vụ ngoài (ví
@@ -395,6 +469,22 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
   vẫn lớn dần theo số bài (khoảng 2 KB mỗi bài), trong đó nhãn kiểm chứng và nguồn
   (cả tiếng Anh) lặp lại ở từng bài. Mạng chậm thì phần giải thích chờ file chương,
   có nút tải lại; việc chấm nước không phụ thuộc file này.
+- Xem lại ván của khách (`web/local-review.js`, 28/12/2026) chỉ theo các nước ăn quân và
+  chiếu, nên không thấy kế hoạch yên lặng, và "chưa thấy nước nào làm mất quân" không có
+  nghĩa là ván không có lỗi. Đo ngày 28/12/2026 trên máy tính của chủ dự án: 270 thế từ ván
+  giả lập kiểu người mới (30% nước ngẫu nhiên, còn lại do máy cơ bản chọn), Pikafish
+  2026-09-06 xét 60 nghìn nút mỗi lần. Máy báo 42 nước hỏng, Pikafish đồng ý 41 (kém ít
+  nhất 80 điểm); nước gợi ý tốt hơn nước đã đi ít nhất 50 điểm ở 40/42, không lần nào kém
+  hơn. Máy chỉ tìm ra 31 trong 61 nước mà Pikafish thấy kém từ 200 điểm. Các nước khác được
+  coi là "cũng tốt": thử ngẫu nhiên 22 nước, 5 nước kém nước tốt nhất hơn 120 điểm. Đây là
+  ván giả lập, chưa phải ván của người thật. Mỗi thế mất khoảng 17 ms (trung vị trên máy đó).
+- Tài khoản: Pikafish trên máy chủ chỉ xem 20 nước gần nhất của người chơi trong một ván, nên
+  ván dài có thể sót lỗi ở đầu ván; trang ghi rõ đã xem bao nhiêu nước. Khách: 60 nước.
+- Bản dành cho người mới (28/12/2026) chưa có người mới nào thử. Đã đi hết đường của người
+  mới bằng Chromium, Firefox và WebKit (nhân của Safari) ở cỡ máy tính và điện thoại giả
+  lập; điện thoại nằm ngang thì đo bàn cờ ở bốn cỡ màn hình bằng cả ba trình duyệt; cỡ máy
+  tính bảng chỉ xem bằng Chromium. Chưa thử trên Safari thật hay điện thoại thật. Hình bảy
+  quân là hình tự vẽ cho dự án, không theo bộ hình nào có sẵn.
 - `tools/import_positions.py` (file JSON) chỉ kiểm luật, trùng thế và trường bắt
   buộc; không đánh giá nước tốt nhất, mục tiêu "advantage" vẫn chỉ thành bản
   nháp `line-v1-draft`. `tools/import_curriculum_xlsx.py` (file Excel của chủ dự
@@ -553,6 +643,9 @@ xóa các file đó. Chưa có kênh liên hệ dùng được mà không cần 
   còn trong lịch sử Git). Bản WebP 02/11/2026 bỏ chữ "CLB CỜ TƯỚNG"; chữ 兵 và 士
   trên ảnh bìa vẽ bằng font Ma Shan Zheng (SIL Open Font License 1.1), chỉ có
   trong ảnh. Linh vật Pet Chill (`web/pet-chill*.svg`) là SVG tự vẽ cho dự án.
+- Hình bảy quân, bảy bài đi thử, câu chữ trang luật và ví dụ ở màn đầu (28/12/2026) do
+  Claude soạn; thế cờ tự dựng. Test đối chiếu mọi ô đi được và số nước ít nhất với bộ luật;
+  chưa có chuyên gia nào duyệt.
 - Font: bản cắt nhỏ (chữ Latin, tiếng Việt và khoảng 30 chữ Hán của quân cờ) của
   Be Vietnam Pro, Baloo 2 và Noto Serif TC, giấy phép SIL OFL 1.1 trong
   `docs/licenses/`, đặt trong `web/font-*.woff2`. Thêm chữ Hán mới vào giao diện
@@ -570,6 +663,11 @@ xóa các file đó. Chưa có kênh liên hệ dùng được mà không cần 
   dataset bên ngoài khi chưa được duyệt.
 
 ## 7. Việc tiếp theo
+
+Trước hết: cho vài người mới thử bản 28/12/2026 theo
+[playtest-checklist.md](playtest-checklist.md) và ghi lại chỗ vướng, rồi mới thêm tính năng.
+Một việc nhỏ nên làm sau đó: để thiết bị quét cả ván trước, rồi gửi máy chủ 20 nước đáng ngờ
+nhất thay vì 20 nước cuối (giới hạn ở §4).
 
 1. Nghiệm thu tài khoản trên hai thiết bị và hai mạng thật. Đã làm (13/12/2026): test tự
    động một tài khoản trên nhiều máy với máy chủ thật chạy tại máy phát triển

@@ -21,8 +21,13 @@ window.CCCloudUI = (() => {
       go('account');
     }
   }
-  // Guest progress of this device, kept apart from every account.
-  function guestState() { try { return CC.sanitize(JSON.parse(localStorage.getItem(guestKey)||'null')); } catch { return CC.fresh(); } }
+  // Guest progress of this device, kept apart from every account. The first steps (beginner-ui.js) belong to it as well;
+  // the theme and the other choices about how the page looks stay with the device.
+  function guestState() {
+    let saved = null; try { saved = JSON.parse(localStorage.getItem(guestKey)||'null'); } catch {}
+    const own = CC.preferences(saved?.preferences); prefs = CC.preferences({...prefs,onboarded:own.onboarded,pieceStep:own.pieceStep});
+    return CC.sanitize(saved);
+  }
   // What is on screen has nothing left to send; saving it again is not a change.
   function markClean() { client.lastSaved = JSON.stringify({...state,preferences:prefs}); }
   function saveState(value) {
@@ -180,7 +185,7 @@ window.CCCloudUI = (() => {
     else {client.epoch++;client.session={authenticated:false};client.pending=null;client.conflict=null;}
     clearTimeout(timer); ready=false; adminData=null; contentData=null; adminError='';
     localStorage.removeItem(oldKey); localStorage.removeItem(oldKey+'-sync');
-    KEY=guestKey; state=CC.sanitize(JSON.parse(localStorage.getItem(guestKey)||'null')); selected=null;
+    KEY=guestKey; state=guestState(); selected=null;
     updateStatus('guest'); go('account');
   }
   document.addEventListener('submit', async event => {

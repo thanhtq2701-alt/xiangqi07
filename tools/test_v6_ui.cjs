@@ -170,6 +170,24 @@ test('theme preview preserves settings values and queues account sync',async()=>
   assert.equal(app.run('prefs.theme'),'dark');assert.equal(app.run('prefs.pieces'),'vi');assert.equal(app.run('prefs.font'),'large');
   assert.equal(JSON.parse(app.client().pending).preferences.theme,'dark');
 });
+test('a section that the reader opened stays open when the same page is drawn again, and not on another page',async()=>{
+  // The page is rebuilt on every change; before 28/12/2026 choosing the bot level closed the section it was in.
+  const app=harness({initialStorage:{[UI.ENTRY_KEY]:'guest'},initialHash:'#play'});await settle();
+  let sections=[];const draw=()=>sections=['Chọn máy','Nhập ván'].map(name=>({open:false,querySelector:()=>({textContent:name})}));
+  const main=app.element('main');main.querySelectorAll=selector=>selector==='details'?sections:[];main.querySelector=()=>null;
+  Object.defineProperty(main,'innerHTML',{configurable:true,get(){return this.html||'';},set(value){this.html=value;draw();}});
+  app.run('render()');sections[1].open=true;app.run('render()');assert.deepEqual(sections.map(s=>s.open),[false,true]);
+  app.run("location.hash='#settings';render()");assert.deepEqual(sections.map(s=>s.open),[false,false]);
+});
+test('theme preview keeps the choices that are not in the form',async()=>{
+  // Found 28/12/2026: previewing a theme reset the bot level, and turned automatic board flipping back on.
+  const app=harness({initialHash:'#settings'});await settle();
+  app.run('prefs=CC.preferences({...prefs,botLevel:5,botAutoLevel:false,botLevelSince:1234});');
+  const form={data:[['theme','dark'],['pieces','han'],['font','normal'],['level','beginner'],['tone','neutral']]};
+  await app.dispatch('change',{target:{name:'theme',closest:selector=>selector==='#settings-form'||selector==='form'?form:null}});
+  assert.equal(app.run('prefs.theme'),'dark');
+  assert.equal(app.run('[prefs.botLevel,prefs.botAutoLevel,prefs.botLevelSince,prefs.autoFlip].join()'),'5,false,1234,false');
+});
 
 // Bot levels (J3, docs/BOT_LEVELS.md): level 2 by default, automatic change on, any level selectable.
 const botGame=(i,result,level=2)=>({id:'b'+i,mode:'bot',engineChoice:'server',level,player:'w',createdAt:1000+i,moves:[],status:{over:true,winner:result==='win'?'w':result==='loss'?'b':null}});

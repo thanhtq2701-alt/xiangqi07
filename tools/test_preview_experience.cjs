@@ -40,7 +40,7 @@ test('preferences accept only supported options and exact booleans', () => {
   assert.deepEqual(CC.preferences(null), CC.DEFAULT_PREFS);
   assert.deepEqual(CC.preferences({ theme: 'purple', pieces: 'secret', font: 44, level: 'master', sound: 'true', sidebar: 1, injected: true }), CC.DEFAULT_PREFS);
   const result = CC.preferences({ theme: 'dark', pieces: 'vi', font: 'large', sound: true, sidebar: true, level: 'beginner', tone: 'friendly' });
-  assert.deepEqual(result, { theme: 'dark', pieces: 'vi', font: 'large', sound: true, sidebar: true, autoFlip: true, level: 'beginner', tone: 'friendly', botLevel: 2, botAutoLevel: true, botLevelSince: 0 });
+  assert.deepEqual(result, { theme: 'dark', pieces: 'vi', font: 'large', sound: true, sidebar: true, autoFlip: true, showTargets: true, level: 'beginner', tone: 'friendly', botLevel: 2, botAutoLevel: true, botLevelSince: 0, onboarded: false, pieceStep: 0 });
   // Bot level: 1-7 integers only, new players start at 2, automatic change on unless exactly false.
   for (const bad of [0, 8, '3', 2.5, true, null]) assert.equal(CC.preferences({ botLevel: bad }).botLevel, 2);
   assert.equal(CC.preferences({ botLevel: 6 }).botLevel, 6);
@@ -226,7 +226,7 @@ function appHarness(initialState, initialHash = '#learn') {
   // Modules loaded in the host share the same simulated clock as the app VM.
   const sandbox = { CC: { ...CC, sanitize: (raw, options) => CC.sanitize(raw, options || { now }),
     parkPuzzle: (state, session, puzzle, options) => CC.parkPuzzle(state, session, puzzle, options || { now }),
-    resumeParked: (state, puzzleId, options) => CC.resumeParked(state, puzzleId, options || { now }) }, XQ, FIXTURES: [puzzle], document, location: { hash: initialHash }, console, Date: class extends Date { static now() { return now; } },
+    resumeParked: (state, puzzleId, options) => CC.resumeParked(state, puzzleId, options || { now }) }, XQ, CCSteps: require('../web/lesson-steps.js'), FIXTURES: [puzzle], document, location: { hash: initialHash }, console, Date: class extends Date { static now() { return now; } },
     localStorage: { getItem: k => storage.get(k) || null, setItem: (k, v) => storage.set(k, v), removeItem: k => storage.delete(k) },
     setInterval() {}, setTimeout() {}, clearTimeout() {}, confirm: () => true, FormData: class { constructor() {} } };
   sandbox.window = { addEventListener() {}, scrollTo() {} };

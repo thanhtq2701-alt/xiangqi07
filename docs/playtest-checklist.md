@@ -25,29 +25,35 @@ thử, và tài liệu này không thu dữ liệu của người chơi.
 Mỗi bước: người chơi làm gì, rồi người quan sát cần ghi gì. Không nhắc người chơi
 trừ khi họ kẹt quá 2 phút; nếu phải nhắc, ghi lại đã nhắc gì.
 
-1. **Vào với tư cách khách.** Màn "Chọn cách bắt đầu" → "Tiếp tục với tư cách khách".
-   - Quan sát: người chơi có hiểu "khách" và "tài khoản" khác nhau không; có đọc
-     dòng "Tiến độ khách được lưu trong trình duyệt này" không.
-2. **Bài mẫu.** Trang chủ → "Bắt đầu chơi →". Trả lời ba câu hỏi quan sát, chọn một
-   nước trên bàn, "Gửi suy nghĩ →", đọc phần đối chiếu, thử lại nếu được mời.
-   - Quan sát: có biết phải viết trước rồi mới đi quân không; có tìm ra cách chọn
-     quân và ô đích không; có dùng "Tôi chưa biết · giúp tôi quan sát" không; đọc
-     phần giải thích hay bỏ qua; mất khoảng bao lâu.
+1. **Màn đầu.** Để người chơi đọc và xem ví dụ, rồi tự bấm "Bắt đầu ngay →".
+   - Quan sát: hỏi "theo em, trang này dùng để làm gì?" trước khi họ bấm, ghi đúng lời
+     họ nói; có xem hết ví dụ không; có đọc dòng "Tiến độ khách được lưu trong trình
+     duyệt này" không.
+   - Trang hỏi "Bạn chơi cờ tướng tới đâu rồi?". Ghi câu họ chọn. Ai chọn "Tôi chưa
+     biết chơi" thì vào "Làm quen bảy quân cờ": ghi quân nào phải thử nhiều lần, có mở
+     phần chữ Hán không, và sau đó có gọi đúng tên quân không.
+2. **Ván đầu, không cần tài khoản.** Từ câu trả lời ở bước 1, hoặc trang chủ → "Chơi ngay →".
+   Chơi khoảng 10 nước rồi "Đầu hàng", bấm "Tìm nước đáng học nhất →" → "Tự tìm nước tốt
+   hơn →". Trả lời ba câu, đi thử, "Gửi suy nghĩ →", rồi bấm "Tiếp →" để xem lời giải.
+   - Quan sát: có thấy máy vừa đi nước nào không; có dùng chấm xanh để chọn chỗ đi không;
+     có đổi cách hiện quân không; có nhận ra đó là nước của chính mình không; chọn câu trả
+     lời sẵn hay tự viết; có dùng "Tôi chưa biết · giúp tôi quan sát" không; xem hết lời
+     giải hay bỏ giữa chừng; mất khoảng bao lâu.
+   - Nếu máy không thấy nước nào đáng học, chơi thêm một ván hoặc mở một bài trong "Bài học".
 3. **Tạo tài khoản** (cần cho máy cấp 1). "Đăng nhập / đăng ký" ở thanh trên cùng.
    - Quan sát: có hiểu "Tên đăng nhập" khác "Tên hiển thị" không; có vướng ở
      "Mật khẩu · ít nhất 10 ký tự" không; có đọc dòng "Hồ sơ công khai tắt sẵn" không.
      Hồ sơ của tài khoản mới đã riêng tư, không cần chuyển.
-4. **Chơi với máy cấp 1.** "Chơi" → "Bộ tính nước": chọn "Máy chủ · cần tài
-   khoản" → chọn cấp 1 → chọn thời gian (nên chọn "Không giới hạn thời gian" cho
-   lần đầu) → "Bắt đầu chơi →". Chơi tới hết ván, hoặc "Đầu hàng" nếu hết giờ buổi.
+4. **Chơi với máy cấp 1.** "Chơi" → "Chọn máy mạnh hơn · cần tài khoản" → "Bộ tính
+   nước": chọn "Máy chủ · cần tài khoản" → chọn cấp 1 → chọn thời gian (nên chọn "Không
+   giới hạn thời gian" cho lần đầu) → "Bắt đầu chơi →". Chơi tới hết ván, hoặc "Đầu hàng" nếu hết giờ buổi.
    - Quan sát: có tìm ra chỗ chọn máy và cấp không; có hiểu vì sao không có gợi ý
      trong ván không; máy đi nhanh hay chậm; người chơi thấy dễ, vừa hay khó; ván
      kết thúc thế nào và sau khoảng bao nhiêu nước.
-5. **Xem lại ván.** Sau ván → "Xem lại ván này →" → "Tìm điểm cần học →" → chọn một
-   điểm → "Suy nghĩ ở đây →".
-   - Quan sát: có hiểu đang xem lại nước nào của mình không; có chọn được điểm cần
-     học không; phần suy nghĩ ở đây có giống bài mẫu và người chơi có làm được
-     không.
+5. **Xem lại ván với Pikafish.** Sau ván → "Tìm nước đáng học nhất →" (có thể mất khoảng nửa phút)
+   → "Tự tìm nước tốt hơn →".
+   - Quan sát: có chờ được không; có hiểu đang xem lại nước nào của mình không; lần này có
+     tự làm được mà không cần nhắc không.
 6. **Ôn tập.** Mở "Ôn tập" ở menu.
    - Lưu ý: lịch ôn sớm nhất là ngày hôm sau, nên trong buổi thử trang này thường
      trống ("Chưa có hình trong hàng đợi này."); đó không phải lỗi.

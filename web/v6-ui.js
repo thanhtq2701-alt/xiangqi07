@@ -132,7 +132,7 @@
   };
   let installed = false, language = 'vi', scope = 'guest', guestSelected = false, linked = null;
   const memoryLanguages = new Map(), originalText = new WeakMap(), originalAttributes = new WeakMap();
-  let originalTitle = null, decorating = false;
+  let originalTitle = null, decorating = false, shownPage = null;
   const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const languageKey = user => LANGUAGE_PREFIX + (user?.id ? 'account:'+encodeURIComponent(String(user.id)) : 'guest');
   const shouldShowEntry = ({booting=false,user=null,guest=false,page='home'}={}) => !booting && !user && !guest && !['account','privacy','help'].includes(page);
@@ -258,8 +258,10 @@
   function mascot(mood='happy') {
     return `<img class="pet-chill" src="${mood==='think'?'pet-chill-think.svg?v=56abc932':'pet-chill.svg?v=61f375a1'}" width="120" height="120" alt="" aria-hidden="true">`;
   }
+  // The first screen answers three questions before it asks for anything: what this is, who it is for, how to start.
   function entryHTML(available) {
-    return `<section class="v6-entry">${cover()}<div class="v6-entry-body"><div class="v6-entry-title">${mascot()}<p class="eyebrow">CỜ CHILL</p><h1>Chọn cách bắt đầu</h1><p>Một không gian để chơi, suy nghĩ và tiến bộ.</p></div><div class="v6-entry-options"><section class="v6-entry-option"><span class="v6-illustration">${icon('guest')}</span><h2>Tiếp tục với tư cách khách</h2><p>Bắt đầu ngay trên thiết bị này.</p><button type="button" class="${available?'secondary':'primary'}" data-v6-action="guest">Tiếp tục với tư cách khách</button><small>Tiến độ khách được lưu trong trình duyệt này.</small></section><section class="v6-entry-option"><span class="v6-illustration">${icon('user')}</span><h2>Tiếp tục với tài khoản</h2><p>Lưu tiến độ và tiếp tục trên thiết bị khác.</p>${available?'<a href="#account" class="primary">Đăng nhập hoặc tạo tài khoản</a>':'<button class="primary" type="button" disabled>Đăng nhập hoặc tạo tài khoản</button>'}</section></div>${!available?'<p class="v6-entry-notice" role="status">Bản xem trước chưa có dịch vụ tài khoản. Bạn có thể chơi và học với chế độ khách.</p>':''}<div class="v6-entry-footer"><a href="#privacy">Cách lưu dữ liệu</a><a href="#help">Trợ giúp</a></div></div></section>`;
+    const forWhom=[['P','Bạn chưa biết chơi','Học từng quân cờ bằng hình, đi thử ngay trên bàn.'],['H','Bạn hay thua mà không rõ vì sao','Sau ván, thấy đúng nước làm mình mất quân.'],['R','Bạn muốn tiến bộ đều','Nước từng đi hỏng quay lại đúng lúc để ôn.']];
+    return `<section class="v6-entry"><div class="v8-entry-top"><div class="v8-entry-copy"><p class="eyebrow">CỜ CHILL · HỌC CỜ TƯỚNG</p><h1>Học cờ tướng từ chính nước bạn đi sai.</h1><p class="lead">Chơi một ván. Cờ Chill tìm nước đáng học nhất trong ván đó, để bạn tự nghĩ ra nước tốt hơn trước khi xem lời giải.</p><button type="button" class="primary" data-v6-action="guest">Bắt đầu ngay →</button><p class="subtle">Miễn phí, không cần tài khoản. Tiến độ khách được lưu trong trình duyệt này.</p><p class="v8-entry-account"><span>Muốn học trên nhiều thiết bị?</span> ${available?'<a href="#account" class="secondary">Đăng nhập hoặc tạo tài khoản</a>':'<button class="secondary" type="button" disabled>Đăng nhập hoặc tạo tài khoản</button>'}</p>${!available?'<p class="v6-entry-notice" role="status">Bản xem trước chưa có dịch vụ tài khoản. Bạn có thể chơi và học với chế độ khách.</p>':''}</div><div class="demo" data-demo></div></div><ul class="v8-entry-for">${forWhom.map(([piece,title,copy])=>`<li>${root.CCPieces?.picture(piece,'icon')||''}<p><b>${title}</b> <span>${copy}</span></p></li>`).join('')}</ul><div class="v6-entry-footer"><a href="#privacy">Cách lưu dữ liệu</a><a href="#help">Trợ giúp</a></div></section>`;
   }
   function themePicker(selected) {
     const descriptions={warm:'Nền giấy dó, sơn đỏ và gỗ bàn cờ.',cool:'Sắc xanh trầm trên nền xám lạnh.',dark:'Nền tối dịu, quân cờ dễ phân biệt.'};
@@ -281,6 +283,7 @@
       main.innerHTML=entryHTML(available);
       document.title='Chọn cách bắt đầu · Cờ Chill';
     }
+    root.CCBeginner?.demo?.();
     markUserContent(main);
     for(const element of decorationRoots())translateElement(element);
     for(const element of document.querySelectorAll('[data-v6-action="language"]'))element.setAttribute('aria-pressed',String(element.dataset.value===language));
@@ -299,6 +302,9 @@
     guestSelected=storageRead(ENTRY_KEY)==='guest'; linked=linkLanguage(); readLanguage();
     const baseHome=home, baseSettings=settings, baseRender=render;
     home=function v6Home() {
+      // The first visit asks one question instead of showing everything (beginner-ui.js).
+      const welcome=root.CCBeginner?.welcome?.();
+      if(welcome)return `<div class="v6-home v7-home">${welcome}</div>`;
       const old=baseHome();
       const rest=old.replace(/<section class="home-intro">[\s\S]*?<\/section>/,'');
       let cardIndex=0;
@@ -319,7 +325,13 @@
       const updated=old.replace(/<label class="field"><span>Chủ đề<\/span><select name="theme"[\s\S]*?<\/select><\/label>/,themePicker(theme));
       return updated.replace('<div class="settings-grid grid-2">',`<section class="v6-language-panel panel"><div><h2>Ngôn ngữ giao diện</h2><p class="subtle">Chọn ngôn ngữ cho toàn bộ giao diện và bài học.</p></div>${languageControls()}</section><div class="settings-grid grid-2">`);
     };
-    render=function v6Render(){baseRender();refresh();};
+    // The page is rebuilt on every change: a section that the reader opened stays open while the page is the same.
+    render=function v6Render(){
+      const sections=()=>[...(document.getElementById('main')?.querySelectorAll?.('details')||[])],name=item=>item.querySelector('summary')?.textContent,page=root.location?.hash;
+      const open=new Map(page===shownPage?sections().map(item=>[name(item),item.open]):[]);
+      baseRender();refresh();shownPage=page;
+      for(const item of sections())if(open.has(name(item)))item.open=open.get(name(item));
+    };
     if(root.confirm){
       const confirmDialog=root.confirm.bind(root);
       root.confirm=message=>confirmDialog(translate(message));
@@ -345,7 +357,7 @@
     document.addEventListener('change',event=>{
       if(event.target.name!=='theme'||!event.target.closest?.('#settings-form'))return;
       const form=event.target.closest('form'),data=new FormData(form);
-      prefs=CC.preferences({...Object.fromEntries(data.entries()),sound:data.has('sound'),sidebar:prefs.sidebar});
+      prefs=CC.preferences({...prefs,...Object.fromEntries(data.entries()),sound:data.has('sound'),autoFlip:data.has('autoFlip'),showTargets:data.has('showTargets')});
       save();render();
     });
     root.addEventListener?.('storage',event=>{
