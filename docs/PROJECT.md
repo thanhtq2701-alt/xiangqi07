@@ -77,7 +77,7 @@ hay mức sẵn sàng vận hành.
   `v6-ui.js` (trình bày), `public-profile.js` (hồ sơ công khai, nạp cuối để thêm vào
   trang đã dựng). Khi đổi render, giữ các
   lớp bảo vệ; phần học phải tôn trọng `activeGame` và guard `CCOnline`.
-- Hình và lời kể (28/12/2026): `piece-guide.js` vẽ bảy quân và các bàn cờ minh họa,
+- Hình và lời kể (28/12/2026): `piece-guide.js` vẽ quân cờ chữ Hán và các bàn cờ minh họa,
   `lesson-steps.js` biến lời giải thành từng bước trên bàn cờ. Cả hai lấy mọi ô đi được
   và mọi thế cờ từ `XQ.Position`; câu kể chỉ nói điều thấy trên bàn (quân nào đi, ăn quân
   nào, có chiếu không). Test: `tools/test_beginner.cjs`, `tools/test_board_steps.cjs`,
@@ -125,7 +125,7 @@ Một người mới đi từ lúc mở trang tới lần ôn đầu tiên:
 ```mermaid
 flowchart TD
     A["Màn đầu: ứng dụng làm gì, dành cho ai, một ví dụ tự chạy"] -->|"Bắt đầu ngay"| B{"Bạn chơi cờ tướng tới đâu rồi?"}
-    B -->|"Chưa biết chơi"| C["Làm quen bảy quân cờ: hình vẽ, chữ, đi thử từng quân"]
+    B -->|"Chưa biết chơi"| C["Làm quen bảy quân cờ: mặt chữ Hán, tên, đi thử từng quân"]
     C --> D["Mục tiêu của ván cờ"] --> E["Ván với máy: không tính giờ, hiện chỗ đi được"]
     B -->|"Biết luật, hay thua"| E
     B -->|"Chơi được rồi"| F["Chọn đối thủ, thời gian, hoặc nhập ván cũ"]
@@ -149,7 +149,7 @@ Khi người dùng vướng:
 
 | Người dùng gặp | Ứng dụng làm |
 |---|---|
-| Không nhận ra chữ trên quân | Nút Hình vẽ / Chữ Việt / Chữ Hán ngay dưới bàn cờ |
+| Không nhận ra chữ trên quân | Bấm quân thì tên hiện dưới bàn cờ; nút "Kèm tên quân" thêm nhãn tên dưới chữ Hán. Mặc định luôn là chữ Hán, sau bảy bài làm quen mới hỏi lại (chủ dự án chốt 29/12/2026, bỏ kiểu hình vẽ và kiểu chỉ có chữ Việt) |
 | Không biết quân đi được đâu | Bấm vào quân: chấm xanh là chỗ đi được, vòng đỏ là quân ăn được; tắt được trong Cài đặt |
 | Bấm quân đối thủ hoặc chỗ trống trước | Nói đó là quân gì, bên nào đang đến lượt; câu nhắc không che quân của mình, không chặn cú bấm |
 | Đi sai luật | Nói luật nào chặn nước đó, không gợi ý nước khác |
@@ -170,8 +170,8 @@ Khi người dùng vướng:
 | Vào bằng màn tài khoản/khách, không tự vào Home | Có; chọn khách không giả tạo tài khoản server; phần khách đứng trước phần tài khoản (chủ dự án duyệt 22/12/2026). Từ 28/12/2026 màn này nói ứng dụng làm gì, dành cho ai, kèm một ví dụ tự chạy; sau đó hỏi một câu để mở đúng chỗ |
 | Ba theme ấm/lạnh/tối, dễ tìm trong cài đặt | Có thẻ chọn/xem trước và lưu theo hồ sơ |
 | Tiếng Việt trước, có chế độ tiếng Anh | Giao diện, bài học và thông báo server có tiếng Anh, được `tools/test_i18n_en.cjs` kiểm tra; link `/?lang=en` hoặc `/?lang=vi` chọn ngôn ngữ cho lượt xem đó, không đổi lựa chọn đã lưu; bấm VI/EN thì bỏ `lang` khỏi địa chỉ |
-| Thêm bàn cờ/hình thay văn bản dài | Bàn cờ ví dụ, thẻ chương, icon. Từ 28/12/2026: hình bảy quân, luật bằng bàn cờ nhỏ, lời giải đi từng nước trên bàn; chưa có minh họa riêng cho mọi bài |
-| Giao diện V7 (chủ dự án duyệt 21/11/2026) | Đỏ sơn mài, ngọc, vàng và gỗ; quân cờ nổi, ô màu ở trang chủ và trang Chơi, đường học dạng quân cờ, linh vật Pet Chill (SVG tự vẽ). Theme lạnh giữ màu xanh. Phần thêm 28/12/2026 nằm sau lớp V7 ở cuối `web/style.css` (quân hình vẽ, thẻ từng bước, màn đầu, khoảng cách giữa các nút), không đổi bảng màu |
+| Thêm bàn cờ/hình thay văn bản dài | Bàn cờ ví dụ, thẻ chương, icon. Từ 28/12/2026: luật bằng bàn cờ nhỏ, lời giải đi từng nước trên bàn; chưa có minh họa riêng cho mọi bài |
+| Giao diện V7 (chủ dự án duyệt 21/11/2026) | Đỏ sơn mài, ngọc, vàng và gỗ; quân cờ nổi, ô màu ở trang chủ và trang Chơi, đường học dạng quân cờ, linh vật Pet Chill (SVG tự vẽ). Theme lạnh giữ màu xanh. Phần thêm 28/12/2026 nằm sau lớp V7 ở cuối `web/style.css` (thẻ từng bước, màn đầu, khoảng cách giữa các nút), không đổi bảng màu |
 | Chơi giữ đối thủ, đồng hồ, ký phổ, hòa/thua | Có; PvP từ trạng thái server |
 | Tự lật bàn mỗi lượt khi hai người cùng máy | Có; mặc định bật (chủ dự án chốt 19/11/2026), tắt bằng công tắc ngay dưới bàn hoặc trong Cài đặt; khi bật thì ẩn nút lật thủ công |
 | Dashboard học gọn, calendar tuần; admin đầy đủ | Có dashboard và lịch tuần (thứ Hai–Chủ nhật, giờ Việt Nam: lượt đã luyện mỗi ngày, hình cần ôn từ hôm nay) trên trang Tiến độ; chưa đúng mọi bố cục đã chốt |
@@ -643,7 +643,7 @@ xóa các file đó. Chưa có kênh liên hệ dùng được mà không cần 
   còn trong lịch sử Git). Bản WebP 02/11/2026 bỏ chữ "CLB CỜ TƯỚNG"; chữ 兵 và 士
   trên ảnh bìa vẽ bằng font Ma Shan Zheng (SIL Open Font License 1.1), chỉ có
   trong ảnh. Linh vật Pet Chill (`web/pet-chill*.svg`) là SVG tự vẽ cho dự án.
-- Hình bảy quân, bảy bài đi thử, câu chữ trang luật và ví dụ ở màn đầu (28/12/2026) do
+- Hình minh họa luật, bảy bài đi thử, câu chữ trang luật và ví dụ ở màn đầu (28/12/2026) do
   Claude soạn; thế cờ tự dựng. Test đối chiếu mọi ô đi được và số nước ít nhất với bộ luật;
   chưa có chuyên gia nào duyệt.
 - Font: bản cắt nhỏ (chữ Latin, tiếng Việt và khoảng 30 chữ Hán của quân cờ) của

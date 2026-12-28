@@ -61,7 +61,7 @@
       // The captured piece stays until the other one arrives, then fades.
       const square = board.querySelector(`[data-square="${XQ.square(at)}"]`), arrival = item.plan.moves.find(move => move.to === at), time = arrival ? duration(arrival.from, at) : 240;
       if (!square || elapsed >= time + 160) continue;
-      const ghost = root.document.createElement('span'), style = square.closest('.board').querySelector('.piece')?.className.match(/\b(?:han|vi|icon)\b/)?.[0] || 'han';
+      const ghost = root.document.createElement('span'), style = square.closest('.board').querySelector('.piece')?.className.match(/\b(?:han|vi)\b/)?.[0] || 'han';
       ghost.className = 'piece-ghost'; ghost.setAttribute('aria-hidden', 'true'); ghost.dataset.noTranslate = '';
       ghost.innerHTML = `<span class="piece${piece === piece.toUpperCase() ? ' red' : ''} ${style}">${root.CCPieces?.face(piece, style, root.CCV6UI?.language?.() === 'en') ?? ''}</span>`;
       square.prepend(ghost);

@@ -33,8 +33,10 @@
   const examples = kind => `<div class="guide-pair">${P.EXAMPLES[kind].map(example => `<figure>${diagram(example)}<figcaption>${example.note}</figcaption></figure>`).join('')}</div>`;
   // Like the exercises, these pages say who made them.
   const MADE = '<p class="subtle separation">Hình vẽ, thế cờ và câu chữ ở trang này do AI (Claude) soạn. Chỗ quân đi được do bộ luật của ứng dụng tính.</p>';
-  // The same piece three ways: a picture to remember it by, then the two characters printed on a real set.
-  const faces = kind => `<span class="meet-pieces">${picture(kind.toUpperCase(), 'icon')}${picture(kind.toUpperCase(), 'han')}${picture(kind, 'han')}</span>`;
+  // The two characters printed on a real set: Red's and Black's.
+  const faces = kind => `<span class="meet-pieces">${picture(kind.toUpperCase(), 'han')}${picture(kind, 'han')}</span>`;
+  // Asked once the pieces are known: only the characters, or each with its name. The same buttons stay under every board.
+  const styleChoice = () => `<h3>Khi chơi, bạn muốn quân cờ hiện thế nào?</h3><div class="style-choice" role="group" aria-label="Cách hiện quân cờ">${PIECE_STYLES.map(([style, label]) => `<button type="button" data-action="pieces" data-value="${style}" aria-pressed="${prefs.pieces === style}"><span>${picture('H', style)}${picture('r', style)}</span>${label}</button>`).join('')}</div>`;
 
   // ---- Trainer: the page #pieces ----
   const LAST = P.ORDER.length;               // 0-6: a piece each; 7: all pieces met; 8: also tried the characters
@@ -58,10 +60,10 @@
   }
   function reached(value) { if (value > prefs.pieceStep) { prefs = CC.preferences({...prefs, pieceStep:value}); save(); } }
   // The seven pieces as buttons: the steps of the trainer, or shortcuts to the cards of the rules page.
-  function row(done, action = 'piece') { const now = action === 'piece' ? step : null; return `<ol class="piece-row" aria-label="Bảy quân cờ">${P.ORDER.map((kind, i) => `<li class="${i === now ? 'now' : i < done ? 'done' : ''}"><button type="button" data-guide="${action}" data-value="${i}"${i === now ? ' aria-current="step"' : ''}>${picture(kind.toUpperCase(), 'icon')}<span>${P.PIECES[kind].name}</span></button></li>`).join('')}</ol>`; }
+  function row(done, action = 'piece') { const now = action === 'piece' ? step : null; return `<ol class="piece-row" aria-label="Bảy quân cờ">${P.ORDER.map((kind, i) => `<li class="${i === now ? 'now' : i < done ? 'done' : ''}"><button type="button" data-guide="${action}" data-value="${i}"${i === now ? ' aria-current="step"' : ''}>${picture(kind.toUpperCase(), 'han')}<span>${P.PIECES[kind].name}</span></button></li>`).join('')}</ol>`; }
   function trainer() {
     if (step === null) open(Math.min(prefs.pieceStep, LAST));
-    const top = heading('Làm quen bảy quân cờ', '', 'howto') + row(prefs.pieceStep);
+    const top = heading('Làm quen bảy quân cờ', '', 'howto') + (quiz && quiz.index < LAST ? '' : row(prefs.pieceStep));   // the row would give the answers away
     if (step >= LAST) return top + (quiz ? quizHTML() : finishedHTML());
     const kind = P.ORDER[step], info = P.PIECES[kind], {star, best, say, done} = task(), won = solved();
     boardFlipped = false;
@@ -69,21 +71,21 @@
       .replace(`data-square="${star}"`, `data-star data-square="${star}"`).replace(btn('⇅ Lật bàn', 'flip-board', '', 'quiet'), '');
     const now = won ? `<div class="step-card remember" role="status"><p class="step-count"><span>Quân</span> ${step + 1}/${LAST}</p><h3>${count <= best ? 'Đúng rồi!' : 'Đến nơi rồi!'}</h3><p>${done}</p><div class="step-nav">${act('Đi lại', 'again', '', 'secondary')}${act(step === LAST - 1 ? 'Xong bảy quân →' : 'Quân tiếp theo →', 'piece', step + 1)}</div></div>`
       : `<div class="step-card"><p class="step-count"><span>Quân</span> ${step + 1}/${LAST}</p><h3>${say}</h3><p class="subtle">Chấm xanh là chỗ đi được. Vòng đỏ là quân ăn được.</p>${count ? `<div class="step-nav">${act('Đi lại từ đầu', 'again', '', 'secondary')}</div>` : ''}</div>`;
-    return `${top}<div class="learn-grid trainer"><div class="board-panel">${view}<p id="move-feedback" class="feedback" role="status"></p></div><section class="panel trainer-card">${now}<div class="meet">${faces(kind)}<h2>${info.name}</h2></div><p class="lead">${info.move}</p><details><summary>Khi nào quân này bị cản?</summary><p>${info.block}</p>${examples(kind)}</details><details><summary>Nhận ra chữ Hán trên quân cờ</summary><p>${info.han}</p></details><div class="button-row">${act('Bỏ qua, chơi luôn', 'play', '', 'quiet')}</div></section></div>${MADE}`;
+    return `${top}<div class="learn-grid trainer"><div class="board-panel">${view}<p id="move-feedback" class="feedback" role="status"></p></div><section class="panel trainer-card">${now}<div class="meet">${faces(kind)}<h2>${info.name}</h2></div><p class="lead">${info.move}</p><p>${info.han}</p><details><summary>Khi nào quân này bị cản?</summary><p>${info.block}</p>${examples(kind)}</details><div class="button-row">${act('Bỏ qua, chơi luôn', 'play', '', 'quiet')}</div></section></div>${MADE}`;
   }
   function finishedHTML() {
-    return `<section class="panel trainer-end"><div>${pet()}</div><div><h2>Bạn đã biết cách đi của cả bảy quân</h2><p class="lead">Còn một điều nữa là đủ để chơi: mục tiêu của ván cờ.</p><p>Ai làm Tướng đối phương không còn đường thoát là thắng. Đe dọa ăn Tướng gọi là chiếu. Bị chiếu thì phải gỡ ngay: dời Tướng, ăn quân đang chiếu, hoặc lấy quân khác che lại.</p><div class="button-row">${act('Chơi ván đầu tiên với máy →', 'play')}${act('Thử nhận mặt chữ Hán', 'quiz', '', 'secondary')}</div><p class="subtle">Khi chơi, bấm vào quân nào thì bàn cờ hiện ngay chỗ quân đó đi được. Không cần nhớ hết ngay.</p></div></section>`;
+    return `<section class="panel trainer-end"><div>${pet()}</div><div><h2>Bạn đã biết cách đi của cả bảy quân</h2><p class="lead">Còn một điều nữa là đủ để chơi: mục tiêu của ván cờ.</p><p>Ai làm Tướng đối phương không còn đường thoát là thắng. Đe dọa ăn Tướng gọi là chiếu. Bị chiếu thì phải gỡ ngay: dời Tướng, ăn quân đang chiếu, hoặc lấy quân khác che lại.</p>${styleChoice()}<div class="button-row">${act('Chơi ván đầu tiên với máy →', 'play')}${act('Thử nhận mặt chữ Hán', 'quiz', '', 'secondary')}</div><p class="subtle">Khi chơi, bấm vào quân nào thì bàn cờ hiện ngay chỗ quân đó đi được. Không cần nhớ hết ngay.</p></div></section>`;
   }
   // Names for the characters printed on a real set: seven questions, nothing is recorded.
   function question(index) { const kind = P.ORDER[(index * 3 + 1) % LAST], others = P.ORDER.filter(item => item !== kind), names = [0, 2, 4].map(n => others[(index + n) % others.length]); names.splice(index % 4, 0, kind); return {piece:index % 2 ? kind : kind.toUpperCase(), kind, names}; }
   function quizHTML() {
-    if (quiz.index >= LAST) return `<section class="panel trainer-end"><div>${pet()}</div><div><h2>Bạn nhận ra ${quiz.right}/${LAST} quân ngay lần đầu</h2><p>Trên bàn cờ, lúc nào bạn cũng đổi được giữa hình, chữ Việt và chữ Hán.</p><div class="button-row">${act('Chơi ván đầu tiên với máy →', 'play')}${act('Làm lại', 'quiz', '', 'secondary')}</div></div></section>`;
+    if (quiz.index >= LAST) return `<section class="panel trainer-end"><div>${pet()}</div><div><h2>Bạn nhận ra ${quiz.right}/${LAST} quân ngay lần đầu</h2>${styleChoice()}<div class="button-row">${act('Chơi ván đầu tiên với máy →', 'play')}${act('Làm lại', 'quiz', '', 'secondary')}</div></div></section>`;
     const {piece, kind, names} = question(quiz.index);
-    return `<section class="panel trainer-end quiz"><div>${picture(piece, 'han')}</div><div><p class="step-count"><span>Câu</span> ${quiz.index + 1}/${LAST}</p><h2>Đây là quân gì?</h2><div class="chips">${names.map(name => `<button type="button" data-guide="answer" data-value="${name}"${quiz.picked ? ` disabled class="${name === kind ? 'right' : name === quiz.picked ? 'wrong' : ''}"` : ''}>${picture(name.toUpperCase(), 'icon')}<span>${P.PIECES[name].name}</span></button>`).join('')}</div>${quiz.picked ? `<div class="step-card remember" role="status"><h3>${quiz.picked === kind ? 'Đúng rồi!' : 'Chưa đúng'}</h3><p>${P.PIECES[kind].han}</p><div class="step-nav">${act('Tiếp →', 'next')}</div></div>` : ''}</div></section>`;
+    return `<section class="panel trainer-end quiz"><div>${picture(piece, 'han')}</div><div><p class="step-count"><span>Câu</span> ${quiz.index + 1}/${LAST}</p><h2>Đây là quân gì?</h2><div class="chips">${names.map(name => `<button type="button" data-guide="answer" data-value="${name}"${quiz.picked ? ` disabled class="${name === kind ? 'right' : name === quiz.picked ? 'wrong' : ''}"` : ''}><span>${P.PIECES[name].name}</span></button>`).join('')}</div>${quiz.picked ? `<div class="step-card remember" role="status"><h3>${quiz.picked === kind ? 'Đúng rồi!' : 'Chưa đúng'}</h3><p>${P.PIECES[kind].han}</p><div class="step-nav">${act('Tiếp →', 'next')}</div></div>` : ''}</div></section>`;
   }
 
   // ---- The rules with pictures: the page #rules, and a short list inside a game ----
-  function pieceList() { return `<ul class="piece-list">${P.ORDER.map(kind => `<li>${picture(kind.toUpperCase())}<p><b>${P.PIECES[kind].name}</b> <span>${P.PIECES[kind].short}</span></p></li>`).join('')}</ul>`; }
+  function pieceList() { return `<ul class="piece-list">${P.ORDER.map(kind => `<li>${picture(kind.toUpperCase(), 'han')}<p><b>${P.PIECES[kind].name}</b> <span>${P.PIECES[kind].short}</span></p></li>`).join('')}</ul>`; }
   function rules(repetition = '') {
     const cards = P.ORDER.map(kind => `<section class="panel rule-card" id="piece-${kind}" tabindex="-1"><div class="meet">${faces(kind)}<h3>${P.PIECES[kind].name}</h3></div><p>${P.PIECES[kind].move}</p><p>${P.PIECES[kind].block}</p>${examples(kind)}<p class="subtle">${P.PIECES[kind].han}</p></section>`).join('');
     return `${heading('Luật đi quân', 'Chấm xanh: chỗ đi được. Vòng đỏ: quân ăn được. Dấu chéo: chỗ không tới được.', 'howto')}<section class="panel rule-board"><div>${diagram({fen:XQ.START_FEN, note:'Bàn cờ lúc bắt đầu ván', named:true})}</div><div><h2>Bàn cờ và mục tiêu</h2><ul class="plain-list"><li><b>Quân đứng trên giao điểm</b> của các đường kẻ, không đứng trong ô vuông.</li><li><b>Sông</b> là dải ngang ở giữa. Tượng không qua được; Tốt qua rồi thì mạnh hơn.</li><li><b>Cung</b> là khung có hai đường chéo. Tướng và Sĩ chỉ ở trong đó.</li><li><b>Đỏ đi trước.</b> Mỗi lượt đi một quân.</li><li><b>Mục tiêu:</b> làm Tướng đối phương không còn đường thoát.</li></ul><div class="button-row"><a class="primary" href="#pieces">Đi thử từng quân →</a></div></div></section>${row(0, 'jump')}<div class="grid-2 rule-cards">${cards}<section class="panel rule-card"><h3>Chiếu và hết ván</h3><p>Đe dọa ăn Tướng gọi là chiếu. Không được đi nước khiến Tướng mình bị chiếu.</p><p>Bị chiếu thì có ba cách gỡ: dời Tướng, ăn quân đang chiếu, hoặc lấy quân khác che lại.</p><p>Chiếu hết hoặc hết nước hợp lệ đều là thua. Hết giờ và xin thua được ghi riêng; thỏa thuận hòa cần hai người cùng đồng ý.</p></section></div>${repetition}${MADE}`;
@@ -95,7 +97,7 @@
     const cards = [['new', 'P', 'Tôi chưa biết chơi', 'Làm quen từng quân cờ bằng hình và đi thử trên bàn. Xong là chơi được ván đầu tiên.', 'Bắt đầu từ đầu →'],
       ['beginner', 'H', 'Tôi biết luật, nhưng hay thua', 'Chơi một ván với máy. Sau ván, bạn thấy nước nào làm mình mất quân và tự tìm nước tốt hơn.', 'Chơi một ván →'],
       ['intermediate', 'R', 'Tôi chơi được rồi', 'Chọn thời gian và đối thủ, chơi với bạn bè, hoặc nhập ván cũ để xem lại.', 'Chọn ván →']];
-    return `<div class="choice-cards">${cards.map(([level, piece, title, copy, go]) => `<button type="button" class="choice-card" data-guide="level" data-value="${level}">${picture(piece, 'icon')}<strong>${title}</strong><span>${copy}</span><b>${go}</b></button>`).join('')}</div>`;
+    return `<div class="choice-cards">${cards.map(([level, piece, title, copy, go]) => `<button type="button" class="choice-card" data-guide="level" data-value="${level}">${picture(piece, 'han')}<strong>${title}</strong><span>${copy}</span><b>${go}</b></button>`).join('')}</div>`;
   }
   function welcome() {
     return isNew() ? `<div class="welcome"><div class="welcome-top">${pet()}<div><h1>Bạn chơi cờ tướng tới đâu rồi?</h1><p>Chọn một câu để Cờ Chill mở đúng chỗ cho bạn. Lúc nào cũng đổi lại được trong Cài đặt.</p></div></div>${choices()}<p class="welcome-skip">${act('Bỏ qua, xem trang chủ', 'skip', '', 'quiet')}</p></div>` : '';
@@ -104,8 +106,8 @@
     const uses = [['P', 'pieces', 'Chưa biết quân nào đi thế nào', 'Làm quen bảy quân cờ'], ['E', 'rules', 'Quên một luật', 'Luật bằng hình'], ['R', 'play', 'Có mười phút để chơi', 'Chơi với máy hoặc hai người một máy'],
       ['C', 'online', 'Muốn chơi với bạn ở xa', 'Phòng mời bạn qua mạng'], ['H', 'mistakes', 'Vừa thua mà không hiểu vì sao', 'Xem lại ván của bạn'], ['A', 'lessons', 'Muốn luyện theo chủ đề', 'Bài học có bàn cờ'], ['K', 'review', 'Sợ quên điều đã học', 'Lịch ôn của bạn']];
     return `${heading('Cờ Chill giúp bạn thế nào?', 'Học cờ tướng từ chính những nước bạn đã đi.')}<section class="panel tour"><div><h2>Một vòng học, khoảng 15 phút</h2><ol class="tour-steps"><li><b>Chơi một ván</b><span>Với máy, với bạn cùng máy, hoặc qua mạng.</span></li><li><b>Gặp lại nước đáng học nhất</b><span>Sau ván, máy xem lại các nước của bạn và chọn ra một nước.</span></li><li><b>Tự tìm nước tốt hơn</b><span>Trả lời ba câu ngắn, rồi đi thử. Lời giải chỉ mở sau khi bạn đã nghĩ.</span></li><li><b>Ôn lại đúng lúc</b><span>Nước đó quay lại sau một, hai ngày, rồi thưa dần, để bạn nhớ lâu.</span></li></ol></div><div class="demo" data-demo></div></section>`
-      + `<h2 class="separation">Bạn đang ở đâu?</h2><p class="subtle">Đây là thông tin tự khai để chỉnh mức gợi mở, chưa phải bài kiểm tra xếp hạng.</p>${choices()}<h2 class="separation">Khi nào dùng phần nào?</h2><ul class="use-list">${uses.map(([piece, page, need, name]) => `<li><a href="#${page}">${picture(piece, 'icon')}<span><small>${need}</small><b>${name}</b></span></a></li>`).join('')}</ul>`
-      + `<section class="panel separation"><h3>Cách thao tác</h3><ol><li>Bấm một quân để thấy chỗ nó đi được, rồi bấm điểm muốn đến. Bấm lại quân đó để bỏ chọn.</li><li>Dưới bàn cờ có nút đổi cách hiện quân: Hình vẽ, Chữ Việt hoặc Chữ Hán.</li><li>Nếu chưa tìm ra nước đi trong bài luyện, bấm “Tôi chưa biết” để nhận câu hỏi quan sát nhỏ hơn.</li></ol><div class="button-row">${btn('Thử một bài mẫu →', 'start', puzzleBank()[0]?.id, 'secondary')}</div><p class="subtle">Bài mẫu do AI (Codex) soạn, không phải ván của người dùng thật. Không cần nhập tuổi hoặc thông tin liên hệ để thử.</p></section>`;
+      + `<h2 class="separation">Bạn đang ở đâu?</h2><p class="subtle">Đây là thông tin tự khai để chỉnh mức gợi mở, chưa phải bài kiểm tra xếp hạng.</p>${choices()}<h2 class="separation">Khi nào dùng phần nào?</h2><ul class="use-list">${uses.map(([piece, page, need, name]) => `<li><a href="#${page}">${picture(piece, 'han')}<span><small>${need}</small><b>${name}</b></span></a></li>`).join('')}</ul>`
+      + `<section class="panel separation"><h3>Cách thao tác</h3><ol><li>Bấm một quân để thấy chỗ nó đi được, rồi bấm điểm muốn đến. Bấm lại quân đó để bỏ chọn.</li><li>Chưa quen chữ Hán? Bấm “Kèm tên quân” ngay dưới bàn cờ.</li><li>Nếu chưa tìm ra nước đi trong bài luyện, bấm “Tôi chưa biết” để nhận câu hỏi quan sát nhỏ hơn.</li></ol><div class="button-row">${btn('Thử một bài mẫu →', 'start', puzzleBank()[0]?.id, 'secondary')}</div><p class="subtle">Bài mẫu do AI (Codex) soạn, không phải ván của người dùng thật. Không cần nhập tuổi hoặc thông tin liên hệ để thử.</p></section>`;
   }
 
   // ---- What to do next, and what has changed so far ----
@@ -128,7 +130,7 @@
   function loop() {
     const games = finished(), all = ownMoments().map(item => item.p), tried = all.filter(p => record(p)?.attempts?.length).length;
     const steps = [['play', 'R', 'Chơi', games.length, 'ván đã chơi'], ['mistakes', 'H', 'Nhìn lại', games.filter(g => g.moments).length, 'ván đã xem lại'], ['mistakes', 'C', 'Tự tìm', tried, 'nước đã luyện'], ['review', 'E', 'Ôn', dueRecords().length, 'hình đến hẹn']];
-    return `<section class="panel loop" aria-labelledby="loop-title"><h2 id="loop-title">Vòng học của bạn</h2><ol>${steps.map(([page, piece, title, value, unit]) => `<li><a href="#${page}">${picture(piece, 'icon')}<strong>${title}</strong><small><b>${value}</b> <span>${unit}</span></small></a></li>`).join('')}</ol><p>${all.length ? `<span>${`Trong ${all.length} nước từng đi chưa tốt, bạn đã tự tìm ra nước tốt hơn ở ${all.filter(found).length} nước.`}</span>${all.some(found) ? ' <a href="#profile">Xem những nước đó →</a>' : ''}` : '<span>Chơi một ván để có nước đầu tiên của riêng bạn.</span>'}</p></section>`;
+    return `<section class="panel loop" aria-labelledby="loop-title"><h2 id="loop-title">Vòng học của bạn</h2><ol>${steps.map(([page, piece, title, value, unit]) => `<li><a href="#${page}">${picture(piece, 'han')}<strong>${title}</strong><small><b>${value}</b> <span>${unit}</span></small></a></li>`).join('')}</ol><p>${all.length ? `<span>${`Trong ${all.length} nước từng đi chưa tốt, bạn đã tự tìm ra nước tốt hơn ở ${all.filter(found).length} nước.`}</span>${all.some(found) ? ' <a href="#profile">Xem những nước đó →</a>' : ''}` : '<span>Chơi một ván để có nước đầu tiên của riêng bạn.</span>'}</p></section>`;
   }
   // Before and after, from the learner's own games: the move played then, and the better move found since.
   function repaired() {
@@ -148,7 +150,7 @@
   const calm = () => demoPaused || !!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   function demoHTML() {
     const item = DEMO_STEPS[demoStep], saved = prefs, flipped = boardFlipped; let view;
-    prefs = {...prefs, pieces:'icon'}; boardFlipped = false;
+    prefs = {...prefs, pieces:'han'}; boardFlipped = false;
     try { view = boardHTML(XQ.Position.fromFen(item.fen), {last:item.last || null}); } finally { prefs = saved; boardFlipped = flipped; }
     return `<div class="demo-board" aria-hidden="true">${view}</div><div class="demo-text"><ol class="step-dots" aria-hidden="true">${DEMO_STEPS.map((_, i) => `<li class="${i < demoStep ? 'done' : i === demoStep ? 'now' : ''}"></li>`).join('')}</ol><p class="step-count">Ví dụ</p><h3>${item.title}</h3><p>${item.text}</p><div class="demo-nav">${act(calm() ? 'Tự chạy' : 'Tạm dừng', 'demo-pause', '', 'quiet')}${act('Tiếp →', 'demo', '', 'quiet')}</div></div>`;
   }
@@ -177,7 +179,7 @@
     if (action === 'demo') { demoPaused = true; showDemo(demoStep + 1); }
     if (action === 'demo-pause') { demoPaused = !demoPaused; showDemo(demoStep); }
     if (action === 'level') {
-      prefs = CC.preferences({...prefs, level:value, onboarded:true, ...(value === 'new' ? {pieces:'icon'} : {})}); save();
+      prefs = CC.preferences({...prefs, level:value, onboarded:true}); save();
       if (value === 'new') { step = null; go('pieces'); } else if (value === 'beginner') quickGame(); else go('play');
     }
     if (action === 'skip') { prefs = CC.preferences({...prefs, onboarded:true}); save(); render(); }

@@ -62,7 +62,7 @@ flowchart LR
 <td width="50%" valign="top">
 
 ### 相 Start from zero
-Seven short tasks show how each piece moves. Pieces can carry a picture, a letter or the Chinese character, and tapping a piece shows every point it can reach.
+Seven short tasks show how each piece moves. The pieces carry the traditional Chinese characters, with a small name label for readers who want one, and tapping a piece shows every point it can reach.
 
 </td>
 <td width="50%" valign="top">
@@ -180,7 +180,7 @@ No Xiangqi expert has reviewed any of them. The app checks the rules, checkmates
 
 - Claude, OpenAI Codex and GitHub Copilot wrote nearly all of the code and tests, and documentation too. I changed code myself only when something failed. Gemini was used very little, for general information.
 - Codex wrote the 12 basic exercises. Claude wrote 180 of the multi-move exercises and translated the first 70 into English.
-- The cover and logo started as images made with ChatGPT. Claude drew the pictures of the seven pieces and wrote the pages for beginners.
+- The cover and logo started as images made with ChatGPT. Claude drew the small rule diagrams and wrote the pages for beginners.
 - The commit history shows much less AI work than there was. Only 38 of the 150 commits up to pull request #75 (merges not counted) name Claude or Copilot as co-author, but AI wrote nearly all the code in the others too. The first commits have no such line, though a [note from the first day](https://github.com/thanhtq2701-alt/xiangqi07/blob/e66c6c060ef71e52db3b5f944a1cad4c5ecca9b3/AI_USAGE.md) says that Codex generated the app. Commits after 6 December 2026 have none either.
 
 **What I did**

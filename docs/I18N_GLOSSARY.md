@@ -115,10 +115,9 @@ Mọi chỗ người dùng nhìn thấy không hiện tọa độ máy kiểu `a
 | ghép người chơi | matchmaking / find an opponent |
 | Sẵn sàng | Ready |
 | nửa nước | half-move |
-| Chữ Việt / Chữ Hán (cách hiện quân) | Letters / Chinese characters; ở chế độ tiếng Anh, chữ cái trên quân dùng ký hiệu WXF (K A E R H C P) |
+| Chữ Hán / Kèm tên quân (cách hiện quân) | Chinese characters / With letters; ở chế độ tiếng Anh, nhãn dưới chữ Hán dùng ký hiệu WXF (K A E R H C P) |
 | máy cơ bản | basic engine |
 | máy trên thiết bị (xem lại ván của khách) | on-device engine |
-| Hình vẽ (cách hiện quân) | Pictures |
 | nước đáng học nhất | the move most worth learning |
 | tự tìm nước tốt hơn | find a better move yourself |
 | Vòng học của bạn (Chơi / Nhìn lại / Tự tìm / Ôn) | Your learning loop (Play / Look back / Find better / Review) |

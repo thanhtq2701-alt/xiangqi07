@@ -17,7 +17,7 @@
     'Tiến độ & hồ sơ':'Progress & profile', 'CHƠI · SUY NGHĨ · TIẾN BỘ':'PLAY · REFLECT · IMPROVE',
     'Mỗi lần hiểu thêm một chút.':'Learn a little more each time.',
     'Đăng nhập / đăng ký':'Sign in / register', 'Quản trị':'Administration', 'Trợ giúp':'Help',
-    'Cài đặt & dữ liệu':'Settings & data', 'Về bản thử':'About this preview',
+    'Cài đặt & dữ liệu':'Settings & data',
     '♪ Âm thanh bật':'♪ Sound on', '♪ Âm thanh tắt':'♪ Sound off',
     '← Quay lại':'← Back', 'Bản thử nghiệm':'Preview', 'Đăng nhập':'Sign in',
     'Tạo tài khoản':'Create an account', 'Tài khoản Cờ Chill':'Cờ Chill account',
@@ -178,7 +178,9 @@
     if (!['vi','en'].includes(value)) return false;
     forgetLink();
     scope=languageKey(currentUser()); language=value; memoryLanguages.set(scope,value); storageWrite(scope,value);
-    refresh(false); return true;
+    refresh(false);
+    root.document?.querySelectorAll?.('[data-letter]').forEach(label=>{label.textContent=language==='en'?label.dataset.letter:label.dataset.name;});
+    return true;
   }
   function textNodes(node) {
     if (!node) return;
@@ -261,7 +263,7 @@
   // The first screen answers three questions before it asks for anything: what this is, who it is for, how to start.
   function entryHTML(available) {
     const forWhom=[['P','Bạn chưa biết chơi','Học từng quân cờ bằng hình, đi thử ngay trên bàn.'],['H','Bạn hay thua mà không rõ vì sao','Sau ván, thấy đúng nước làm mình mất quân.'],['R','Bạn muốn tiến bộ đều','Nước từng đi hỏng quay lại đúng lúc để ôn.']];
-    return `<section class="v6-entry"><div class="v8-entry-top"><div class="v8-entry-copy"><p class="eyebrow">CỜ CHILL · HỌC CỜ TƯỚNG</p><h1>Học cờ tướng từ chính nước bạn đi sai.</h1><p class="lead">Chơi một ván. Cờ Chill tìm nước đáng học nhất trong ván đó, để bạn tự nghĩ ra nước tốt hơn trước khi xem lời giải.</p><button type="button" class="primary" data-v6-action="guest">Bắt đầu ngay →</button><p class="subtle">Miễn phí, không cần tài khoản. Tiến độ khách được lưu trong trình duyệt này.</p><p class="v8-entry-account"><span>Muốn học trên nhiều thiết bị?</span> ${available?'<a href="#account" class="secondary">Đăng nhập hoặc tạo tài khoản</a>':'<button class="secondary" type="button" disabled>Đăng nhập hoặc tạo tài khoản</button>'}</p>${!available?'<p class="v6-entry-notice" role="status">Bản xem trước chưa có dịch vụ tài khoản. Bạn có thể chơi và học với chế độ khách.</p>':''}</div><div class="demo" data-demo></div></div><ul class="v8-entry-for">${forWhom.map(([piece,title,copy])=>`<li>${root.CCPieces?.picture(piece,'icon')||''}<p><b>${title}</b> <span>${copy}</span></p></li>`).join('')}</ul><div class="v6-entry-footer"><a href="#privacy">Cách lưu dữ liệu</a><a href="#help">Trợ giúp</a></div></section>`;
+    return `<section class="v6-entry"><div class="v8-entry-top"><div class="v8-entry-copy"><p class="eyebrow">CỜ CHILL · HỌC CỜ TƯỚNG</p><h1>Học cờ tướng từ chính nước bạn đi sai.</h1><p class="lead">Chơi một ván. Cờ Chill tìm nước đáng học nhất trong ván đó, để bạn tự nghĩ ra nước tốt hơn trước khi xem lời giải.</p><button type="button" class="primary" data-v6-action="guest">Bắt đầu ngay →</button><p class="subtle">Miễn phí, không cần tài khoản. Tiến độ khách được lưu trong trình duyệt này.</p><p class="v8-entry-account"><span>Muốn học trên nhiều thiết bị?</span> ${available?'<a href="#account" class="secondary">Đăng nhập hoặc tạo tài khoản</a>':'<button class="secondary" type="button" disabled>Đăng nhập hoặc tạo tài khoản</button>'}</p>${!available?'<p class="v6-entry-notice" role="status">Bản xem trước chưa có dịch vụ tài khoản. Bạn có thể chơi và học với chế độ khách.</p>':''}</div><div class="demo" data-demo></div></div><ul class="v8-entry-for">${forWhom.map(([piece,title,copy])=>`<li>${root.CCPieces?.picture(piece,'han')||''}<p><b>${title}</b> <span>${copy}</span></p></li>`).join('')}</ul><div class="v6-entry-footer"><a href="#privacy">Cách lưu dữ liệu</a><a href="#help">Trợ giúp</a></div></section>`;
   }
   function themePicker(selected) {
     const descriptions={warm:'Nền giấy dó, sơn đỏ và gỗ bàn cờ.',cool:'Sắc xanh trầm trên nền xám lạnh.',dark:'Nền tối dịu, quân cờ dễ phân biệt.'};

@@ -30,8 +30,8 @@ trừ khi họ kẹt quá 2 phút; nếu phải nhắc, ghi lại đã nhắc g�
      họ nói; có xem hết ví dụ không; có đọc dòng "Tiến độ khách được lưu trong trình
      duyệt này" không.
    - Trang hỏi "Bạn chơi cờ tướng tới đâu rồi?". Ghi câu họ chọn. Ai chọn "Tôi chưa
-     biết chơi" thì vào "Làm quen bảy quân cờ": ghi quân nào phải thử nhiều lần, có mở
-     phần chữ Hán không, và sau đó có gọi đúng tên quân không.
+     biết chơi" thì vào "Làm quen bảy quân cờ": ghi quân nào phải thử nhiều lần, cuối
+     bài họ chọn "Chữ Hán" hay "Kèm tên quân", và sau đó có gọi đúng tên quân không.
 2. **Ván đầu, không cần tài khoản.** Từ câu trả lời ở bước 1, hoặc trang chủ → "Chơi ngay →".
    Chơi khoảng 10 nước rồi "Đầu hàng", bấm "Tìm nước đáng học nhất →" → "Tự tìm nước tốt
    hơn →". Trả lời ba câu, đi thử, "Gửi suy nghĩ →", rồi bấm "Tiếp →" để xem lời giải.

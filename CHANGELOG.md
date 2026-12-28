@@ -13,13 +13,15 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 ## Tháng 12/2026
 
+- **29/12:** Quân cờ luôn là chữ Hán như bộ cờ thật, ngay từ bàn đầu tiên. Ai chưa quen mặt chữ thì bấm "Kèm tên quân" để có thêm nhãn tên. Kiểu "Hình vẽ" và kiểu chỉ có chữ Việt đã bỏ.
+- **29/12:** Link "Về bản thử" ở chân trang đổi thành "Về Cờ Chill".
 - **29/12:** Khách xem lại được ván của mình ngay trên thiết bị. Trước đây trang báo cần tài khoản, trừ khi bạn đã tự chọn mức mới học. Máy trên thiết bị chỉ thấy lỗi mất quân hoặc chiếu hết, và trang nói rõ điều đó.
 - **29/12:** Hết ván, Cờ Chill đưa bạn tới nước đáng học nhất, vẽ nước đó trên bàn cờ, rồi mời bạn tự tìm nước tốt hơn trước khi xem lời giải.
-- **29/12:** Trang mới "Làm quen bảy quân cờ": mỗi quân có hình vẽ, cách đi, lúc nào bị cản và một bài đi thử ngắn.
+- **29/12:** Trang mới "Làm quen bảy quân cờ": mỗi quân có mặt chữ Hán, cách đi, lúc nào bị cản và một bài đi thử ngắn.
 - **29/12:** Lần đầu vào, Cờ Chill hỏi bạn chơi cờ tướng tới đâu rồi và mở đúng chỗ: làm quen quân cờ, chơi ngay một ván, hoặc tự chọn ván.
 - **29/12:** Màn đầu nói Cờ Chill làm gì, dành cho ai, kèm một ví dụ tự chạy.
 - **29/12:** Bấm vào một quân là thấy những chỗ quân đó đi được (chấm xanh) và quân ăn được (vòng đỏ). Tắt được trong Cài đặt.
-- **29/12:** Quân cờ có thêm kiểu "Hình vẽ", chữ Việt trên quân to và rõ hơn. Nút đổi kiểu quân nằm ngay dưới bàn cờ.
+- **29/12:** Nút đổi cách hiện quân nằm ngay dưới bàn cờ.
 - **29/12:** Quân cờ trượt tới chỗ mới. Máy đợi khoảng một giây rồi mới đi, và dưới bàn cờ có dòng kể nước vừa đi.
 - **29/12:** Trang "Luật đi quân" có hình cho từng quân: chỗ đi được, quân ăn được, chỗ bị cản.
 - **29/12:** Lời giải đi từng nước trên bàn cờ, mỗi bước một câu ngắn. Bản đầy đủ bằng chữ nằm ngay bên dưới. Bài hướng dẫn cũng đi từng bước bằng một nút "Tiếp →".
