@@ -9,7 +9,7 @@
   function preferences(raw) {
     raw = raw && typeof raw === 'object' ? raw : {};
     const result = {...DEFAULT_PREFS};
-    for (const [key, choices] of Object.entries({theme:['warm','cool','dark'],pieces:['han','vi','icon'],font:['normal','large'],level:['new','beginner','intermediate'],tone:['neutral','friendly']})) {
+    for (const [key, choices] of Object.entries({theme:['warm','cool','dark'],pieces:['han','vi'],font:['normal','large'],level:['new','beginner','intermediate'],tone:['neutral','friendly']})) {
       if (choices.includes(raw[key])) result[key]=raw[key];
     }
     result.sound=raw.sound===true;result.sidebar=raw.sidebar===true;

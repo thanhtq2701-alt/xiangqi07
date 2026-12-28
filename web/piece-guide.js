@@ -1,5 +1,5 @@
-/* The seven pieces for readers who know neither the characters nor the rules: a picture, a name, how each one moves.
- * The pictures are drawn here. Every point shown as reachable comes from XQ.Position, never from this file
+/* The seven pieces for readers who know neither the characters nor the rules: the character, a name, how each one moves.
+ * The small boards are drawn here. Every point shown as reachable comes from XQ.Position, never from this file
  * (docs/PROJECT.md, section 3); the example positions are checked by tools/test_beginner.cjs. */
 (function (root, factory) {
   'use strict';
@@ -11,16 +11,6 @@
   'use strict';
   const HAN = {K:'帥',A:'仕',E:'相',R:'俥',H:'傌',C:'炮',P:'兵',k:'將',a:'士',e:'象',r:'車',h:'馬',c:'砲',p:'卒'};
   const LETTERS = {k:'K',a:'A',e:'E',r:'R',h:'H',c:'C',p:'P'};
-  // 48 x 48 pictures in one colour (currentColor); `cut` parts show the disc through.
-  const ICONS = {
-    k:'<path d="M9 15l8 8 7-13 7 13 8-8-3 18H12z"/><rect x="12" y="35" width="24" height="4.5" rx="1.5"/><circle cx="9" cy="13.5" r="2.6"/><circle cx="24" cy="8.6" r="2.9"/><circle cx="39" cy="13.5" r="2.6"/>',
-    a:'<path d="M24 7l14 4.6v11C38 31.5 32.4 37.800 24 41 15.600 37.800 10 31.500 10 22.600v-11z"/><path class="cut" d="M24 14.500l2.700 5.500 6 .9-4.400 4.200 1.100 6-5.400-2.900-5.400 2.900 1.100-6-4.400-4.200 6-.9z"/>',
-    e:'<path d="M20 13c3-2 14-3 18.500 2C42 19 41 27 41 38h-6.500v-7H25v7h-6.500v-8.500C15 29 13.500 27.500 13 25.500c-1 4.500-.5 7.500-3.500 9.500-2 1.300-4.500.4-5-1.600l2.200-.9c1.500.2 1.800-2 1.800-5 0-9 3-13.500 11.500-14.500z"/><circle class="cut" cx="14.600" cy="19.600" r="1.600"/><path class="line-cut" d="M20.500 16c4 1 5.500 7 1.500 10.500"/>',
-    r:'<path d="M7 12h28l-3 15H11z"/><path d="M34 14h8v3.600h-7z"/><circle cx="15.500" cy="33.500" r="6.200"/><circle cx="29.500" cy="33.500" r="6.200"/><circle class="cut" cx="15.500" cy="33.500" r="2.300"/><circle class="cut" cx="29.500" cy="33.500" r="2.300"/><path class="line-cut" d="M9.500 19.500h23"/>',
-    h:'<path d="M17 41c-1-8 3-11.500 6.500-15.500-3.500 1-6 1-8.500 3-2.300 1.800-5.500.6-5.500-2.200 0-1.300.7-2.300 1.600-3.200L18 15.500l.6-4.600L16.500 6l6.500 3.200C34 9.500 40 19 38.500 41z"/><circle class="cut" cx="21.500" cy="16.500" r="1.700"/><path class="line-cut" d="M29 14.500c4 4 5.500 11 5 19"/>',
-    c:'<g transform="rotate(-24 24 22)"><rect x="10" y="15.500" width="27" height="11" rx="4"/><rect x="34.500" y="13.500" width="6" height="15" rx="2"/><circle cx="8.500" cy="21" r="3"/></g><circle cx="20" cy="32.500" r="8"/><circle class="cut" cx="20" cy="32.500" r="2.800"/><path d="M26 35l12 5h-14z"/>',
-    p:'<path d="M24 6L43 20.500H5z"/><path d="M16.500 22.500h15v2.500a7.500 7.500 0 0 1-15 0z"/><path d="M9.500 42c.5-6.500 5-9.500 14.500-9.500S38 35.500 38.500 42z"/>'
-  };
   /* move: how it goes. block: what stops it. short: one line under the board while the piece is chosen.
    * han: how to recognise the two characters. */
   const PIECES = {
@@ -52,24 +42,20 @@
   const kindOf = piece => piece.toLowerCase(), isRed = piece => piece !== kindOf(piece);
   const nameOf = piece => PIECES[kindOf(piece)].name;
   function reach(fen, from) { return XQ.Position.fromFen(fen).legalMoves().filter(move => move.startsWith(from)).map(move => move.slice(2)); }
+  // A label carries both forms, so v6-ui.js can switch it with the language without drawing the page again.
+  const both = piece => ` data-no-translate data-name="${nameOf(piece)}" data-letter="${LETTERS[kindOf(piece)]}"`;
   function word(piece, english) { return english ? LETTERS[kindOf(piece)] : nameOf(piece); }
 
-  // What goes on a piece of the playing board (app.js), inside its round span.
+  // What goes on a piece of the playing board (app.js), inside its round span: the character of a real set, and with
+  // style 'vi' also the name on a small label.
   function face(piece, style, english = false) {
-    if (style === 'icon') return `<svg class="piece-icon" viewBox="0 0 48 48" aria-hidden="true">${ICONS[kindOf(piece)]}</svg>`;
-    if (style === 'vi') { const text = word(piece, english); return `<svg class="piece-word" viewBox="0 0 48 48" aria-hidden="true">${label(text)}</svg>`; }
-    return HAN[piece];
-  }
-  // A word is squeezed to the width of the disc, so the long names stay inside it and the short ones can be large.
-  function label(text) {
-    const size = [0, 30, 27, 23, 19.5, 18][Math.min(5, text.length)], width = [0, 0, 31, 36, 40, 42][Math.min(5, text.length)];
-    return `<text x="24" y="${24 + size * .36}" text-anchor="middle" font-size="${size}"${width ? ` textLength="${width}" lengthAdjust="spacingAndGlyphs"` : ''} data-no-translate>${text}</text>`;
+    return HAN[piece] + (style === 'vi' ? `<span class="piece-name"${both(piece)}>${word(piece, english)}</span>` : '');
   }
   // A whole piece as a picture, 50 x 50: the disc and what is on it.
   function disc(piece, style, english = false) {
-    const side = isRed(piece) ? 'red' : 'black', inner = style === 'icon' ? `<g transform="translate(7.500 7) scale(.73)">${ICONS[kindOf(piece)]}</g>`
-      : style === 'vi' ? `<g transform="translate(5.500 5.500) scale(.812)" class="guide-word">${label(word(piece, english))}</g>` : `<text class="guide-han" x="25" y="34.500" text-anchor="middle" font-size="27" data-no-translate>${HAN[piece]}</text>`;
-    return `<g class="guide-disc ${side} ${style}"><circle class="edge" cx="25" cy="26.500" r="21.500"/><circle class="top" cx="25" cy="25" r="21.500"/><circle class="ring" cx="25" cy="25" r="18.600"/>${inner}</g>`;
+    const side = isRed(piece) ? 'red' : 'black', named = style === 'vi', text = word(piece, english), width = 9 + text.length * 7.2;
+    return `<g class="guide-disc ${side}"><circle class="edge" cx="25" cy="26.500" r="21.500"/><circle class="top" cx="25" cy="25" r="21.500"/><circle class="ring" cx="25" cy="25" r="18.600"/><text class="guide-han" x="25" y="${named ? 28.5 : 34.5}" text-anchor="middle" font-size="${named ? 21 : 27}" data-no-translate>${HAN[piece]}</text>`
+      + (named ? `<rect class="guide-label" x="${25 - width / 2}" y="35.500" width="${width}" height="14" rx="7"/><text class="guide-name" x="25" y="46" text-anchor="middle" font-size="11.500"${both(piece)}>${text}</text>` : '') + '</g>';
   }
   function picture(piece, style, english = false) {
     return `<svg class="guide-piece" viewBox="0 0 50 50" role="img" aria-label="${nameOf(piece)} ${isRed(piece) ? 'Đỏ' : 'Đen'}">${disc(piece, style, english)}</svg>`;

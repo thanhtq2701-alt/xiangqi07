@@ -30,8 +30,8 @@ test('each of the seven pieces has a name, its rules, two characters and its own
     const info = Pieces.PIECES[kind];
     for (const field of ['name', 'short', 'move', 'block', 'han']) assert.ok(info[field]?.length > 1, kind + ' ' + field);
     assert.notEqual(Pieces.HAN[kind], Pieces.HAN[kind.toUpperCase()], 'Red and Black use different characters');
-    names.add(info.name); pictures.add(Pieces.face(kind, 'icon'));
-    assert.match(Pieces.face(kind, 'icon'), /^<svg/); assert.match(Pieces.face(kind, 'vi'), new RegExp(info.name)); assert.match(Pieces.face(kind, 'vi', true), new RegExp(`>${Pieces.LETTERS[kind]}<`));
+    names.add(info.name); pictures.add(Pieces.picture(kind, 'han'));
+    assert.equal(Pieces.face(kind, 'han'), Pieces.HAN[kind]); assert.match(Pieces.face(kind, 'vi'), new RegExp(`^${Pieces.HAN[kind]}<.*>${info.name}<`)); assert.match(Pieces.face(kind, 'vi', true), new RegExp(`>${Pieces.LETTERS[kind]}<`));
     assert.match(Pieces.picture(kind.toUpperCase(), 'han'), new RegExp(`aria-label="${info.name} Đỏ"`));
   }
   assert.deepEqual([names.size, pictures.size], [7, 7]);
@@ -67,7 +67,7 @@ test('every example picture agrees with the rules: the number of points, and wha
 });
 test('a picture has a dot or a ring at every point the rules allow, and nowhere else', () => {
   for (const example of allExamples) {
-    const reach = Pieces.reach(example.fen, example.from), svg = Pieces.diagram(example, 'icon');
+    const reach = Pieces.reach(example.fen, example.from), svg = Pieces.diagram(example, 'han');
     const place = (name, square) => { const i = XQ.index(square); return svg.includes(`<circle class="${name}" cx="${i % 9 * 50 + 25}" cy="${Math.floor(i / 9) * 50 + 25}"`); };
     for (const square of reach) assert.ok(place(at(example.fen, square) === '.' ? 'go' : 'take', square), `${example.note} ${square}`);
     assert.equal((svg.match(/class="(?:go|take)"/g) || []).length, reach.length);
@@ -215,7 +215,7 @@ test('the first visit asks where the reader stands; the answer opens the right p
   const first = await open();
   assert.match(first.html(), /Bạn chơi cờ tướng tới đâu rồi\?/); assert.doesNotMatch(first.html(), /Vòng học của bạn/);
   first.guide('level', 'new');
-  assert.equal(first.run('location.hash'), '#pieces'); assert.deepEqual(JSON.parse(first.run('JSON.stringify([prefs.level,prefs.pieces,prefs.onboarded])')), ['new', 'icon', true]);
+  assert.equal(first.run('location.hash'), '#pieces'); assert.deepEqual(JSON.parse(first.run('JSON.stringify([prefs.level,prefs.pieces,prefs.onboarded])')), ['new', 'han', true], 'Chinese characters from the first board on');
   const second = await open(); second.guide('level', 'beginner');
   assert.match(second.run('location.hash'), /^#game\//);
   assert.deepEqual(JSON.parse(second.run('(g=>JSON.stringify([g.mode,g.player,g.clock.enabled,g.engineChoice]))(activeGame())')), ['bot', 'w', false, 'local'], 'Red, no clock, the bot on this device');

@@ -161,9 +161,9 @@ test('choosing a piece shows every point it may legally reach, and nothing else'
   assert.match(board({interactive:true, chosen:'h2'}), /<b>Pháo<\/b> <span>đi như Xe; ăn quân phải nhảy qua đúng một quân<\/span>/);
   assert.deepEqual(marks(app({prefs:{showTargets:false}}).run(`boardHTML(XQ.Position.fromFen(XQ.START_FEN),{interactive:true,chosen:'h2'})`)), [], 'the setting turns the points off');
 });
-test('pieces can be pictures, words or characters; the choice is one tap away and is kept', async () => {
+test('pieces carry Chinese characters, with their names on request; the choice is one tap away and is kept', async () => {
   const page = app({hash:'#game/g1', games:[saved()]});
-  for (const [style, sign] of [['icon', /<svg class="piece-icon"/], ['vi', />Pháo<\/text>/], ['han', /炮/]]) {
+  for (const [style, sign] of [['vi', /炮<span class="piece-name"[^>]*>Pháo</], ['han', /炮<\/span>/]]) {
     await page.action('pieces', style);
     assert.match(page.html(), sign); assert.match(page.html(), new RegExp(`data-value="${style}" aria-pressed="true"`)); assert.equal(JSON.parse(page.storage.get('co-chill-preferences-v1')).pieces, style);
   }

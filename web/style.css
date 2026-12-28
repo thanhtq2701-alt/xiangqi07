@@ -876,11 +876,6 @@ main:has(.v6-journey) section.panel:has(> .v6-journey) ~ section.panel:has(> .v6
 @media(prefers-reduced-motion:reduce) { .primary,.secondary,.danger,.piece { transition:none; } .v7-home .home-card:hover { transform:none; } }
 
 /* ---- Pieces as pictures, and pictures of where a piece can go (piece-guide.js) ---- */
-.piece-icon,.piece-word { display:block; width:100%; height:100%; overflow:visible; }
-.piece-icon { width:66%; height:66%; fill:currentColor; }
-.piece-word text,.guide-word text { font-family:var(--font-ui); font-weight:800; fill:currentColor; }
-.piece-icon .cut { fill:#f9ebcf; }
-.piece-icon .line-cut { fill:none; stroke:#f9ebcf; stroke-width:2.2; stroke-linecap:round; }
 .guide-piece { display:block; flex:none; width:64px; height:64px; }
 .guide-disc { fill:currentColor; }
 .guide-disc.red { color:#b8322a; }
@@ -888,15 +883,10 @@ main:has(.v6-journey) section.panel:has(> .v6-journey) ~ section.panel:has(> .v6
 .guide-disc .edge { fill:#a9783e; }
 .guide-disc .top { fill:#f7e6c2; }
 .guide-disc .ring { fill:none; stroke:currentColor; stroke-width:1.5; }
-.guide-disc .cut { fill:#f7e6c2; }
-.guide-disc .line-cut { fill:none; stroke:#f7e6c2; stroke-width:2.2; stroke-linecap:round; }
 .guide-han { font-family:var(--font-piece); font-weight:900; }
+.guide-label { stroke:#fff8ee; stroke-width:1; }
+.guide-name { font-family:var(--font-ui); font-weight:700; fill:#fff8ee; }
 /* Pictures look the same for both sides, so Black's pieces are also dark: the side never depends on hue alone. */
-.guide-disc.icon.black { color:#f7e6c2; }
-.guide-disc.icon.black .edge { fill:#120d09; }
-.guide-disc.icon.black .top { fill:#3a2d22; }
-.guide-disc.icon.black .cut { fill:#3a2d22; }
-.guide-disc.icon.black .line-cut { stroke:#3a2d22; }
 .guide-board { display:block; width:100%; height:auto; border-radius:14px; background:#f1d6a4; }
 .guide-board .wood { fill:#f1d6a4; }
 .guide-board .grid { fill:none; stroke:#7a5230; stroke-width:1.6; }
@@ -910,22 +900,14 @@ main:has(.v6-journey) section.panel:has(> .v6-journey) ~ section.panel:has(> .v6
 .guide-board .arrow-head { fill:#c26a12; opacity:.95; }
 .guide-board .cause { fill:none; stroke:#c8963e; stroke-width:4; stroke-dasharray:7 5; }
 
-/* ---- Board: where the chosen piece can go, three ways to draw a piece, moving pieces (board-motion.js) ---- */
+/* ---- Board: where the chosen piece can go, two ways to show a piece, moving pieces (board-motion.js) ---- */
 .board-square.can-move::after { content:''; position:absolute; left:50%; top:50%; width:3.1cqw; height:3.1cqw; transform:translate(-50%,-50%); border-radius:50%; background:#2f6b4f; box-shadow:0 0 0 .5cqw rgba(255,248,238,.85); pointer-events:none; }
 .board-square.can-capture::after { content:''; position:absolute; inset:-3%; border:.85cqw solid #b8322a; border-radius:50%; box-shadow:0 0 0 .3cqw rgba(255,248,238,.8); pointer-events:none; }
 @media(hover:hover) { .board-square:not(:disabled):hover .piece { filter:brightness(1.05); } .board-square.can-move:hover::after { width:4.4cqw; height:4.4cqw; } }
-.piece.vi { font-family:var(--font-ui); }
-/* Pictures are the same for both sides, so Black's pieces are dark as well: the side never depends on hue alone. */
-.piece.icon:not(.red),:root[data-theme="dark"] .piece.icon:not(.red) {
-  color:#f7e6c2; background:radial-gradient(circle at 34% 28%,#5a4838 0%,#3a2d22 58%,#2a2019 100%);
-  box-shadow:0 .5cqw 0 #17110c,0 1.1cqw 1.5cqw rgba(60,35,10,.34),inset 0 0 0 .55cqw #3a2d22,inset 0 0 0 .8cqw currentColor;
-}
-.piece.icon:not(.red) .cut { fill:#3a2d22; }
-.piece.icon:not(.red) .line-cut { stroke:#3a2d22; }
-.board-square.selected .piece.icon:not(.red) { box-shadow:0 1cqw 0 #17110c,0 2.2cqw 2.4cqw rgba(60,35,10,.36),inset 0 0 0 .55cqw #3a2d22,inset 0 0 0 .8cqw currentColor,0 0 0 .8cqw rgba(47,107,79,.9); }
-.board-square.last-to .piece.icon:not(.red) { box-shadow:0 .5cqw 0 #17110c,0 1.1cqw 1.5cqw rgba(60,35,10,.34),inset 0 0 0 .55cqw #3a2d22,inset 0 0 0 .8cqw currentColor,0 0 0 .7cqw rgba(200,150,62,.95); }
-.board-square.checked .piece.icon:not(.red),:root[data-theme="dark"] .board-square.checked .piece.icon:not(.red) { color:#ffe1d6; background:radial-gradient(circle at 34% 28%,#a5463a 0%,#7c2119 70%); box-shadow:0 .5cqw 0 #17110c,inset 0 0 0 .55cqw #7c2119,inset 0 0 0 .8cqw currentColor,0 0 0 .8cqw rgba(184,50,42,.85); }
-.board-square.checked .piece.icon:not(.red) .cut { fill:#7c2119; }
+/* The character with the name on a small label, for readers who are still learning the characters. */
+.piece.vi { position:relative; z-index:1; padding-bottom:27%; font-size:clamp(15px,4.75cqw,30px); }
+.piece-name { position:absolute; left:50%; bottom:-15%; transform:translateX(-50%); padding:0 .4em; border-radius:1em; background:#231c16; color:#fff8ee; font:700 clamp(10px,2.55cqw,14px)/1.3 var(--font-ui); white-space:nowrap; box-shadow:0 0 0 1px rgba(255,248,238,.75); }
+.piece.red .piece-name { background:#a32a23; }
 .board-caption { gap:4px 16px; min-height:40px; }
 .board-caption b { font-weight:700; }
 .board-caption b::after,.piece-list b::after { content:':'; }
@@ -937,6 +919,7 @@ main:has(.v6-journey) section.panel:has(> .v6-journey) ~ section.panel:has(> .v6
 .captures p { display:flex; flex-wrap:wrap; align-items:center; gap:4px; min-height:32px; margin:0; }
 .captures p > span { margin-right:4px; }
 .captures .guide-piece { width:30px; height:30px; }
+.captures .guide-piece:has(.guide-label) { width:44px; height:44px; }
 .board-square.moving { z-index:6; }
 .board-square.moving .piece { transition:none; }
 .piece-ghost { position:absolute; left:4%; top:4%; width:92%; height:92%; pointer-events:none; }
@@ -1130,8 +1113,7 @@ main:has(.v6-journey) section.panel:has(> .v6-journey) ~ section.panel:has(> .v6
 .meet { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin-bottom:12px; }
 .meet h2,.meet h3 { margin:0; font-size:30px; }
 .meet-pieces { display:inline-flex; align-items:center; gap:6px; }
-.meet-pieces .guide-piece { width:52px; height:52px; }
-.meet-pieces .guide-piece:first-child { width:72px; height:72px; margin-right:4px; }
+.meet-pieces .guide-piece { width:64px; height:64px; }
 .trainer-card .lead { margin:0 0 4px; font-size:18px; line-height:1.6; }
 .trainer-card details { margin-top:14px; }
 .board-square[data-star]::before { content:''; position:absolute; inset:4%; background:#e8a820; clip-path:polygon(50% 0,61% 36%,98% 36%,68% 58%,79% 95%,50% 73%,21% 95%,32% 58%,2% 36%,39% 36%); filter:none; animation:star-pulse 1.6s ease-in-out infinite; }
@@ -1149,11 +1131,14 @@ main:has(.v6-journey) section.panel:has(> .v6-journey) ~ section.panel:has(> .v6
 .trainer-end h2 { margin:0 0 10px; font-size:clamp(26px,3.4vw,36px); }
 .trainer-end > div:first-child .guide-piece { width:150px; height:150px; }
 .quiz .chips button { display:inline-flex; align-items:center; gap:10px; padding:8px 18px 8px 10px; font-size:17px; }
-.quiz .chips .guide-piece { width:40px; height:40px; }
+.style-choice { display:grid; grid-template-columns:repeat(2,minmax(0,190px)); gap:12px; margin:10px 0 18px; }
+.style-choice button { display:grid; justify-items:center; gap:8px; min-width:0; padding:14px 8px; border:2px solid var(--line); border-radius:16px; background:var(--paper); color:var(--ink); font:700 15px/1.3 var(--font-ui); cursor:pointer; }
+.style-choice button[aria-pressed="true"] { border-color:var(--primary); background:var(--soft); }
+.style-choice .guide-piece { display:inline-block; width:56px; height:56px; margin:0 3px; }
 .quiz .chips .right { border-color:var(--green); background:var(--success-soft); }
 .quiz .chips .wrong { border-color:var(--primary); background:var(--primary-soft); }
 .quiz .chips button:disabled { opacity:1; color:var(--ink); }
-@media(max-width:620px) { .trainer-end { flex-direction:column; align-items:flex-start; } .trainer-end .pet-chill { width:88px; height:88px; } .trainer-end > div:first-child .guide-piece { width:110px; height:110px; } .piece-row { gap:4px; margin-bottom:12px; } .piece-row button { padding:6px 0; border-radius:12px; font-size:12px; } .piece-row .guide-piece { width:34px; height:34px; } .piece-row .done span::before { content:''; } .meet-pieces .guide-piece { width:40px; height:40px; } .meet-pieces .guide-piece:first-child { width:52px; height:52px; } .meet h2,.meet h3 { font-size:24px; } }
+@media(max-width:620px) { .trainer-end { flex-direction:column; align-items:flex-start; } .trainer-end .pet-chill { width:88px; height:88px; } .trainer-end > div:first-child .guide-piece { width:110px; height:110px; } .piece-row { gap:4px; margin-bottom:12px; } .piece-row button { padding:6px 0; border-radius:12px; font-size:12px; } .piece-row .guide-piece { width:34px; height:34px; } .piece-row .done span::before { content:''; } .meet-pieces .guide-piece { width:40px; height:40px; } .meet h2,.meet h3 { font-size:24px; } }
 .rule-board { display:grid; grid-template-columns:minmax(240px,400px) minmax(0,1fr); align-items:center; gap:clamp(20px,4vw,48px); margin-bottom:22px; }
 .plain-list { margin:0 0 18px; padding:0; list-style:none; }
 .plain-list li { padding:10px 0; border-bottom:1px solid var(--line); line-height:1.55; }
