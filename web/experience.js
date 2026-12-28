@@ -5,16 +5,19 @@
   root.CC = Object.assign(root.CC || {}, api);
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const DEFAULT_PREFS = {theme:'warm',pieces:'han',font:'normal',sound:false,sidebar:false,autoFlip:true,level:'intermediate',tone:'neutral',botLevel:2,botAutoLevel:true,botLevelSince:0};
+  const DEFAULT_PREFS = {theme:'warm',pieces:'han',font:'normal',sound:false,sidebar:false,autoFlip:true,showTargets:true,level:'intermediate',tone:'neutral',botLevel:2,botAutoLevel:true,botLevelSince:0,onboarded:false,pieceStep:0};
   function preferences(raw) {
     raw = raw && typeof raw === 'object' ? raw : {};
     const result = {...DEFAULT_PREFS};
-    for (const [key, choices] of Object.entries({theme:['warm','cool','dark'],pieces:['han','vi'],font:['normal','large'],level:['new','beginner','intermediate'],tone:['neutral','friendly']})) {
+    for (const [key, choices] of Object.entries({theme:['warm','cool','dark'],pieces:['han','vi','icon'],font:['normal','large'],level:['new','beginner','intermediate'],tone:['neutral','friendly']})) {
       if (choices.includes(raw[key])) result[key]=raw[key];
     }
     result.sound=raw.sound===true;result.sidebar=raw.sidebar===true;
     // On unless the learner switched it off: older saved preferences have no key.
-    result.autoFlip=raw.autoFlip!==false;
+    result.autoFlip=raw.autoFlip!==false;result.showTargets=raw.showTargets!==false;
+    // First steps for newcomers (beginner-ui.js): asked where they stand, and how many pieces they have met.
+    result.onboarded=raw.onboarded===true;
+    if (Number.isInteger(raw.pieceStep) && raw.pieceStep >= 0 && raw.pieceStep <= 8) result.pieceStep=raw.pieceStep;
     // Server bot level (docs/BOT_LEVELS.md): new players start at level 2; automatic level
     // change is on unless switched off (owner decisions 21/11/2026).
     if (Number.isInteger(raw.botLevel) && raw.botLevel >= 1 && raw.botLevel <= 7) result.botLevel=raw.botLevel;
@@ -42,6 +45,12 @@
     'Bên nào đang thuận lợi hơn? Hãy nêu một điều bạn nhìn thấy trên bàn.',
     'Quân hoặc vị trí nào cần chú ý? Có quân đang bị đe dọa hoặc đường đi bị cản không?',
     'Bạn muốn đạt điều gì với nước định đi? Đối thủ có thể đáp lại ra sao?'
+  ];
+  // Quick answers for each question: one tap writes the text into the answer, which stays editable.
+  const CHOICES = [
+    ['Đỏ thuận lợi hơn','Đen thuận lợi hơn','Hai bên ngang nhau','Tôi chưa chắc'],
+    ['Quân của tôi đang bị đe dọa','Có quân đối thủ ăn được','Tướng của tôi chưa an toàn','Tướng đối thủ đang yếu','Chưa thấy gì đặc biệt'],
+    ['Ăn một quân','Chiếu Tướng','Giữ an toàn cho Tướng','Cứu quân đang bị đe dọa','Đưa quân tới chỗ tốt hơn']
   ];
   const HINTS = [
     'Nhìn lần lượt hai Tướng, số quân và vị trí các quân. Chỉ viết điều bạn quan sát được; chưa cần kết luận thắng thua.',
@@ -95,5 +104,5 @@
     next[side]=remaining+Math.max(0,Number(next.increment)||0);next.last=now;
     return {clock:next,expired:false};
   }
-  return {DEFAULT_PREFS,PROMPTS,HINTS,preferences,botLevelStep,reflectionCheck,safeExport,evidence,applyClockMove};
+  return {DEFAULT_PREFS,PROMPTS,CHOICES,HINTS,preferences,botLevelStep,reflectionCheck,safeExport,evidence,applyClockMove};
 });

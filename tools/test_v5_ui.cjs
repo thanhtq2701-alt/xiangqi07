@@ -29,7 +29,7 @@ function harness({guest=CC.fresh(),session={authenticated:false},remote=CC.fresh
     throw new Error('Unexpected test request '+url+' '+options.method);
   };
   const document={getElementById:element,documentElement:{dataset:{}},body:{classList:{toggle(){}}},querySelector:()=>null,querySelectorAll:()=>[],addEventListener:(name,fn)=>(listeners[name]??=[]).push(fn),hidden:false};
-  const sandbox={CC,XQ,FIXTURES:[],document,location:{hash:initialHash},console,Date,AbortController,
+  const sandbox={CC,XQ,CCSteps:require('../web/lesson-steps.js'),FIXTURES:[],document,location:{hash:initialHash},console,Date,AbortController,
     CoChillCloud:{...Cloud,Client:class extends Cloud.Client{constructor(options){super({...options,fetcher});}}},
     localStorage:{getItem:key=>storage.get(key)||null,setItem:(key,value)=>{writes.push({key,value});storage.set(key,value);},removeItem:key=>storage.delete(key)},
     setInterval(callback,delay){intervals.push({callback,delay});},setTimeout(){return 1;},clearTimeout(){},confirm:()=>true,
@@ -86,6 +86,26 @@ test('auto-flip leaves bot games and the settings form choice alone',async()=>{
   assert.equal(app.run('prefs.autoFlip'),false,'unchecked box in Settings turns it off');
   await app.dispatch('submit',{target:{id:'settings-form',dataset:{},data:[['theme','warm'],['autoFlip','on']]},preventDefault(){}});
   assert.equal(app.run('prefs.autoFlip'),true);
+});
+test('after signing out, or when the session ends, the first steps are those of the guest, not of the account',async()=>{
+  // One computer, several people: a guest must not see that somebody else has already met the seven pieces.
+  for(const end of ['cloud-logout','expired']){
+    const user={id:'u1',username:'player1',displayName:'Player 1',role:'user'};
+    const app=harness({session:{authenticated:true,user,csrf:'c'},remote:{...CC.fresh(),preferences:CC.preferences({theme:'dark',onboarded:true,pieceStep:7})},guest:{...CC.fresh(),preferences:CC.preferences({pieceStep:2})}});await settle();
+    assert.equal(app.run('[prefs.onboarded,prefs.pieceStep,prefs.theme].join()'),'true,7,dark',end);
+    if(end==='expired')app.client().notify('expired');
+    else{app.client().logout=async()=>{app.client().session={authenticated:false};};await app.dispatch('click',{target:{closest:selector=>selector==='[data-action]'?{dataset:{action:end,value:''}}:null},preventDefault(){},stopImmediatePropagation(){}});}
+    await settle();assert.equal(app.run('!!CCCloudUI.sessionUser()'),false,end+': signed out');
+    assert.equal(app.run('[prefs.onboarded,prefs.pieceStep,prefs.theme].join()'),'false,2,dark',end);
+  }
+});
+test('saving Settings keeps the choices that are not in the form',async()=>{
+  // Found 28/12/2026: the preferences were rebuilt from the form alone, so saving Settings reset the bot level to 2.
+  const app=harness({initialHash:'#settings'});await settle();
+  app.run(`prefs=CC.preferences({...prefs,botLevel:5,botAutoLevel:false,botLevelSince:1234});`);
+  await app.dispatch('submit',{target:{id:'settings-form',dataset:{},data:[['theme','cool'],['pieces','vi'],['font','normal'],['level','beginner'],['tone','neutral'],['autoFlip','on']]},preventDefault(){}});
+  assert.equal(app.run('prefs.theme'),'cool');
+  assert.equal(app.run('[prefs.botLevel,prefs.botAutoLevel,prefs.botLevelSince].join()'),'5,false,1234');
 });
 test('session expiry renders the account page without recursive expiry transitions',async()=>{
   const app=harness();await settle();

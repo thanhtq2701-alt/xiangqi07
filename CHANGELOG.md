@@ -10,10 +10,33 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 ## Đã lên lịch: đã gộp vào bản chính, mở đúng ngày ghi ở từng dòng
 
 - **18/01/2027:** Thêm 35 bài luyện nhiều nước, mở 5 bài mỗi ngày tới 24/01: 25 bài chiếu hết, 10 bài ăn quân, 5 bài khó (5–7 nước). Lô này có thêm 7 bài tàn cuộc, 6 bài khai cuộc và 4 bài Tốt.
-- **29/12/2026:** Thêm 35 bài luyện nhiều nước, mở 5 bài mỗi ngày tới 04/01/2027: 23 bài chiếu hết, 12 bài ăn quân, 13 bài khó (5–7 nước). Lô này có thêm 9 bài An toàn Tướng, 5 bài khai cuộc và 2 bài Tốt. Ở bài ăn quân mà bên kia ăn lại được ngay, lời giải ghi số điểm còn lời sau nước ăn lại đó.
 
 ## Tháng 12/2026
 
+- **29/12:** Khách xem lại được ván của mình ngay trên thiết bị. Trước đây trang báo cần tài khoản, trừ khi bạn đã tự chọn mức mới học. Máy trên thiết bị chỉ thấy lỗi mất quân hoặc chiếu hết, và trang nói rõ điều đó.
+- **29/12:** Hết ván, Cờ Chill đưa bạn tới nước đáng học nhất, vẽ nước đó trên bàn cờ, rồi mời bạn tự tìm nước tốt hơn trước khi xem lời giải.
+- **29/12:** Trang mới "Làm quen bảy quân cờ": mỗi quân có hình vẽ, cách đi, lúc nào bị cản và một bài đi thử ngắn.
+- **29/12:** Lần đầu vào, Cờ Chill hỏi bạn chơi cờ tướng tới đâu rồi và mở đúng chỗ: làm quen quân cờ, chơi ngay một ván, hoặc tự chọn ván.
+- **29/12:** Màn đầu nói Cờ Chill làm gì, dành cho ai, kèm một ví dụ tự chạy.
+- **29/12:** Bấm vào một quân là thấy những chỗ quân đó đi được (chấm xanh) và quân ăn được (vòng đỏ). Tắt được trong Cài đặt.
+- **29/12:** Quân cờ có thêm kiểu "Hình vẽ", chữ Việt trên quân to và rõ hơn. Nút đổi kiểu quân nằm ngay dưới bàn cờ.
+- **29/12:** Quân cờ trượt tới chỗ mới. Máy đợi khoảng một giây rồi mới đi, và dưới bàn cờ có dòng kể nước vừa đi.
+- **29/12:** Trang "Luật đi quân" có hình cho từng quân: chỗ đi được, quân ăn được, chỗ bị cản.
+- **29/12:** Lời giải đi từng nước trên bàn cờ, mỗi bước một câu ngắn. Bản đầy đủ bằng chữ nằm ngay bên dưới. Bài hướng dẫn cũng đi từng bước bằng một nút "Tiếp →".
+- **29/12:** Ba câu hỏi trước lời giải hiện từng câu một, có câu trả lời sẵn để chọn. Bạn vẫn viết tự do được.
+- **29/12:** Trang chủ luôn có một việc nên làm tiếp theo và "Vòng học của bạn". Trang Tiến độ xếp nước bạn từng đi cạnh nước tốt hơn bạn đã tự tìm ra.
+- **29/12:** Trang xem lại ván ghi rõ máy đã xem bao nhiêu nước. Với ván dài, máy chỉ xem những nước gần nhất.
+- **29/12:** Cả bàn cờ nằm gọn trong màn hình laptop và điện thoại, không phải cuộn mới thấy hàng quân dưới.
+- **29/12:** Trên điện thoại, câu hỏi và nút đi tiếp của bài học luôn ở cùng màn hình với bàn cờ.
+- **29/12:** Cầm điện thoại nằm ngang thì cả bàn cờ vừa màn hình, đồng hồ hoặc câu hỏi nằm bên cạnh. Trước đây bàn cờ bị cắt hoặc nhỏ tới mức khó bấm.
+- **29/12:** Ván vừa kết thúc thì kết quả tự hiện ra trên màn hình. Nút "Đầu hàng" nằm trên biên bản, không trôi xuống khi ván dài ra.
+- **29/12:** Câu nhắc khi bấm nhầm không che quân của bạn và không chặn cú bấm.
+- **29/12:** Sửa lỗi: đang cầm quân Đen mà tải lại trang thì bàn cờ quay về phía quân Đỏ. Nay quân của bạn luôn ở dưới.
+- **29/12:** Sửa lỗi: lưu Cài đặt hoặc xem thử chủ đề làm cấp bot máy chủ quay về cấp 2 và bật lại tự đổi cấp.
+- **29/12:** Sửa lỗi: mục đang mở trong trang (ví dụ "Luật và giới hạn" cạnh bàn cờ) tự đóng lại sau mỗi nước đi.
+- **29/12:** Sửa lỗi: ở màn hình hẹp, nút đổi ngôn ngữ che dòng chữ dưới tên Cờ Chill.
+- **29/12:** Bấm nhầm quân hoặc đi sai luật ở phòng online và ở bài nhiều nước thì trang nói rõ vì sao. Kết quả ván online hiện ngay đầu trang.
+- **29/12:** Thêm 35 bài luyện nhiều nước, mở 5 bài mỗi ngày tới 04/01/2027: 23 bài chiếu hết, 12 bài ăn quân, 13 bài khó (5–7 nước). Lô này có thêm 9 bài An toàn Tướng, 5 bài khai cuộc và 2 bài Tốt. Ở bài ăn quân mà bên kia ăn lại được ngay, lời giải ghi số điểm còn lời sau nước ăn lại đó.
 - **23/12:** Trang Bài học không còn gọi các bài nhiều nước là "bài tự dựng", và bỏ câu cũ nói nội dung mới chỉ có tiếng Việt: mọi bài đều có bản tiếng Anh.
 - **23/12:** Ở bài cơ bản, link "Xem luật đi quân" nằm ngay trên bàn cờ. Trước đây phải cuộn qua bàn cờ mới thấy.
 - **23/12:** 12 bài cơ bản ghi rõ là do AI (Codex) soạn, thay cho "Bài tự dựng". Câu dưới lời giải các bài nhiều nước ghi đúng cho mọi bài: lời giải soạn sẵn, câu trả lời tự do chưa được AI chấm.

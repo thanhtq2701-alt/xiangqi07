@@ -14,7 +14,8 @@ PYTHON_TESTS = ['test_rules', 'test_cloud', 'test_pikafish', 'test_online_rooms'
 JS_TESTS = ['test_preview_learning', 'test_preview_experience', 'test_preview_game_tools',
             'test_cloud_client', 'test_engine_client', 'test_v5_ui', 'test_v6_ui',
             'test_v6_learning', 'test_v6_online_ui', 'test_v6_learning_ui', 'test_i18n_en',
-            'test_progress_import', 'test_public_profile_ui', 'test_curriculum_pack']
+            'test_progress_import', 'test_public_profile_ui', 'test_curriculum_pack',
+            'test_local_review', 'test_beginner', 'test_board_steps']
 
 
 def main():

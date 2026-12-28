@@ -18,7 +18,7 @@
 
 </div>
 
-**Cờ Chill is a free web app for learning Xiangqi (Chinese chess).** After a game, or in an exercise, you write down what you see and what you plan, then choose a move. The solution stays hidden until you solve it or ask for help. It is for people who are learning the game, starting with how the pieces move. The app is in Vietnamese first, with a full English mode.
+**Cờ Chill is a free web app for learning Xiangqi (Chinese chess).** After a game, it takes you back to the move most worth learning from. You answer three short questions about the position, then try a better move. The solution stays hidden until you solve it or ask for help. It is for people who are learning the game, starting with how the pieces move. The app is in Vietnamese first, with a full English mode.
 
 This is my project, built with AI tools. [How it was built](#-how-it-was-built) says what they did, what I did, and what nobody has checked yet.
 
@@ -26,21 +26,23 @@ This is my project, built with AI tools. [How it was built](#-how-it-was-built) 
 
 No account needed.
 
-1. Open [cochill.vn in English](https://cochill.vn/?lang=en) and choose **Continue as a guest**.
-2. Choose **Start playing →**. Answer three short questions about a small position, pick a move on the board and submit. The explanation opens when you solve it or ask for help. New to Xiangqi? Choose **View how the pieces move** above the board first.
-3. Go to **Home** and choose **Play Xiangqi** for a whole game against the light bot.
+1. Open [cochill.vn in English](https://cochill.vn/?lang=en) and choose **Start now →**.
+2. Say how well you know Xiangqi. **I don't know how to play yet** opens seven short tasks with pictures, one for each piece. **I know the rules, but I often lose** starts a game against the computer on your device.
+3. After a few moves you can resign. Choose **Find the move most worth learning →**, then **Find a better move yourself →**. The explanation plays out on the board, one move at a time. If the app finds nothing to show you, play a little longer.
 
 <br>
 
 <p align="center">
-  <img src="docs/images/exercise.webp" alt="A multi-move exercise: the learner answers three questions about the position before choosing a move" width="860">
+  <img src="docs/images/exercise.webp" alt="A multi-move exercise: one question at a time, with answers to tap, next to the board" width="860">
   <br>
   <sub><b>Think first.</b> Every exercise asks what you see, what you want and how your opponent will reply, before any explanation appears.</sub>
 </p>
 
 ## 🧧 Why Cờ Chill
 
-Cờ Chill slows down at the moment that matters: you read the position, write down your plan, try your move, and then see an explanation grounded in checked lines. Then you retry, practice a related position and come back for review a few days later.
+It is made for two kinds of beginners: people who cannot read the pieces yet, and people who know the rules but lose without knowing why.
+
+Cờ Chill slows down at the moment that matters: you read the position, say what you plan, try your move, and then see an explanation grounded in checked lines. The position comes back for review a day or two later, then less and less often.
 
 ```mermaid
 flowchart LR
@@ -59,11 +61,25 @@ flowchart LR
 <tr>
 <td width="50%" valign="top">
 
+### 相 Start from zero
+Seven short tasks show how each piece moves. Pieces can carry a picture, a letter or the Chinese character, and tapping a piece shows every point it can reach.
+
+</td>
+<td width="50%" valign="top">
+
+### 傌 Learn from your own games
+After a game, the app picks the move most worth learning from and asks you to find a better one. For guests, the check runs on their own device and only finds lost pieces and missed or allowed checkmates. With an account, Pikafish checks your latest 20 moves.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
 ### 車 Play
 Signed-in players face a **7-level bot** that runs on [Pikafish](https://github.com/official-pikafish/Pikafish), an existing engine made by other people. The level moves up or down based on their last 10 games at it. Guests play a light bot on their own device. Or play two players on one device, or in friendly online rooms where the server owns moves, clocks and results.
 
 </td>
-<td width="50%" valign="top">
+<td valign="top">
 
 ### 炮 Learn by chapter
 Eight chapters: the opening, the middlegame (Chariot, Cannon, Horse, Soldier, General safety, coordination) and the endgame. Basic exercises ask for one move; multi-move exercises ask for three to seven.
@@ -104,6 +120,14 @@ Play as a guest with no account, or sign in to sync. Export, import with preview
 
 <table>
 <tr>
+<td width="50%"><img src="docs/images/pieces.webp" alt="The Cannon task: green dots show every point the Cannon can reach"></td>
+<td width="50%"><img src="docs/images/review.webp" alt="The review of a finished game: one of the learner's moves, drawn on the board"></td>
+</tr>
+<tr>
+<td align="center"><sub><b>Meet the pieces</b>: green dots show where a piece can go.</sub></td>
+<td align="center"><sub><b>After a game</b>: the move most worth learning from (a sample game).</sub></td>
+</tr>
+<tr>
 <td width="50%"><img src="docs/images/play.webp" alt="An online game between two guests, with clocks and the move list"></td>
 <td width="50%"><img src="docs/images/lessons.webp" alt="The learning journey: one card for each chapter"></td>
 </tr>
@@ -112,11 +136,11 @@ Play as a guest with no account, or sign in to sync. Export, import with preview
 <td align="center"><sub><b>Learning journey</b>: pick any chapter, in any order.</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/images/home.webp" alt="Home page with the Cờ Chill cover"></td>
+<td width="50%"><img src="docs/images/home.webp" alt="Home page: one next step, and the learning loop with the learner's own numbers"></td>
 <td width="50%" align="center"><img src="docs/images/mobile.webp" alt="Cờ Chill on a phone" width="220"></td>
 </tr>
 <tr>
-<td align="center"><sub><b>Home</b>: start with a small position, no account needed.</sub></td>
+<td align="center"><sub><b>Home</b>: one next step, and what you have practiced so far (sample data).</sub></td>
 <td align="center"><sub><b>Phone</b>: the same app with a bottom tab bar.</sub></td>
 </tr>
 </table>
@@ -145,9 +169,10 @@ No Xiangqi expert has reviewed any of them. The app checks the rules, checkmates
 
 - **The same movement rules in two languages.** They exist in Python for the server and in JavaScript for the browser. [`tools/check_browser_rules.py`](tools/check_browser_rules.py) compares them on every change. Repetition is judged only in the browser.
 - **One account on two devices.** [`tools/test_two_devices.cjs`](tools/test_two_devices.cjs) runs 27 tests, including conflicts and merging when both devices have new progress.
+- **A game review that runs in the browser.** [`web/local-review.js`](web/local-review.js) checks a guest's game on their own device: it tries every legal move, then follows captures and checks. On 270 positions from simulated beginner games, Pikafish agreed with 41 of the 42 mistakes it reported. It found only 31 of the 61 larger ones, so the page never says that a game had no mistakes.
 - **Exercises that state their source.** In [`web/curriculum-pack.js`](web/curriculum-pack.js), every exercise says where its position comes from, how its solution was checked, and that no expert has reviewed it.
 
-[docs/ENGINEERING.md](docs/ENGINEERING.md) explains the first two, and how slow room polling was fixed, in about two pages.
+[docs/ENGINEERING.md](docs/ENGINEERING.md) explains the rules and the two-device sync, and how slow room polling was fixed, in about two pages.
 
 ## 🔧 How it was built
 
@@ -155,7 +180,7 @@ No Xiangqi expert has reviewed any of them. The app checks the rules, checkmates
 
 - Claude, OpenAI Codex and GitHub Copilot wrote nearly all of the code and tests, and documentation too. I changed code myself only when something failed. Gemini was used very little, for general information.
 - Codex wrote the 12 basic exercises. Claude wrote 180 of the multi-move exercises and translated the first 70 into English.
-- The cover and logo started as images made with ChatGPT.
+- The cover and logo started as images made with ChatGPT. Claude drew the pictures of the seven pieces and wrote the pages for beginners.
 - The commit history shows much less AI work than there was. Only 38 of the 150 commits up to pull request #75 (merges not counted) name Claude or Copilot as co-author, but AI wrote nearly all the code in the others too. The first commits have no such line, though a [note from the first day](https://github.com/thanhtq2701-alt/xiangqi07/blob/e66c6c060ef71e52db3b5f944a1cad4c5ecca9b3/AI_USAGE.md) says that Codex generated the app. Commits after 6 December 2026 have none either.
 
 **What I did**
@@ -171,7 +196,7 @@ No Xiangqi expert has reviewed any of them. The app checks the rules, checkmates
 - No Xiangqi expert has reviewed the lessons or the exercises. I looked through all 252 multi-move exercises myself and approved them, which is not an expert review.
 - No other programmer has reviewed the code: none of the pull requests up to #75 has a review.
 - The bot levels have not been measured against rated players.
-- Friends of mine have tried the app, but no results were recorded, so nothing here claims that it helps people learn.
+- A few people have tried the app and told me what confused them; one of them did not know how to play. The changes of 28 December 2026 answer those comments, but nobody has tried the new version yet. Nothing here claims that it helps people learn.
 - Online rooms were tested under load only on a laptop, with simulated players.
 
 ## 🔍 Honest by design

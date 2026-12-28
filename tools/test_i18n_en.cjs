@@ -99,6 +99,10 @@ const KEEP = new Set(['bạn', 'đối thủ', '. Chọn Vào chơi để tham g
   '· đã kiểm tra', 'vị trí ·', 'nước đầu phù hợp mẫu, không hỗ trợ ·', 'bài', 'mục)', 'Đến lượt', 'ván ·', '· phiên bản', 'Chương', 'chương',
   'hình minh họa ·', 'Biến mẫu đã kiểm chứng:', 'Cấp', '· chưa hiệu chỉnh; không phải Elo.', '· chưa hiệu chỉnh',
   'Đã đổi sang cấp', 'sau 10 ván gần nhất ở cấp', 'thắng,', 'thua.',
+  // Sentences about moves and pieces (lesson-steps.js, app.js) and about progress (beginner-ui.js), built at runtime.
+  'dùng', 'đi', 'và', 'và chiếu hết', 'và chiếu Tướng', 'Máy', 'Bạn mất', ', đối thủ mất', 'Nước này bỏ qua', 'đang ăn được.', 'Bạn ăn được', 'mà không mất quân nào', ', đổi lại mất',
+  'Có', 'nước khác cũng tốt như vậy.', 'nước khác cũng chiếu hết như vậy.', 'Lúc đó bạn có thể chiếu hết trong', 'nước.', 'của bạn', 'Trong ván bạn đi:', 'Phương án để đối chiếu:', '· đã xem lại', '· chỉ những nước gần nhất', 'Ván này dài, nên máy chỉ xem', 'nước gần nhất.',
+  'Hãy bấm một quân', 'trước.', 'Đó là', '. Hãy bấm một quân', 'Đã xong', 'quân. Mỗi quân một bài đi thử ngắn.', 'Bạn nhận ra', 'quân ngay lần đầu', 'nước từng đi chưa tốt, bạn đã tự tìm ra nước tốt hơn ở',
   // Thanh's City building name: kept in Vietnamese in English mode (the city has no English yet); data-no-translate in the footer sign.
   'Quảng trường']);
 // Full runtime text built from the KEEP pieces above (and similar), as the user sees it.
@@ -125,7 +129,12 @@ const RUNTIME = ['3 hình đến hạn', 'Nước bạn chọn: P2-5', 'Phòng 0
   'Cấp 3 · chưa hiệu chỉnh; không phải Elo.', 'Cấp 4', 'Cấp 5 · chưa hiệu chỉnh', 'Đã đổi sang cấp 3 sau 10 ván gần nhất ở cấp 2: 7 thắng, 2 thua.', 'Trung cấp · mức dự kiến · tối đa 3 quyết định', 'Khó · mức dự kiến · tối đa 6 quyết định', 'Khó · mức dự kiến · tối đa 5 lượt của bạn', 'Trung cấp · mức dự kiến · tối đa 4 lượt của bạn',
   // Buttons whose label and arrow are one text at runtime: empty(…, label) prints "label →".
   'Mở thư viện →', 'Chọn bài khác →', 'Quay lại ván →', 'Mở dữ liệu →', 'Mở hành trình →', 'Hành trình →', 'Bài học →', 'Quay lại phòng →',
-  'Đỏ đến lượt · bị chiếu', 'Đen đến lượt · bị chiếu'];
+  'Đỏ đến lượt · bị chiếu', 'Đen đến lượt · bị chiếu',
+  'Bạn đi Mã.', 'Máy dùng Xe ăn Pháo và chiếu Tướng.', 'Đối thủ đi Tướng.', 'Đỏ dùng Tốt ăn Sĩ và chiếu hết.', 'Đen đi Tượng và chiếu Tướng.', 'Bạn mất Pháo.', 'Bạn mất Xe, Mã và Tốt, đối thủ mất Tượng và Sĩ.',
+  'Nước này bỏ qua Xe đang ăn được.', 'Bạn ăn được Mã và Tốt mà không mất quân nào.', 'Bạn ăn được Xe, đổi lại mất Pháo.', 'Có 1 nước khác cũng tốt như vậy.', 'Có 2 nước khác cũng chiếu hết như vậy.', 'Lúc đó bạn có thể chiếu hết trong 3 nước.',
+  'Nước 12 của bạn', 'Trong ván bạn đi: P2.7; sau đó M8/7.', 'Phương án để đối chiếu: Xt.1.', 'Máy trên thiết bị · đã xem lại 24/24 nước', 'Pikafish · đã xem lại 20/41 nước · chỉ những nước gần nhất', 'Ván này dài, nên máy chỉ xem 20 nước gần nhất.', 'Hãy bấm một quân Đỏ trước.', 'Đó là Tướng Đen. Hãy bấm một quân Đỏ trước.',
+  'Đã xong 3/7 quân. Mỗi quân một bài đi thử ngắn.', 'Bạn nhận ra 5/7 quân ngay lần đầu', 'Trong 6 nước từng đi chưa tốt, bạn đã tự tìm ra nước tốt hơn ở 2 nước.',
+  'Pháo Đen · đi được', 'Tốt Đỏ · ăn được', 'Tìm nước đáng học nhất →', 'Luyện lại nước này →', 'Tự tìm nước tốt hơn →', 'Chơi ngay →'];
 
 test('every interface and server message fragment translates', () => {
   const sources = [];
@@ -159,6 +168,10 @@ test('Vietnamese notation converts to WXF', () => {
   assert.strictEqual(translate('Trung cấp · mức dự kiến · tối đa 3 lượt của bạn'), 'Intermediate · estimated difficulty · up to 3 of your moves');
   assert.strictEqual(translate('Trong ván bạn đi X9.5. Tìm kiếm cơ bản gợi ý một phương án để đối chiếu; chưa phải phán quyết chắc chắn về tư duy.').startsWith('In the game you played R9+5. A basic search'), true);
   assert.strictEqual(translate('Biến hợp lệ được tính: P2-5; sau đó M2.3. Chênh lệch 35 điểm centipawn của engine từ cùng thế và cùng bên đi.').startsWith('Legal line calculated: C2=5; then H2+3.'), true);
+  assert.strictEqual(translate('Bạn dùng Pháo ăn Tốt và chiếu Tướng.'), 'You take a Soldier with a Cannon and give check.');
+  assert.strictEqual(translate('Máy đi Tướng.'), 'The computer moves the General.');
+  assert.strictEqual(translate('Bạn mất Xe, Mã và Tốt, đối thủ mất Sĩ.'), 'You lose a Chariot, a Horse, and a Soldier; your opponent loses an Advisor.');
+  assert.strictEqual(translate('Trong ván bạn đi: P2.7; sau đó M8/7.'), 'In the game you played: C2+7; then H8-7.');
   assert.strictEqual(translate('Không đọc được biên bản ở nửa nước 3. Chỉ nhận ký pháp chuẩn, ví dụ P2-5, M8.7, Xt.1; Tượng ghi là V. Chưa hỗ trợ chú thích xen trong ván.').startsWith('Could not read the move record at half-move 3. Only standard'), true);
 });
 

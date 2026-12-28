@@ -91,6 +91,22 @@ test('a finished room says why the game ended in words, never with the code from
     assert.equal(app.element('main').innerHTML.match(/<p class="notice">([^<]*)<\/p>/)[1],text);
   }
 });
+test('a finished room starts with the result, for each player and for a spectator, with both names',async()=>{
+  for(const [side,winner,title] of [['w','w','Bạn thắng ván này'],['b','w','Bạn thua ván này'],[null,'w','Đỏ thắng'],['w',null,null]]){
+    const app=harness({hash:'#online/'+code,memberRoom:initialRoom({status:'finished',side,result:{over:true,winner,reason:winner?'resigned':'draw_agreed'}})});await settle();
+    const html=app.element('main').innerHTML,banner=html.match(/<section class="panel game-result( won| lost)?"><div><h2>([^<]+)<\/h2>[\s\S]*?<\/section>/);
+    assert.ok(banner&&html.indexOf('game-result')<html.indexOf('data-square'),'the result comes before the board');
+    if(title)assert.equal(banner[2],title);assert.equal(banner[1]||'',side&&winner?(side===winner?' won':' lost'):'');
+    assert.equal(/href="#moments\/online-game1"/.test(banner[0]),!!side,'only a player goes on to review the game');
+    for(const name of ['A','B'])assert.match(html,new RegExp('<b>'+name+'</b>|>'+name+'<'),'both names stay on the page');
+  }
+});
+test('a tap that cannot be a move explains itself and sends nothing',async()=>{
+  const app=harness({hash:'#online/'+code,memberRoom:initialRoom({status:'playing'})}),hints=[];app.sandbox.CC=require('../web/game-tools.js');app.sandbox.tapHint=(piece,turn)=>hints.push(piece+turn);await settle();
+  await app.square('a9');await app.square('e4');assert.deepEqual(hints,['rw','.w'],'nothing is chosen yet');
+  await app.square('b0');await app.square('b1');assert.match(app.sandbox.toastText,/Mã/,'the reason names the piece');
+  assert.equal(app.requests.some(r=>r.url.endsWith('/move')),false);
+});
 test('loading finished games again renames only a deleted opponent, and saves only then',async()=>{
   const record=(id,opponent)=>({id:'online-'+id,gameId:id,mode:'online',serverVerified:true,player:'w',initialFen:XQ.START_FEN,moves:[{move:'a3a4',side:'w'}],status:{over:true,winner:'b',reason:'resigned'},endedAt:1790000000,opponent});
   let games=[record('g1','An'),record('g2','Bình')];
