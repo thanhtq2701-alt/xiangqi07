@@ -151,7 +151,8 @@ test('every interface and server message fragment translates', () => {
       if (VI.test(lit)) for (const p of fragments(lit.replace(/\\'/g, "'").replace(/\\"/g, '"'))) sources.push([f, p]);
     }
   }
-  for (const p of fragments(fs.readFileSync(WEB('index.html'), 'utf8'))) sources.push(['index.html', p]);
+  // The block for search engines (JSON-LD) is never shown, like the <meta> tags; tools/test_public_pages.cjs checks it.
+  for (const p of fragments(fs.readFileSync(WEB('index.html'), 'utf8').replace(/<script type="application\/ld\+json">[^<]*<\/script>/, ''))) sources.push(['index.html', p]);
   for (const p of RUNTIME) sources.push(['runtime', p]);
   const py = [...fs.readdirSync(path.join(ROOT, 'app')).filter(f => f.endsWith('.py')).map(f => path.join(ROOT, 'app', f)), path.join(ROOT, 'co_chill_server.py')];
   for (const file of py) {

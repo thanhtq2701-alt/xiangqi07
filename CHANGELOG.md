@@ -13,6 +13,7 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 ## Tháng 12/2026
 
+- **29/12:** Năm trang mới đọc được mà không cần mở ứng dụng, có cả bản tiếng Anh: [cách đi quân Mã](https://cochill.vn/cach-di-quan-ma.html), [chiếu hết một nước](https://cochill.vn/chieu-het-mot-nuoc.html), [chiếu hết hai nước](https://cochill.vn/chieu-het-hai-nuoc.html), [cách đọc biên bản](https://cochill.vn/doc-bien-ban-co-tuong.html) và [FEN](https://cochill.vn/fen-co-tuong.html). Đáp án được giấu cho tới khi bạn bấm mở.
 - **29/12:** Tự xếp quân trên bàn rồi chơi từ thế đó: ở trang Chơi, mở "Chơi từ một thế cờ khác". Trang báo ngay nếu thế cờ chưa đúng luật và nói rõ vì sao.
 - **29/12:** Ván với máy và ván hai người một máy có thêm "Tự chọn đồng hồ": tối đa 60 phút mỗi bên và 30 giây cộng mỗi nước, như phòng online.
 - **29/12:** Cài đặt có thêm âm lượng: nhỏ, vừa hoặc lớn.

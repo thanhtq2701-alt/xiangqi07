@@ -123,8 +123,14 @@ hay mức sẵn sàng vận hành.
   thế khác dùng `initialFen` như mọi ván; `applyBotLevelRule()` bỏ qua những ván này. Khi đang có
   ván trực tuyến thì không tạo được. Trang `#setup` để tự xếp quân cũng chỉ nằm trong trang; nơi
   duy nhất quyết định một thế có chơi được hay không là `XQ.Position.fromFen()`. `parseGameNotation()` gắn phần đã đọc được vào `error.moves`.
-- Trang công khai không cần JavaScript: `web/luat-co-tuong.html` và `web/xiangqi-rules.html`, sinh
-  bằng `node tools/build_public_pages.cjs` từ `piece-guide.js`, không sửa tay. Thẻ xem trước khi
+- Trang công khai không cần JavaScript, mỗi trang có bản tiếng Việt và tiếng Anh: luật
+  (`web/luat-co-tuong.html`, `web/xiangqi-rules.html`, lấy từ `piece-guide.js`) và năm trang theo chủ đề
+  (quân Mã, chiếu hết một nước, chiếu hết hai nước, biên bản, FEN; nội dung ở `tools/public_articles.cjs`).
+  `node tools/build_public_pages.cjs` sinh cả các trang này lẫn `web/sitemap.xml` và `web/robots.txt`,
+  không sửa tay. Các thế chiếu hết ở đây là thế tổng hợp do AI (Claude) soạn, không trùng bài trong ứng
+  dụng; test duyệt hết mọi nước để chứng minh chỉ có một đáp án. Chưa có chuyên gia nào duyệt câu chữ.
+  Mỗi trang và `index.html` có một khối JSON-LD mô tả trang cho máy tìm kiếm: không ghi điểm đánh giá,
+  ngày hay số người dùng. Có mặt trên Google hay không là do Google; chưa đo. Thẻ xem trước khi
   gửi link nằm trong `<head>` của `index.html`, ảnh là `web/share-co-chill.jpg` (cắt từ ảnh bìa);
   địa chỉ `https://cochill.vn/` ghi thẳng vì các ứng dụng nhắn tin cần địa chỉ đầy đủ.
   Test: `tools/test_public_pages.cjs`.
@@ -786,7 +792,8 @@ Trước hết: cho vài người mới thử bản 28/12/2026 theo
 
 1. Tạo nhánh từ `main` (tên cũ `codex-full`, đổi ngày 06/12/2026); thay đổi tập trung, thêm hoặc sửa test khi đổi
    hành vi. Sau khi sửa `web/`, chạy `python tools/stamp_static_versions.py`. Sửa
-   `piece-guide.js` hoặc bản tiếng Anh của nó thì chạy thêm `node tools/build_public_pages.cjs`.
+   `piece-guide.js`, bản tiếng Anh của nó hoặc `tools/public_articles.cjs` thì chạy thêm
+   `node tools/build_public_pages.cjs`.
 2. Chạy từ thư mục gốc: `python tools/run_checks.py` và `git diff --check`
    (Python 3.12; Node theo `.nvmrc`; không cần npm package).
 3. Mở Pull Request vào `main`; GitHub Actions
