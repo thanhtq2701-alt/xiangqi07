@@ -1351,3 +1351,15 @@ html[lang="en"] .only-vi,html:not([lang="en"]) .only-en { display:none; }
 .week-line .week-goal { grid-row:2; grid-column:1 / -1; }
 @media(max-width:760px) { .week-report { grid-template-columns:minmax(0,1fr); } }
 @media(max-width:620px) { .week-line { grid-template-columns:minmax(0,1fr); padding:16px; } .week-line > .secondary { justify-self:start; } .week-goal { gap:8px; } .week-goal li { padding:6px 10px; font-size:14px; } .week-goal b { font-size:16px; } }
+
+/* ---- Finding an exercise, and how far each one has come (next-practice.js) ---- */
+.find-filters { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+.find-filters .field { margin:0; }
+.find-count { margin:18px 0 6px; }
+.find-row p { margin:4px 0 0; }
+.find-row .tiny-badge { margin-top:0; }
+.study-state { display:inline-block; padding:2px 10px; border:1px solid var(--line); border-radius:999px; font-size:13px; font-weight:700; color:var(--muted); }
+.study-state.is-due { border-color:var(--error); color:var(--error); }
+.study-state.is-known { border-color:var(--green); color:var(--green); }
+.study-tries { color:var(--muted); font-size:14px; }
+@media(max-width:820px) { .find-filters { grid-template-columns:repeat(2,minmax(0,1fr)); } }

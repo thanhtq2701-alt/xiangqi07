@@ -13,6 +13,8 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 ## Tháng 12/2026
 
+- **29/12:** Có trang "Tìm bài" (mở từ Bài học): lọc mọi bài đang mở theo kỹ năng, giai đoạn, độ khó và trạng thái.
+- **29/12:** Mỗi bài có nhãn Chưa học, Đang học, Đến hạn ôn hoặc Đã thuộc, kèm số lần đã làm, số lần tự làm được và thời gian của lần gần nhất.
 - **29/12:** Có mục tiêu tuần: luyện 3 bài hoặc xem lại 1 ván. Trang chủ và trang Tiến độ cho thấy bạn đã làm được bao nhiêu; đạt rồi thì học thêm hay nghỉ đều được.
 - **29/12:** Trang Tiến độ kể lại tuần học bằng vài câu: học mấy ngày, tự làm được bao nhiêu lượt, lỗi nào hay gặp nhất, tuần trước đó ra sao.
 - **29/12:** Lịch tuần mở được các tuần cũ.

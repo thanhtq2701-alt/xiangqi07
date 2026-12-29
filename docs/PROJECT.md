@@ -76,7 +76,7 @@ hay mức sẵn sàng vận hành.
   kết quả ván vào màn hình), `v5-ui.js` (tài khoản/quản trị), `online-play.js` (PvP),
   `v6-learning-ui.js`,
   `beginner-ui.js` (làm quen quân cờ, luật và hướng dẫn bằng hình, việc tiếp theo),
-  `next-practice.js` (bài hôm nay, lỗi hay lặp lại, mục tiêu và báo cáo tuần; chỉ đọc dữ liệu đã lưu, không lưu gì thêm),
+  `next-practice.js` (bài hôm nay, lỗi hay lặp lại, mục tiêu và báo cáo tuần, trang Tìm bài và nhãn từng bài; chỉ đọc dữ liệu đã lưu, không lưu gì thêm),
   `v6-ui.js` (trình bày), `public-profile.js` (hồ sơ công khai, nạp cuối để thêm vào
   trang đã dựng). Khi đổi render, giữ các
   lớp bảo vệ; phần học phải tôn trọng `activeGame` và guard `CCOnline`.
@@ -91,6 +91,11 @@ hay mức sẵn sàng vận hành.
   hai người một máy. Tên lỗi lấy từ `theme()` trong `lesson-steps.js`, cùng chỗ với lời giải.
   Đây là số đếm từ lỗi máy tìm được, không phải điểm trình độ; máy trên thiết bị và Pikafish
   thấy số lỗi khác nhau nên trang nhắc không so hai loại ván. Test: `tools/test_next_practice.cjs`.
+- Tìm bài và nhãn từng bài (29/12/2026, `next-practice.js`, trang `#find`): nhãn tính lại từ
+  dữ liệu đã lưu, không lưu riêng. "Đã thuộc" nghĩa là ba ngày luyện gần nhất đều tự làm được
+  và bài chưa đến hạn; đây là quy tắc thử, không phải thước đo trình độ. Bài nhiều nước chỉ
+  đếm lượt đã làm xong. Thời gian là của lần gần nhất; lần nào để mở quá 60 phút thì không
+  ghi. Khi đang có ván chơi, trang này bị khóa như các trang học khác.
 - Trang công khai không cần JavaScript: `web/luat-co-tuong.html` và `web/xiangqi-rules.html`, sinh
   bằng `node tools/build_public_pages.cjs` từ `piece-guide.js`, không sửa tay. Thẻ xem trước khi
   gửi link nằm trong `<head>` của `index.html`, ảnh là `web/share-co-chill.jpg` (cắt từ ảnh bìa);
