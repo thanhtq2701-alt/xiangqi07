@@ -144,13 +144,14 @@ test('a mistake is a mate missed, a mate allowed or material lost; a decided gam
 });
 
 // The real app with a minimal page. Timers run, because the review gives the page a turn between positions.
-function app({level = 'intermediate', moves = [], fen = XQ.START_FEN, player = 'w', review = Review} = {}) {
+function app({level = 'intermediate', moves = [], fen = XQ.START_FEN, player = 'w', review = Review, cloud = null} = {}) {
   const elements = new Map(), listeners = {}, storage = new Map(), toasts = [];
   const element = id => { if (!elements.has(id)) elements.set(id, {innerHTML:'', textContent:'', hidden:true, dataset:{}, classList:{toggle(){}}, setAttribute(){}, focus(){}}); return elements.get(id); };
   const document = {getElementById:element, documentElement:{dataset:{}}, body:{classList:{toggle(){}}}, querySelector:() => null, querySelectorAll:() => [], addEventListener:(name, fn) => (listeners[name] ??= []).push(fn), hidden:false};
   const sandbox = {CC, XQ, FIXTURES:[], document, location:{hash:'#home'}, console, Date, AbortController, performance, CoChillEngine:Engine, CCLocalReview:review, CCSteps:Steps,
     localStorage:{getItem:key => storage.get(key) || null, setItem:(key, value) => storage.set(key, value), removeItem:key => storage.delete(key)},
     setInterval(){}, setTimeout:(fn, ms) => ms ? 1 : setImmediate(fn), clearTimeout(){}, confirm:() => true, addEventListener(){}, scrollTo(){}};
+  if (cloud) sandbox.CCCloudUI = {snapshot:() => ({client:cloud}), refreshChrome(){}, save(){}};
   sandbox.window = sandbox; vm.createContext(sandbox);
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../web/app.js'), 'utf8'), sandbox, {filename:'app.js'});
   const run = source => vm.runInContext(source, sandbox);
@@ -212,5 +213,50 @@ test('a game without a clear loss says so instead of inventing a mistake', async
   await page.run('analyzeGame(state.games[0])');
   assert.equal(page.game().moments.length, 0);
   assert.match(page.element('main').innerHTML, /Chưa thấy nước nào làm mất quân rõ ràng/);
+});
+// A signed-in learner. This Pikafish finds every move fine and writes down which moves it was asked about.
+function pikafish() {
+  const asked = [], client = {session:{authenticated:true}, pending:false, request:async (path, {body}) => {
+    const line = {move:body.selectedMove, score:0, score_type:'cp', bound:'exact', pv:[body.selectedMove]};
+    asked.push(body.moves.length); return {engine:'pikafish', engine_name:'Pikafish', fallback:false, status:'ready', best_move:line.move, candidates:[line], selected:line, search:{depth:12}};
+  }};
+  return {asked, client};
+}
+// The Chariot is lost on the first move; the Generals then walk up and down.
+const LONG_GAME = turns => ({fen:HANGING, moves:['b5a5', 'a9a5', ...Array.from({length:turns - 1}, (_, i) => i % 2 ? ['d1d0', 'f8f9'] : ['d0d1', 'f9f8']).flat()]});
+test('in a long game Pikafish looks at the moves this device suspects, then at the latest ones, in the order they were played', async () => {
+  // Until 29/12/2026 it got the 20 latest moves, so a Chariot lost early was never seen.
+  const {asked, client} = pikafish(), page = app({...LONG_GAME(30), cloud:client});
+  await page.run('analyzeGame(state.games[0])');
+  assert.deepEqual(page.toasts(), []);
+  assert.deepEqual(asked, [0, ...Array.from({length:19}, (_, i) => 22 + i * 2)]);
+  const {analysis, moments} = page.game();
+  assert.deepEqual([analysis.positions, analysis.picked, analysis.fallback], [20, true, false]);
+  assert.equal(moments.length, 0, 'only Pikafish decides what was a mistake');
+  assert.match(page.element('main').innerHTML, /Pikafish · đã xem lại 20\/30 nước · chỉ những nước máy thấy đáng xem nhất</);
+});
+test('a game that fits is sent whole, without a look by the device first', async () => {
+  const {asked, client} = pikafish(), never = {...Review, analyze:() => { throw new Error('not needed'); }}, page = app({...LONG_GAME(20), cloud:client, review:never});
+  await page.run('analyzeGame(state.games[0])');
+  assert.deepEqual(page.toasts(), []);
+  assert.deepEqual([asked.length, asked[0], !!page.game().analysis.picked], [20, 0, false]);
+});
+test('with more suspects than places the largest go first, and a move the device had no time for is no suspect', async () => {
+  const size = ply => ply === 0 ? 900 : ply < 50 ? 300 + ply : 0;
+  let turn = 0; const review = {...Review, analyze:(pos, {selected}) => {
+    const ply = 2 * turn++, exact = {score_type:'heuristic_cp', bound:'exact'}, other = pos.legalMoves().find(move => move !== selected);
+    if (ply === 48) return {bestMove:null, depth:0, complete:false, ranked:[]};
+    const played = {move:selected, score:0, answer:!size(ply), pv:[selected], ...exact};
+    return {bestMove:size(ply) ? other : selected, depth:3, complete:true, ranked:size(ply) ? [{move:other, score:size(ply), answer:true, pv:[other], ...exact}, played] : [played]};
+  }};
+  const {asked, client} = pikafish(), page = app({...LONG_GAME(30), cloud:client, review});
+  await page.run('analyzeGame(state.games[0])');
+  assert.deepEqual(asked, [0, ...Array.from({length:19}, (_, i) => 10 + i * 2)]);
+});
+test('the look at the whole game can be cancelled before anything is sent', async () => {
+  const {asked, client} = pikafish(), page = app({...LONG_GAME(30), cloud:client}), work = page.run('analyzeGame(state.games[0])');
+  await new Promise(setImmediate);
+  page.run('analysisTask.controller.abort();analysisTask=null;busy=false'); await work;
+  assert.deepEqual([asked.length, page.game().analysis], [0, undefined]);
 });
 (async () => { let failed = 0; for (const {name, fn} of tests) try { await fn(); console.log('ok - ' + name); } catch (error) { failed++; console.error('not ok - ' + name + '\n' + error.stack); } console.log(`${tests.length - failed}/${tests.length} on-device review checks passed`); if (failed) process.exitCode = 1; })();

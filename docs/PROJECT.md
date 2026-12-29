@@ -484,8 +484,12 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
   không quá 0,15, 10 nước kém hơn 0,3, nên trang chỉ nói "Máy thấy". Đây là ván giả lập, chưa
   phải ván của người thật. Mỗi thế mất khoảng 21 ms (trung vị trên máy đó); chưa đo trên
   điện thoại thật. Thế nào quá 5 giây thì bỏ qua, và trang ghi đã xem được bao nhiêu nước.
-- Tài khoản: Pikafish trên máy chủ chỉ xem 20 nước gần nhất của người chơi trong một ván, nên
-  ván dài có thể sót lỗi ở đầu ván; trang ghi rõ đã xem bao nhiêu nước. Khách: 60 nước.
+- Tài khoản: Pikafish trên máy chủ chỉ xem 20 nước của người chơi trong một ván. Ván dài hơn
+  thì từ 29/12/2026 thiết bị quét cả ván trước (`pickTurns()` trong `web/app.js`), chọn những
+  nước nó nghi là lỗi rồi mới tới các nước gần cuối; Pikafish vẫn là bên kết luận. Đo trên 18
+  ván giả lập dài 28–50 nước mỗi bên (Pikafish xét 100 nghìn nút): 20 nước được chọn chứa 55
+  trong 69 nước làm mất từ 0,3 khả năng thắng, 20 nước cuối chỉ chứa 25. Lỗi mà thiết bị không
+  thấy vẫn có thể sót; trang ghi rõ đã xem bao nhiêu nước. Khách: 60 nước gần nhất.
 - Bản dành cho người mới (28/12/2026) chưa có người mới nào thử. Đã đi hết đường của người
   mới bằng Chromium, Firefox và WebKit (nhân của Safari) ở cỡ máy tính và điện thoại giả
   lập; điện thoại nằm ngang thì đo bàn cờ ở bốn cỡ màn hình bằng cả ba trình duyệt; cỡ máy
@@ -671,8 +675,6 @@ xóa các file đó. Chưa có kênh liên hệ dùng được mà không cần 
 
 Trước hết: cho vài người mới thử bản 28/12/2026 theo
 [playtest-checklist.md](playtest-checklist.md) và ghi lại chỗ vướng, rồi mới thêm tính năng.
-Một việc nhỏ nên làm sau đó: để thiết bị quét cả ván trước, rồi gửi máy chủ 20 nước đáng ngờ
-nhất thay vì 20 nước cuối (giới hạn ở §4).
 
 1. Nghiệm thu tài khoản trên hai thiết bị và hai mạng thật. Đã làm (13/12/2026): test tự
    động một tài khoản trên nhiều máy với máy chủ thật chạy tại máy phát triển
