@@ -1598,6 +1598,7 @@
     "Pikafish thấy nhiều lỗi hơn máy trên thiết bị, nên đừng so hai loại ván với nhau.": "Pikafish sees more mistakes than the engine on your device, so do not compare the two kinds of games.",
     "Xem từng ván": "See each game",
     "Luật cờ tướng bằng hình": "Xiangqi rules in pictures",
+    "Học cờ tướng từ đầu": "Learn Xiangqi from zero",
     "Nhìn lại": "Look back",
     "Tự tìm": "Find better",
     "Ôn": "Review",
