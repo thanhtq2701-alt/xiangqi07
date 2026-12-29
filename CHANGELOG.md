@@ -13,6 +13,10 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 ## Tháng 12/2026
 
+- **29/12:** Trang Ôn tập và Tiến độ lúc chưa có gì không còn là các ô trống và số 0: trang nói sẽ hiện gì ở đó, kèm một nút để làm bước tiếp theo.
+- **29/12:** Trang Tiến độ đưa điều cần biết lên trước: lỗi hay lặp lại và nước đã sửa được. Số liệu theo từng kỹ năng nằm trong phần mở thêm.
+- **29/12:** Trang "Về Cờ Chill" viết lại bằng lời dễ hiểu: ứng dụng làm gì, ai kiểm tra nước đi, ai viết bài học, điều gì chưa làm được.
+- **29/12:** Trên điện thoại, trang chọn ván gọn hơn: ba cách chơi nằm trên một hàng, nên nút "Bắt đầu chơi" gần hơn.
 - **29/12:** Trang Tiến độ có mục "Lỗi hay lặp lại": mỗi ván đã xem lại là một chấm, nên bạn thấy lỗi nào còn quay lại ván sau, kèm nút luyện đúng nước đó.
 - **29/12:** Trang chủ có "Bài hôm nay": mỗi ngày một thế cờ, bài cơ bản cho người mới và bài nhiều nước cho người đã biết chơi.
 - **29/12:** Trang "Luật cờ tướng bằng hình" mở được không cần vào ứng dụng, có cả bản tiếng Anh. Đang chơi vẫn đọc được: trang mở ở tab mới, ván giữ nguyên.

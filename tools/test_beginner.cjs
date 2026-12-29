@@ -261,6 +261,20 @@ test('without games the page promises nothing and asks for a first game', async 
   assert.match(html, /Chơi một ván để có nước đầu tiên của riêng bạn\./); assert.doesNotMatch(html, /repaired/);
 });
 
+test('pages without anything to show say what they are for and offer one next step', async () => {
+  const pages = async saved => { const page = await open({prefs:{onboarded:true}, ...saved}); return [page.run('reviews()'), page.run('profile()')]; };
+  for (const html of await pages({})) {
+    assert.match(html, /nothing-yet/); assert.equal(html.match(/class="primary"/g).length, 1);
+    assert.doesNotMatch(html, /class="stat"|Chưa đủ dữ liệu|<h2>Từ (ván của bạn|bài học)/);
+  }
+  // As soon as there is something, the lists and numbers are back.
+  const [review, progress] = await pages({games:[game({moments:[moment()]})], records:record(moment(), [attempt(true)])});
+  assert.doesNotMatch(review + progress, /nothing-yet/);
+  assert.match(review, /<h2>Từ ván của bạn<\/h2>/); assert.match(progress, /class="stat"/);
+  // A finished game that was not reviewed yet already counts for the progress page, not for the review page.
+  const [none, some] = await pages({games:[game()]}); assert.match(none, /nothing-yet/); assert.match(none, /data-action="review-game"/); assert.doesNotMatch(some, /nothing-yet/);
+});
+
 (async () => {
   let failed = 0;
   for (const {name, fn} of tests) { try { await fn(); console.log('PASS', name); } catch (error) { failed++; console.error('FAIL', name); console.error(error.stack || error); } }

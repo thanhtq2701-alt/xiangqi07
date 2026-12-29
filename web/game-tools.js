@@ -90,7 +90,7 @@
     while (remaining) {
       const match = remaining.match(token);
       if (!match) throw new Error('Không đọc được biên bản ở nửa nước ' + (moves.length + 1) + '. Chỉ nhận ký pháp chuẩn, ví dụ P2-5, M8.7, Xt.1; Tượng ghi là V. Chưa hỗ trợ chú thích xen trong ván.');
-      if (moves.length >= bound) throw new Error('Bản thử giới hạn ' + bound + ' nửa nước khi nhập.');
+      if (moves.length >= bound) throw new Error('Biên bản nhập giới hạn ' + bound + ' nửa nước.');
       let move;
       try { move = parseNotation(pos, match[0]); } catch (error) { throw new Error('Nửa nước ' + (moves.length + 1) + ': ' + error.message); }
       pos = pos.play(move); moves.push(move); positions.push(pos.fen());
