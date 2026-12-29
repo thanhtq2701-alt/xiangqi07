@@ -76,7 +76,7 @@ hay mức sẵn sàng vận hành.
   kết quả ván vào màn hình), `v5-ui.js` (tài khoản/quản trị), `online-play.js` (PvP),
   `v6-learning-ui.js`,
   `beginner-ui.js` (làm quen quân cờ, luật và hướng dẫn bằng hình, việc tiếp theo),
-  `next-practice.js` (bài hôm nay, lỗi hay lặp lại; chỉ đọc dữ liệu đã lưu, không lưu gì thêm),
+  `next-practice.js` (bài hôm nay, lỗi hay lặp lại, mục tiêu và báo cáo tuần; chỉ đọc dữ liệu đã lưu, không lưu gì thêm),
   `v6-ui.js` (trình bày), `public-profile.js` (hồ sơ công khai, nạp cuối để thêm vào
   trang đã dựng). Khi đổi render, giữ các
   lớp bảo vệ; phần học phải tôn trọng `activeGame` và guard `CCOnline`.
@@ -529,7 +529,10 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
   file lời giải theo chương;
   đợt bài sau cần gộp vào cùng file Excel hoặc mở rộng công cụ.
 - Câu trả lời bằng mũi tên và dashboard đúng thiết kế cuối chưa đầy đủ. Lịch tuần chỉ đếm
-  dữ liệu trên thiết bị hoặc tài khoản đang dùng, chưa có xem tuần trước/sau.
+  dữ liệu trên thiết bị hoặc tài khoản đang dùng. Mục tiêu tuần (3 bài hoặc 1 ván xem lại), số
+  ngày học liền và vài câu kể lại tuần (29/12/2026, `web/next-practice.js`) được tính lại từ lịch
+  sử đã lưu, không lưu thêm gì; mức 3 bài/1 ván là quy tắc thử, chưa kiểm chứng. Ván phân tích lại
+  được tính vào tuần của lần phân tích mới nhất.
 - Chưa xác minh mọi phán quyết lặp/chiếu dai/đuổi dai theo luật giải đấu Việt
   Nam; không đưa ranked lên khi chưa làm phần này.
 

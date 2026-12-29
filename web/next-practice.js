@@ -1,5 +1,5 @@
-/* What to practice next, from what is already saved: one exercise for today, and the mistakes that come back from game
- * to game. It counts reviewed games and names a mistake the way its explanation does (lesson-steps.js); it does not
+/* What to practice next, from what is already saved: one exercise for today, the mistakes that come back from game to
+ * game, and the week in a few sentences. It counts reviewed games and names a mistake the way its explanation does (lesson-steps.js); it does not
  * grade the learner, and it saves nothing. */
 (function (root, factory) {
   'use strict';
@@ -55,17 +55,45 @@
     position:{name:'Thế cờ kém đi, chưa mất quân'}
   };
   const ORDER = Object.keys(THEMES);
-  const when = game => Date.parse(game?.createdAt) || 0;
+  const when = game => new Date(game?.createdAt).getTime() || 0;   // a number for games on this device, a text for online games
   function themeOf(p) { try { return S.theme(p); } catch { return null; } }   // a move saved by an older version may lack its line
   /* The latest reviewed games of the learner, oldest first, and which mistakes each one had. A game of two people on one
    * device belongs to both, so it is left out. */
-  function patterns(games, theme = themeOf) {
-    const seen = list(games).filter(g => g?.status?.over && g.mode !== 'local' && Array.isArray(g.moments)).sort((a, b) => when(a) - when(b)).slice(-GAMES);
+  function patterns(games, theme = themeOf, limit = GAMES) {
+    const seen = list(games).filter(g => g?.status?.over && g.mode !== 'local' && Array.isArray(g.moments)).sort((a, b) => when(a) - when(b)).slice(-limit);
     const found = seen.map(g => new Set(g.moments.map(theme).filter(Boolean)));
     const rows = ORDER.map((key, rank) => ({key, rank, ...THEMES[key], games:found.map(set => set.has(key)), count:found.filter(set => set.has(key)).length})).filter(row => row.count)
       .sort((a, b) => b.count - a.count || a.rank - b.rank);
     const engines = new Set(seen.map(g => !!g.analysis?.fallback));
     return {games:seen, rows, top:rows.find(row => row.count > 1 && row.tip) || null, mixed:engines.size > 1};
+  }
+
+  // ---- The week, Monday to Sunday in Vietnam ----
+  const GOAL = {practice:3, review:1};
+  const mondayOf = day => day - (day + 3) % 7;   // day 0 (1970-01-01) was a Thursday
+  // Everything that counts as learning, with its day: exercises that were finished, and games that were looked at again.
+  function activity(saved, today) {
+    const known = item => item.day !== null && item.day <= today, games = list(saved?.games).filter(g => g?.status?.over);
+    const tries = Object.entries(saved?.records || {}).flatMap(([id, record]) => list(record?.attempts).map(a => ({id, day:dayOf(a?.completedAt), alone:a?.success === true && !a.assisted})));
+    const lines = list(saved?.lineAttempts).filter(a => a?.success === true).map(a => ({id:a.puzzleId, day:dayOf(a.completedAt), alone:!a.assisted}));
+    return {tries:[...tries, ...lines].filter(known), reviews:games.filter(g => Array.isArray(g.moments)).map(game => ({game, day:dayOf(game.analysis?.at) ?? dayOf(when(game))})).filter(known),
+      played:games.filter(g => g.mode !== 'import').map(g => ({day:dayOf(when(g))})).filter(known)};
+  }
+  // back: 0 is this week, 1 the week before. oldest: how far back there is something to see.
+  function week(saved, {now = Date.now(), back = 0, theme = themeOf} = {}) {
+    const today = dayOf(now), all = activity(saved, today), monday = mondayOf(today), from = monday - 7 * back, inside = item => item.day >= from && item.day < from + 7;
+    const tries = all.tries.filter(inside), reviews = all.reviews.filter(inside), first = Math.min(today, ...[...all.tries, ...all.reviews, ...all.played].map(item => item.day));
+    const practice = new Set(tries.map(item => item.id + ' ' + item.day)).size;   // the same exercise twice on one day is one exercise
+    return {from, practiced:tries.length, alone:tries.filter(item => item.alone).length, reviewed:reviews.length, played:all.played.filter(inside).length,
+      days:new Set([...tries, ...reviews].map(item => item.day)).size, top:patterns(reviews.map(item => item.game), theme, Infinity).rows.find(row => row.tip) || null,
+      goal:{practice, review:reviews.length, met:practice >= GOAL.practice || reviews.length >= GOAL.review}, oldest:(monday - mondayOf(first)) / 7};
+  }
+  // Days in a row with some learning. Today is not over yet, so an empty today does not end it.
+  function streak(saved, now = Date.now()) {
+    const today = dayOf(now), all = activity(saved, today), days = new Set([...all.tries, ...all.reviews].map(item => item.day));
+    let day = days.has(today) ? today : today - 1, count = 0;
+    while (days.has(day)) { count++; day--; }
+    return count;
   }
 
   // ---- On the pages ----
@@ -89,6 +117,23 @@
     const next = found.top ? `<div class="step-card remember"><p class="step-count">Nên luyện trước</p><h3>${found.top.name}</h3><p>${found.top.tip}</p>${practice(found)}</div>` : found.rows.some(row => row.count > 1) || !found.rows.length ? '' : '<p>Chưa có lỗi nào xuất hiện ở hai ván trở lên.</p>';
     return `${head}${table}${next}<p class="subtle">Chỉ đếm lỗi máy tìm được trong ${total} ván gần nhất đã xem lại, không phải điểm trình độ.${found.mixed ? ' Pikafish thấy nhiều lỗi hơn máy trên thiết bị, nên đừng so hai loại ván với nhau.' : ''}</p></section>`;
   }
+  const goalHTML = goal => `<ul class="week-goal">${[['practice', 'bài đã luyện'], ['review', 'ván đã xem lại']].map(([key, unit]) => `<li${goal[key] >= GOAL[key] ? ' class="met"' : ''}><b>${Math.min(goal[key], GOAL[key])}/${GOAL[key]}</b> <span>${unit}</span></li>`).join('')}</ul>`;
+  const streakHTML = () => { const days = streak(state); return days > 1 ? `<p class="week-streak">${`Bạn đã học ${days} ngày liền.`}</p>` : ''; };
+  // The week in sentences, under the calendar of the page "Tiến độ". Only counts of what was done, no grade.
+  function report(back = 0) {
+    const w = week(state, {back}), before = week(state, {back:back + 1});
+    const said = [w.days ? `Bạn học trong ${w.days} ngày: luyện ${w.practiced} lượt, chơi ${w.played} ván, xem lại ${w.reviewed} ván.` : w.played ? `Bạn chơi ${w.played} ván, chưa xem lại ván nào.` : 'Chưa có lượt luyện hay ván nào trong tuần này.'];
+    if (w.practiced) said.push(`Bạn tự làm được ${w.alone} trong ${w.practiced} lượt luyện, không cần trợ giúp.`);
+    if (w.top) said.push(`Lỗi hay gặp nhất: ${w.top.name}, có ở ${w.top.count} ván.`);
+    if (before.practiced || before.reviewed) said.push(`Tuần trước đó: ${before.practiced} lượt luyện, ${before.reviewed} ván xem lại.`);
+    const goal = `<div class="week-target"><h4>${w.goal.met ? '✓ Đã đạt mục tiêu tuần' : 'Mục tiêu tuần'}</h4><p class="subtle">Luyện 3 bài, hoặc xem lại 1 ván.</p>${goalHTML(w.goal)}</div>`;
+    return `<div class="week-report"><ul class="plain-list">${said.map(line => `<li>${line}</li>`).join('')}</ul>${goal}</div>${back ? '' : streakHTML()}`;
+  }
+  // On the home page: only for someone who has started, and without a main button.
+  function goalCard() {
+    const w = week(state); if (!w.oldest && !w.practiced && !w.reviewed && !w.played) return '';
+    return `<section class="panel week-line" aria-labelledby="goal-title"><div><h2 id="goal-title">${w.goal.met ? '✓ Đã đạt mục tiêu tuần' : 'Mục tiêu tuần này'}</h2><p>${w.goal.met ? 'Học thêm hay nghỉ đều được.' : 'Luyện 3 bài, hoặc xem lại 1 ván.'}</p>${streakHTML()}</div>${goalHTML(w.goal)}<a class="secondary" href="#profile">Xem cả tuần →</a></section>`;
+  }
   const picture = (fen, flip) => root.CCPieces?.diagram({fen, flip, note:'Thế cờ của bài hôm nay'}, prefs.pieces, root.CCV6UI?.language?.() === 'en') || '';
   function dailyCard() {
     // A newcomer meets the pieces first; nothing here during a game.
@@ -104,6 +149,6 @@
     return found.top ? `<section class="panel today-card pattern-card" aria-labelledby="pattern-title"><div><p class="eyebrow">Lỗi hay lặp lại</p><h2 id="pattern-title">${found.top.name}</h2><p>${found.top.tip}</p></div><div class="pattern-side"><p class="pattern-count">${share(found.top, found.games.length)}</p><a class="secondary" href="#profile">Xem từng ván →</a></div></section>` : '';
   }
   // Home, under the next step. That one keeps the only main button of the page.
-  function home() { if (activeGame()) return ''; const cards = dailyCard() + patternCard(); return cards ? `<div class="today">${cards}</div>` : ''; }
-  return Object.freeze({THEMES, daily, patterns, home, progress});
+  function home() { if (activeGame()) return ''; const cards = goalCard() + dailyCard() + patternCard(); return cards ? `<div class="today">${cards}</div>` : ''; }
+  return Object.freeze({THEMES, daily, patterns, week, streak, report, home, progress});
 });

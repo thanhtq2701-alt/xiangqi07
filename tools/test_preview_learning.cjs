@@ -323,6 +323,9 @@ test('week calendar: Monday-first Vietnam week, practice done by day, reviews du
   assert.equal(sunday.days[0].date, '2026-11-16'); assert.equal(sunday.days[6].isToday, true);
   const nextMonday = CC.weekCalendar(state, { now: vn('2026-11-23T00:01:00') });
   assert.equal(nextMonday.days[0].date, '2026-11-23'); assert.equal(nextMonday.days[0].isToday, true);
+  const before = CC.weekCalendar(state, { now, back: 1 });
+  assert.deepEqual([before.days[0].date, before.days[6].date, before.done, before.due], ['2026-11-09', '2026-11-15', 1, 0], 'an earlier week keeps its practice and has no reviews due');
+  assert.ok(before.days.every(d => d.isPast && !d.isToday));
   assert.deepEqual(CC.weekCalendar(CC.fresh(), { now }).days.map(d => d.done + d.due), [0, 0, 0, 0, 0, 0, 0]);
   assert.deepEqual(CC.weekCalendar(null, { now }).due, 0);
 });

@@ -13,6 +13,11 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 ## Tháng 12/2026
 
+- **29/12:** Có mục tiêu tuần: luyện 3 bài hoặc xem lại 1 ván. Trang chủ và trang Tiến độ cho thấy bạn đã làm được bao nhiêu; đạt rồi thì học thêm hay nghỉ đều được.
+- **29/12:** Trang Tiến độ kể lại tuần học bằng vài câu: học mấy ngày, tự làm được bao nhiêu lượt, lỗi nào hay gặp nhất, tuần trước đó ra sao.
+- **29/12:** Lịch tuần mở được các tuần cũ.
+- **29/12:** Học hai ngày liền trở lên thì trang ghi số ngày. Chỉ tính ngày có luyện bài hoặc xem lại ván, không tính ngày chỉ mở trang.
+- **29/12:** Sửa mục "Lỗi hay lặp lại" xếp sai thứ tự ván khi bạn chơi cả với máy lẫn qua mạng.
 - **29/12:** Trang Ôn tập và Tiến độ lúc chưa có gì không còn là các ô trống và số 0: trang nói sẽ hiện gì ở đó, kèm một nút để làm bước tiếp theo.
 - **29/12:** Trang Tiến độ đưa điều cần biết lên trước: lỗi hay lặp lại và nước đã sửa được. Số liệu theo từng kỹ năng nằm trong phần mở thêm.
 - **29/12:** Trang "Về Cờ Chill" viết lại bằng lời dễ hiểu: ứng dụng làm gì, ai kiểm tra nước đi, ai viết bài học, điều gì chưa làm được.
