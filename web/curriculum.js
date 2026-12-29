@@ -16,13 +16,18 @@
  const pawnCapture='5k3/9/9/4c4/3hP4/4r4/9/9/9/3K5 w';
  const pawnLastRank='P4k3/9/9/9/9/9/9/9/9/3K5 w';
  const pawnNet='3k5/2P6/3P5/9/9/9/9/9/9/4K4 w';
+ // The Central Cannon against the Screen Horses, as on the public pages. Every move was among the first four choices of
+ // Pikafish 2026-09-06 (700,000 nodes, on the owner's computer, 29/12/2026).
+ const openingLine=['h2e2','h9g7','h0g2','i9h9','i0h0','b9c7','c3c4','g6g5','h0h6','h7i7'];
+ const afterOpening=count=>openingLine.slice(0,count).reduce((pos,move)=>pos.play(move),XQ.Position.fromFen(start)).fen();
+ const inFirstChoices='Pikafish xếp mỗi nước này trong bốn lựa chọn đầu của nó. Đó không phải cách chơi duy nhất.';
  const courses=[
   {id:'opening',title:'Khai cuộc',description:'Phát triển quân và đọc phản ứng đầu ván.',chapterIds:['opening-foundation']},
   {id:'middle',title:'Trung cuộc',description:'Khám phá Xe, Pháo, Mã, Tốt, an toàn Tướng và phối hợp.',chapterIds:['rook','cannon','horse','pawn','kingSafety','coordination']},
   {id:'end',title:'Tàn cuộc',description:'Bắt đầu bằng việc kiểm tra đường thoát và kết thúc ván.',chapterIds:['end-basic']}
  ];
  const chapters=[
-  {id:'opening-foundation',courseId:'opening',title:'Bắt đầu có kế hoạch',icon:'開',summary:'Một nước mở đầu chưa quyết định cả ván.',lessonIds:['opening-development'],exerciseIds:[],fixtureSkills:[]},
+  {id:'opening-foundation',courseId:'opening',title:'Bắt đầu có kế hoạch',icon:'開',summary:'Một nước mở đầu chưa quyết định cả ván.',lessonIds:['opening-central-cannon','opening-screen-horses','opening-development'],exerciseIds:[],fixtureSkills:[]},
   {id:'rook',courseId:'middle',title:'Xe',icon:'俥',summary:'Đường mở, vật cản và phối hợp hai Xe.',lessonIds:['rook-open-file','rook-support'],exerciseIds:['v6-rooks-palace-a'],fixtureSkills:['material']},
   {id:'cannon',courseId:'middle',title:'Pháo',icon:'炮',summary:'Quan sát ngòi trước và sau mỗi trao đổi.',lessonIds:['cannon-screen'],exerciseIds:[],fixtureSkills:['cannon']},
   {id:'horse',courseId:'middle',title:'Mã',icon:'傌',summary:'Nhìn chân Mã và cả những đường đi lùi.',lessonIds:['horse-path'],exerciseIds:[],fixtureSkills:['horse']},
@@ -36,6 +41,20 @@
   {id:'opening-development',chapterId:'opening-foundation',phase:'opening',title:'Mở đường rồi quan sát đối thủ',summary:'Phát triển quân bằng một ý tưởng, luôn chừa chỗ cho phản ứng của bên kia.',difficulty:'beginner',sections:[
    section('Đưa Pháo vào giữa','Pháo không ăn quân đi theo hàng hoặc cột trống. Sau nước mở đầu, hãy đọc lại vị trí thay vì coi cả chuỗi tiếp theo là bắt buộc.',start,['h2e2','b9c7','h0g2']),
    section('Nhìn một hướng triển khai khác','Tiến Tốt có thể mở không gian nhưng cũng thay đổi các ô được bảo vệ. Đây là một diễn biến minh họa, không phải khai cuộc được khẳng định ưu thế.',start,['c3c4','g6g5','b0c2'])],exerciseIds:[]},
+  {id:'opening-central-cannon',chapterId:'opening-foundation',phase:'opening',title:'Năm nước đầu của Pháo đầu',summary:'Mỗi nước làm một việc. Xem xong, bạn tự chơi tiếp với máy.',difficulty:'beginner',source:'Cờ Chill tự biên soạn 2026-12-29',play:'w',sections:[
+   section('Nước 1: Pháo vào giữa','Pháo lấy Tốt giữa của mình làm ngòi để dọa ăn Tốt giữa của Đen. Đen đưa Mã ra giữ Tốt.',start,openingLine.slice(0,2),inFirstChoices),
+   section('Tốt có quân giữ thì đừng vội ăn','Nếu Pháo ăn Tốt ngay, Mã ăn lại Pháo. Đỏ mất một Pháo để lấy một Tốt.',afterOpening(2),['e2e6','g7e6'],'Minh họa bằng bộ luật: cho thấy quân nào ăn được quân nào.'),
+   section('Khi Đen quên giữ Tốt','Lần này Đen đi Xe và để Tốt giữa không ai giữ. Pháo ăn Tốt mà không quân nào ăn lại được.',afterOpening(1),['i9i8','e2e6'],'Minh họa bằng bộ luật: cho thấy quân nào ăn được quân nào.'),
+   section('Nước 2: Mã ra','Mã giữ Tốt giữa của mình và nhường đường cho Xe. Đen đưa Xe ra khỏi góc.',afterOpening(2),openingLine.slice(2,4),inFirstChoices),
+   section('Nước 3: Xe ra cột trống','Pháo và Mã đã rời cột 2, nên Xe sang đó là có đường tiến. Đen đưa nốt Mã còn lại ra.',afterOpening(4),openingLine.slice(4,6),inFirstChoices),
+   section('Nước 4: mở đường cho Mã còn lại','Tốt cột 7 tiến một bước. Khi Mã kia ra, Tốt này không còn cản chân nó. Đen cũng mở đường cho Mã của mình.',afterOpening(6),openingLine.slice(6,8),inFirstChoices),
+   section('Nước 5: Xe sang sông','Xe qua sông và bắt đầu gây sức ép. Đen đưa Pháo ra biên để Xe nhìn thẳng Xe Đỏ. Đi hết hình này, bạn có thể tự chơi tiếp.',afterOpening(8),openingLine.slice(8,10),inFirstChoices)],exerciseIds:[]},
+  {id:'opening-screen-horses',chapterId:'opening-foundation',phase:'opening',title:'Bình phong mã: đỡ Pháo đầu',summary:'Bạn cầm Đen. Hai Mã cùng giữ Tốt giữa.',difficulty:'beginner',source:'Cờ Chill tự biên soạn 2026-12-29',play:'b',sections:[
+   section('Giữ Tốt giữa trước','Đỏ đưa Pháo vào giữa để dọa ăn Tốt. Việc gấp nhất của Đen là đưa một Mã ra giữ.',start,openingLine.slice(0,2),inFirstChoices,['e6']),
+   section('Đưa Xe ra khỏi góc','Mã đã nhường chỗ, nên Xe sang được cột bên cạnh.',afterOpening(2),openingLine.slice(2,4),inFirstChoices),
+   section('Hai Mã thành hình','Hai Mã đứng hai bên như tấm bình phong. Nếu Đỏ ăn Tốt giữa, con nào cũng ăn lại được.',afterOpening(4),openingLine.slice(4,6),inFirstChoices,['e6']),
+   section('Mở đường cho Mã','Tốt đứng ngay trước Mã nên Mã không tiến lên được. Tốt tiến một bước thì Mã có thêm hai chỗ để đi.',afterOpening(6),openingLine.slice(6,8),inFirstChoices),
+   section('Khi Xe Đỏ sang sông','Pháo tránh ra biên để Xe Đen nhìn thẳng Xe Đỏ và mời đổi Xe. Làm vậy để bớt sức ép. Đi hết hình này, bạn có thể tự chơi tiếp.',afterOpening(8),openingLine.slice(8,10),inFirstChoices)],exerciseIds:[]},
   {id:'rook-open-file',chapterId:'rook',phase:'middle',title:'Theo dõi cả đường Xe',summary:'Đường trống, vật cản và quân bảo vệ phải được đọc cùng nhau.',difficulty:'beginner',sections:[
    section('Đọc từ điểm đi đến điểm đến','Ở hình này, các ô giữa hai Xe đều trống. Nước ăn quân được bộ luật cho phép; khi áp dụng vào ván đầy đủ vẫn phải kiểm tra nước đáp của đối thủ.',rook,['a2a7']),
    section('Từ một đường đến hai đường','Hai Xe có thể chia nhau khống chế hàng và cột. Ở hình tiếp theo, hãy quan sát đường dọc của Tướng Đỏ trước khi mở bài nhiều lượt.',palace,[]),
