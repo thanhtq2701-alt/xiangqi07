@@ -131,6 +131,10 @@ test('game import parses numbered standard notation atomically', () => {
   assert.throws(() => CC.parseGameNotation(XQ.START_FEN, 'P2-5 M2.3 B9.5'), /Nửa nước 3/);
   assert.throws(() => CC.parseGameNotation(XQ.START_FEN, 'P2-5 M2.3', 1), /giới hạn 1/);
   assert.throws(() => CC.parseGameNotation(XQ.START_FEN, 'P2-5 garbage'), /Không đọc được/);
+  // The moves before the mistake come with the message: an unreadable word, an illegal move, a record that is too long.
+  for (const [text, limit] of [['P2-5 M8.7 garbage', 200], ['P2-5 M8.7 B9.5', 200], ['P2-5 M8.7 M2.3', 2]]) {
+    assert.throws(() => CC.parseGameNotation(XQ.START_FEN, text, limit), error => { assert.deepEqual(error.moves, ['h2e2', 'h9g7'], text); return true; });
+  }
   assert.throws(() => CC.parseGameNotation(XQ.START_FEN, 'P2-5 h9g7'), /Không đọc được biên bản ở nửa nước 2/);
   assert.throws(() => CC.parseGameNotation(XQ.START_FEN, 'P2-5 M2 tiến 3'), /Không đọc được/);
   // The owner's sample record used V for the Elephant and lower-case letters.

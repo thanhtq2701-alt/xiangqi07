@@ -162,7 +162,7 @@ textarea::placeholder,input::placeholder { color:var(--muted); opacity:.8; }
 .board-tools { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:12px 0; }
 .board-tools button { font-size:13px; min-height:40px; padding:8px 12px; border:1px solid var(--line); background:var(--paper); }
 .board-error { color:var(--error); background:var(--error-soft); border:1px solid var(--error); padding:11px 14px; border-radius:12px; margin-top:12px; font-size:14px; }
-#game-feedback:not(:empty),#move-feedback:not(:empty),#learn-feedback:not(:empty),#import-feedback:not(:empty) { padding:12px 14px; border-radius:10px; border:1px solid var(--error); background:var(--error-soft); color:var(--error); }
+#game-feedback:not(:empty),#move-feedback:not(:empty),#learn-feedback:not(:empty),#import-feedback:not(:empty),#position-feedback:not(:empty) { padding:12px 14px; border-radius:10px; border:1px solid var(--error); background:var(--error-soft); color:var(--error); }
 .captured { display:flex; flex-wrap:wrap; align-items:center; gap:5px; font-size:16px; }
 .captured-pieces { color:var(--muted); font-size:14px; margin-top:10px; }
 .captures { padding:12px 0; font-size:14px; color:var(--muted); line-height:1.8; }
@@ -1383,3 +1383,10 @@ form[data-cloud-form] .report-reasons .check-line input { width:18px; min-height
 .note-list li { padding:10px 14px; border:1px solid var(--line); border-radius:14px; }
 .note-list button { min-height:0; padding:2px 0; color:var(--accent); }
 .note-list p { margin:4px 0 0; white-space:pre-line; }
+
+/* ---- A game from a chosen position (app.js, startCard) ---- */
+.start-card { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); align-items:center; gap:16px; margin-bottom:18px; padding:14px; border:1px solid var(--line); border-radius:14px; background:var(--soft); }
+.start-card .guide-board { max-width:190px; }
+.start-card p { margin:4px 0 8px; }
+.start-card button { padding-inline:0; text-align:left; }
+.try-card { margin-bottom:16px; }

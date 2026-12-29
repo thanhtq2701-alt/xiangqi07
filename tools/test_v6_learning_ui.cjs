@@ -127,9 +127,9 @@ test('an exercise can be marked with ★ before it starts, while it runs and aft
  a.run("state.lineSession.example=0;render()");assert.equal(count(),1);
 });
 test('an exercise reports its own id: a problem with the position before the explanation, the explanation itself after it',()=>{
- const e=C.exercises[0],a=begun();a.run("window.CCCloudUI={snapshot:()=>null,feedbackForm:(route,id)=>'FEEDBACK '+route+' '+id,reportForm:({puzzleId})=>'REPORT '+puzzleId};window.copyFen=()=>'COPY';render()");
- assert.ok(a.html().includes(`FEEDBACK #line/${e.id} ${e.id}`));assert.doesNotMatch(a.html(),/REPORT|COPY/);
- solveLine(a,e);assert.equal(a.run('state.lineSession.stage'),'explain');assert.ok(a.html().includes('REPORT '+e.id));assert.match(a.html(),/COPY/);assert.doesNotMatch(a.html(),/FEEDBACK/);});
+ const e=C.exercises[0],a=begun();a.run("window.CCCloudUI={snapshot:()=>null,feedbackForm:(route,id)=>'FEEDBACK '+route+' '+id,reportForm:({puzzleId})=>'REPORT '+puzzleId};window.copyFen=()=>'COPY';window.playFrom=(pos,color)=>'PLAY '+color;render()");
+ assert.ok(a.html().includes(`FEEDBACK #line/${e.id} ${e.id}`));assert.doesNotMatch(a.html(),/REPORT|COPY|PLAY/);
+ solveLine(a,e);assert.equal(a.run('state.lineSession.stage'),'explain');assert.ok(a.html().includes('REPORT '+e.id));assert.match(a.html(),/COPY/);assert.ok(a.html().includes('PLAY '+e.learner));assert.doesNotMatch(a.html(),/FEEDBACK/);});
 test('a guest keeps the waiting note and is told that signing in lets Pikafish check the move',()=>{const t=offTree(),a=startLine(t.e.id);answer(a);choose(a,t.move);a.action('submit');assert.equal(a.run('state.lineSession.stage'),'awaiting_verification');assert.match(a.html(),/Chưa chấm sai/);assert.match(a.html(),/Đăng nhập để Pikafish trên máy chủ kiểm tra nước ngoài nhánh này\./);assert.doesNotMatch(a.html(),/data-line-action="check"/);
  const b=harness();b.run(`state.lineSession=${a.run('JSON.stringify(state.lineSession)')};go('line/${t.e.id}')`);assert.match(b.html(),/data-line-action="check"/,'a draft reopened later can still ask Pikafish');
  b.action('check');assert.match(b.html(),/Đăng nhập để Pikafish/);assert.equal(b.run('state.lineSession.stage'),'awaiting_verification');});

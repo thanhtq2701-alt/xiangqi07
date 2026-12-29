@@ -19,12 +19,15 @@ TEST_TOTP = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'
 PASSWORD = 'test-password-strong'
 
 
+PLACED_FEN = '3k5/9/9/9/9/9/9/9/9/R3K4 w'
+
+
 class FakeEngine:
     def status(self):
         return {'available': False, 'fallback': True}
 
     def analyze(self, fen, **kwargs):
-        if fen not in ('test-fen', START_FEN):
+        if fen not in ('test-fen', START_FEN, PLACED_FEN):
             raise ValueError('FEN không hợp lệ.')
         return {'best_move': 'a0a1', 'engine': 'test-engine', 'fallback': True,
                 'score': 12, 'candidates': [{'move': 'a0a1', 'score': 12}]}
@@ -366,6 +369,14 @@ class CloudTests(unittest.TestCase):
         self.assertNotIn('score', result)
         self.assertNotIn('candidates', result)
         self.assertEqual(self.client.request('/api/engine/analyze', 'POST', {'fen': START_FEN, 'gameId': 'other', 'purpose': 'bot'})[0], 409)
+
+    def test_engine_answers_a_bot_game_that_starts_from_another_position(self):
+        self.client.register()
+        game = {'id': 'placed', 'mode': 'bot', 'player': 'b', 'status': {'over': False}, 'initialFen': PLACED_FEN, 'fen': PLACED_FEN, 'moves': []}
+        self.client.request('/api/state', 'PUT', {'revision': 0, 'state': {'games': [game]}})
+        body = {'gameId': 'placed', 'purpose': 'bot'}
+        self.assertEqual(self.client.request('/api/engine/analyze', 'POST', {**body, 'fen': PLACED_FEN})[0], 200)
+        self.assertEqual(self.client.request('/api/engine/analyze', 'POST', {**body, 'fen': START_FEN})[0], 409)
 
     def test_engine_review_scan_validates_game_history(self):
         self.client.register()

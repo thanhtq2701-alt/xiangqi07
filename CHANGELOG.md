@@ -13,6 +13,9 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 ## Tháng 12/2026
 
+- **29/12:** Khi xem lại ván, đi quân ngay trên bàn để thử một nước khác. Ván đã lưu không đổi, và trang không chấm các nước bạn thử.
+- **29/12:** Chơi tiếp với máy từ một thế cờ: bấm "Chơi tiếp từ thế này" khi xem lại ván hoặc ở lời giải, hay dán FEN ở trang Chơi. Hết ván thì chơi lại được đúng thế đó. Những ván này không tính vào việc tự đổi cấp máy.
+- **29/12:** Nhập biên bản mà có một nước sai thì mở được phần đúng ở trước, không phải nhập lại từ đầu.
 - **29/12:** Bấm dấu ★ để giữ một bài muốn gặp lại, ở trang Tìm bài hoặc ngay trong bài. Bài đã đánh dấu nằm ở trang Ôn tập, luyện lại lúc nào cũng được; lịch ôn không đổi.
 - **29/12:** Viết ghi chú riêng cho từng nước khi xem lại ván, hoặc ở lời giải của nước đó. Trang tự lưu khi bạn viết. Bấm vào một ghi chú thì bàn cờ về đúng nước ấy, và "Ván của tôi" lọc được những ván có ghi chú.
 - **29/12:** File xuất dữ liệu có thêm bài đánh dấu và ghi chú, nhập lại được. Gộp tiến độ của hai máy thì giữ của cả hai.
