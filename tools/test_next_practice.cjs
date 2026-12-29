@@ -4,6 +4,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const XQ = require('../web/xiangqi.js');
 const Steps = require('../web/lesson-steps.js');
 const Engine = require('../web/engine-client.js');
@@ -119,6 +120,54 @@ test('days in a row: today may still be empty, a day without learning ends it, p
   assert.equal(Practice.streak({records:{a:{attempts:[tried('2027-01-01T09:00:00')]}}}, now), 0, 'a date after today is left out');
   assert.equal(Practice.streak({games:[game(30, [], {moments:null})]}, now), 0); assert.equal(Practice.streak({games:[game(30, [])]}, now), 1);
   for (const nothing of [null, {}, {records:{}, games:[], lineAttempts:[]}]) { assert.equal(Practice.streak(nothing, now), 0); assert.deepEqual([inWeek(nothing).days, inWeek(nothing).oldest], [0, 0]); }
+});
+
+test('the label of an exercise: due before everything, known only after three different days without help', () => {
+  const label = (attempts, extra = {}) => Practice.statusOf({attempts, due:iso('2027-01-05T09:00:00'), now, ...extra});
+  const days = (...list) => list.map(day => tried(`2026-12-${day}T09:00:00`));
+  assert.equal(Practice.statusOf({now}), 'new'); assert.equal(Practice.statusOf({open:true, now}), 'learning');
+  assert.equal(Practice.statusOf({due:iso('2027-01-01T09:00:00'), now}), 'learning', 'put aside after three tries');
+  assert.equal(label(days(25)), 'learning'); assert.equal(label(days(25, 26, 28)), 'known'); assert.equal(label(days(25, 25, 25)), 'learning', 'three times on one day');
+  assert.equal(label([...days(25, 26), tried('2026-12-28T09:00:00', {assisted:true})]), 'learning'); assert.equal(label([tried('2026-12-20T09:00:00', {success:false}), ...days(28, 26, 25)]), 'known', 'the order of saving does not matter');
+  assert.equal(label(days(25, 26, 28), {open:true}), 'learning'); assert.equal(label(days(25, 26, 28), {due:iso('2026-12-31T19:00:00')}), 'due');
+  assert.equal(label([null, {completedAt:'broken'}]), 'learning', 'a review date without a readable try is still something started');
+});
+test('the time of the latest try; one that was left open for hours says nothing', () => {
+  const spent = (...list) => Practice.minutes(list.map(([from, to]) => ({startedAt:iso('2026-12-29T' + from), completedAt:iso('2026-12-29T' + to)})));
+  assert.equal(spent(['09:00:00', '09:04:10']), 4); assert.equal(spent(['12:00:00', '12:02:00'], ['09:00:00', '09:30:00']), 2); assert.equal(spent(['09:00:00', '09:00:20']), 0);
+  assert.equal(spent(['09:00:00', '11:00:00']), null); assert.equal(spent(['09:00:00', '09:00:00']), null); assert.equal(Practice.minutes([]), null); assert.equal(Practice.minutes([{completedAt:iso('2026-12-29T09:00:00')}]), null);
+});
+test('finding: every choice narrows the list, what waits comes first, then the easier ones', () => {
+  const items = [['a', 'horse', 'middle', 'advanced', 'new'], ['b', 'horse', 'middle', 'intermediate', 'new'], ['c', 'cannon', 'end', 'basic', 'known'], ['d', 'horse', 'opening', 'advanced', 'due'], ['e', 'cannon', 'middle', 'intermediate', 'learning']].map(([id, skill, phase, level, status]) => ({id, skill, phase, level, status}));
+  const ids = choice => Practice.search(items, choice).map(item => item.id).join('');
+  assert.equal(ids(), 'decba'); assert.equal(ids({skill:'horse'}), 'dba'); assert.equal(ids({skill:'horse', phase:'middle'}), 'ba'); assert.equal(ids({level:'advanced'}), 'da'); assert.equal(ids({status:'new', skill:''}), 'ba'); assert.equal(ids({skill:'cannon', level:'advanced'}), '');
+  // Every exercise of the app has values that the page offers.
+  const skills = new Set(basics.map(p => p.skill)), phases = new Set(C.courses.map(c => c.id));
+  for (const e of [...basics, ...C.exercises]) assert.ok(skills.has(e.skill) && phases.has(e.phase) && ['intermediate', 'advanced', undefined].includes(e.difficulty), e.id);
+});
+
+// The page "Tìm bài" with the real exercises, as app.js calls it.
+function finder(state = {}, curriculum = C) {
+  const box = {console, CCCurriculum:curriculum, CC:require('../web/learning.js'), state:{records:{}, lineAttempts:[], games:[], session:null, lineSession:null, ...state}, puzzleBank:() => basics,
+    SKILLS:{material:'Quân', cannon:'Pháo', horse:'Mã', safety:'Tướng'}, heading:title => `<h1>${title}</h1>`, activeGame:() => null}; box.window = box; box.globalThis = box; box.self = box;
+  vm.createContext(box); vm.runInContext(fs.readFileSync(path.join(__dirname, '../web/next-practice.js'), 'utf8'), box);
+  return {page:() => box.CCPractice.find(), choose:box.CCPractice.choose, more:box.CCPractice.more, count:() => Number(/find-count" role="status"><b>(\d+)</.exec(box.CCPractice.find())[1]), rows:() => (box.CCPractice.find().match(/find-row/g) || []).length};
+}
+test('the page lists every open exercise twenty at a time, and a new choice starts from the top again', () => {
+  const f = finder(); assert.equal(f.count(), basics.length + lines.length); assert.equal(f.rows(), 20); f.more(); assert.equal(f.rows(), 40);
+  f.choose('level', 'basic'); assert.equal(f.count(), basics.length); assert.match(f.page(), /value="basic" selected/); assert.match(f.page(), /find-clear/);
+  f.choose('status', 'known'); assert.equal(f.count(), 0); assert.match(f.page(), /Không có bài nào khớp/); f.choose(); assert.equal(f.rows(), 20); assert.doesNotMatch(f.page(), /find-clear/);
+});
+test('an exercise before its opening day is not on the page, and no goal, answer or move is', () => {
+  const hidden = lines[0], f = finder({}, {...C, isReleased:e => e.id !== hidden.id && C.isReleased(e)}); assert.equal(f.count(), basics.length + lines.length - 1);
+  const all = finder(); for (let i = 0; i < 20; i++) all.more(); const page = all.page(); assert.ok(page.includes(`data-value="${hidden.id}"`));
+  for (const e of lines) for (const choice of e.nodes.n0.choices) assert.ok(!page.includes(choice.move), e.id);
+});
+test('an open exercise goes on where it was, a due one opens as a review', () => {
+  const p = basics[0], old = '2026-12-01T03:00:00.000Z', records = {[p.id]:{completedAt:old, dueAt:'2026-12-02T03:00:00.000Z', attempts:[{startedAt:old, completedAt:old, success:true}]}};
+  const button = f => new RegExp(`data-action="([a-z-]+)" data-value="${p.id}"`).exec(f.page())?.[1];
+  assert.equal(button(finder({records})), 'start-review'); assert.equal(button(finder({records, session:{puzzleId:p.id, stage:'reflect'}})), 'resume');
+  const e = lines[0], open = finder({lineSession:{exerciseId:e.id, stage:'reflect'}}).page(); assert.ok(open.includes(`href="#line/${e.id}"`)); assert.ok(!open.includes(`data-line-action="start" data-value="${e.id}"`));
 });
 
 let failed = 0;

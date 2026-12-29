@@ -1,5 +1,5 @@
 /* What to practice next, from what is already saved: one exercise for today, the mistakes that come back from game to
- * game, and the week in a few sentences. It counts reviewed games and names a mistake the way its explanation does (lesson-steps.js); it does not
+ * game, the week in a few sentences, and the list of all exercises with how far each one has come. It counts reviewed games and names a mistake the way its explanation does (lesson-steps.js); it does not
  * grade the learner, and it saves nothing. */
 (function (root, factory) {
   'use strict';
@@ -96,6 +96,29 @@
     return count;
   }
 
+  // ---- How far one exercise has come ----
+  const STATES = {due:'Đến hạn ôn', learning:'Đang học', new:'Chưa học', known:'Đã thuộc'}, KNOWN = 3;
+  // "known" is a rule of thumb, not a certificate: every try on the last three practice days was solved without help, and it is not due now.
+  function statusOf({attempts = [], due = null, open = false, now = Date.now()} = {}) {
+    if (due !== null && Date.parse(due) <= now) return 'due';
+    const done = list(attempts).filter(a => dayOf(a?.completedAt) !== null).sort((a, b) => Date.parse(a.completedAt) - Date.parse(b.completedAt));
+    if (open || !done.length) return open || due !== null ? 'learning' : 'new';
+    const days = new Set(); for (const a of done.reverse()) { if (a.success !== true || a.assisted) break; days.add(dayOf(a.completedAt)); }
+    return days.size >= KNOWN ? 'known' : 'learning';
+  }
+  // Minutes of the latest try; nothing when it was left open for more than an hour, because then it says nothing.
+  function minutes(attempts) {
+    const last = list(attempts).filter(a => dayOf(a?.completedAt) !== null).reduce((a, b) => a && Date.parse(a.completedAt) >= Date.parse(b.completedAt) ? a : b, null), spent = last ? Date.parse(last.completedAt) - Date.parse(last.startedAt) : NaN;
+    return spent > 0 && spent <= 3600000 ? Math.round(spent / 60000) : null;
+  }
+  const LEVELS = {basic:'Cơ bản', intermediate:'Trung cấp', advanced:'Khó'}, URGENT = {due:0, learning:1};
+  // What is waiting comes first, then the easier exercises; otherwise the order of the lessons.
+  function search(items, {skill = '', phase = '', level = '', status = ''} = {}) {
+    const rank = Object.keys(LEVELS), wait = item => URGENT[item.status] ?? 2;
+    return items.map((item, i) => ({item, i})).filter(({item}) => (!skill || item.skill === skill) && (!phase || item.phase === phase) && (!level || item.level === level) && (!status || item.status === status))
+      .sort((a, b) => wait(a.item) - wait(b.item) || rank.indexOf(a.item.level) - rank.indexOf(b.item.level) || a.i - b.i).map(({item}) => item);
+  }
+
   // ---- On the pages ----
   const act = (label, action, value, cls = 'primary') => `<button type="button" class="${cls}" data-action="${action}" data-value="${html(value)}">${label}</button>`;
   // The way to practice a mistake: the learner's own move first, the most serious one; then a basic exercise.
@@ -148,7 +171,36 @@
     const found = patterns(state.games);
     return found.top ? `<section class="panel today-card pattern-card" aria-labelledby="pattern-title"><div><p class="eyebrow">Lỗi hay lặp lại</p><h2 id="pattern-title">${found.top.name}</h2><p>${found.top.tip}</p></div><div class="pattern-side"><p class="pattern-count">${share(found.top, found.games.length)}</p><a class="secondary" href="#profile">Xem từng ván →</a></div></section>` : '';
   }
+  // The saved history of one exercise, basic or multi-move, in one shape.
+  function history(id) {
+    const s = state.session, l = state.lineSession;
+    if (!root.CCCurriculum?.findExercise(id)) { const record = state.records[id]; return {attempts:list(record?.attempts), due:record ? CC.reviewDueAt(record) : null, open:s?.puzzleId === id && !['summary', 'parked', 'complete', 'related_pending'].includes(s.stage)}; }
+    const attempts = list(state.lineAttempts).filter(a => a?.puzzleId === id && a.success === true), last = attempts.reduce((a, b) => a && Date.parse(a.completedAt) >= Date.parse(b.completedAt) ? a : b, null), open = l?.exerciseId === id && l.stage !== 'finished';
+    return {attempts, due:open && l.stage === 'parked' ? l.pendingReviewAt : last?.dueAt ?? null, open};
+  }
+  function mark(id) {
+    const known = history(id), status = statusOf(known), n = known.attempts.length, alone = known.attempts.filter(a => a.success === true && !a.assisted).length, spent = minutes(known.attempts);
+    return `<span class="study-state is-${status}">${STATES[status]}</span>${n ? ` <span class="study-tries">${alone ? `Đã làm ${n} lần, tự làm được ${alone} lần.` : `Đã làm ${n} lần, chưa tự làm được.`}</span>` : ''}${spent === null ? '' : ` <span class="study-tries">${spent ? `Lần gần nhất: khoảng ${spent} phút.` : 'Lần gần nhất: dưới 1 phút.'}</span>`}`;
+  }
+  // The page "Tìm bài": every open exercise in one list. The choices last until the page is loaded again.
+  const PAGE = 20; let chosen = {}, shown = PAGE;
+  function choose(key, value) { chosen = key ? {...chosen, [key]:value} : {}; shown = PAGE; }
+  function more() { shown += PAGE; }
+  function find() {
+    const C = root.CCCurriculum, phases = {opening:'Khai cuộc', middle:'Trung cuộc', end:'Tàn cuộc'};
+    const items = [...puzzleBank().map(p => ({id:p.id, title:p.title, skill:p.skill, phase:p.phase, level:'basic', line:false})), ...list(C?.exercises).filter(e => C.isReleased(e)).map(e => ({id:e.id, title:e.title, skill:e.skill, phase:e.phase, level:e.difficulty, line:true, mate:e.objective !== 'material'}))].map(item => { const known = history(item.id); return {...item, open:known.open, status:statusOf(known)}; });
+    const found = search(items, chosen), select = (key, label, options) => `<label class="field"><span>${label}</span><select data-find="${key}"><option value="">Tất cả</option>${Object.entries(options).map(([value, name]) => `<option value="${value}"${chosen[key] === value ? ' selected' : ''}>${name}</option>`).join('')}</select></label>`;
+    const button = item => { const label = item.status === 'due' ? 'Ôn lại' : item.status === 'new' ? 'Luyện' : item.status === 'known' ? 'Luyện lại' : 'Luyện tiếp';
+      // An exercise that is still open goes on where it was; starting it again would throw its draft away.
+      if (item.open) return item.line ? `<a class="secondary" href="#line/${html(item.id)}">${label}</a>` : act(label, 'resume', item.id, 'secondary');
+      return item.line ? `<button type="button" class="secondary" data-line-action="start" data-value="${html(item.id)}">${label}</button>` : act(label, item.status === 'due' ? 'start-review' : 'start', item.id, 'secondary'); };
+    return `${heading('Tìm bài', 'Chọn đúng thứ bạn muốn luyện.', 'lessons')}<section class="panel"><div class="find-filters">${select('skill', 'Kỹ năng', SKILLS)}${select('phase', 'Giai đoạn', phases)}${select('level', 'Độ khó', LEVELS)}${select('status', 'Trạng thái', STATES)}</div>
+      <p class="find-count" role="status"><b>${found.length}</b> <span>bài phù hợp</span></p>
+      ${found.length ? `<div class="list">${found.slice(0, shown).map(item => `<div class="list-row find-row"><div><h3>${html(item.title)}</h3><p><span class="tiny-badge">${LEVELS[item.level] || LEVELS.basic}</span> <span class="tiny-badge">${phases[item.phase] || phases.end}</span>${item.line ? ` <span class="tiny-badge">${item.mate ? 'Chiếu hết' : 'Ăn quân'}</span>` : ''}</p><p>${mark(item.id)}</p></div>${button(item)}</div>`).join('')}</div>` : '<p>Không có bài nào khớp. Thử bỏ bớt một lựa chọn.</p>'}
+      <div class="button-row">${found.length > shown ? act('Xem thêm bài', 'find-more', '', 'secondary') : ''}${Object.values(chosen).some(Boolean) ? act('Bỏ hết lựa chọn', 'find-clear', '', 'quiet') : ''}</div></section>
+      <details class="more separation"><summary>Các nhãn nghĩa là gì?</summary><ul class="plain-list"><li><b>Đến hạn ôn:</b> <span>đã tới ngày hẹn gặp lại bài này.</span></li><li><b>Đang học:</b> <span>đã làm, nhưng chưa tự làm được trong cả ba ngày luyện gần nhất.</span></li><li><b>Đã thuộc:</b> <span>ba ngày luyện gần nhất đều tự làm được, không cần trợ giúp.</span></li></ul><p class="subtle">Đây là quy tắc thử của Cờ Chill, không phải chứng nhận trình độ. Độ khó cũng chỉ là mức dự kiến.</p></details>`;
+  }
   // Home, under the next step. That one keeps the only main button of the page.
   function home() { if (activeGame()) return ''; const cards = goalCard() + dailyCard() + patternCard(); return cards ? `<div class="today">${cards}</div>` : ''; }
-  return Object.freeze({THEMES, daily, patterns, week, streak, report, home, progress});
+  return Object.freeze({THEMES, daily, patterns, week, streak, statusOf, minutes, search, report, home, progress, mark, find, choose, more});
 });
