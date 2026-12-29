@@ -71,6 +71,20 @@ Tên tiếng Anh và chữ viết tắt trong bảng này theo hệ ký hiệu W
 
 Tên khai cuộc tiếng Anh được tham khảo từ các bảng thuật ngữ của Jim Png (XqInEnglish) đăng trên xiangqi.com. Nếu có khác biệt giữa các nguồn, Cờ Chill sẽ dùng thống nhất cách viết trong bảng này.
 
+### Kiểu chiếu hết (sát pháp)
+
+| Tiếng Việt | Tiếng Anh | Chữ Hán |
+|---|---|---|
+| Muộn cung | Smothered Cannon | 闷宫 |
+| Pháo trùng | Double Cannon | 重炮 |
+| Song Xe | Double Chariots | 双车错 |
+| Bạch diện tướng | White-Faced General | 白脸将 |
+| Điếu ngư mã | Angler Horse | 钓鱼马 |
+| Mã hậu pháo | Horse-Cannon | 马后炮 |
+| Thiên địa pháo | Heaven and Earth Cannons | 天地炮 |
+
+Tên tiếng Anh theo mục Checkmate Strategies của xiangqi.com (xem ngày 29/12/2026). Tên tiếng Việt chưa có chuyên gia duyệt.
+
 ## 4. Ký hiệu nước đi
 
 Bản tiếng Việt dùng ký hiệu Việt. Bản tiếng Anh dùng ký hiệu WXF theo chuẩn quốc tế. Hai hệ thống dùng cùng quy tắc đánh số cột (cột 1 nằm bên phải của người chơi). Vì vậy, khi chuyển từ ký hiệu Việt sang WXF, cần đổi chữ cái quân và ký hiệu nước đi tương ứng.

@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {FILES, PAGES, page, build} = require('./build_public_pages.cjs');
-const {MATE_IN_1, MATE_IN_2, HORSE, NOTATION, FEN} = require('./public_articles.cjs');
+const {MATE_IN_1, MATE_IN_2, HORSE, NOTATION, FEN, PATTERNS, PATTERN_QUIZ, HORSE_CANNON, HEAVEN, PLAY} = require('./public_articles.cjs');
 const XQ = require('../web/xiangqi.js'), CC = require('../web/game-tools.js');
 const P = require('../web/piece-guide.js');
 const WEB = path.join(__dirname, '..', 'web'), read = file => fs.readFileSync(path.join(WEB, file), 'utf8').replace(/\r\n/g, '\n');
@@ -30,7 +30,7 @@ test('no page runs a script, and every link leads somewhere', () => {
   for (const file of ALL) {
     const html = read(file); assert.equal([...html.matchAll(JSON_LD)].length, 1, file);
     assert.doesNotMatch(html.replace(JSON_LD, ''), /<script|undefined|NaN|\bon[a-z]+="/, file);
-    for (const [, route] of html.matchAll(/href="\/(?:\?lang=en)?#([^"]*)"/g)) assert.match(route, /^(?:pieces|lessons|play|setup)$/);
+    for (const [, route] of html.matchAll(/href="\/(?:\?lang=en)?#([^"]*)"/g)) assert.match(route, /^(?:pieces|lessons|play|setup|online)$/);
     for (const {files} of PAGES) if (!Object.values(files).includes(file)) assert.ok(html.includes(`<a href="${files[/<html lang="en"/.test(html) ? 'en' : 'vi']}">`), `${file} has no link to ${files.vi}`);
     for (const [, target] of html.matchAll(/(?:href="|url\()([\w-]+\.(?:html|svg|woff2))/g)) assert.ok(fs.existsSync(path.join(WEB, target)), target);
   }
@@ -60,7 +60,45 @@ test('each mate in 2 has one first move that wins against every defence, and the
 });
 test('the mates on the pages are not exercises of the app', () => {
   const app = fs.readdirSync(WEB).filter(file => /\.js$/.test(file)).map(read).join('\n');
-  for (const {fen} of [...MATE_IN_1, ...MATE_IN_2]) for (const text of [fen, CC.shareFen(fen)]) assert.ok(!app.includes(text.split(' ')[0]), fen);
+  for (const {fen} of [...MATE_IN_1, ...MATE_IN_2, ...PATTERNS, ...PATTERN_QUIZ, ...HORSE_CANNON.quiz, ...HEAVEN.quiz]) for (const text of [fen, CC.shareFen(fen)]) assert.ok(!app.includes(text.split(' ')[0]), fen);
+});
+const lineBetween = (a, b) => { // the points strictly between two points on one line, or null
+  const [i, j] = [a, b].map(XQ.index).sort((x, y) => x - y), step = i % 9 === j % 9 ? 9 : Math.floor(i / 9) === Math.floor(j / 9) ? 1 : 0;
+  return step ? Array.from({length:(j - i) / step - 1}, (_, n) => i + (n + 1) * step) : null; };
+const find = (pos, piece) => pos.board.flatMap((p, i) => p === piece ? [XQ.square(i)] : []), without = (pos, square) => { const board = [...pos.board]; board[XQ.index(square)] = '.'; return new XQ.Position(board, pos.turn); };
+const SHAPES = { // what makes each picture the pattern it is called, with the board after the last move
+  smothered:pos => find(pos, 'a').length === 2 && find(pos, 'C').length === 1 && !find(pos, 'R').length && !find(pos, 'H').length,
+  double:pos => { const [k] = find(pos, 'k'), on = find(pos, 'C').map(c => lineBetween(k, c)); return on.length === 2 && on.every(Boolean) && Math.max(...on.map(points => points.filter(i => pos.board[i] !== '.').length)) === 1 && on.some(points => find(pos, 'C').some(c => points.includes(XQ.index(c)))); },
+  chariots:pos => find(pos, 'R').length === 2 && !find(pos, 'C').length && find(pos, 'R').every(r => without(pos, r).legalMoves().length > 0),
+  general:pos => { const [k] = find(pos, 'k'), [K] = find(pos, 'K'), [r] = find(pos, 'R'); return K[0] === 'e' && k[0] !== 'e' && r[0] === k[0] && pos.board.every((p, i) => i % 9 !== 4 || p === '.' || p === 'K'); },
+  angler:pos => /^[cg]7$/.test(find(pos, 'H')[0]) && find(pos, 'R').length === 1 && without(pos, find(pos, 'H')[0]).legalMoves().length > 0,
+  'horse-cannon':pos => { const [k] = find(pos, 'k'), [h] = find(pos, 'H'), [c] = find(pos, 'C'), near = lineBetween(k, h), all = lineBetween(k, c); return near?.length === 1 && all?.includes(XQ.index(h)) && all.every(i => i === XQ.index(h) || pos.board[i] === '.'); },
+  heaven:pos => { const [k] = find(pos, 'k'), cannons = find(pos, 'C'); return k === 'e9' && cannons.some(c => c[1] === '9') && cannons.some(c => c[0] === 'e') && cannons.every(c => without(pos, c).legalMoves().length > 0); }
+};
+test('each pattern is a real mate, has one answer, and has the shape its page describes', () => {
+  assert.deepEqual(PATTERNS.map(p => p.id).sort(), Object.keys(SHAPES).sort());
+  const cases = [...PATTERNS.map(p => [p, p.id]), ...PATTERN_QUIZ.map(p => [p, p.pattern]), [HORSE_CANNON.flat, 'horse-cannon'], ...HORSE_CANNON.quiz.map(p => [p, 'horse-cannon']), ...HEAVEN.quiz.map(p => [p, 'heaven'])];
+  for (const [{fen, key}, id] of cases) { const pos = XQ.Position.fromFen(fen); assert.deepEqual(mates(pos), [key], fen); assert.ok(SHAPES[id](pos.play(key)), `${id}: ${fen}`); }
+  for (const file of ['sat-phap-co-ban.html', 'ma-hau-phao.html', 'thien-dia-phao.html']) for (const {fen, key} of file[0] === 's' ? PATTERN_QUIZ : file[0] === 'm' ? HORSE_CANNON.quiz : HEAVEN.quiz) { const text = `${CC.notateMove(fen, key)}</b> · `; assert.ok(read(file).includes(text), text); assert.ok(!hidden(read(file)).includes(text), text); }
+});
+test('what the pattern pages say about blocking and pins is what the rules say', () => {
+  const blocked = XQ.Position.fromFen(HORSE_CANNON.blocked.fen); assert.ok(blocked.inCheck()); assert.ok(SHAPES['horse-cannon'](blocked)); assert.deepEqual(blocked.legalMoves(), [HORSE_CANNON.blocked.reply]);
+  // Two black pieces stand between each Cannon and the General, and Black has no legal move at all.
+  const pinned = XQ.Position.fromFen(HEAVEN.before); assert.equal(HEAVEN.before.split(' ')[0], PATTERNS.find(p => p.id === 'heaven').fen.split(' ')[0]);
+  assert.ok(!pinned.inCheck()); assert.deepEqual(pinned.legalMoves(), []);
+  for (const cannon of find(pinned, 'C')) assert.equal(lineBetween('e9', cannon).filter(i => pinned.board[i] !== '.').length, 2);
+});
+test('the pages about playing and reviewing name buttons and numbers that the app really has', () => {
+  const app = fs.readdirSync(WEB).filter(file => /\.js$/.test(file)).map(read).join('\n'), english = require('../web/i18n-en-ui.js'), legacy = require('../web/v6-ui.js');
+  const quoted = file => [...hidden(read(file)).matchAll(/“([^”]+)”/g)].map(m => m[1]);
+  for (const id of ['computer', 'friends', 'review']) { const {files} = PAGES.find(p => p.id === id), vi = quoted(files.vi); assert.ok(vi.length);
+    for (const label of vi) assert.ok(app.includes(label), label);
+    assert.deepEqual(quoted(files.en), vi.map(label => english.translate(label, value => legacy.t(value, 'en')))); }
+  const pos = XQ.Position.fromFen(PLAY.trap.fen), next = pos.play(PLAY.trap.move); assert.ok(next.legalMoves().includes(PLAY.trap.by + PLAY.trap.move.slice(2)));
+  const missed = XQ.Position.fromFen(PLAY.missed.fen); assert.ok(missed.legalMoves().includes(PLAY.missed.played)); assert.deepEqual(mates(missed), [PLAY.missed.better]);
+  assert.ok(!hidden(read('phan-tich-van-co-tuong.html')).includes('better"'));
+  assert.equal(require('../web/experience.js').preferences({}).botLevel, 2);
+  for (const text of [/thắng từ 7 ván thì lên[^.]*thua từ 6 ván thì xuống/, /ất kết nối 30 giây/]) { assert.match(app, text); assert.ok(['choi-co-tuong-voi-may.html', 'choi-co-tuong-hai-nguoi.html'].some(file => text.test(read(file))), String(text)); }
 });
 test('what the Horse page says about numbers, blocked legs and protection is what the rules say', () => {
   const count = example => P.reach(example.fen, example.from).length;

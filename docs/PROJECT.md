@@ -124,8 +124,10 @@ hay mức sẵn sàng vận hành.
   ván trực tuyến thì không tạo được. Trang `#setup` để tự xếp quân cũng chỉ nằm trong trang; nơi
   duy nhất quyết định một thế có chơi được hay không là `XQ.Position.fromFen()`. `parseGameNotation()` gắn phần đã đọc được vào `error.moves`.
 - Trang công khai không cần JavaScript, mỗi trang có bản tiếng Việt và tiếng Anh: luật
-  (`web/luat-co-tuong.html`, `web/xiangqi-rules.html`, lấy từ `piece-guide.js`) và năm trang theo chủ đề
-  (quân Mã, chiếu hết một nước, chiếu hết hai nước, biên bản, FEN; nội dung ở `tools/public_articles.cjs`).
+  (`web/luat-co-tuong.html`, `web/xiangqi-rules.html`, lấy từ `piece-guide.js`) và mười một trang theo chủ đề
+  (quân Mã, chiếu hết một nước, chiếu hết hai nước, biên bản, FEN, sát pháp, Mã hậu pháo, Thiên địa pháo,
+  chơi với máy, chơi hai người, phân tích ván; nội dung ở `tools/public_articles.cjs`). Đổi tên nút, cấp máy hay
+  luật phòng thì sửa cả các trang này; test so tên nút với ứng dụng, còn con số thì phải tự soát.
   `node tools/build_public_pages.cjs` sinh cả các trang này lẫn `web/sitemap.xml` và `web/robots.txt`,
   không sửa tay. Các thế chiếu hết ở đây là thế tổng hợp do AI (Claude) soạn, không trùng bài trong ứng
   dụng; test duyệt hết mọi nước để chứng minh chỉ có một đáp án. Chưa có chuyên gia nào duyệt câu chữ.
