@@ -76,7 +76,7 @@ hay mức sẵn sàng vận hành.
   kết quả ván vào màn hình), `v5-ui.js` (tài khoản/quản trị), `online-play.js` (PvP),
   `v6-learning-ui.js`,
   `beginner-ui.js` (làm quen quân cờ, luật và hướng dẫn bằng hình, việc tiếp theo),
-  `next-practice.js` (bài hôm nay, lỗi hay lặp lại, mục tiêu và báo cáo tuần, trang Tìm bài và nhãn từng bài; chỉ đọc dữ liệu đã lưu, không lưu gì thêm),
+  `next-practice.js` (bài hôm nay, lỗi hay lặp lại, mục tiêu và báo cáo tuần, trang Tìm bài, bài cùng loại với một lỗi và nhãn từng bài; chỉ đọc dữ liệu đã lưu, không lưu gì thêm),
   `v6-ui.js` (trình bày), `public-profile.js` (hồ sơ công khai, nạp cuối để thêm vào
   trang đã dựng). Khi đổi render, giữ các
   lớp bảo vệ; phần học phải tôn trọng `activeGame` và guard `CCOnline`.
@@ -96,6 +96,14 @@ hay mức sẵn sàng vận hành.
   và bài chưa đến hạn; đây là quy tắc thử, không phải thước đo trình độ. Bài nhiều nước chỉ
   đếm lượt đã làm xong. Thời gian là của lần gần nhất; lần nào để mở quá 60 phút thì không
   ghi. Khi đang có ván chơi, trang này bị khóa như các trang học khác.
+- Bài cùng loại và lỗi theo giai đoạn (29/12/2026, `next-practice.js`): `alike()` chọn 4 bài
+  cùng mục tiêu (chiếu hết hoặc ăn quân), cùng quân cờ và gần cùng số nước; đây là quy tắc chọn
+  cố định, không phải mô hình học. Trang `#similar/<mã nước>` chỉ mở sau khi người học đã luyện
+  nước đó, vì loại lỗi và quân cờ làm lộ hướng giải. Chưa có bài phòng thủ, nên lỗi mất quân và
+  để bị chiếu hết dùng bài từ phía người tấn công, trang nói rõ điều này. Bộ 4 bài có thể đổi
+  khi có bài mới mở. Giai đoạn: tàn cuộc khi hai bên còn tối đa 4 quân Xe, Pháo, Mã; khai cuộc
+  là 10 nước đầu mỗi bên của ván bắt đầu từ thế chuẩn; còn lại là trung cuộc. Ván dài của khách
+  chỉ được xem phần cuối, nên lỗi khai cuộc có thể bị thiếu.
 - Trang công khai không cần JavaScript: `web/luat-co-tuong.html` và `web/xiangqi-rules.html`, sinh
   bằng `node tools/build_public_pages.cjs` từ `piece-guide.js`, không sửa tay. Thẻ xem trước khi
   gửi link nằm trong `<head>` của `index.html`, ảnh là `web/share-co-chill.jpg` (cắt từ ảnh bìa);

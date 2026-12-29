@@ -8,7 +8,7 @@
 })(typeof globalThis!=='undefined'?globalThis:this,function(root){
   'use strict';
   const LIVE=new Set(['playing','paused']);
-  const PROTECTED=new Set(['learn','line','practice','lesson','lessons','find','opening','moments','replay','review','path','rules','pieces','howto','editor','course','chapter','chapter-lesson']);
+  const PROTECTED=new Set(['learn','line','practice','lesson','lessons','find','similar','opening','moments','replay','review','path','rules','pieces','howto','editor','course','chapter','chapter-lesson']);
   const PRESETS={rapid:'10 phút + 5 giây',blitz:'5 phút + 3 giây',bullet:'1 phút',untimed:'Không giới hạn'};
   const LABELS={waiting:'Chờ hai người sẵn sàng',playing:'Ván đang diễn ra',paused:'Ván tạm dừng · cả hai cần sẵn sàng lại',finished:'Ván đã kết thúc'};
   let session=null,room=null,listing=null,problem='',inviteMessage='',working=false,loading=false,chosen=null,epoch=0,authKey='',lastSession=0,lastHistory='',flipped=false,installed=false,lastPoll=0;

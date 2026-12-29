@@ -2,7 +2,7 @@
 (function(root,factory){'use strict';const api=factory(root,typeof module!=='undefined'&&module.exports?require('./curriculum.js'):root.CCCurriculum,typeof module!=='undefined'&&module.exports?require('./line-practice.js'):root.CCLine,typeof module!=='undefined'&&module.exports?require('./xiangqi.js'):root.XQ,typeof module!=='undefined'&&module.exports?require('./lesson-steps.js'):root.CCSteps);if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CCLearningUI=api;if(root.document&&typeof render==='function')api.install();})(typeof globalThis!=='undefined'?globalThis:this,function(root,C,L,XQ,S){
  'use strict';
  const own=new Set(['path','course','chapter','chapter-lesson','line']);
- const protectedPages=new Set([...own,'lessons','find','review']);
+ const protectedPages=new Set([...own,'lessons','find','similar','review']);
  const prompts=['Bạn quan sát thấy điều gì và bên kia đang đe dọa gì?','Bạn muốn đạt mục tiêu nào ở hình này?','Bạn dự kiến đối thủ đáp lại như thế nào?'];
  // Quick answers for the three questions (lesson-steps.js): one tap writes the text, which stays editable.
  const choices=[['Tướng của tôi đang bị chiếu','Quân của tôi đang bị đe dọa','Có quân đối thủ ăn được','Tướng đối thủ đang yếu','Chưa thấy gì đặc biệt'],['Chiếu hết','Ăn một quân','Giữ an toàn cho Tướng','Đưa quân tới chỗ tốt hơn'],['Tướng chạy','Che nước chiếu','Ăn quân của tôi','Chiếu lại tôi','Tôi chưa chắc']];
