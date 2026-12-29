@@ -27,6 +27,23 @@
     for (const move of pv) { const step = half(pos, move); if (step.taken) (XQ.side(step.taken) === learner ? lost : won).push(step.taken); pos = step.next; }
     return {lost, won};
   }
+  const worth = pieces => pieces.reduce((total, piece) => total + XQ.VALUES[piece.toLowerCase()], 0);
+  const balance = ({lost, won}) => worth(won) - worth(lost);
+  // How much of a line is told: up to its last capture or mate within `most` half-moves. An exchange is told to its end,
+  // so that a piece won back on the next move is not called lost.
+  function told(pos, pv, most, telling = step => step.taken || step.mate) {
+    let end = 1;
+    for (let i = 0; i < pv.length && (i < most || end === i); i++) { const step = half(pos, pv[i]); if (i && (i < most ? telling(step) : step.taken)) end = i + 1; pos = step.next; }
+    return pv.slice(0, end);
+  }
+  // The shortest story that shows what a mistake cost: an Advisor or more between the end of the line played and the
+  // end of the better one. Null when three moves of each side are not enough to show it.
+  function proof(start, played, best) {
+    const after = pv => balance(losses(start, pv, start.turn));
+    return [[4, 3], [6, 5]].map(([long, short]) => [told(start, played, long), told(start, best, short)]).find(([shown, answer]) => after(answer) - after(shown) >= XQ.VALUES.a) || null;
+  }
+  // Can the board show this mistake? A mate always can be shown.
+  function shows(p) { return p.kind !== 'loss' || !!proof(XQ.Position.fromFen(p.fen), p.played.pv, p.pv); }
   function walk(pos, pv, learner, titles) {
     return pv.map((move, i) => {
       const step = half(pos, move), who = pos.turn === learner ? 'Bạn' : 'Đối thủ', fen = pos.fen();
@@ -38,21 +55,21 @@
   function moment(p) {
     const start = XQ.Position.fromFen(p.fen), learner = start.turn, played = p.played.pv, best = p.pv?.length ? p.pv : [p.solution];
     const steps = [{fen:p.fen, title:'Thế cờ lúc đó', text:['Đến lượt bạn đi.']}];
-    // Follow the reply only while it proves the point: up to the last capture or the mate, at most three half-moves.
-    let end = 1, pos = start.play(played[0]);
-    for (let i = 1; i < Math.min(played.length, 4); i++) { const step = half(pos, played[i]); if (step.taken || step.mate) end = i + 1; pos = step.next; }
-    const story = walk(start, played.slice(0, end), learner, ['Nước bạn đã đi', 'Đối thủ có thể đáp', 'Tiếp theo']), {lost, won} = losses(start, played.slice(0, end), learner);
-    const gain = losses(start, best, learner);
-    if (p.kind === 'loss' && lost.length) story.at(-1).text.push(`Bạn mất ${list(lost)}${won.length ? `, đối thủ mất ${list(won)}` : ''}.`);
-    else if (p.kind === 'loss' && gain.won.length) story.at(-1).text.push(`Nước này bỏ qua ${list(gain.won)} đang ăn được.`);
+    // Follow each line only while it proves the point, and a mate to its end. After a missed mate, one that the learner
+    // still gave later does not count.
+    const forcing = step => step.taken || step.mate || step.check, costly = step => step.taken || step.mate && step.next.turn === learner;
+    const [shown, answer] = p.kind === 'missed_mate' ? [told(start, played, 4, costly), told(start, best, 5, () => true)]
+      : p.kind === 'allowed_mate' ? [told(start, played, 6), told(start, best, 3, forcing)]
+      : proof(start, played, best) || [told(start, played, 4), told(start, best, 3, forcing)];
+    const story = walk(start, shown, learner, ['Nước bạn đã đi', 'Đối thủ có thể đáp', 'Tiếp theo']), cost = losses(start, shown, learner), gain = losses(start, answer, learner);
+    if (p.kind === 'loss' && cost.lost.length && (balance(cost) < 0 || !gain.won.length)) story.at(-1).text.push(`Bạn mất ${list(cost.lost)}${cost.won.length ? `, đối thủ mất ${list(cost.won)}` : ''}.`);
+    else if (p.kind === 'loss' && gain.won.length) story.at(-1).text.push(`Nước này bỏ lỡ cơ hội ăn ${list(gain.won)}.`);
     else if (p.kind === 'loss') story.at(-1).text.push('Theo máy, thế cờ sau nước này kém hơn rõ so với nước gợi ý.');
     if (p.kind === 'missed_mate') story.at(-1).text.push(p.mateIn > 1 ? `Lúc đó bạn có thể chiếu hết trong ${p.mateIn} nước.` : 'Lúc đó bạn có thể chiếu hết ngay.');
     steps.push(...story, {fen:p.fen, mark:p.solution, title:'Quay lại thế cờ đó', text:['Mũi tên là nước máy gợi ý.']});
-    end = 1; pos = start.play(best[0]);
-    for (let i = 1; i < Math.min(best.length, p.kind === 'missed_mate' ? 5 : 3); i++) { const step = half(pos, best[i]); if (step.taken || step.mate || step.check || p.kind === 'missed_mate') end = i + 1; pos = step.next; }
-    const better = walk(start, best.slice(0, end), learner, ['Nước máy gợi ý', 'Đối thủ có thể đáp', 'Tiếp theo']), others = (p.alternatives || []).filter(move => move !== p.solution).length;
+    const better = walk(start, answer, learner, ['Nước máy gợi ý', 'Đối thủ có thể đáp', 'Tiếp theo']), others = (p.alternatives || []).filter(move => move !== p.solution).length;
     if (p.kind === 'loss' && gain.won.length) better.at(-1).text.push(`Bạn ăn được ${list(gain.won)}${gain.lost.length ? `, đổi lại mất ${list(gain.lost)}` : ' mà không mất quân nào'}.`);
-    if (others) better.at(-1).text.push(p.kind === 'missed_mate' ? `Có ${others} nước khác cũng chiếu hết như vậy.` : `Có ${others} nước khác cũng tốt như vậy.`);
+    if (others) better.at(-1).text.push(p.kind === 'missed_mate' ? `Có ${others} nước khác cũng chiếu hết như vậy.` : `Máy thấy có ${others} nước khác cũng tốt như vậy.`);
     steps.push(...better, {fen:better[0].fen, last:p.solution, title:'Lần tới bạn kiểm tra điều này', text:[p.how], tone:'remember'});
     return steps;
   }
@@ -77,5 +94,5 @@
   }
   // One tap on a quick answer adds its text to what the learner wrote; a second tap takes it out again.
   function toggle(answer, text) { const said = String(answer || ''); return (said.includes(text) ? said.replace(text + '.', '').replace(text, '') : (said.trim() ? said.trim().replace(/([^.!?…])$/, '$1.') + ' ' : '') + text + '.').trim(); }
-  return Object.freeze({half, say, losses, moment, puzzle, walk, card, ask, toggle});
+  return Object.freeze({half, say, losses, shows, moment, puzzle, walk, card, ask, toggle});
 });

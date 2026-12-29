@@ -26,9 +26,11 @@ hay mức sẵn sàng vận hành.
 - Bằng chứng phân tích: `app/pikafish.py` và `web/engine-client.js`. Kiểm tra
   mọi PV hợp lệ, góc nhìn điểm, mate/cp và bound; không để LLM tự chế nước hay
   điểm. Ván của khách được xem lại ngay trên thiết bị bằng `web/local-review.js`
-  (28/12/2026): thử mọi nước hợp lệ của người chơi rồi theo tiếp các nước ăn quân và
-  chiếu. Nó chỉ thấy lỗi mất quân, bỏ lỡ hoặc để bị chiếu hết; không phải Pikafish và
-  không kết luận nước tốt nhất (số đo ở §4).
+  (28/12/2026, viết lại phần tìm 29/12/2026): nhìn trước ba nửa nước (bạn, đối thủ, bạn),
+  kể cả nước yên lặng, rồi theo tiếp các nước ăn quân. Thấy có nước tốt hơn rõ thì nhìn
+  sâu thêm một nửa nước để kiểm lại rồi mới báo. Trang chỉ báo lỗi mà lời giải chỉ ra
+  được trên bàn cờ (`shows()` trong `web/lesson-steps.js`): mất quân, bỏ lỡ một quân, bỏ
+  lỡ hoặc để bị chiếu hết. Không phải Pikafish và không kết luận nước tốt nhất (số đo ở §4).
 - Học: phiên bài cơ bản ở `learning.js` + `experience.js`; bài nhiều lượt ở
   `line-practice.js`; `curriculum.js` chứa nội dung và cây đáp án.
   `web/fixtures.js` sinh bằng `python tools/export_preview_fixtures.py`, không
@@ -469,22 +471,25 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
   vẫn lớn dần theo số bài (khoảng 2 KB mỗi bài), trong đó nhãn kiểm chứng và nguồn
   (cả tiếng Anh) lặp lại ở từng bài. Mạng chậm thì phần giải thích chờ file chương,
   có nút tải lại; việc chấm nước không phụ thuộc file này.
-- Xem lại ván của khách (`web/local-review.js`, 28/12/2026) chỉ theo các nước ăn quân và
-  chiếu, nên không thấy kế hoạch yên lặng, và "chưa thấy nước nào làm mất quân" không có
-  nghĩa là ván không có lỗi. Đo ngày 28/12/2026 trên máy tính của chủ dự án: 270 thế từ ván
-  giả lập kiểu người mới (30% nước ngẫu nhiên, còn lại do máy cơ bản chọn), Pikafish
-  2026-09-06 xét 60 nghìn nút mỗi lần. Máy báo 42 nước hỏng, Pikafish đồng ý 41 (kém ít
-  nhất 80 điểm); nước gợi ý tốt hơn nước đã đi ít nhất 50 điểm ở 40/42, không lần nào kém
-  hơn. Máy chỉ tìm ra 31 trong 61 nước mà Pikafish thấy kém từ 200 điểm. Các nước khác được
-  coi là "cũng tốt": thử ngẫu nhiên 22 nước, 5 nước kém nước tốt nhất hơn 120 điểm. Đây là
-  ván giả lập, chưa phải ván của người thật. Mỗi thế mất khoảng 17 ms (trung vị trên máy đó).
+- Xem lại ván của khách (`web/local-review.js`) chỉ nhìn trước vài nước, nên không thấy kế
+  hoạch dài, bỏ sót gần nửa số lỗi nặng, và "chưa thấy nước nào làm mất quân" không có
+  nghĩa là ván không có lỗi. Một quân mất khi đang thắng hoặc thua xa thường không được báo.
+  Đo ngày 29/12/2026 trên máy tính của chủ dự án: 840 thế từ 84 ván giả lập kiểu người mới,
+  tạo sau khi đã chốt thuật toán, Pikafish 2026-09-06 xét 150 nghìn nút mỗi lần. Điểm được
+  đổi thành khả năng thắng từ -1 tới 1 bằng công thức lichess công bố. Máy báo 87 nước,
+  Pikafish đồng ý 79 (kém nước tốt nhất ít nhất 0,1, hoặc đúng là chiếu hết trong ba nước);
+  bản 28/12 báo 89, đúng 66. Trong 76 nước làm mất từ 0,3 khả năng thắng, cả hai bản đều tìm
+  ra 43. Nước gợi ý cách nước tốt nhất không quá 0,1 ở 81/87, hai lần kém hơn nước đã đi.
+  Các nước khác được coi là "cũng tốt": thử ngẫu nhiên 65 nước, 41 nước cách nước tốt nhất
+  không quá 0,15, 10 nước kém hơn 0,3, nên trang chỉ nói "Máy thấy". Đây là ván giả lập, chưa
+  phải ván của người thật. Mỗi thế mất khoảng 21 ms (trung vị trên máy đó); chưa đo trên
+  điện thoại thật. Thế nào quá 5 giây thì bỏ qua, và trang ghi đã xem được bao nhiêu nước.
 - Tài khoản: Pikafish trên máy chủ chỉ xem 20 nước gần nhất của người chơi trong một ván, nên
   ván dài có thể sót lỗi ở đầu ván; trang ghi rõ đã xem bao nhiêu nước. Khách: 60 nước.
 - Bản dành cho người mới (28/12/2026) chưa có người mới nào thử. Đã đi hết đường của người
   mới bằng Chromium, Firefox và WebKit (nhân của Safari) ở cỡ máy tính và điện thoại giả
   lập; điện thoại nằm ngang thì đo bàn cờ ở bốn cỡ màn hình bằng cả ba trình duyệt; cỡ máy
-  tính bảng chỉ xem bằng Chromium. Chưa thử trên Safari thật hay điện thoại thật. Hình bảy
-  quân là hình tự vẽ cho dự án, không theo bộ hình nào có sẵn.
+  tính bảng chỉ xem bằng Chromium. Chưa thử trên Safari thật hay điện thoại thật.
 - `tools/import_positions.py` (file JSON) chỉ kiểm luật, trùng thế và trường bắt
   buộc; không đánh giá nước tốt nhất, mục tiêu "advantage" vẫn chỉ thành bản
   nháp `line-v1-draft`. `tools/import_curriculum_xlsx.py` (file Excel của chủ dự

@@ -8,6 +8,7 @@ const vm = require('node:vm');
 const XQ = require('../web/xiangqi.js');
 const Engine = require('../web/engine-client.js');
 const Review = require('../web/local-review.js');
+const Steps = require('../web/lesson-steps.js');
 const CC = {...require('../web/learning.js'), ...require('../web/experience.js'), ...require('../web/game-tools.js')};
 const tests = []; const test = (name, fn) => tests.push({name, fn});
 const line = (result, move) => result.ranked.find(x => x.move === move);
@@ -18,11 +19,21 @@ const HANGING = 'r4k3/9/9/9/1R7/9/9/9/9/3K5 w';
 const PROTECTED = '3k5/4r4/9/4p4/9/9/4R4/9/9/5K3 w';
 const MATE_IN_ONE = '4k4/R8/1R7/9/9/9/9/9/9/3K5 w';
 const MATE_THREAT = '3k5/9/9/4P4/7R1/9/9/1r7/r8/4K4 w';
+// The Horse on e5 shields its General: once a Chariot stands on that file it may not move. Attacked from the side it walks away.
+const PIN = '1c2k4/9/9/9/4h4/9/8R/9/9/3K5 w';
+// The Elephant on c0 blocks the last rank. Without it two checks in a row win the Chariot that stands behind the General.
+const SKEWER = '5k3/9/9/9/9/1r7/9/9/8R/2EK5 w';
+// Red is far ahead: two Chariots and a Horse against one Horse.
+const WON = '4k4/9/4h4/9/9/9/2H6/9/R8/R2K5 w';
+// The Horse on b3 can be taken, but when it runs to c5 the Chariot goes to c1 and wins the Cannon instead.
+const STILL_THERE = '4k4/9/9/9/9/2c6/1h7/3K5/1R7/9 w';
+// Taking the Chariot on g9 mates in three. The other good moves keep the lead and do not mate.
+const TAKE_AND_MATE = '4k1rR1/4a4/9/5R3/9/9/9/5K3/9/9 w';
 
 test('a Chariot left to be taken is shown as lost, with the capture as evidence', () => {
   const result = Review.analyze(HANGING, {selected:'b5a5'});
   assert.equal(result.complete, true);
-  assert.deepEqual(line(result, 'b5a5').pv, ['b5a5', 'a9a5']);
+  assert.deepEqual(line(result, 'b5a5').pv.slice(0, 2), ['b5a5', 'a9a5']);
   assert.ok(result.ranked[0].score - line(result, 'b5a5').score >= XQ.VALUES.r);
 });
 test('taking a protected Soldier with a Chariot is never recommended, although a greedy search does', () => {
@@ -44,8 +55,58 @@ test('a move that lets the opponent mate at once is marked, and never offered as
   const after = replay(MATE_THREAT, [result.bestMove]);
   for (const reply of after.legalMoves()) assert.equal(after.play(reply).status().over, false, `${result.bestMove} still allows ${reply}`);
 });
+test('a quiet move that wins a piece is found, and not only captures and checks', () => {
+  // Until 29/12/2026 the review followed captures and checks only and called every move here equally good.
+  const result = Review.analyze(PIN, {selected:'i3i5'}), after = replay(PIN, ['i3e3']);
+  assert.equal(result.bestMove, 'i3e3');
+  assert.equal(after.inCheck(), false);
+  assert.deepEqual(after.legalMoves().filter(move => move.startsWith('e5')), [], 'the Horse is pinned');
+  assert.equal(result.ranked[0].pv[2], 'e3e5');
+  assert.ok(result.ranked[0].score - line(result, 'i3i5').score >= XQ.VALUES.h);
+});
+test('a piece lost only after two checks is seen as lost', () => {
+  const result = Review.analyze(SKEWER, {selected:'c0a2'}), {pv, score} = line(result, 'c0a2');
+  assert.deepEqual([pv[1], pv[3], pv[5]], ['b4b0', 'b0b1', 'b1i1']);
+  assert.ok(result.ranked[0].score - score >= XQ.VALUES.r);
+});
+test('before a move is called a mistake it gets a second, deeper look', () => {
+  // The first look sees only the Horse run away.
+  assert.equal(Review.analyze(STILL_THERE, {selected:'d2d1'}).bestMove, 'd2d1');
+  assert.equal(replay(STILL_THERE, ['d2d1', 'b3c5', 'b1c1', 'c5e4', 'c1c4']).board.includes('c'), false);
+});
+test('when the best move mates, only moves that mate as fast are answers', () => {
+  const result = Review.analyze(TAKE_AND_MATE, {selected:'f2f1'}), answers = result.ranked.filter(x => x.answer);
+  assert.deepEqual([result.bestMove, answers[0].score_type, answers[0].score], ['h9g9', 'mate', 3]);
+  for (const {score_type, score} of answers) assert.deepEqual([score_type, score], ['mate', 3]);
+  assert.equal(replay(TAKE_AND_MATE, answers[0].pv).status().winner, 'w');
+});
+test('every answer is clearly better than the move played, and as good as the best one, when it is looked at on its own', () => {
+  for (const [fen, selected] of [[HANGING, 'b5a5'], [PROTECTED, 'e3e6'], [PIN, 'i3i5'], [SKEWER, 'c0a2']]) {
+    const result = Review.analyze(fen, {selected}), played = Review.chance(line(result, selected).score), answers = result.ranked.filter(x => x.answer);
+    assert.ok(answers.length && !answers.some(x => x.move === selected));
+    for (const {move} of answers) {
+      const own = Review.chance(line(Review.analyze(fen, {selected:move}), move).score);
+      assert.ok(own - played >= Review.BETTER, `${fen} ${move} is no better than ${selected}`);
+      assert.ok(Review.chance(result.ranked[0].score) - own <= Review.SAME + .02, `${fen} ${move} is worse than ${result.bestMove}`);
+    }
+  }
+});
+test('when nothing is clearly better the move played stays the answer, also when the game is already won', () => {
+  for (const [fen, selected] of [[XQ.START_FEN, 'h2e2'], [WON, 'c3d5']]) {
+    const result = Review.analyze(fen, {selected});
+    assert.equal(result.bestMove, selected, fen);
+    assert.deepEqual(result.ranked.filter(x => x.answer).map(x => x.move), [selected]);
+  }
+});
+test('one position stays cheap enough for a phone', () => {
+  // Counted in positions visited, which is the same on every device. A review looks at up to 60 of them.
+  for (const [fen, selected] of [[XQ.START_FEN, 'b2b9'], [HANGING, 'b5a5'], [PIN, 'i3i5'], ['r1ea1aehr/4k2C1/h8/2p1p1p1p/p8/1C7/P1P1P1P1P/R3E4/9/1cEAKA1R1 b', 'a9b9']]) {
+    const {nodes} = Review.analyze(fen, {selected, maxMs:20000});
+    assert.ok(nodes < 20000, `${fen}: ${nodes}`);
+  }
+});
 test('every line replays through the rules, for the side to move', () => {
-  for (const fen of [HANGING, PROTECTED, MATE_IN_ONE, MATE_THREAT, XQ.START_FEN]) {
+  for (const fen of [HANGING, PROTECTED, MATE_IN_ONE, MATE_THREAT, PIN, SKEWER, WON, XQ.START_FEN]) {
     const result = Review.analyze(fen, {selected:XQ.Position.fromFen(fen).legalMoves()[0], maxMs:10000});
     assert.equal(result.ranked.length, XQ.Position.fromFen(fen).legalMoves().length);
     for (const item of result.ranked) replay(fen, item.pv);
@@ -59,7 +120,7 @@ test('evidence for the page keeps every equally good answer and the move played'
   const pos = XQ.Position.fromFen(HANGING), checked = Engine.device(pos, 'b5a5', Review.analyze);
   assert.equal(checked.selected.move, 'b5a5');
   assert.ok(checked.candidates.length > 3);
-  for (const item of checked.candidates) assert.ok(Engine.difference(checked.candidates[0], item) <= Review.SAME);
+  assert.ok(checked.candidates.every(item => Review.chance(checked.candidates[0].score) - Review.chance(item.score) <= Review.SAME));
   const late = Engine.device(pos, 'b5a5', (p, options) => Review.analyze(p, {...options, maxMs:0}));
   assert.deepEqual([late.status, late.candidates, late.selected], ['incomplete', [], null]);
 });
@@ -71,6 +132,8 @@ test('a mistake is a mate missed, a mate allowed or material lost; a decided gam
   assert.equal(Engine.mistake(cp('a', 20), cp('b', -20)), null);
   assert.equal(Engine.mistake(cp('a', 20), cp('a', 20)), null);
   assert.equal(Engine.mistake(mate('a', 2), mate('b', 4)), null);
+  assert.deepEqual(Engine.mistake(mate('a', 1), mate('b', 2)), {kind:'missed_mate', mateIn:1, loss:null}, 'a mate in one is always worth seeing');
+  assert.equal(Engine.mistake(mate('a', 1), mate('b', 1)), null);
   assert.equal(Engine.mistake(mate('a', -3), mate('b', -1)), null);
   assert.equal(Engine.mistake(mate('a', 9), cp('b', 300)), null);
   assert.equal(Engine.mistake({...cp('a', 20), bound:'lowerbound'}, cp('b', -430)), null);
@@ -81,11 +144,11 @@ test('a mistake is a mate missed, a mate allowed or material lost; a decided gam
 });
 
 // The real app with a minimal page. Timers run, because the review gives the page a turn between positions.
-function app({level = 'intermediate', moves = [], fen = XQ.START_FEN, player = 'w'} = {}) {
+function app({level = 'intermediate', moves = [], fen = XQ.START_FEN, player = 'w', review = Review} = {}) {
   const elements = new Map(), listeners = {}, storage = new Map(), toasts = [];
   const element = id => { if (!elements.has(id)) elements.set(id, {innerHTML:'', textContent:'', hidden:true, dataset:{}, classList:{toggle(){}}, setAttribute(){}, focus(){}}); return elements.get(id); };
   const document = {getElementById:element, documentElement:{dataset:{}}, body:{classList:{toggle(){}}}, querySelector:() => null, querySelectorAll:() => [], addEventListener:(name, fn) => (listeners[name] ??= []).push(fn), hidden:false};
-  const sandbox = {CC, XQ, FIXTURES:[], document, location:{hash:'#home'}, console, Date, AbortController, performance, CoChillEngine:Engine, CCLocalReview:Review,
+  const sandbox = {CC, XQ, FIXTURES:[], document, location:{hash:'#home'}, console, Date, AbortController, performance, CoChillEngine:Engine, CCLocalReview:review, CCSteps:Steps,
     localStorage:{getItem:key => storage.get(key) || null, setItem:(key, value) => storage.set(key, value), removeItem:key => storage.delete(key)},
     setInterval(){}, setTimeout:(fn, ms) => ms ? 1 : setImmediate(fn), clearTimeout(){}, confirm:() => true, addEventListener(){}, scrollTo(){}};
   sandbox.window = sandbox; vm.createContext(sandbox);
@@ -108,7 +171,7 @@ for (const level of ['new', 'beginner', 'intermediate']) test(`a guest at level 
   assert.deepEqual(page.toasts(), []);
   assert.equal(game.moments?.length, 1);
   const moment = game.moments[0];
-  assert.deepEqual([moment.ply, moment.kind, moment.played.move, moment.played.pv], [0, 'loss', 'b5a5', ['b5a5', 'a9a5']]);
+  assert.deepEqual([moment.ply, moment.kind, moment.played.move, moment.played.pv.slice(0, 2)], [0, 'loss', 'b5a5', ['b5a5', 'a9a5']]);
   assert.ok(moment.alternatives.includes(moment.solution) && moment.alternatives.length > 3);
   assert.equal(moment.source, 'game-local');
   assert.equal(game.analysis.fallback, true);
@@ -130,6 +193,19 @@ test('a mate the learner missed comes back as an exercise that accepts any mate 
   assert.deepEqual([moment.kind, moment.mateIn], ['missed_mate', 1]);
   assert.ok(moment.alternatives.includes('b7b9'));
   for (const move of moment.alternatives) assert.equal(XQ.Position.fromFen(MATE_IN_ONE).play(move).status().over, true);
+});
+test('a guest gets a quiet winning move back as an exercise, with the pinned piece as its reason', async () => {
+  const page = app({fen:PIN, moves:['i3i5', 'e5d7']});
+  await page.run('analyzeGame(state.games[0])');
+  const moment = page.game().moments[0], told = Steps.moment(moment).map(step => step.text.join(' '));
+  assert.deepEqual([moment.kind, moment.solution], ['loss', 'i3e3']);
+  assert.ok(told.some(text => text.includes('Nước này bỏ lỡ cơ hội ăn Mã.')) && told.some(text => text.includes('Bạn ăn được Mã mà không mất quân nào.')), told.join(' / '));
+});
+test('a difference that the board cannot show is not reported to a guest', async () => {
+  const quiet = {...Review, analyze:(pos, {selected}) => ({bestMove:'b5b6', depth:4, complete:true, ranked:[{move:'b5b6', score:300, score_type:'heuristic_cp', bound:'exact', answer:true, pv:['b5b6', 'f9f8']}, {move:selected, score:0, score_type:'heuristic_cp', bound:'exact', answer:false, pv:[selected]}]})};
+  const page = app({fen:HANGING, moves:['d0d1', 'f9f8'], review:quiet});
+  await page.run('analyzeGame(state.games[0])');
+  assert.equal(page.game().analysis.positions, 1); assert.equal(page.game().moments.length, 0);
 });
 test('a game without a clear loss says so instead of inventing a mistake', async () => {
   const page = app({moves:['h2e2', 'h9g7', 'h0g2', 'b9c7']});

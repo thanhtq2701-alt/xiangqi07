@@ -94,13 +94,36 @@ test('a lost piece: what was played, what it cost, then the suggested move', () 
   const p = {fen:'r4k3/9/9/9/1R7/9/9/9/9/3K5 w', kind:'loss', loss:900, solution:'b5b9', alternatives:['b5b9', 'b5b8'], played:{move:'b5a5', pv:['b5a5', 'a9a5']}, pv:['b5b9', 'a9b9'], how:'Nhìn lại.'};
   const told = checkStory({...p, pv:['b5b9']});
   assert.deepEqual(told.slice(0, 4), ['Thế cờ lúc đó | Đến lượt bạn đi.', 'Nước bạn đã đi | Bạn đi Xe.', 'Đối thủ có thể đáp | Đối thủ dùng Xe ăn Xe. | Bạn mất Xe.', 'Quay lại thế cờ đó | Mũi tên là nước máy gợi ý.']);
-  assert.match(told[4], /^Nước máy gợi ý \| Bạn đi Xe và chiếu Tướng\. \| Có 1 nước khác cũng tốt như vậy\.$/);
+  assert.match(told[4], /^Nước máy gợi ý \| Bạn đi Xe và chiếu Tướng\. \| Máy thấy có 1 nước khác cũng tốt như vậy\.$/);
 });
 test('a mate that was missed and a mate that was allowed say so', () => {
   const missed = checkStory({fen:'4k4/R8/1R7/9/9/9/9/9/9/3K5 w', kind:'missed_mate', mateIn:1, solution:'b7b9', alternatives:['b7b9'], played:{move:'d0d1', pv:['d0d1', 'e9f9']}, pv:['b7b9'], how:'Nhìn lại.'});
   assert.ok(missed.some(text => text.includes('Lúc đó bạn có thể chiếu hết ngay.'))); assert.ok(missed.some(text => text.includes('Bạn đi Xe và chiếu hết.')));
+  // Mating later all the same is not the point of this story.
+  const later = checkStory({fen:'4k4/R8/1R7/9/9/9/9/9/9/3K5 w', kind:'missed_mate', mateIn:1, solution:'b7b9', alternatives:['b7b9'], played:{move:'d0d1', pv:['d0d1', 'e9f9', 'b7b9']}, pv:['b7b9'], how:'Nhìn lại.'});
+  assert.deepEqual(later, missed); assert.equal(later[1], 'Nước bạn đã đi | Bạn đi Tướng. | Lúc đó bạn có thể chiếu hết ngay.');
   const allowed = checkStory({fen:'3k5/9/9/4P4/7R1/9/9/1r7/r8/4K4 w', kind:'allowed_mate', mateIn:1, solution:'h5h1', alternatives:['h5h1'], played:{move:'h5h6', pv:['h5h6', 'b2b0']}, pv:['h5h1'], how:'Nhìn lại.'});
   assert.ok(allowed.some(text => text.includes('Đối thủ đi Xe và chiếu hết.')));
+});
+test('an exchange is told to its end, and a loss that needs two checks up to the piece that is lost', () => {
+  // Until 29/12/2026 the story stopped after three replies: a Chariot won back on the next move was called lost, and this Chariot was never seen to fall.
+  const exchange = checkStory({fen:'5k3/2c6/9/2p6/9/9/2R6/9/9/2RK5 w', kind:'loss', solution:'c3i3', alternatives:['c3i3'], played:{move:'d0d1', pv:['d0d1', 'f9f8', 'd1d0', 'c8c3', 'c0c3']}, pv:['c3i3'], how:'Nhìn lại.'});
+  assert.ok(exchange.includes('Tiếp theo | Bạn dùng Xe ăn Pháo. | Bạn mất Xe, đối thủ mất Pháo.'), exchange.join(' / '));
+  const skewer = checkStory({fen:'5k3/9/9/9/9/1r7/9/9/8R/2EK5 w', kind:'loss', solution:'i1i3', alternatives:['i1i3'], played:{move:'c0a2', pv:['c0a2', 'b4b0', 'd0d1', 'b0b1', 'd1d2', 'b1i1']}, pv:['i1i3'], how:'Nhìn lại.'});
+  assert.ok(skewer.includes('Tiếp theo | Đối thủ dùng Xe ăn Xe. | Bạn mất Xe.'), skewer.join(' / '));
+});
+test('a mate allowed in three moves is told up to the mate', () => {
+  const told = checkStory({fen:'7r1/3k5/9/6p1p/9/8P/h5P2/8E/2C1K4/9 w', kind:'allowed_mate', mateIn:3, solution:'e1e0', alternatives:['e1e0'], played:{move:'c1c5', pv:['c1c5', 'a3c2', 'e1e0', 'h9h0', 'i2g0', 'h0g0']}, pv:['e1e0'], how:'Nhìn lại.'});
+  assert.ok(told.includes('Tiếp theo | Đối thủ dùng Xe ăn Tượng và chiếu hết.'), told.join(' / '));
+});
+test('the board can show a mistake when it costs or misses an Advisor or more, and the story stays as short as it can', () => {
+  const fen = '1c2k4/9/9/9/4h4/9/8R/9/9/3K5 w', missed = {fen, kind:'loss', played:{pv:['i3i5', 'e5d7', 'i5d5', 'd7f6', 'd5f5', 'f6h7']}, pv:['i3e3', 'b9b8', 'e3e5', 'b8e8', 'e5e7']};
+  assert.equal(Steps.shows(missed), true);
+  assert.equal(Steps.shows({...missed, pv:['i3e3', 'b9b8']}), false, 'nothing is taken');
+  assert.equal(Steps.shows({...missed, kind:'missed_mate', pv:['i3e3']}), true, 'a mate always can be shown');
+  const told = checkStory({...missed, solution:'i3e3', alternatives:['i3e3'], played:{move:'i3i5', pv:missed.played.pv}, how:'Nhìn lại.'});
+  assert.deepEqual(told.slice(1), ['Nước bạn đã đi | Bạn đi Xe. | Nước này bỏ lỡ cơ hội ăn Mã.', 'Quay lại thế cờ đó | Mũi tên là nước máy gợi ý.', 'Nước máy gợi ý | Bạn đi Xe.', 'Đối thủ có thể đáp | Đối thủ đi Pháo.',
+    'Tiếp theo | Bạn dùng Xe ăn Mã và chiếu Tướng. | Bạn ăn được Mã mà không mất quân nào.', 'Lần tới bạn kiểm tra điều này | Nhìn lại.']);
 });
 test('every basic exercise can be told in four steps, with its own texts next to the right position', () => {
   assert.ok(FIXTURES.length > 5);
