@@ -172,6 +172,7 @@ Khi người dùng vướng:
 | Học trên điện thoại thấp | Bàn cờ, câu hỏi và nút đi tiếp ở chung một màn hình; thanh đầu trang trôi đi khi làm bài |
 | Cầm điện thoại nằm ngang | Cả bàn cờ vừa chiều cao màn hình; đồng hồ, biên bản hoặc câu hỏi nằm bên phải; menu cạnh trang tạm ẩn |
 | Không biết trả lời ba câu hỏi | Chọn câu có sẵn, viết tự do, hoặc "Tôi chưa biết" để nhận câu hỏi nhỏ hơn |
+| Mở Ôn tập hoặc Tiến độ khi chưa có gì | Nói trang này để làm gì, khi nào có nội dung, kèm một nút là bước tiếp theo (`nothingYet()` trong `app.js`); không hiện ô trống hay số 0 |
 | Bỏ dở giữa chừng | Ván, câu trả lời và bước đang làm được giữ; trang chủ đưa về đúng chỗ |
 | Máy không thấy nước nào đáng học | Nói rõ điều đó chưa chứng minh ván hoàn hảo; mời xem lại cả ván hoặc chơi tiếp |
 | Máy tính hoặc điện thoại đang tắt hiệu ứng | Quân không trượt, ví dụ không tự chạy |

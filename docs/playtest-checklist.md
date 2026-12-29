@@ -56,7 +56,7 @@ trừ khi họ kẹt quá 2 phút; nếu phải nhắc, ghi lại đã nhắc g�
      tự làm được mà không cần nhắc không.
 6. **Ôn tập.** Mở "Ôn tập" ở menu.
    - Lưu ý: lịch ôn sớm nhất là ngày hôm sau, nên trong buổi thử trang này thường
-     trống ("Chưa có hình trong hàng đợi này."); đó không phải lỗi.
+     trống ("Chưa có hình nào cần ôn"); đó không phải lỗi.
    - Quan sát: người chơi có hiểu trang này để làm gì và khi nào cần quay lại không.
 
 Mỗi chỗ vướng ghi một dòng: mã người chơi, bước, người chơi định làm gì, điều gì
