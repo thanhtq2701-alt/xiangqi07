@@ -159,7 +159,7 @@
   // What is waiting comes first, then the easier exercises; otherwise the order of the lessons.
   function search(items, {skill = '', phase = '', level = '', status = ''} = {}) {
     const rank = Object.keys(LEVELS), wait = item => URGENT[item.status] ?? 2;
-    return items.map((item, i) => ({item, i})).filter(({item}) => (!skill || item.skill === skill) && (!phase || item.phase === phase) && (!level || item.level === level) && (!status || item.status === status))
+    return items.map((item, i) => ({item, i})).filter(({item}) => (!skill || item.skill === skill) && (!phase || item.phase === phase) && (!level || item.level === level) && (!status || (status === 'starred' ? item.starred : item.status === status)))
       .sort((a, b) => wait(a.item) - wait(b.item) || rank.indexOf(a.item.level) - rank.indexOf(b.item.level) || a.i - b.i).map(({item}) => item);
   }
 
@@ -233,27 +233,35 @@
     const known = history(id), status = statusOf(known), n = known.attempts.length, alone = known.attempts.filter(a => a.success === true && !a.assisted).length, spent = minutes(known.attempts);
     return `<span class="study-state is-${status}">${STATES[status]}</span>${n ? ` <span class="study-tries">${alone ? `Đã làm ${n} lần, tự làm được ${alone} lần.` : `Đã làm ${n} lần, chưa tự làm được.`}</span>` : ''}${spent === null ? '' : ` <span class="study-tries">${spent ? `Lần gần nhất: khoảng ${spent} phút.` : 'Lần gần nhất: dưới 1 phút.'}</span>`}`;
   }
+  /* ★ on an exercise the learner wants to meet again (learning.js, toggleStar). The button is told apart by aria-pressed
+   * alone, so app.js can turn it without building the page again. In a list only the star itself is shown. */
+  const star = (id, small = false) => `<button type="button" class="quiet star${small ? ' small' : ''}" data-action="star" data-value="${html(id)}" aria-pressed="${CC.isStarred(state, id)}" aria-label="Đánh dấu để ôn lại" title="${small ? 'Đánh dấu để ôn lại' : ''}"><span aria-hidden="true">${small ? '' : '<span>Đánh dấu để ôn lại</span><span>Đã đánh dấu để ôn</span>'}</span></button>`;
+  // On the page "Ôn tập": the newest star first. An exercise this page cannot find or that is not open yet stays starred, but is not shown.
+  function starred() {
+    const rows = list(state.starred).slice().reverse().map(({id}) => { const e = root.CCCurriculum?.findExercise(id), p = e ? null : findPuzzle(id); return e ? root.CCCurriculum.isReleased(e) && entry('line', e) : p ? {...entry('basic', p), own:!!p.gameId} : null; }).filter(Boolean);
+    return rows.length ? `<section class="panel separation"><h2>Bài bạn đánh dấu ★</h2><p class="subtle">Luyện lại lúc nào cũng được. Dấu ★ không đổi lịch ôn.</p><div class="list">${rows.map(row).join('')}</div></section>` : '';
+  }
   // The page "Tìm bài": every open exercise in one list. The choices last until the page is loaded again.
   const PAGE = 20; let chosen = {}, shown = PAGE;
   function choose(key, value) { chosen = key ? {...chosen, [key]:value} : {}; shown = PAGE; }
   function more() { shown += PAGE; }
-  const entry = (type, e) => { const known = history(e.id); return {id:e.id, title:e.title, skill:e.skill, phase:e.phase, level:type === 'line' ? e.difficulty : 'basic', line:type === 'line', mate:e.objective !== 'material', open:known.open, status:statusOf(known)}; };
+  const entry = (type, e) => { const known = history(e.id); return {id:e.id, title:e.title, skill:e.skill, phase:e.phase, level:type === 'line' ? e.difficulty : 'basic', line:type === 'line', mate:e.objective !== 'material', open:known.open, status:statusOf(known), starred:CC.isStarred(state, e.id)}; };
   const released = () => list(root.CCCurriculum?.exercises).filter(e => root.CCCurriculum.isReleased(e));
   function row(item) {
     const label = item.status === 'due' ? 'Ôn lại' : item.status === 'new' ? 'Luyện' : item.status === 'known' ? 'Luyện lại' : 'Luyện tiếp';
     // An exercise that is still open goes on where it was; starting it again would throw its draft away.
     const button = item.open ? item.line ? `<a class="secondary" href="#line/${html(item.id)}">${label}</a>` : act(label, 'resume', item.id, 'secondary')
       : item.line ? `<button type="button" class="secondary" data-line-action="start" data-value="${html(item.id)}">${label}</button>` : act(label, item.status === 'due' ? 'start-review' : 'start', item.id, 'secondary');
-    return `<div class="list-row find-row"><div><h3>${html(item.title)}</h3><p><span class="tiny-badge">${LEVELS[item.level] || LEVELS.basic}</span> <span class="tiny-badge">${PHASES[item.phase] || PHASES.end}</span>${item.line ? ` <span class="tiny-badge">${item.mate ? 'Chiếu hết' : 'Ăn quân'}</span>` : ''}</p><p>${mark(item.id)}</p></div>${button}</div>`;
+    return `<div class="list-row find-row"><div><h3>${html(item.title)}</h3><p>${item.own ? '<span class="tiny-badge">Từ ván của bạn</span>' : `<span class="tiny-badge">${LEVELS[item.level] || LEVELS.basic}</span> <span class="tiny-badge">${PHASES[item.phase] || PHASES.end}</span>`}${item.line ? ` <span class="tiny-badge">${item.mate ? 'Chiếu hết' : 'Ăn quân'}</span>` : ''}</p><p>${mark(item.id)}</p></div><div class="button-row">${star(item.id, true)}${button}</div></div>`;
   }
   function find() {
     const items = [...puzzleBank().map(p => entry('basic', p)), ...released().map(e => entry('line', e))];
     const found = search(items, chosen), select = (key, label, options) => `<label class="field"><span>${label}</span><select data-find="${key}"><option value="">Tất cả</option>${Object.entries(options).map(([value, name]) => `<option value="${value}"${chosen[key] === value ? ' selected' : ''}>${name}</option>`).join('')}</select></label>`;
-    return `${heading('Tìm bài', 'Chọn đúng thứ bạn muốn luyện.', 'lessons')}<section class="panel"><div class="find-filters">${select('skill', 'Kỹ năng', SKILLS)}${select('phase', 'Giai đoạn', PHASES)}${select('level', 'Độ khó', LEVELS)}${select('status', 'Trạng thái', STATES)}</div>
+    return `${heading('Tìm bài', 'Chọn đúng thứ bạn muốn luyện.', 'lessons')}<section class="panel"><div class="find-filters">${select('skill', 'Kỹ năng', SKILLS)}${select('phase', 'Giai đoạn', PHASES)}${select('level', 'Độ khó', LEVELS)}${select('status', 'Trạng thái', {...STATES, starred:'Đã đánh dấu ★'})}</div>
       <p class="find-count" role="status"><b>${found.length}</b> <span>bài phù hợp</span></p>
       ${found.length ? `<div class="list">${found.slice(0, shown).map(row).join('')}</div>` : '<p>Không có bài nào khớp. Thử bỏ bớt một lựa chọn.</p>'}
       <div class="button-row">${found.length > shown ? act('Xem thêm bài', 'find-more', '', 'secondary') : ''}${Object.values(chosen).some(Boolean) ? act('Bỏ hết lựa chọn', 'find-clear', '', 'quiet') : ''}</div></section>
-      <details class="more separation"><summary>Các nhãn nghĩa là gì?</summary><ul class="plain-list"><li><b>Đến hạn ôn:</b> <span>đã tới ngày hẹn gặp lại bài này.</span></li><li><b>Đang học:</b> <span>đã làm, nhưng chưa tự làm được trong cả ba ngày luyện gần nhất.</span></li><li><b>Đã thuộc:</b> <span>ba ngày luyện gần nhất đều tự làm được, không cần trợ giúp.</span></li></ul><p class="subtle">Đây là quy tắc thử của Cờ Chill, không phải chứng nhận trình độ. Độ khó cũng chỉ là mức dự kiến.</p></details>`;
+      <details class="more separation"><summary>Các nhãn nghĩa là gì?</summary><ul class="plain-list"><li><b>Đến hạn ôn:</b> <span>đã tới ngày hẹn gặp lại bài này.</span></li><li><b>Đang học:</b> <span>đã làm, nhưng chưa tự làm được trong cả ba ngày luyện gần nhất.</span></li><li><b>Đã thuộc:</b> <span>ba ngày luyện gần nhất đều tự làm được, không cần trợ giúp.</span></li><li><b>★:</b> <span>bài bạn đánh dấu để ôn lại, có trong trang Ôn tập.</span></li></ul><p class="subtle">Đây là quy tắc thử của Cờ Chill, không phải chứng nhận trình độ. Độ khó cũng chỉ là mức dự kiến.</p></details>`;
   }
   /* The page "Bài cùng loại": a few exercises for one mistake. id is a moment of the learner's game, or a kind of mistake.
    * The kind and the piece give away what to look for, so a moment opens it only after the learner has worked on it. */
@@ -275,5 +283,5 @@
   }
   // Home, under the next step. That one keeps the only main button of the page.
   function home() { if (activeGame()) return ''; const cards = goalCard() + dailyCard() + patternCard(); return cards ? `<div class="today">${cards}</div>` : ''; }
-  return Object.freeze({THEMES, daily, patterns, week, streak, statusOf, minutes, search, phaseOf, byPhase, pieceOf, alike, report, home, progress, mark, find, choose, more, similar, similarLink});
+  return Object.freeze({THEMES, daily, patterns, week, streak, statusOf, minutes, search, phaseOf, byPhase, pieceOf, alike, report, home, progress, mark, star, starred, find, choose, more, similar, similarLink});
 });

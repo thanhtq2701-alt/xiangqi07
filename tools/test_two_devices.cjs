@@ -32,6 +32,9 @@ const older = (file, source) => {
 };
 const CURRENT = { index: INDEX, scripts: compile((file, source) => source) };
 const OLD = { index: INDEX.replace(/curriculum-pack\.js\?v=[0-9a-f]{8}/, 'curriculum-pack.js?v=00000000'), scripts: compile(older) };
+// The page as it was before exercises could be marked with ★: it writes the progress without that part.
+const NO_STARS = { index: INDEX.replace(/"learning\.js\?v=[0-9a-f]{8}/, '"learning.js?v=00000000'), scripts: compile((file, source) => file !== 'learning.js' ? source :
+  [', starred: []', '    result.starred = sanitizeStars(raw.starred);\n'].reduce((text, part) => { assert.ok(text.includes(part), part); return text.replace(part, ''); }, source)) };
 
 let base = '', open = 0, machines = 0;
 // Until no request is open and the replies have been handled.
@@ -166,8 +169,8 @@ class Tab {
     await idle();
     return error.textContent;
   }
-  async click(action) {
-    const button = { dataset: { action }, disabled: false, closest: () => null };
+  async click(action, value) {
+    const button = { dataset: { action, value }, disabled: false, closest: () => null, setAttribute() {} };
     await Promise.all(this.fire(this.listeners, 'click', { target: { dataset: {}, closest: selector => selector === '[data-action]' ? button : null }, preventDefault() {}, stopImmediatePropagation() {} }));
     await idle();
   }
@@ -176,6 +179,10 @@ class Tab {
 
   // A finished game kept by the app's own save(), then the time it needs to reach the server.
   play(...ids) { for (const id of ids) this.run(`state.games.push({id:'${id}',title:'${id}',createdAt:Date.now(),mode:'local',player:'w',initialFen:XQ.START_FEN,fen:XQ.START_FEN,moves:[],status:{over:true,winner:null,reason:'test'},clock:{enabled:false}});save();`); return this; }
+  // Words in the note on a whole game, typed into its field.
+  type(game, value) { this.fire(this.listeners, 'input', { target: { dataset: { note: '0', game }, value, closest: () => null } }); return this; }
+  // What the learner added: the marked exercises, then the notes.
+  get added() { return this.run("[(state.starred||[]).map(s=>s.id).join(),state.games.flatMap(CC.notesOf).map(n=>n.text).join(' | ')].join(' / ')"); }
   // The newest exercise, solved and finished.
   solveNewest() { this.run(`(()=>{const e=CCCurriculum.findExercise('${newest}'),answers=['Quân bị bắt.','Giành quân.','Đối thủ che.'];let now=Date.now()-600000,s=CCLine.create(e,{now});
     while(!s.solved){s=CCLine.submit(e,s,{move:e.nodes[s.nodeId].choices[0].move,answers,now}).session;now+=1000;}
@@ -360,12 +367,13 @@ test('deleting says whether it clears this browser or the account, and cancellin
   page.run(`(()=>{const e=CCCurriculum.exercises[0],answers=['Tôi thấy quân bị bắt.','Giành quân.','Đối thủ che.'];let s=CCLine.create(e),now=Date.now()+1000;
     while(!s.solved){s=CCLine.submit(e,s,{move:e.nodes[s.nodeId].choices[0].move,answers,now}).session;now+=1000;}
     const done=CCLine.finish(e,s,{now});Object.assign(state,{lineSession:done.session,lineAttempts:[done.attempt],lessonViews:[{id:CCCurriculum.lessons[0].id,at:new Date().toISOString(),kind:'viewed'}]});save();})()`);
-  await page.wait();
+  await page.click('star', 'marked');
+  await page.type('account-1', 'Vẫn còn.').wait();
   assert.equal((await pc.saved()).state.lineAttempts.length, 1);
   await page.click('delete-learning');
   await page.wait();
   const left = (await pc.saved()).state;
-  assert.deepEqual([left.lineAttempts, left.lineSession, left.lessonViews, left.records, left.games.length], [[], null, [], {}, 1]);
+  assert.deepEqual([left.lineAttempts, left.lineSession, left.lessonViews, left.records, left.starred, left.games.map(g => g.notes[0].text)], [[], null, [], {}, [], ['Vẫn còn.']]);
   await page.click('delete');
   await page.wait();
   assert.equal(await pc.progress(), '');
@@ -681,6 +689,68 @@ test('guest progress never replaces account work that an old page only carries',
   await page.click('cloud-import-guest');
   assert.match(page.document.getElementById('toast').textContent, /Tài khoản đã có tiến độ/);
   assert.equal(page.games, '');
+});
+
+test('stars and notes reach the other machine, and merging keeps those of both', async () => {
+  const pc = new Machine('PC'), phone = new Machine('phone');
+  let page = await pc.open('#account');
+  await page.register('stars_notes');
+  await page.play('game').click('star', 'first');
+  await page.type('game', 'Cả hai máy.').wait();
+  pc.online = false;
+  await page.click('star', 'on-the-pc');
+  await page.type('game', 'Cả hai máy. Thêm ở máy tính.').wait();
+  assert.equal(page.status, 'offline');
+  const other = await phone.open('#account');
+  await other.login('stars_notes');
+  assert.equal(other.added, 'first / Cả hai máy.');
+  await other.click('star', 'on-the-phone');
+  await other.type('game', 'Viết lại ở điện thoại.').wait();
+  pc.online = true;
+  await page.sessionCheck();
+  await page.login('stars_notes');
+  assert.equal(page.status, 'conflict');
+  await page.click('cloud-merge');
+  const both = 'first,on-the-pc,on-the-phone / Cả hai máy. Thêm ở máy tính.\nViết lại ở điện thoại.';
+  assert.deepEqual([page.status, page.added], ['saved', both]);
+  await page.close();
+  page = await phone.open('#account');
+  await page.login('stars_notes');
+  assert.deepEqual([page.status, page.added], ['saved', both]);
+});
+
+test('a page from before the stars, open beside a new one, erases neither stars nor notes', async () => {
+  for (const name of ['before_stars', null]) {
+    const machine = new Machine('PC'), old = await machine.open('#account', NO_STARS);
+    if (name) await old.register(name);
+    const fresh = await machine.open();
+    await fresh.play('game').click('star', 'kept');
+    await fresh.type('game', 'Giữ lại nhé.').wait();
+    await old.play('another').wait();
+    assert.deepEqual([fresh.status, fresh.games, fresh.added], [name ? 'saved' : 'guest', 'game,another', 'kept / Giữ lại nhé.']);
+    // An account has another copy on the server. A guest has not, so the new tab writes the whole progress back at once.
+    if (!name) assert.deepEqual(JSON.parse(machine.storage.get(GUEST)).starred.map(s => s.id), ['kept']);
+    await old.close(); await fresh.close();
+    let page = await machine.open();
+    assert.deepEqual([page.games, page.added], ['game,another', 'kept / Giữ lại nhé.']);
+    await page.play('next').wait();
+    if (name) assert.deepEqual((await machine.saved()).state.starred.map(s => s.id), ['kept'], 'the account has it again after the next change');
+    await page.click('star', 'kept');
+    await page.close();
+    page = await machine.open();
+    assert.equal(page.added, ' / Giữ lại nhé.', 'a star that was taken off does not come back');
+  }
+  // The old page is on another machine, and saves last.
+  const pc = new Machine('PC'), phone = new Machine('phone'), page = await pc.open('#account'), old = await phone.open('#account', NO_STARS);
+  await page.register('old_elsewhere');
+  await page.play('game').click('star', 'kept');
+  await page.wait();
+  await old.login('old_elsewhere');
+  await old.play('phone').wait();
+  assert.equal('starred' in (await phone.saved()).state, false);
+  await page.sessionCheck();
+  await page.login('old_elsewhere');
+  assert.deepEqual([page.status, page.games, page.added], ['saved', 'game,phone', 'kept / ']);
 });
 
 test('an old page reloads when the user comes back, after fetching everything; a current page never does', async () => {

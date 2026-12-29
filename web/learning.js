@@ -63,7 +63,15 @@
 
   function fresh() {
     return { version: 2, records: {}, session: null, lineSession: null, lineAttempts: [], lessonViews: [],
-      carried: { lineSession: null, lineAttempts: [], lessonViews: [] }, games: [], summaries: [], profile: { name: '' } };
+      carried: { lineSession: null, lineAttempts: [], lessonViews: [] }, games: [], summaries: [], starred: [], profile: { name: '' } };
+  }
+
+  // Every page writes all the parts of the state it knows. A part that a copy lacks altogether was unknown to the page
+  // that wrote it, one opened before an update: nobody deleted what this page has there, so it stays.
+  function keepParts(copy, mine) {
+    if (!plain(copy) || copy.version !== 2) return copy;
+    const known = Object.entries(fresh()).filter(([key, empty]) => !(key in copy) && JSON.stringify(mine[key] ?? empty) !== JSON.stringify(empty));
+    return known.length ? Object.assign({}, copy, ...known.map(([key]) => ({ [key]: mine[key] }))) : copy;
   }
 
   function copyState(state) {
@@ -381,6 +389,61 @@
     return result;
   }
 
+  // ---- What the learner adds: stars on exercises to meet again, and private notes on the moves of a game ----
+  // The pages stop at these limits. Reading allows more, so that merging two machines never drops anything.
+  const MAX_STARS = 300, NOTE_LENGTH = 1000;
+
+  function sanitizeStars(raw) {
+    const latest = new Map();
+    (Array.isArray(raw) ? raw : []).forEach(item => {
+      const at = plain(item) && validId(item.id) ? time(item.at) : null;
+      if (at !== null && !(latest.get(item.id) >= at)) latest.set(item.id, at);
+    });
+    return [...latest].sort((a, b) => a[1] - b[1]).slice(-1000).map(([id, at]) => ({ id, at: iso(at) }));
+  }
+
+  function isStarred(state, id) { return (state.starred || []).some(item => item.id === id); }
+
+  // A star is a wish, not evidence: it never touches attempts or review dates.
+  function toggleStar(state, id, options) {
+    const starred = isStarred(state, id) ? state.starred.filter(item => item.id !== id)
+      : sanitizeStars([...(state.starred || []), { id, at: iso(nowValue(options && options.now)) }]);
+    return Object.assign(copyState(state), { starred });
+  }
+
+  // One note for each position of a game. ply: how many moves had been played there; 0 is for the whole game.
+  function notesOf(game) {
+    const last = Array.isArray(game.moves) ? game.moves.length : 0, notes = new Map();
+    (Array.isArray(game.notes) ? game.notes : []).forEach(note => {
+      const at = plain(note) ? time(note.at) : null, words = at === null ? '' : text(note.text, 10000).trim();
+      if (words && Number.isInteger(note.ply) && note.ply >= 0 && note.ply <= last) notes.set(note.ply, { ply: note.ply, text: words, at: iso(at) });
+    });
+    return [...notes.values()].sort((a, b) => a.ply - b.ply);
+  }
+
+  // The game with `notes`, and without the field when there are none.
+  function withNotes(game, notes) {
+    const result = Object.assign({}, game, { notes });
+    if (!notes.length) delete result.notes;
+    return result;
+  }
+
+  // The notes after writing `words` at one position; empty words delete that note.
+  function writeNote(game, ply, words, options) {
+    return notesOf({ moves: game.moves, notes: notesOf(game).filter(note => note.ply !== ply).concat({ ply, text: words, at: iso(nowValue(options && options.now)) }) });
+  }
+
+  // The notes of two copies of a game. Different words at the same position are both kept, the older ones first.
+  function mergeNotes(a, b) {
+    const notes = new Map(notesOf(a).map(note => [note.ply, note]));
+    notesOf(b).forEach(note => {
+      const same = notes.get(note.ply) || note, [older, newer] = time(same.at) <= time(note.at) ? [same, note] : [note, same];
+      const both = newer.text.includes(older.text) ? newer.text : older.text.includes(newer.text) ? older.text : older.text + '\n' + newer.text;
+      notes.set(note.ply, { ply: note.ply, text: both, at: newer.at });
+    });
+    return [...notes.values()].sort((x, y) => x.ply - y.ply);
+  }
+
   function sanitizeSession(raw, now) {
     if (!plain(raw) || !validId(raw.id) || !validId(raw.puzzleId)) return null;
     const started = time(raw.startedAt);
@@ -543,7 +606,8 @@
       }
     }
     // 200 is a display/archive boundary, not permission to erase older games.
-    result.games = Array.isArray(raw.games) ? raw.games.filter(plain).map(game => safeJson(game, 0)) : [];
+    result.games = Array.isArray(raw.games) ? raw.games.filter(plain).map(raw => { const game = safeJson(raw, 0); return withNotes(game, notesOf(game)); }) : [];
+    result.starred = sanitizeStars(raw.starred);
     result.profile.name = plain(raw.profile) ? text(raw.profile.name, 80) : '';
     if (Array.isArray(raw.summaries)) result.summaries = raw.summaries.slice(-200).filter(summary =>
       plain(summary) && validId(summary.id) && time(summary.at) !== null && time(summary.at) <= timestamp + 300000
@@ -558,5 +622,5 @@
     return result;
   }
 
-  return { DAY, INTERVALS: INTERVALS.slice(), fresh, sanitize, withCarried, createSession, canReveal, reveal, markSeen, finishPuzzle, recommend, summarizeSession, nextVietnamDay, reviewDueAt, weekCalendar, parkPuzzle, resumeParked };
+  return { DAY, INTERVALS: INTERVALS.slice(), MAX_STARS, NOTE_LENGTH, isStarred, toggleStar, notesOf, withNotes, writeNote, mergeNotes, keepParts, fresh, sanitize, withCarried, createSession, canReveal, reveal, markSeen, finishPuzzle, recommend, summarizeSession, nextVietnamDay, reviewDueAt, weekCalendar, parkPuzzle, resumeParked };
 });

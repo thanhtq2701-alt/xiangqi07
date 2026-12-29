@@ -272,14 +272,17 @@ class CloudTests(unittest.TestCase):
 
     def test_admin_private_answers_excluded_and_report_cannot_mutate(self):
         self.client.register()
-        state = {'games': [{'id': 'g1', 'fen': 'fen', 'moves': ['a0a1'], 'notes': 'private game note'}], 'session': {'answers': ['private answer']}, 'records': {}}
+        state = {'games': [{'id': 'g1', 'fen': 'fen', 'moves': ['a0a1'], 'notes': 'private game note'},
+                           {'id': 'g2', 'notes': [{'ply': 1, 'text': 'private move note', 'at': '2026-12-29T03:00:00Z'}]}],
+                 'starred': [{'id': 'private-star', 'at': '2026-12-29T03:00:00Z'}], 'session': {'answers': ['private answer']}, 'records': {}}
         self.client.request('/api/state', 'PUT', {'revision': 0, 'state': state})
         user_id = self.client.request('/api/session')[1]['user']['id']
         admin, _ = self.admin()
         status, detail, _ = admin.request('/api/admin/users/' + user_id)
         self.assertEqual(status, 200)
         self.assertNotIn('private answer', json.dumps(detail))
-        self.assertNotIn('private game note', json.dumps(detail))
+        for private in ('private game note', 'private move note', 'private-star'):
+            self.assertNotIn(private, json.dumps(detail))
         self.assertFalse(detail['privateAnswersIncluded'])
         with self.app.store.connect(True) as db:
             self.app.store.create_user(db, {'username': 'reporter', 'password': PASSWORD}, 'report')
@@ -330,8 +333,9 @@ class CloudTests(unittest.TestCase):
         self.client.register()
         draft = {'puzzleId': 'pending', 'stage': 'reflect', 'answers': ['my reasoning'], 'candidate': 'a0a1', 'selected': 'a0',
                  'puzzle': {'solution': 'hidden-solution', 'why': 'hidden-explanation'}}
-        state = {'games': [{'moves': [{'move': 'a0a1', 'before': START_FEN}], 'moments': [{'solution': 'hidden-moment'}]}],
-                 'preferences': {'theme': 'dark'}, 'session': draft,
+        state = {'games': [{'moves': [{'move': 'a0a1', 'before': START_FEN}], 'moments': [{'solution': 'hidden-moment'}],
+                            'notes': [{'ply': 1, 'text': 'my note', 'at': '2026-12-29T03:00:00Z'}]}],
+                 'starred': [{'id': 'pending', 'at': '2026-12-29T03:00:00Z'}], 'preferences': {'theme': 'dark'}, 'session': draft,
                  'records': {'pending': {'dueAt': '2026-10-25T10:00:00Z', 'attempts': [{'answers': ['my old reasoning'], 'firstCandidate': 'a0a1'}],
                                          'pendingReview': {'dueAt': '2026-10-25T10:00:00Z', 'session': draft}}}}
         self.assertEqual(self.client.request('/api/state', 'PUT', {'revision': 0, 'state': state})[0], 200)
@@ -347,6 +351,7 @@ class CloudTests(unittest.TestCase):
         self.assertEqual(personal['records']['pending']['attempts'][0]['firstCandidate'], 'a0a1')
         self.assertEqual(personal['preferences']['theme'], 'dark')
         self.assertEqual(personal['games'][0]['moves'][0]['move'], 'a0a1')
+        self.assertEqual((personal['games'][0]['notes'][0]['text'], personal['starred'][0]['id']), ('my note', 'pending'))
         # Export redaction must not mutate the internal persistence needed to resume.
         self.assertEqual(self.client.request('/api/state')[1]['state'], state)
 

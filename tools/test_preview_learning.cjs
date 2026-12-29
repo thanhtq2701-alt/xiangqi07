@@ -330,6 +330,61 @@ test('week calendar: Monday-first Vietnam week, practice done by day, reviews du
   assert.deepEqual(CC.weekCalendar(null, { now }).due, 0);
 });
 
+// What the learner adds: stars on exercises to meet again, and private notes on the moves of a game.
+const at = now => new Date(now).toISOString(), star = (id, now = T0) => ({ id, at: at(now) }), note = (ply, text, now = T0) => ({ ply, text, at: at(now) });
+const played = (notes, id = 'g1') => ({ id, title: id, createdAt: T0, moves: [{ move: 'h2e2' }, { move: 'h9g7' }, { move: 'h0g2' }], status: { over: true }, ...(notes === undefined ? {} : { notes }) });
+
+test('a star is kept once for each exercise and never touches attempts or review dates', () => {
+  const before = completed(), records = JSON.stringify(before.records), on = CC.toggleStar(before, 'rook-a', { now: T0 + 1000 });
+  assert.deepEqual(on.starred, [star('rook-a', T0 + 1000)]);
+  assert.deepEqual([CC.isStarred(on, 'rook-a'), CC.isStarred(on, 'other'), CC.isStarred(before, 'rook-a')], [true, false, false], 'the state before stays as it was');
+  assert.equal(JSON.stringify(on.records), records);
+  assert.deepEqual(CC.sanitize(JSON.parse(JSON.stringify(on)), { now: T0 + CC.DAY }).starred, on.starred);
+  const off = CC.toggleStar(on, 'rook-a', { now: T0 + 2000 });
+  assert.deepEqual([off.starred, JSON.stringify(off.records)], [[], records]);
+  // From a file or another machine: the latest star of each exercise, oldest first, and nothing that is not a star.
+  const raw = [star('b', T0 + 5), star('a'), star('a', T0 + 9), star('b'), { id: 'no-date' }, { id: 'bad-date', at: 'x' }, star('<b>'), star('__proto__'), null, 'text'];
+  assert.deepEqual(CC.sanitize({ ...CC.fresh(), starred: raw }).starred, [star('b', T0 + 5), star('a', T0 + 9)]);
+  for (const nothing of [undefined, null, 'a', {}]) assert.deepEqual(CC.sanitize({ ...CC.fresh(), starred: nothing }).starred, []);
+});
+
+test('a game keeps one note for each position; writing again replaces it and empty words delete it', () => {
+  const g = played();
+  g.notes = CC.writeNote(g, 2, '  Quên nhìn Pháo.  ', { now: T0 });
+  g.notes = CC.writeNote(g, 0, 'Cả ván đi vội.', { now: T0 + 1 });
+  assert.deepEqual(g.notes, [note(0, 'Cả ván đi vội.', T0 + 1), note(2, 'Quên nhìn Pháo.')]);
+  g.notes = CC.writeNote(g, 2, 'Pháo ở lộ 5.', { now: T0 + 2 });
+  assert.deepEqual(g.notes.map(n => n.text), ['Cả ván đi vội.', 'Pháo ở lộ 5.']);
+  assert.deepEqual(CC.sanitize({ ...CC.fresh(), games: [g] }).games[0].notes, g.notes);
+  assert.deepEqual(CC.writeNote(g, 0, ' \n ', { now: T0 + 3 }).map(n => n.ply), [2]);
+  // A note that belongs to no position of the game, or says nothing, never comes in; a game without notes has no such field.
+  const broken = [note(-1, 'x'), note(1.5, 'x'), note('1', 'x'), note(4, 'x'), note(1, '   '), note(1, 7), { ply: 1, text: 'x' }, { ply: 1, text: 'x', at: 'never' }, null, 'x'];
+  const games = CC.sanitize({ ...CC.fresh(), games: [played(broken), played('text', 'g2'), played(undefined, 'g3'), played([note(3, 'Nước cuối.')], 'g4')] }).games;
+  assert.deepEqual(games.slice(0, 3).map(item => 'notes' in item), [false, false, false]);
+  assert.deepEqual(games[3].notes, [note(3, 'Nước cuối.')]);
+});
+
+test('the notes of two copies of a game: no word is dropped, and merging again changes nothing', () => {
+  const pc = played([note(1, 'Quên nhìn Pháo.'), note(3, 'Chỉ có trên máy tính.')]), phone = played([note(0, 'Chỉ có trên điện thoại.'), note(1, 'Nên lên Mã trước.', T0 + 5)]);
+  const both = [note(0, 'Chỉ có trên điện thoại.'), note(1, 'Quên nhìn Pháo.\nNên lên Mã trước.', T0 + 5), note(3, 'Chỉ có trên máy tính.')];
+  assert.deepEqual([CC.mergeNotes(pc, phone), CC.mergeNotes(phone, pc)], [both, both], 'the older words first, whichever copy is asked first');
+  for (const copy of [pc, phone, played(both)]) assert.deepEqual([CC.mergeNotes(played(both), copy), CC.mergeNotes(copy, played(both))], [both, both]);
+  const longer = [note(1, 'Quên nhìn Pháo. Lần sau xem lộ 5.', T0 + 9)];
+  assert.deepEqual(CC.mergeNotes(played([note(1, 'Quên nhìn Pháo.')]), played(longer)), longer, 'the same note, continued later');
+  assert.deepEqual(CC.mergeNotes(played(), played()), []);
+});
+
+test('a part of the progress that another page did not know stays; one that it knows is taken from it', () => {
+  const mine = { ...CC.fresh(), starred: [star('rook-a')], games: [played([note(1, 'x')])] }, older = { ...CC.fresh(), records: { kept: 1 } };
+  delete older.starred;   // as a page from before the stars writes it
+  const whole = CC.keepParts(older, mine);
+  assert.deepEqual([whole.starred, whole.games, whole.records, 'starred' in older], [mine.starred, [], { kept: 1 }, false]);
+  const emptied = { ...older, starred: [] };
+  assert.equal(CC.keepParts(emptied, mine), emptied, 'removing the last star is a change like any other');
+  assert.equal(CC.keepParts(older, CC.fresh()), older, 'there is nothing to keep');
+  for (const unreadable of [null, undefined, 'x', { version: 1 }]) assert.equal(CC.keepParts(unreadable, mine), unreadable);
+});
+
 let failures = 0;
 tests.forEach(({ name, action }) => {
   try { action(); console.log('PASS ' + name); }

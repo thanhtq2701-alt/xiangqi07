@@ -133,7 +133,8 @@ test('legacy records migrate without inventing initial response history', () => 
 test('export omits answer keys at every exported nested boundary', () => {
   const secret = { solution: 'SECRET_KEY', alternatives: ['SECRET_KEY'], what: 'SECRET_KEY', why: 'SECRET_KEY' };
   const state = { ...CC.fresh(), profile: { name: 'Thanh', ...secret },
-    games: [{ id: 'g1', createdAt: T0, initialFen: XQ.START_FEN, status: { over: true, winner: null, reason: 'Đã nhập', ...secret }, moments: [secret], moves: [{ move: 'h2e2', ...secret }], ...secret }],
+    games: [{ id: 'g1', createdAt: T0, initialFen: XQ.START_FEN, status: { over: true, winner: null, reason: 'Đã nhập', ...secret }, moments: [secret], moves: [{ move: 'h2e2', ...secret }], notes: [{ ply: 1, text: 'Pháo vào giữa', at: '2026-10-16T08:00:00Z', ...secret }], ...secret }],
+    starred: [{ id: 'sample', at: '2026-10-16T08:00:00Z', ...secret }],
     records: { sample: { puzzleId: 'sample', skill: 'cannon', attempts: [{ answers: ['Tự trả lời', '', ''], candidate: 'a3a4', success: false, assisted: true, ...secret }], ...secret } },
     session: { ...session(), puzzle: secret, ...secret },
     summaries: [{ id: 's1', at: '2026-10-16T08:00:00Z', checks: ['0'], note: 'Ghi chú cá nhân', ...secret }] };
@@ -141,6 +142,7 @@ test('export omits answer keys at every exported nested boundary', () => {
   assert.equal(json.includes('SECRET_KEY'), false);
   for (const field of ['solution', 'alternatives', 'moments', 'puzzle']) assert.equal(json.includes('"' + field + '"'), false);
   assert.equal(output.profile.name, 'Thanh'); assert.equal(output.games[0].moves[0], 'h2e2');
+  assert.deepEqual([output.games[0].notes, output.starred], [[{ ply: 1, text: 'Pháo vào giữa', at: '2026-10-16T08:00:00Z' }], [{ id: 'sample', at: '2026-10-16T08:00:00Z' }]]);
   assert.equal(output.summaries[0].note, 'Ghi chú cá nhân'); assert.equal(output.records[0].attempts[0].answers[0], 'Tự trả lời');
   assert.equal(output.draft.answers.length, 3);
   output.games[0].status.reason = 'changed'; output.summaries[0].note = 'changed'; output.draft.answers[0] = 'changed';
@@ -216,13 +218,13 @@ test('clock exact expiry and time away cannot be rescued by increment', () => {
 // Minimal DOM/event harness: tests real app handlers and rendered HTML; visual QA
 // remains a separate browser check. No source-text assertions mirror the app.
 function appHarness(initialState, initialHash = '#learn') {
-  const listeners = {}, elements = new Map(), storage = new Map(); let now = T0;
+  const listeners = {}, typing = [], elements = new Map(), storage = new Map(); let now = T0;
   function element(id) {
     if (!elements.has(id)) elements.set(id, { innerHTML: '', textContent: '', hidden: false, dataset: {}, classList: { toggle() {} }, setAttribute() {}, focus() {} });
     return elements.get(id);
   }
   storage.set('co-chill-v4-browser', JSON.stringify(initialState));
-  const document = { getElementById: element, documentElement: { dataset: {} }, body: { classList: { toggle() {} } }, querySelector: () => null, querySelectorAll: () => [], addEventListener: (kind, fn) => { listeners[kind] = fn; } };
+  const document = { getElementById: element, documentElement: { dataset: {} }, body: { classList: { toggle() {} } }, querySelector: () => null, querySelectorAll: () => [], addEventListener: (kind, fn) => { listeners[kind] = fn; if (kind === 'input') typing.push(fn); } };
   // Modules loaded in the host share the same simulated clock as the app VM.
   const sandbox = { CC: { ...CC, sanitize: (raw, options) => CC.sanitize(raw, options || { now }),
     parkPuzzle: (state, session, puzzle, options) => CC.parkPuzzle(state, session, puzzle, options || { now }),
@@ -232,7 +234,8 @@ function appHarness(initialState, initialHash = '#learn') {
   sandbox.window = { addEventListener() {}, scrollTo() {} };
   vm.createContext(sandbox); vm.runInContext(fs.readFileSync(path.join(__dirname, '../web/app.js'), 'utf8'), sandbox);
   return { run: text => vm.runInContext(text, sandbox), advance: delta => { now += delta; }, html: () => element('main').innerHTML,
-    click(action) { const target = { dataset: { action, value: '' } }; listeners.click({ target: { closest: selector => selector === '[data-action]' ? target : null } }); },
+    click(action, value = '') { const target = { dataset: { action, value }, setAttribute(name, on) { this[name] = on; } }; listeners.click({ target: { closest: selector => selector === '[data-action]' ? target : null } }); return target; },
+    type(dataset, value) { for (const fn of typing) fn({ target: { dataset, value, closest: () => null } }); },
     submit() { listeners.submit({ target: { id: 'reflection-form' }, preventDefault() {} }); }, stored: () => JSON.parse(storage.get('co-chill-v4-browser')) };
 }
 
@@ -273,6 +276,61 @@ test('actual app blocks training answers and opening guidance during a live game
     app.run('location.hash=' + JSON.stringify('#' + route) + ';render()');
     assert.ok(app.html().includes('Ván đang diễn ra'), route);
   }
+});
+
+// A finished game of the learner with one move to work on, as the review saves it.
+function reviewedGame() {
+  let pos = XQ.Position.fromFen(XQ.START_FEN); const moves = [];
+  for (const move of ['h2e2', 'h9g7', 'h0g2']) { const next = pos.play(move); moves.push({ move, before: pos.fen(), after: next.fen(), side: pos.turn }); pos = next; }
+  const moment = { ...puzzle, id: 'g1-p2', gameId: 'g1', ply: 2, fen: moves[2].before, solution: 'b0c2', alternatives: [], title: 'Nước 2 của bạn', source: 'game-local', kind: 'loss', loss: 300,
+    engine: { name: 'Máy trên thiết bị', depth: 4 }, played: { move: 'h0g2', pv: ['h0g2'] }, pv: ['b0c2'] };
+  return { id: 'g1', title: 'Ván một', createdAt: T0, initialFen: XQ.START_FEN, fen: pos.fen(), status: { over: true, winner: 'b', reason: 'Xin thua' }, mode: 'local', player: 'w', moves, moments: [moment], clock: { enabled: false } };
+}
+
+test('a note is saved at every letter without building the page again, and can be deleted', () => {
+  const state = CC.fresh(); state.games = [reviewedGame()];
+  const app = appHarness(state, '#replay/g1'), saved = () => app.stored().games[0].notes;
+  assert.match(app.html(), /<summary>Viết ghi chú về cả ván<\/summary>/);
+  app.click('replay-next'); assert.match(app.html(), /<summary>Viết ghi chú cho nước này<\/summary>/); assert.match(app.html(), /data-note="1" data-game="g1"/);
+  const page = app.html();
+  for (const text of ['Q', 'Qu', 'Quên <Pháo>']) { app.type({ note: '1', game: 'g1' }, text); assert.deepEqual(saved().map(n => [n.ply, n.text]), [[1, text]]); }
+  assert.equal(app.html(), page, 'the field with the cursor is still the same one');
+  assert.match(app.run("$('note-list').innerHTML"), /data-action="replay-jump" data-value="1">Nước 1 · Đỏ · P2-5<\/button><p data-no-translate>Quên &lt;Pháo&gt;<\/p>/);
+  app.click('replay-next'); assert.match(app.html(), /<details class="note-box"><summary>Viết ghi chú cho nước này/); assert.match(app.html(), /Quên &lt;Pháo&gt;/, 'the list stays on the page');
+  app.click('replay-prev'); assert.match(app.html(), /<details class="note-box" open><summary>Ghi chú của bạn ở nước này<\/summary><textarea[^>]*>Quên &lt;Pháo&gt;<\/textarea>/);
+  app.type({ note: '1', game: 'g1' }, '  '); assert.equal(saved(), undefined);
+  // Typing in any other field of the app has nothing to do with notes.
+  app.type({}, 'Tìm phòng'); app.type({ note: '1', game: 'gone' }, 'x'); assert.equal(saved(), undefined);
+  app.run("state.games[0].status={over:false}"); app.type({ note: '1', game: 'g1' }, 'x'); assert.equal(saved(), undefined, 'no notes while a game is running');
+});
+
+test('a note on the learner\'s own move waits for the explanation, because it may give the better move away', () => {
+  const state = CC.fresh(), game = reviewedGame(); state.games = [{ ...game, notes: [{ ply: 3, text: 'NOTE_SPOILER', at: new Date(T0).toISOString() }] }];
+  state.session = { ...CC.createSession(game.moments[0], { now: T0 }), answers: session().answers, candidate: 'b0c2' };
+  const app = appHarness(state);
+  assert.match(app.html(), /id="reflection-form"/); assert.doesNotMatch(app.html(), /NOTE_SPOILER|data-note/);
+  app.run("location.hash='#moments/g1';render()"); assert.match(app.html(), /<h2>Nước 2 của bạn<\/h2>/); assert.doesNotMatch(app.html(), /NOTE_SPOILER/);
+  app.run("location.hash='#learn';state.session=CC.reveal(state.session);render()");
+  assert.match(app.html(), /data-note="3" data-game="g1"[^>]*>NOTE_SPOILER</);
+  // An exercise that is not from a game has no move to write about.
+  app.run('state.session=null'); const basic = CC.fresh(); basic.session = CC.reveal(session()); const page = appHarness(basic).html(); assert.match(page, /ANSWER_SPOILER/); assert.doesNotMatch(page, /data-note/);
+});
+
+test('a star changes only its button, and is refused at the limit', () => {
+  const app = appHarness(CC.fresh(), '#home'), page = app.html(), button = app.click('star', 'sample');
+  assert.deepEqual([button['aria-pressed'], app.stored().starred.map(s => s.id), app.html() === page], ['true', ['sample'], true]);
+  assert.equal(app.click('star', 'sample')['aria-pressed'], 'false'); assert.deepEqual(app.stored().starred, []);
+  app.run("state.starred=Array.from({length:CC.MAX_STARS},(_,i)=>({id:'x'+i,at:new Date().toISOString()}))");
+  assert.equal(app.click('star', 'sample')['aria-pressed'], undefined); assert.equal(app.run('state.starred.length'), CC.MAX_STARS);
+  app.click('star', 'x5'); assert.equal(app.run('state.starred.length'), CC.MAX_STARS - 1, 'one can always be removed');
+});
+
+test('deleting a game takes its notes and the stars on its moves along, and no others', () => {
+  const state = CC.fresh(), at = new Date(T0).toISOString(); state.games = [{ ...reviewedGame(), notes: [{ ply: 0, text: 'x', at }] }]; state.starred = [{ id: 'g1-p2', at }, { id: 'g10-p2', at }, { id: 'sample', at }];
+  const app = appHarness(state, '#mistakes');
+  assert.match(app.html(), /<span>1 ghi chú<\/span>/);
+  app.click('delete-game', 'g1');
+  assert.deepEqual([app.stored().games, app.stored().starred.map(s => s.id)], [[], ['g10-p2', 'sample']]);
 });
 
 test('a fresh direct learn route displays an empty state without dereferencing a missing session', () => {

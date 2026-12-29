@@ -148,7 +148,7 @@ test('finding: every choice narrows the list, what waits comes first, then the e
 
 // The page "Tìm bài" with the real exercises, as app.js calls it.
 function finder(state = {}, curriculum = C) {
-  const box = {console, CCCurriculum:curriculum, CC:require('../web/learning.js'), state:{records:{}, lineAttempts:[], games:[], session:null, lineSession:null, ...state}, puzzleBank:() => basics,
+  const box = {console, CCCurriculum:curriculum, CC:require('../web/learning.js'), state:{records:{}, lineAttempts:[], games:[], session:null, lineSession:null, ...state}, puzzleBank:() => basics, findPuzzle:id => [...basics, ...(state.games || []).flatMap(g => g.moments || [])].find(p => p.id === id) || null,
     SKILLS:{material:'Quân', cannon:'Pháo', horse:'Mã', safety:'Tướng'}, prefs:{level:'beginner'}, XQ, CCSteps:Steps, heading:title => `<h1>${title}</h1>`, activeGame:() => null}; box.window = box; box.globalThis = box; box.self = box;
   vm.createContext(box); vm.runInContext(fs.readFileSync(path.join(__dirname, '../web/next-practice.js'), 'utf8'), box);
   return {app:box.CCPractice, page:() => box.CCPractice.find(), choose:box.CCPractice.choose, more:box.CCPractice.more, count:() => Number(/find-count" role="status"><b>(\d+)</.exec(box.CCPractice.find())[1]), rows:() => (box.CCPractice.find().match(/find-row/g) || []).length};
@@ -163,9 +163,24 @@ test('an exercise before its opening day is not on the page, and no goal, answer
   const all = finder(); for (let i = 0; i < 20; i++) all.more(); const page = all.page(); assert.ok(page.includes(`data-value="${hidden.id}"`));
   for (const e of lines) for (const choice of e.nodes.n0.choices) assert.ok(!page.includes(choice.move), e.id);
 });
+// What a page says about the ★ of one exercise: 'true', 'false', or undefined without a button.
+const marked = (html, id) => new RegExp(`data-action="star" data-value="${id}" aria-pressed="(true|false)" aria-label="Đánh dấu để ôn lại"`).exec(html)?.[1];
+const stars = (...ids) => ids.map((id, i) => ({id, at:new Date(Date.UTC(2026, 11, 28, 3, i)).toISOString()}));
+test('every exercise can be marked with ★, and the marked ones can be listed alone', () => {
+  const [p, q] = basics, e = lines[0], f = finder({starred:stars(p.id, e.id)}); assert.deepEqual([marked(f.app.star(p.id), p.id), marked(f.app.star(q.id), q.id)], ['true', 'false']);
+  assert.equal((f.page().match(/data-action="star"/g) || []).length, 20); f.choose('status', 'starred'); assert.equal(f.count(), 2); assert.deepEqual([marked(f.page(), p.id), marked(f.page(), e.id)], ['true', 'true']);
+  f.choose('level', 'basic'); assert.equal(f.count(), 1); assert.equal(finder().app.search([{status:'new'}, {status:'new', starred:true}], {status:'starred'}).length, 1);
+});
+test('marked exercises on the review page: the newest first, own moves by their number only, and nothing that cannot be opened', () => {
+  const own = {...basics[0], id:'g1-p6', title:'Nước 4 của bạn', gameId:'g1', ply:6, kind:'missed_mate', mateIn:3}, games = [{id:'g1', mode:'bot', status:{over:true}, moments:[own]}], [, later, line] = lines;
+  const f = finder({games, starred:stars(basics[1].id, own.id, later.id, 'gone', line.id)}, {...C, isReleased:e => e.id !== later.id && C.isReleased(e)}), html = f.app.starred();
+  assert.deepEqual([...html.matchAll(/data-action="star" data-value="([^"]+)"/g)].map(m => m[1]), [line.id, own.id, basics[1].id]);
+  assert.match(html, /<h3>Nước 4 của bạn<\/h3><p><span class="tiny-badge">Từ ván của bạn<\/span><\/p>/); assert.ok(!html.includes(later.title)); assert.doesNotMatch(html, /chiếu hết trước|Bỏ lỡ/);
+  assert.equal(finder().app.starred(), ''); assert.equal(finder({starred:stars('gone')}).app.starred(), '');
+});
 test('an open exercise goes on where it was, a due one opens as a review', () => {
   const p = basics[0], old = '2026-12-01T03:00:00.000Z', records = {[p.id]:{completedAt:old, dueAt:'2026-12-02T03:00:00.000Z', attempts:[{startedAt:old, completedAt:old, success:true}]}};
-  const button = f => new RegExp(`data-action="([a-z-]+)" data-value="${p.id}"`).exec(f.page())?.[1];
+  const button = f => new RegExp(`data-action="(?!star")([a-z-]+)" data-value="${p.id}"`).exec(f.page())?.[1];
   assert.equal(button(finder({records})), 'start-review'); assert.equal(button(finder({records, session:{puzzleId:p.id, stage:'reflect'}})), 'resume');
   const e = lines[0], open = finder({lineSession:{exerciseId:e.id, stage:'reflect'}}).page(); assert.ok(open.includes(`href="#line/${e.id}"`)); assert.ok(!open.includes(`data-line-action="start" data-value="${e.id}"`));
 });

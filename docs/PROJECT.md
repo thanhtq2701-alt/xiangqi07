@@ -110,6 +110,14 @@ hay mức sẵn sàng vận hành.
   điều này. Khách cần đăng nhập để gửi. `CC.shareFen()` trong `game-tools.js` đổi chữ Mã và Tượng
   sang N và B như các phần mềm khác; nút chép chỉ có ở lời giải và khi xem lại ván đã xong, không
   có lúc đang chơi hay trước khi trả lời.
+- Dấu ★ và ghi chú (29/12/2026): `state.starred` là danh sách mã bài kèm thời điểm;
+  `game.notes` là ghi chú theo số nước đã đi (0 là cả ván). Các hàm ở `learning.js`
+  (`toggleStar`, `writeNote`, `notesOf`, `mergeNotes`). Dấu ★ không đụng tới lượt làm và lịch
+  ôn. Chỉ viết được ghi chú khi ván đã xong; ở trang luyện, ghi chú chỉ hiện cùng lời giải, vì
+  người học có thể đã ghi nước tốt hơn vào đó. Gộp hai bản thì giữ dấu ★ của cả hai; hai ghi
+  chú khác nhau ở cùng một nước thì nối lại, phần cũ trước. Trang mở từ trước khi deploy ghi
+  tiến độ mà thiếu hẳn phần nó không biết, nên `keepParts()` giữ lại phần thiếu đó; phần có mà
+  trống thì là đã xóa thật.
 - Trang công khai không cần JavaScript: `web/luat-co-tuong.html` và `web/xiangqi-rules.html`, sinh
   bằng `node tools/build_public_pages.cjs` từ `piece-guide.js`, không sửa tay. Thẻ xem trước khi
   gửi link nằm trong `<head>` của `index.html`, ảnh là `web/share-co-chill.jpg` (cắt từ ảnh bìa);
@@ -192,6 +200,7 @@ Khi người dùng vướng:
 | Cầm điện thoại nằm ngang | Cả bàn cờ vừa chiều cao màn hình; đồng hồ, biên bản hoặc câu hỏi nằm bên phải; menu cạnh trang tạm ẩn |
 | Không biết trả lời ba câu hỏi | Chọn câu có sẵn, viết tự do, hoặc "Tôi chưa biết" để nhận câu hỏi nhỏ hơn |
 | Mở Ôn tập hoặc Tiến độ khi chưa có gì | Nói trang này để làm gì, khi nào có nội dung, kèm một nút là bước tiếp theo (`nothingYet()` trong `app.js`); không hiện ô trống hay số 0 |
+| Muốn gặp lại một bài, hoặc nhớ điều mình nghĩ ở một nước | Bấm ★ thì bài nằm ở trang Ôn tập; khi xem lại ván thì viết ghi chú ngay ở nước đó, trang tự lưu |
 | Bỏ dở giữa chừng | Ván, câu trả lời và bước đang làm được giữ; trang chủ đưa về đúng chỗ |
 | Máy không thấy nước nào đáng học | Nói rõ điều đó chưa chứng minh ván hoàn hảo; mời xem lại cả ván hoặc chơi tiếp |
 | Máy tính hoặc điện thoại đang tắt hiệu ứng | Quân không trượt, ví dụ không tự chạy |
@@ -603,14 +612,18 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
   mất mạng thì thay đổi cuối nằm lại làm nháp trên máy đó. Nháp do phiên bản trước
   13/12/2026 để lại được hỏi lại một lần. Xóa tài khoản không xóa bản nháp còn lưu trên
   máy khác. Trang mở từ trước khi deploy chưa hiện lượt làm các bài mới cho tới khi được
-  tải lại, và có thể bỏ một cài đặt mới thêm; trang chạy code trước bản sửa 14/12/2026 vẫn
+  tải lại, và có thể bỏ một cài đặt mới thêm; khách còn mở một tab từ trước 29/12/2026 và đóng
+  tab đó sau cùng thì mất các dấu ★ vừa bấm (ghi chú vẫn còn); trang chạy code trước bản sửa 14/12/2026 vẫn
   bỏ lượt làm bài mới khi lưu. Deploy chỉ đổi `index.html` thì trang đang mở không nhận ra.
 - Nhập tiến độ chỉ nhận file xuất của Cờ Chill (`co-chill-personal-export` v1,
   `co-chill-account-export-v1`), tối đa 5 MB. Không nhập bài đang làm dở, ván
   chưa kết thúc, ván online, phản hồi, tên hồ sơ, đáp án hay quyền. File xuất cá
   nhân không có mã lượt làm bài nên mã được dựng lại; lượt trùng thời điểm bắt
   đầu và kết thúc được coi là một. Ván được bộ luật chơi lại; kết quả luật không
-  tự xác định (xin thua, hết giờ, hòa thỏa thuận) lấy theo file.
+  tự xác định (xin thua, hết giờ, hòa thỏa thuận) lấy theo file. Ghi chú ở ván online thì vào
+  đúng ván đó nếu máy đã có; nếu chưa, bảng xem trước ghi số ghi chú bị bỏ.
+- Đánh dấu tối đa 300 bài; mỗi ghi chú tối đa 1000 chữ cái. File "Xuất biên bản" không kèm ghi chú, vì
+  biên bản thường được gửi cho người khác.
 - Bài cơ bản và bài nhiều lượt dùng chung một quy tắc lịch ôn: tự làm liên
   tiếp thì giãn 1/2/7/14/30 ngày, có trợ giúp thì 2 ngày và đặt lại chuỗi, bài
   cơ bản làm sai thì 1 ngày. Ngày ôn bài nhiều lượt được tính lại từ lịch sử khi
@@ -640,7 +653,7 @@ xóa các file đó. Chưa có kênh liên hệ dùng được mà không cần 
 
 | Cách dùng | Dữ liệu |
 |---|---|
-| Học/chơi local với khách | localStorage: ván, nháp, lượt học, lịch ôn, sở thích |
+| Học/chơi local với khách | localStorage: ván, nháp, lượt học, lịch ôn, bài đánh dấu, ghi chú, sở thích |
 | Khách tham gia phòng online | Server: danh tính khách, tên hiển thị, phòng, biên bản, lời nhắn mẫu; cookie phòng 24 giờ; sau 30 ngày `prune-rooms` ẩn danh hoặc xóa |
 | Đăng nhập | SQLite: username, tên hiển thị, hash mật khẩu, phiên, tiến độ đồng bộ, phản hồi, nhật ký vận hành, mã hồ sơ công khai và lựa chọn công khai/riêng tư |
 | Bản nháp tài khoản trên thiết bị | Cache riêng theo tài khoản; không mã hóa; đăng xuất thì xóa, hết phiên thì còn giữ |
@@ -655,10 +668,11 @@ xóa các file đó. Chưa có kênh liên hệ dùng được mà không cần 
   sẵn ở tài khoản mới từ 18/12/2026; nếu bật) cho mọi người có link thấy tên hiển thị, tháng tham gia và ván online đã
   kết thúc; không có tên đăng nhập, mã tài khoản, tiến độ học hay câu trả lời.
 - Owner/report thấy thống kê và danh sách/biên bản đã lọc, không thấy mật khẩu,
-  token hay câu trả lời phản ánh riêng; report không có quyền quản trị. Người có
+  token, câu trả lời phản ánh riêng hay ghi chú riêng; report không có quyền quản trị. Người có
   quyền hệ điều hành vẫn đọc được database và backup.
 - Có xuất JSON cá nhân, xóa dữ liệu học (khách: trên thiết bị; đang đăng nhập: trong tài
-  khoản, trên mọi máy, câu hỏi xóa nói rõ điều đó), xóa tài khoản (xác nhận mật khẩu), xóa
+  khoản, trên mọi máy, câu hỏi xóa nói rõ điều đó; dấu ★ mất theo, ván và ghi chú trong ván được
+  giữ), xóa từng ván cùng ghi chú và dấu ★ của ván đó, xóa tài khoản (xác nhận mật khẩu), xóa
   khách phòng. File xuất không chứa khóa đáp án; có thể nhập lại vào tài khoản hoặc trình duyệt đang dùng sau khi xem trước và xác nhận. Có
   lệnh xem trước/xóa tài khoản không hoạt động 365 ngày, lệnh xem trước/xóa một tài
   khoản theo yêu cầu khi người dùng không tự xóa được, ví dụ quên mật khẩu

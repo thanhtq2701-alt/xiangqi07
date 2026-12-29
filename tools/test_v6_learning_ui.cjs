@@ -121,6 +121,11 @@ test('an exercise before its opening day is never suggested and its link says it
  assert.equal(related(harness()),hidden.id,'open: the only unseen exercise is suggested first');
  const a=harness({curriculum:{...C,isReleased:e=>e.id!==hidden.id}});assert.notEqual(related(a),hidden.id,'not open: never suggested');
  a.run(`go('line/${hidden.id}')`);assert.match(a.html(),/Bài này chưa mở/);a.action('start',hidden.id);assert.equal(a.run('state.lineSession'),null);});
+test('an exercise can be marked with ★ before it starts, while it runs and after it',()=>{
+ const a=harness(),id=C.exercises[0].id,star=`<i data-star="${id}"></i>`,count=()=>a.html().split(star).length-1;a.run(`window.CCPractice={star:id=>'<i data-star="'+id+'"></i>'};go('line/${id}')`);assert.equal(count(),1);
+ a.action('start',id);assert.equal(count(),1);answer(a);while(a.run('state.lineSession.stage')!=='explain'){choose(a,C.exercises[0].nodes[a.run('state.lineSession.nodeId')].choices[0].move);a.action('submit');}
+ a.run("state.lineSession.example=0;render()");assert.equal(count(),1);
+});
 test('an exercise reports its own id: a problem with the position before the explanation, the explanation itself after it',()=>{
  const e=C.exercises[0],a=begun();a.run("window.CCCloudUI={snapshot:()=>null,feedbackForm:(route,id)=>'FEEDBACK '+route+' '+id,reportForm:({puzzleId})=>'REPORT '+puzzleId};window.copyFen=()=>'COPY';render()");
  assert.ok(a.html().includes(`FEEDBACK #line/${e.id} ${e.id}`));assert.doesNotMatch(a.html(),/REPORT|COPY/);
