@@ -76,6 +76,7 @@ hay mức sẵn sàng vận hành.
   kết quả ván vào màn hình), `v5-ui.js` (tài khoản/quản trị), `online-play.js` (PvP),
   `v6-learning-ui.js`,
   `beginner-ui.js` (làm quen quân cờ, luật và hướng dẫn bằng hình, việc tiếp theo),
+  `next-practice.js` (bài hôm nay, lỗi hay lặp lại; chỉ đọc dữ liệu đã lưu, không lưu gì thêm),
   `v6-ui.js` (trình bày), `public-profile.js` (hồ sơ công khai, nạp cuối để thêm vào
   trang đã dựng). Khi đổi render, giữ các
   lớp bảo vệ; phần học phải tôn trọng `activeGame` và guard `CCOnline`.
@@ -84,6 +85,17 @@ hay mức sẵn sàng vận hành.
   và mọi thế cờ từ `XQ.Position`; câu kể chỉ nói điều thấy trên bàn (quân nào đi, ăn quân
   nào, có chiếu không). Test: `tools/test_beginner.cjs`, `tools/test_board_steps.cjs`,
   `tools/test_local_review.cjs`.
+- Bài hôm nay và lỗi hay lặp lại (29/12/2026, `next-practice.js`): bài được bốc từ ngày (giờ
+  Việt Nam) và mã bài nên giữ nguyên cả ngày; bài đã xong từ hôm trước thì để lịch ôn lo.
+  Lỗi hay lặp lại đếm số ván có lỗi trong tối đa 10 ván gần nhất đã xem lại, không tính ván
+  hai người một máy. Tên lỗi lấy từ `theme()` trong `lesson-steps.js`, cùng chỗ với lời giải.
+  Đây là số đếm từ lỗi máy tìm được, không phải điểm trình độ; máy trên thiết bị và Pikafish
+  thấy số lỗi khác nhau nên trang nhắc không so hai loại ván. Test: `tools/test_next_practice.cjs`.
+- Trang công khai không cần JavaScript: `web/luat-co-tuong.html` và `web/xiangqi-rules.html`, sinh
+  bằng `node tools/build_public_pages.cjs` từ `piece-guide.js`, không sửa tay. Thẻ xem trước khi
+  gửi link nằm trong `<head>` của `index.html`, ảnh là `web/share-co-chill.jpg` (cắt từ ảnh bìa);
+  địa chỉ `https://cochill.vn/` ghi thẳng vì các ứng dụng nhắn tin cần địa chỉ đầy đủ.
+  Test: `tools/test_public_pages.cjs`.
 - PvP: server giữ phòng, ván, revision/nonce và đồng hồ; không lấy JSON của
   client làm ván chính thức. Review phải khớp `online-<gameId>` đã kết thúc trên
   server.
@@ -728,7 +740,8 @@ Trước hết: cho vài người mới thử bản 28/12/2026 theo
 ## 8. Quy trình đóng góp
 
 1. Tạo nhánh từ `main` (tên cũ `codex-full`, đổi ngày 06/12/2026); thay đổi tập trung, thêm hoặc sửa test khi đổi
-   hành vi. Sau khi sửa `web/`, chạy `python tools/stamp_static_versions.py`.
+   hành vi. Sau khi sửa `web/`, chạy `python tools/stamp_static_versions.py`. Sửa
+   `piece-guide.js` hoặc bản tiếng Anh của nó thì chạy thêm `node tools/build_public_pages.cjs`.
 2. Chạy từ thư mục gốc: `python tools/run_checks.py` và `git diff --check`
    (Python 3.12; Node theo `.nvmrc`; không cần npm package).
 3. Mở Pull Request vào `main`; GitHub Actions

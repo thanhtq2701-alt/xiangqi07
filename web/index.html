@@ -6,8 +6,19 @@
   <meta name="theme-color" content="#b8322a">
   <meta name="description" content="Cờ Chill — chơi cờ tướng, tự suy nghĩ trước lời giải và luyện thêm một thế mới. Học từng chút, tiến bộ từng ngày.">
   <title>Cờ Chill · Chơi một ván, hiểu thêm một chút</title>
+  <!-- What Messenger, Zalo and Facebook show for a shared link. They need full addresses; tools/build_public_pages.cjs uses the same. -->
+  <link rel="canonical" href="https://cochill.vn/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Cờ Chill">
+  <meta property="og:url" content="https://cochill.vn/">
+  <meta property="og:title" content="Cờ Chill · Học cờ tướng từ chính nước bạn đi sai">
+  <meta property="og:description" content="Chơi cờ tướng miễn phí với máy hoặc bạn bè. Sau ván, tìm lại nước đáng học nhất. Không cần tài khoản.">
+  <meta property="og:image" content="https://cochill.vn/share-co-chill.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.svg?v=3047a887" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=b3bdf4fa">
+  <link rel="stylesheet" href="style.css?v=2793a2e3">
   <script src="xiangqi.js?v=ad0d7b92" defer></script>
   <script src="game-tools.js?v=6e88f7d0" defer></script>
   <script src="piece-guide.js?v=ae16420e" defer></script>
@@ -21,15 +32,16 @@
   <script src="engine-client.js?v=6751c4f7" defer></script>
   <script src="local-review.js?v=5e6b5a89" defer></script>
   <script src="progress-import.js?v=73a66cd3" defer></script>
-  <script src="lesson-steps.js?v=f784ced3" defer></script>
-  <script src="app.js?v=9ed5c874" defer></script>
+  <script src="lesson-steps.js?v=d64768b9" defer></script>
+  <script src="next-practice.js?v=9227d0c1" defer></script>
+  <script src="app.js?v=8d064b3e" defer></script>
   <script src="board-motion.js?v=18e87ea1" defer></script>
   <script src="v5-ui.js?v=7949d901" defer></script>
   <script src="online-play.js?v=778ddd31" defer></script>
   <script src="v6-learning-ui.js?v=397faba1" defer></script>
   <script src="beginner-ui.js?v=a18759bd" defer></script>
   <script src="content-en.js?v=0f0bcb64" defer></script>
-  <script src="i18n-en-ui.js?v=757fe991" defer></script>
+  <script src="i18n-en-ui.js?v=61714133" defer></script>
   <script src="v6-ui.js?v=8850c89d" defer></script>
   <script src="public-profile.js?v=3a191697" defer></script>
 </head>
@@ -66,7 +78,7 @@
     <div class="account-strip"><a id="account-link" href="#account">Đăng nhập / đăng ký</a><span id="sync-status" role="status">Khách · lưu trên máy</span><button id="page-update" class="secondary" type="button" data-action="cloud-reload" hidden>Cờ Chill vừa cập nhật · Tải lại trang</button><a id="admin-link" href="#admin" hidden>Quản trị</a><a href="#help">Trợ giúp</a></div>
     <div id="storage-warning" class="storage-warning" role="status" hidden></div>
     <main id="main" tabindex="-1"></main>
-    <footer><a href="#path">Hành trình học</a><a href="#settings">Cài đặt & dữ liệu</a><a href="#about">Về Cờ Chill</a><span id="storage-location">Lưu trên trình duyệt này</span><div id="city-sign" class="city-sign"></div></footer>
+    <footer><a href="#path">Hành trình học</a><a href="#settings">Cài đặt & dữ liệu</a><a href="#about">Về Cờ Chill</a><a class="only-vi" href="luat-co-tuong.html" target="_blank" rel="noopener">Luật cờ tướng bằng hình</a><a class="only-en" href="xiangqi-rules.html" target="_blank" rel="noopener" lang="en">Xiangqi rules in pictures</a><span id="storage-location">Lưu trên trình duyệt này</span><div id="city-sign" class="city-sign"></div></footer>
   </div>
   <nav class="mobile-nav" aria-label="Điều hướng điện thoại">
     <a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/></svg><span>Trang chủ</span></a>

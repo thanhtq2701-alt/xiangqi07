@@ -13,6 +13,10 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 ## Tháng 12/2026
 
+- **29/12:** Trang Tiến độ có mục "Lỗi hay lặp lại": mỗi ván đã xem lại là một chấm, nên bạn thấy lỗi nào còn quay lại ván sau, kèm nút luyện đúng nước đó.
+- **29/12:** Trang chủ có "Bài hôm nay": mỗi ngày một thế cờ, bài cơ bản cho người mới và bài nhiều nước cho người đã biết chơi.
+- **29/12:** Trang "Luật cờ tướng bằng hình" mở được không cần vào ứng dụng, có cả bản tiếng Anh. Đang chơi vẫn đọc được: trang mở ở tab mới, ván giữ nguyên.
+- **29/12:** Gửi link Cờ Chill cho bạn bè thì tin nhắn có hình và lời giới thiệu.
 - **29/12:** Đã đăng nhập: "nước đáng học nhất" là nước ảnh hưởng tới kết quả ván. Khi ván đã nghiêng hẳn về một bên, trang chỉ nhắc lúc bạn bỏ lỡ chiếu hết trong ba nước.
 - **29/12:** Đã đăng nhập: lượt xem ván bớt bỏ sót hẳn. Trước đây, khi Pikafish hết giờ giữa chừng, trang lặng lẽ bỏ qua nước đang xem; thử trên 18 ván giả lập, hơn một nửa số lỗi nặng bị bỏ sót vì vậy.
 - **29/12:** Đã đăng nhập và chơi ván dài thì lỗi ở đầu ván cũng được xem lại: máy quét nhanh cả ván rồi gửi Pikafish 20 nước đáng xem nhất. Trước đây Pikafish chỉ xem 20 nước cuối.

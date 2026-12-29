@@ -15,7 +15,7 @@ JS_TESTS = ['test_preview_learning', 'test_preview_experience', 'test_preview_ga
             'test_cloud_client', 'test_engine_client', 'test_v5_ui', 'test_v6_ui',
             'test_v6_learning', 'test_v6_online_ui', 'test_v6_learning_ui', 'test_i18n_en',
             'test_progress_import', 'test_public_profile_ui', 'test_curriculum_pack',
-            'test_local_review', 'test_beginner', 'test_board_steps']
+            'test_local_review', 'test_beginner', 'test_board_steps', 'test_next_practice', 'test_public_pages']
 
 
 def main():

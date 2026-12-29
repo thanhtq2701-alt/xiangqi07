@@ -1298,3 +1298,25 @@ body:has(.game-panel) .toast { top:calc(var(--header) + 8px); bottom:auto; }
   .ask .chips button { min-height:40px; padding:6px 12px; font-size:14px; }
   .learning-panel .step-card:has(textarea:focus) > .step-nav { position:static; }
 }
+
+/* ---- Today's exercise and the mistakes that come back (next-practice.js) ---- */
+.today { display:grid; gap:18px; margin:0 0 22px; }
+.today-card { display:grid; grid-template-columns:minmax(0,210px) minmax(0,1fr); gap:24px; align-items:center; margin:0; padding:20px 24px; }
+.today-card.pattern-card { grid-template-columns:minmax(0,1fr) auto; }
+.today-card h2 { margin:2px 0 8px; font-size:22px; }
+.today-card p { margin:0 0 14px; }
+.today-card > div > :last-child { margin-bottom:0; }
+.today-done { color:var(--green); font-weight:700; }
+.pattern-side { text-align:center; }
+.pattern-count b { color:var(--error); font-size:18px; }
+.pattern-side .pattern-count b { font-size:26px; }
+.patterns { margin-bottom:24px; }
+.pattern-rows { display:grid; gap:10px; margin:16px 0; padding:0; list-style:none; }
+.pattern-rows li { display:grid; grid-template-columns:minmax(150px,1fr) auto 76px; gap:8px 16px; align-items:center; padding:10px 14px; border-radius:14px; background:var(--soft); }
+.pattern-rows .pattern-count { text-align:right; }
+.pattern-dots { display:flex; gap:6px; }
+.pattern-dots i { width:14px; height:14px; border:2px solid var(--muted); border-radius:50%; opacity:.6; }
+.pattern-dots i.had { border-color:var(--error); background:var(--error); opacity:1; }
+@media(max-width:620px) { .today-card { grid-template-columns:minmax(0,130px) minmax(0,1fr); gap:14px; padding:16px; } .today-card.pattern-card { grid-template-columns:minmax(0,1fr); } .pattern-side { display:flex; justify-content:space-between; align-items:center; gap:12px; } .pattern-side p { margin:0; } .pattern-rows li { grid-template-columns:minmax(0,1fr) auto; } .pattern-dots { grid-row:2; grid-column:1 / -1; } }
+/* The rules open in their own tab, in the language of the interface, so a running game stays where it is. */
+html[lang="en"] .only-vi,html:not([lang="en"]) .only-en { display:none; }

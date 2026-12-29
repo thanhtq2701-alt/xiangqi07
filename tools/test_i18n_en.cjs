@@ -103,6 +103,8 @@ const KEEP = new Set(['bạn', 'đối thủ', '. Chọn Vào chơi để tham g
   'dùng', 'đi', 'và', 'và chiếu hết', 'và chiếu Tướng', 'Máy', 'Bạn mất', ', đối thủ mất', 'Nước này bỏ lỡ cơ hội ăn', 'Bạn ăn được', 'mà không mất quân nào', ', đổi lại mất',
   'Máy thấy có', 'Có', 'nước khác cũng tốt như vậy.', 'nước khác cũng chiếu hết như vậy.', 'Lúc đó bạn có thể chiếu hết trong', 'nước.', 'của bạn', 'Trong ván bạn đi:', 'Phương án để đối chiếu:', '· đã xem lại', '· chỉ những nước gần nhất', '· chỉ những nước máy thấy đáng xem nhất', 'Ván này dài, nên máy chỉ xem', 'nước gần nhất.', 'Ván này dài, nên máy quét nhanh cả ván rồi Pikafish xem kỹ', 'nước đáng xem nhất.',
   'Hãy bấm một quân', 'trước.', 'Đó là', '. Hãy bấm một quân', 'Đã xong', 'quân. Mỗi quân một bài đi thử ngắn.', 'Bạn nhận ra', 'quân ngay lần đầu', 'nước từng đi chưa tốt, bạn đã tự tìm ra nước tốt hơn ở',
+  // The counting sentence of next-practice.js; the full text is in RUNTIME.
+  'Chỉ đếm lỗi máy tìm được trong', 'ván gần nhất đã xem lại, không phải điểm trình độ.',
   // Thanh's City building name: kept in Vietnamese in English mode (the city has no English yet); data-no-translate in the footer sign.
   'Quảng trường']);
 // Full runtime text built from the KEEP pieces above (and similar), as the user sees it.
@@ -134,7 +136,8 @@ const RUNTIME = ['3 hình đến hạn', 'Nước bạn chọn: P2-5', 'Phòng 0
   'Nước này bỏ lỡ cơ hội ăn Xe.', 'Bạn ăn được Mã và Tốt mà không mất quân nào.', 'Bạn ăn được Xe, đổi lại mất Pháo.', 'Máy thấy có 1 nước khác cũng tốt như vậy.', 'Có 2 nước khác cũng chiếu hết như vậy.', 'Lúc đó bạn có thể chiếu hết trong 3 nước.',
   'Nước 12 của bạn', 'Trong ván bạn đi: P2.7; sau đó M8/7.', 'Phương án để đối chiếu: Xt.1.', 'Máy trên thiết bị · đã xem lại 24/24 nước', 'Pikafish · đã xem lại 20/41 nước · chỉ những nước gần nhất', 'Pikafish · đã xem lại 20/41 nước · chỉ những nước máy thấy đáng xem nhất', 'Đang quét cả ván 3 / 40', 'Khi ván đã nghiêng hẳn về một bên, trang chỉ nhắc lúc bạn bỏ lỡ chiếu hết trong ba nước.', 'Chưa thấy nước nào đáng học trong ván này', 'Đang kiểm tra vị trí 3 / 20', 'lượt phân tích nhanh.', 'lượt phân tích kỹ hơn.', 'Ván này dài, nên máy chỉ xem 20 nước gần nhất.', 'Ván này dài, nên máy quét nhanh cả ván rồi Pikafish xem kỹ 20 nước đáng xem nhất.', 'Hãy bấm một quân Đỏ trước.', 'Đó là Tướng Đen. Hãy bấm một quân Đỏ trước.',
   'Đã xong 3/7 quân. Mỗi quân một bài đi thử ngắn.', 'Bạn nhận ra 5/7 quân ngay lần đầu', 'Trong 6 nước từng đi chưa tốt, bạn đã tự tìm ra nước tốt hơn ở 2 nước.',
-  'Pháo Đen · đi được', 'Tốt Đỏ · ăn được', 'Tìm nước đáng học nhất →', 'Luyện lại nước này →', 'Tự tìm nước tốt hơn →', 'Chơi ngay →'];
+  'Pháo Đen · đi được', 'Tốt Đỏ · ăn được', 'Chỉ đếm lỗi máy tìm được trong 5 ván gần nhất đã xem lại, không phải điểm trình độ.', 'Chỉ đếm lỗi máy tìm được trong 5 ván gần nhất đã xem lại, không phải điểm trình độ. Pikafish thấy nhiều lỗi hơn máy trên thiết bị, nên đừng so hai loại ván với nhau.',
+  'Tìm nước đáng học nhất →', 'Luyện lại nước này →', 'Tự tìm nước tốt hơn →', 'Chơi ngay →'];
 
 test('every interface and server message fragment translates', () => {
   const sources = [];
