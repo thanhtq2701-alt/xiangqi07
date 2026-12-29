@@ -92,9 +92,9 @@
       over: true, winner: ['w', 'b'].includes(raw.status.winner) ? raw.status.winner : null,
       reason: str(raw.status.reason, 200) || 'Đã kết thúc theo file nhập', needsVerification: raw.status.needsVerification === true };
     const created = Number(raw.createdAt);
-    return { game: { id: raw.id, title: str(raw.title, 120) || 'Ván đã nhập', createdAt: Number.isFinite(created) && created > 0 && created <= now ? created : now,
+    return { game: Learning.withNotes({ id: raw.id, title: str(raw.title, 120) || 'Ván đã nhập', createdAt: Number.isFinite(created) && created > 0 && created <= now ? created : now,
       mode: ['bot', 'deep', 'local', 'import'].includes(raw.mode) ? raw.mode : 'import', player: raw.player === 'b' ? 'b' : 'w',
-      initialFen, fen: pos.fen(), moves, status, clock: { enabled: false }, importedAt: new Date(now).toISOString() } };
+      initialFen, fen: pos.fen(), moves, status, clock: { enabled: false }, importedAt: new Date(now).toISOString() }, Learning.notesOf({ moves, notes: raw.notes })) };
   }
 
   /** Text of a chosen file -> what it holds. Throws an Error with a Vietnamese message. */
@@ -122,19 +122,22 @@
       if (list(data.feedback).length) ignored.push('feedback');
     } else fail('Không nhận ra file. Chỉ nhập file do Cờ Chill xuất (dữ liệu cá nhân hoặc tài khoản).');
     if (str(source.profile && source.profile.name, 80)) ignored.push('profile');
-    const games = [], rejected = { games: 0, unfinished: 0, lineAttempts: 0 };
+    const games = [], noted = [], rejected = { games: 0, unfinished: 0, lineAttempts: 0 };
     for (const raw of list(source.games).slice(0, 5000)) {
       const result = game(raw, now);
       if (result.game) games.push(result.game);
       else if (result.reject === 'unfinished') rejected.unfinished += 1;
       else rejected.games += 1;
+      // The server owns an online game, but the notes on it are the learner's own: they go to that game if it is here.
+      const online = plain(raw) && validId(raw.id) && raw.id.startsWith('online-'), notes = online ? Learning.notesOf(raw) : [];
+      if (notes.length) noted.push({ id: raw.id, moves: list(raw.moves), notes });
     }
     const lineAttempts = [];
     for (const raw of list(source.lineAttempts).slice(-2000)) {
       const item = lineAttempt(raw);
       if (item) lineAttempts.push(item); else rejected.lineAttempts += 1;
     }
-    return { kind, account, ignored, rejected, raw: { records: records(source.records), lineAttempts, games,
+    return { kind, account, ignored, rejected, raw: { records: records(source.records), lineAttempts, games, noted, starred: list(source.starred),
       lessonViews: list(source.lessonViews).filter(plain).map(v => ({ id: v.id, at: v.at, kind: 'viewed' })),
       summaries: list(source.summaries).filter(plain) } };
   }
@@ -162,17 +165,21 @@
       .filter((a, i, all) => all.findIndex(b => b.id === a.id) === i).sort(byTime);
     result.lessonViews = union(list(base.lessonViews), imported.lessonViews, v => v.id, 1000);
     result.summaries = union(list(base.summaries), imported.summaries, s => s.id, 200);
-    result.games = union(list(base.games), imported.games, g => g.id, 5000);
+    result.starred = [...list(base.starred), ...imported.starred];   // The sanitizer keeps each exercise once.
+    const noted = new Map([...imported.games, ...imported.noted].map(g => [g.id, g]));
+    result.games = union(list(base.games), imported.games, g => g.id, 5000)
+      .map(g => noted.has(g.id) ? Learning.withNotes(g, Learning.mergeNotes(g, noted.get(g.id))) : g);
     return result;
   }
 
+  const noteCount = games => games.reduce((sum, g) => sum + Learning.notesOf(g).length, 0);
   function counts(state) {
     const recs = Object.values(state.records || {});
     return { games: list(state.games).filter(g => g && g.status && g.status.over).length,
       positions: recs.filter(r => list(r.attempts).length).length,
       attempts: recs.reduce((sum, r) => sum + list(r.attempts).length, 0),
       lineAttempts: list(state.lineAttempts).length, lessonViews: list(state.lessonViews).length,
-      summaries: list(state.summaries).length };
+      summaries: list(state.summaries).length, starred: list(state.starred).length, notes: noteCount(list(state.games).filter(plain)) };
   }
 
   /** New learner state after importing; nothing is saved here. */
@@ -185,12 +192,13 @@
   /** Counts before / in the file / after, for the preview table. */
   function preview(state, imported, mode, options = {}) {
     const now = Number.isFinite(options.now) ? options.now : Date.now();
-    const valid = Learning.sanitize({ ...Learning.fresh(), ...imported.raw }, { now });
+    const valid = Learning.sanitize({ ...Learning.fresh(), ...imported.raw }, { now }), result = apply(state, imported, mode, { now });
     const rawAttempts = Object.values(imported.raw.records).reduce((sum, r) => sum + r.attempts.length, 0);
-    const file = counts(valid);
+    const file = counts(valid), here = new Set(result.games.map(g => g.id));
+    file.notes += noteCount(imported.raw.noted);
     return { mode, kind: imported.kind, account: imported.account, ignored: imported.ignored.slice(),
-      before: counts(state), file, after: counts(apply(state, imported, mode, { now })),
-      rejected: { ...imported.rejected, attempts: rawAttempts - file.attempts,
+      before: counts(state), file, after: counts(result),
+      rejected: { ...imported.rejected, attempts: rawAttempts - file.attempts, notes: noteCount(imported.raw.noted.filter(g => !here.has(g.id))),
         lineAttempts: imported.rejected.lineAttempts + imported.raw.lineAttempts.length - file.lineAttempts } };
   }
 
@@ -198,11 +206,11 @@
   const at = value => Date.parse(value) || 0;
   const both = (a, b) => union(a, b, item => item.id, Infinity);   // The sanitizer keeps its own limits.
 
-  // The same game in both: a finished one wins, then the longer one, then the analysed one.
+  // The same game in both: a finished one wins, then the longer one, then the analysed one. Notes of both stay.
   function furtherGame(a, b) {
     const rank = g => [g.status?.over ? 1 : 0, list(g.moves).length, g.analysis ? 1 : 0];
     const x = rank(a), y = rank(b), i = x.findIndex((value, index) => value !== y[index]), kept = i >= 0 && y[i] > x[i] ? b : a;
-    return a.favorite || b.favorite ? { ...kept, favorite: true } : kept;
+    return Learning.withNotes(a.favorite || b.favorite ? { ...kept, favorite: true } : kept, Learning.mergeNotes(a, b));
   }
 
   // There is one place for an exercise in progress: unfinished work comes first, then the one worked on last.
@@ -231,7 +239,7 @@
     for (const g of extra.games) games.set(g.id, games.has(g.id) ? furtherGame(games.get(g.id), g) : g);
     const created = g => new Date(g.createdAt).getTime() || 0;
     return Learning.sanitize({ ...base, records, lineAttempts,
-      lessonViews: both(base.lessonViews, extra.lessonViews),
+      lessonViews: both(base.lessonViews, extra.lessonViews), starred: [...base.starred, ...extra.starred],
       summaries: both(base.summaries, extra.summaries).sort((a, b) => at(a.at) - at(b.at)),
       games: [...games.values()].sort((a, b) => created(a) - created(b)),
       session: inProgress(extra.session, base.session, new Set(Object.values(records).flatMap(r => r.attempts.map(a => a.id))), s => at(s.completedAt) || at(s.startedAt)),

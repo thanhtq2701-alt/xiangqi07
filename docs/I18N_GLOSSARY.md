@@ -106,6 +106,8 @@ Mọi chỗ người dùng nhìn thấy không hiện tọa độ máy kiểu `a
 | lời giải | explanation / solution |
 | suy nghĩ, tự nhìn lại | reflection, reflect |
 | ôn tập, lịch ôn | review, review schedule |
+| đánh dấu để ôn lại (dấu ★) | mark for review |
+| ghi chú (ở một nước, hoặc cả ván) | note |
 | Hành trình học | Learning journey |
 | bộ luật (phần mềm kiểm tra luật) | the rules engine |
 | thế cờ tổng hợp | synthetic position |

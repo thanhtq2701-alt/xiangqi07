@@ -13,6 +13,10 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 ## Tháng 12/2026
 
+- **29/12:** Bấm dấu ★ để giữ một bài muốn gặp lại, ở trang Tìm bài hoặc ngay trong bài. Bài đã đánh dấu nằm ở trang Ôn tập, luyện lại lúc nào cũng được; lịch ôn không đổi.
+- **29/12:** Viết ghi chú riêng cho từng nước khi xem lại ván, hoặc ở lời giải của nước đó. Trang tự lưu khi bạn viết. Bấm vào một ghi chú thì bàn cờ về đúng nước ấy, và "Ván của tôi" lọc được những ván có ghi chú.
+- **29/12:** File xuất dữ liệu có thêm bài đánh dấu và ghi chú, nhập lại được. Gộp tiến độ của hai máy thì giữ của cả hai.
+- **29/12:** Xem lại ván trên điện thoại: bấm một nước trong biên bản thì bàn cờ hiện ngay ra màn hình. Trước đây bàn cờ đổi ở phía trên mà bạn không nhìn thấy.
 - **29/12:** Dưới mỗi lời giải có mục "Báo lời giải sai hoặc khó hiểu": chọn một lý do rồi gửi, viết thêm hay không tùy bạn. Cần đăng nhập.
 - **29/12:** Bài nhiều nước cũng có chỗ báo vấn đề về hình.
 - **29/12:** Có nút "Chép thế cờ (FEN)" ở phần lời giải và khi xem lại ván, để dán vào phần mềm cờ tướng khác.

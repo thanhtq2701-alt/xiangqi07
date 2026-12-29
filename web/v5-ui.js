@@ -72,7 +72,8 @@ window.CCCloudUI = (() => {
           client.revision = from;   // Not the newer one just read: the next opening would take the draft for its successor.
         }
       } else {
-        state = CC.sanitize(remote.state);
+        // An older page of this account may have saved last, without the parts it does not know.
+        state = CC.sanitize(CC.keepParts(remote.state,cached||{}));
         prefs = CC.preferences(remote.state?.preferences);
       }
       state.profile.name = user.displayName || state.profile.name;
@@ -245,7 +246,7 @@ window.CCCloudUI = (() => {
       if(action==='cloud-export'){const data=await client.request('/api/export');download('co-chill-tai-khoan.json',JSON.stringify(data,null,2));}
       if(action==='cloud-import-guest'){
         const guest=CC.sanitize(JSON.parse(localStorage.getItem(guestKey)||'null'));
-        const used=copy=>{const all=CC.withCarried(copy);return !!(all.games.length||Object.keys(all.records).length||all.session||all.lineSession||all.lineAttempts.length||all.lessonViews.length);};
+        const used=copy=>{const all=CC.withCarried(copy);return !!(all.games.length||Object.keys(all.records).length||all.session||all.lineSession||all.lineAttempts.length||all.lessonViews.length||all.starred.length);};
         if(!used(guest))return toast('Không có dữ liệu khách để chuyển.');
         if(used(state))return toast('Tài khoản đã có tiến độ. Hãy xuất hai bản để đối chiếu; chưa tự hợp nhất vì có thể trùng hoặc khác chủ.');
         if(!confirm(`Dữ liệu khách trên máy này có ${guest.games.length} ván và ${Object.keys(guest.records).length} hình cơ bản, ${guest.lineAttempts?.length||0} lượt nhiều bước. Xác nhận đây là dữ liệu của bạn và chuyển vào tài khoản?`))return;

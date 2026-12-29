@@ -28,7 +28,8 @@ function learner() {
   let pos = XQ.Position.fromFen(XQ.START_FEN); const moves = [];
   for (const move of ['h2e2', 'h9g7']) { const next = pos.play(move); moves.push({ move, before: pos.fen(), after: next.fen(), side: pos.turn }); pos = next; }
   state.games = [{ id: 'g1', title: 'Ván với máy', createdAt: T, mode: 'bot', player: 'w', initialFen: XQ.START_FEN, fen: pos.fen(), moves,
-    status: { over: true, winner: 'b', reason: 'Bạn xin thua' } }];
+    status: { over: true, winner: 'b', reason: 'Bạn xin thua' }, notes: [{ ply: 1, text: 'Vào Pháo giữa trước.', at: new Date(T).toISOString() }] }];
+  state.starred = [{ id: puzzle.id, at: new Date(T).toISOString() }];
   state.profile = { name: 'Lan' };
   return CC.sanitize(clone(state), { now: NOW });
 }
@@ -52,6 +53,7 @@ test('personal export round-trips into an empty learner without answer keys', ()
   assert.equal(result.summaries.length, 1);
   assert.equal(result.games.length, 1);
   assert.equal(result.games[0].moves.length, 2);
+  assert.deepEqual([result.starred, result.games[0].notes], [source.starred, source.games[0].notes]);
   assert.equal(result.profile.name, '', 'profile name is not imported');
   const text = JSON.stringify(result);
   for (const field of ['"solution"', '"alternatives"', '"rejectedMoves"', '"choices"', '"role"']) assert.equal(text.includes(field), false, field);
@@ -71,8 +73,8 @@ test('importing the same file twice, or into the source learner, adds nothing', 
 test('preview counts before, file and after; nothing is saved by preview', () => {
   const source = learner(), target = CC.fresh(), before = clone(target);
   const preview = I.preview(target, I.parse(exported(source), { now: NOW }), 'merge', { now: NOW });
-  assert.deepEqual(preview.before, { games: 0, positions: 0, attempts: 0, lineAttempts: 0, lessonViews: 0, summaries: 0 });
-  assert.deepEqual(preview.file, { games: 1, positions: 1, attempts: 1, lineAttempts: 1, lessonViews: 1, summaries: 1 });
+  assert.deepEqual(preview.before, { games: 0, positions: 0, attempts: 0, lineAttempts: 0, lessonViews: 0, summaries: 0, starred: 0, notes: 0 });
+  assert.deepEqual(preview.file, { games: 1, positions: 1, attempts: 1, lineAttempts: 1, lessonViews: 1, summaries: 1, starred: 1, notes: 1 });
   assert.deepEqual(preview.after, preview.file);
   assert.deepEqual(target, before);
 });
@@ -205,6 +207,29 @@ test('the same game in two copies: the finished one stays, otherwise the longer 
   for (const [a, b, kept] of [[short, long, [2, false]], [long, resigned, [1, true]]]) { assert.deepEqual(merge(a, b), [kept]); assert.deepEqual(merge(b, a), [kept]); }
   const merged = I.mergeCopies(copy({ ...resigned, favorite: true }), copy({ ...resigned, analysis: { mode: 'quick' } }), { now: NOW }).games[0];
   assert.deepEqual([merged.favorite, merged.analysis.mode], [true, 'quick'], 'a mark or an analysis made on one machine stays');
+});
+
+test('stars and notes of both sides stay, once each: from a file and from two copies of an account', () => {
+  const when = now => new Date(now).toISOString(), mine = learner(), theirs = clone(mine), written = g => g.notes.map(n => [n.ply, n.text]);
+  theirs.starred = [{ id: 'other-puzzle', at: when(T + 1) }];
+  theirs.games[0].notes = [{ ply: 1, text: 'Viết trên máy khác.', at: when(T + 5) }, { ply: 2, text: 'Mã lên chậm.', at: when(T) }];
+  const file = I.parse(exported(theirs), { now: NOW }), before = JSON.stringify([mine, theirs]);
+  for (const result of [I.apply(mine, file, 'merge', { now: NOW }), I.mergeCopies(mine, theirs, { now: NOW }), I.mergeCopies(theirs, mine, { now: NOW })]) {
+    assert.deepEqual(result.starred.map(s => s.id), ['loose-rook', 'other-puzzle']);
+    assert.deepEqual(written(result.games[0]), [[1, 'Vào Pháo giữa trước.\nViết trên máy khác.'], [2, 'Mã lên chậm.']]);
+    assert.equal(result.records['loose-rook'].dueAt, mine.records['loose-rook'].dueAt);
+  }
+  assert.equal(JSON.stringify([mine, theirs]), before);
+  const replaced = I.apply(mine, file, 'replace', { now: NOW });
+  assert.deepEqual([replaced.starred.map(s => s.id), written(replaced.games[0])], [['other-puzzle'], written(theirs.games[0])]);
+});
+
+test('a note on an online game in a file goes to that game if it is here, and is counted if it is not', () => {
+  const online = { ...clone(learner().games[0]), id: 'online-abc', mode: 'online' }, { notes, ...here } = online;
+  const file = I.parse(exported({ ...CC.fresh(), games: [{ ...online, title: 'Tên khác' }] }), { now: NOW }), target = CC.sanitize({ ...CC.fresh(), games: [here] }, { now: NOW });
+  assert.deepEqual(I.apply(target, file, 'merge', { now: NOW }).games, [{ ...target.games[0], notes }], 'nothing else of the game comes from the file');
+  const count = state => { const p = I.preview(state, file, 'merge', { now: NOW }); return [p.file.notes, p.after.notes, p.after.games, p.rejected.notes]; };
+  assert.deepEqual([count(target), count(CC.fresh())], [[1, 1, 1, 0], [1, 0, 0, 1]]);
 });
 
 test('merging keeps unfinished work and never reopens what the other machine finished', () => {
