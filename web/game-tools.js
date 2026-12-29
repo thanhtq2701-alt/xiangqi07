@@ -86,13 +86,15 @@
     // Strip only numbered-list prefixes. A dot inside a move is an advance.
     let remaining = text.toLowerCase().replace(/(^|[\s,;|])\d+\s*[.)](?:\.\.)?/g, '$1').trim();
     let pos = position(initialFen), moves = [], positions = [pos.fen()];
+    // What was read before the mistake goes along with the message, so the learner can keep it.
+    const fail = message => { throw Object.assign(new Error(message), { moves: moves.slice() }); };
     const token = /^(?:tg|[svxmpb])[1-9]{0,2}[tsg]?[.\/-][1-9](?=$|[\s,;|])/;
     while (remaining) {
       const match = remaining.match(token);
-      if (!match) throw new Error('Không đọc được biên bản ở nửa nước ' + (moves.length + 1) + '. Chỉ nhận ký pháp chuẩn, ví dụ P2-5, M8.7, Xt.1; Tượng ghi là V. Chưa hỗ trợ chú thích xen trong ván.');
-      if (moves.length >= bound) throw new Error('Biên bản nhập giới hạn ' + bound + ' nửa nước.');
+      if (!match) fail('Không đọc được biên bản ở nửa nước ' + (moves.length + 1) + '. Chỉ nhận ký pháp chuẩn, ví dụ P2-5, M8.7, Xt.1; Tượng ghi là V. Chưa hỗ trợ chú thích xen trong ván.');
+      if (moves.length >= bound) fail('Biên bản nhập giới hạn ' + bound + ' nửa nước.');
       let move;
-      try { move = parseNotation(pos, match[0]); } catch (error) { throw new Error('Nửa nước ' + (moves.length + 1) + ': ' + error.message); }
+      try { move = parseNotation(pos, match[0]); } catch (error) { fail('Nửa nước ' + (moves.length + 1) + ': ' + error.message); }
       pos = pos.play(move); moves.push(move); positions.push(pos.fen());
       remaining = remaining.slice(match[0].length).replace(/^[\s,;|]+/, '');
     }

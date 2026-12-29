@@ -118,6 +118,10 @@ hay mức sẵn sàng vận hành.
   chú khác nhau ở cùng một nước thì nối lại, phần cũ trước. Trang mở từ trước khi deploy ghi
   tiến độ mà thiếu hẳn phần nó không biết, nên `keepParts()` giữ lại phần thiếu đó; phần có mà
   trống thì là đã xóa thật.
+- Thử nhánh và chơi từ một thế (29/12/2026): nhánh thử khi xem lại ván (`branch` trong `app.js`) và
+  thế cờ đang chọn ở trang Chơi (`startFrom`) chỉ nằm trong trang, tải lại là mất. Ván bắt đầu từ
+  thế khác dùng `initialFen` như mọi ván; `applyBotLevelRule()` bỏ qua những ván này. Khi đang có
+  ván trực tuyến thì không tạo được. `parseGameNotation()` gắn phần đã đọc được vào `error.moves`.
 - Trang công khai không cần JavaScript: `web/luat-co-tuong.html` và `web/xiangqi-rules.html`, sinh
   bằng `node tools/build_public_pages.cjs` từ `piece-guide.js`, không sửa tay. Thẻ xem trước khi
   gửi link nằm trong `<head>` của `index.html`, ảnh là `web/share-co-chill.jpg` (cắt từ ảnh bìa);
@@ -201,6 +205,8 @@ Khi người dùng vướng:
 | Không biết trả lời ba câu hỏi | Chọn câu có sẵn, viết tự do, hoặc "Tôi chưa biết" để nhận câu hỏi nhỏ hơn |
 | Mở Ôn tập hoặc Tiến độ khi chưa có gì | Nói trang này để làm gì, khi nào có nội dung, kèm một nút là bước tiếp theo (`nothingYet()` trong `app.js`); không hiện ô trống hay số 0 |
 | Muốn gặp lại một bài, hoặc nhớ điều mình nghĩ ở một nước | Bấm ★ thì bài nằm ở trang Ôn tập; khi xem lại ván thì viết ghi chú ngay ở nước đó, trang tự lưu |
+| Muốn biết "nếu đi nước khác thì sao" | Khi xem lại ván, đi thử ngay trên bàn, hoặc chơi tiếp với máy từ đúng thế đó; trang không chấm nhánh thử |
+| Biên bản nhập vào có một nước sai | Chỉ ra nửa nước bị sai, và mời mở phần đúng ở trước |
 | Bỏ dở giữa chừng | Ván, câu trả lời và bước đang làm được giữ; trang chủ đưa về đúng chỗ |
 | Máy không thấy nước nào đáng học | Nói rõ điều đó chưa chứng minh ván hoàn hảo; mời xem lại cả ván hoặc chơi tiếp |
 | Máy tính hoặc điện thoại đang tắt hiệu ứng | Quân không trượt, ví dụ không tự chạy |

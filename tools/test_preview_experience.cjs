@@ -230,12 +230,14 @@ function appHarness(initialState, initialHash = '#learn') {
     parkPuzzle: (state, session, puzzle, options) => CC.parkPuzzle(state, session, puzzle, options || { now }),
     resumeParked: (state, puzzleId, options) => CC.resumeParked(state, puzzleId, options || { now }) }, XQ, CCSteps: require('../web/lesson-steps.js'), FIXTURES: [puzzle], document, location: { hash: initialHash }, console, Date: class extends Date { static now() { return now; } },
     localStorage: { getItem: k => storage.get(k) || null, setItem: (k, v) => storage.set(k, v), removeItem: k => storage.delete(k) },
-    setInterval() {}, setTimeout() {}, clearTimeout() {}, confirm: () => true, FormData: class { constructor() {} } };
+    setInterval() {}, setTimeout() {}, clearTimeout() {}, confirm: () => true, FormData: class { constructor(form) { this.fields = form?.fields || {}; } get(name) { return this.fields[name] ?? null; } has(name) { return name in this.fields; } } };
   sandbox.window = { addEventListener() {}, scrollTo() {} };
   vm.createContext(sandbox); vm.runInContext(fs.readFileSync(path.join(__dirname, '../web/app.js'), 'utf8'), sandbox);
   return { run: text => vm.runInContext(text, sandbox), advance: delta => { now += delta; }, html: () => element('main').innerHTML,
     click(action, value = '') { const target = { dataset: { action, value }, setAttribute(name, on) { this[name] = on; } }; listeners.click({ target: { closest: selector => selector === '[data-action]' ? target : null } }); return target; },
     type(dataset, value) { for (const fn of typing) fn({ target: { dataset, value, closest: () => null } }); },
+    tap(square) { listeners.click({ target: { closest: selector => selector === '[data-square]' ? { dataset: { square } } : null } }); },
+    send(id, fields) { listeners.submit({ target: { id, fields }, preventDefault() {} }); }, text: id => element(id).textContent, part: id => element(id).innerHTML,
     submit() { listeners.submit({ target: { id: 'reflection-form' }, preventDefault() {} }); }, stored: () => JSON.parse(storage.get('co-chill-v4-browser')) };
 }
 
@@ -331,6 +333,72 @@ test('deleting a game takes its notes and the stars on its moves along, and no o
   assert.match(app.html(), /<span>1 ghi chú<\/span>/);
   app.click('delete-game', 'g1');
   assert.deepEqual([app.stored().games, app.stored().starred.map(s => s.id)], [[], ['g10-p2', 'sample']]);
+});
+
+test('other moves can be tried on a finished game, and the saved game never changes', () => {
+  const state = CC.fresh(); state.games = [reviewedGame()];
+  const app = appHarness(state, '#replay/g1'), before = JSON.stringify(app.run('state.games')), fen = () => app.html().match(/data-fen="([^"]+)"/)[1];
+  app.tap('h2'); app.tap('e2');
+  assert.match(app.html(), />1 \/ 3</, 'the move of the game itself just goes one step on'); assert.doesNotMatch(app.html(), /Bạn đang thử/);
+  app.tap('e2'); assert.match(app.run("$('toast').textContent"), /Hãy bấm một quân Đen trước/, 'only the side to move');
+  app.tap('b9'); app.tap('c7'); assert.match(app.html(), /Bạn đang thử một nhánh khác/); assert.match(app.html(), /<span class="tiny-badge">M2\.3<\/span>/);
+  assert.doesNotMatch(app.html(), /data-note=|replay-next/, 'a note belongs to a move that was played');
+  app.tap('a3'); app.tap('a5'); assert.equal(app.run('branch.moves.length'), 1, 'an illegal move is refused');
+  app.tap('a4'); assert.equal(app.run('branch.moves.length'), 2);
+  app.click('try-back'); app.click('try-back'); assert.doesNotMatch(app.html(), /Bạn đang thử/); assert.match(app.html(), />1 \/ 3</);
+  app.tap('b9'); app.tap('c7'); const there = fen(); app.click('try-end'); assert.notEqual(fen(), there);
+  app.tap('b9'); app.tap('c7'); app.click('replay-next'); app.click('replay-prev'); assert.doesNotMatch(app.html(), /Bạn đang thử/, 'moving through the game leaves the line');
+  assert.equal(JSON.stringify(app.run('state.games')), before); assert.equal(app.stored().games[0].moves.length, 3);
+});
+
+test('a mate at the end of a tried line is named and cannot be played on', () => {
+  const state = CC.fresh(), mate = '4k4/R8/9/9/9/9/9/9/9/3K4R w'; state.games = [{ ...reviewedGame(), initialFen: mate, fen: mate, moves: [], moments: [] }];
+  const app = appHarness(state, '#replay/g1'); app.tap('i0'); app.tap('i9');
+  assert.match(app.html(), /Đỏ thắng<\/span> · <span>Chiếu hết/); assert.doesNotMatch(app.html(), /data-action="play-from"/); assert.match(app.html(), /data-square="i9"[^>]*disabled/);
+});
+
+test('a game can start from a chosen position, on the side of the learner, and be played again', () => {
+  const state = CC.fresh(); state.games = [reviewedGame()];
+  const app = appHarness(state, '#replay/g1'); app.click('replay-next'); app.run("mode='local'");
+  const [, value] = app.html().match(/data-action="play-from" data-value="([^"]+)"/); assert.match(value, /^b\|.* b$/);
+  app.click('play-from', value); app.run("location.hash='#play';render()");
+  assert.match(app.html(), /Ván bắt đầu từ thế này/); assert.match(app.html(), /Đỏ · đi sau/); assert.match(app.html(), /<option value="b" selected>Đen · đi trước/);
+  app.send('new-game-form', { color: 'w', time: '0+0', engine: 'local' });
+  const game = app.stored().games.at(-1); assert.equal(game.initialFen, value.slice(2)); assert.deepEqual([game.title, game.mode, game.player, game.status.over], ['Ván với máy từ một thế cờ', 'bot', 'w', false]);
+  assert.equal(app.run('startFrom'), null, 'the next game starts from the usual position');
+  app.run("busy=false;state.games.at(-1).status={over:true,winner:'b',reason:'Xin thua'};location.hash='#game/'+state.games.at(-1).id;render()"); assert.match(app.html(), />Chơi lại từ thế này</);
+  app.advance(1000); app.click('rematch', game.id); const again = app.stored().games.at(-1);
+  assert.notEqual(again.id, game.id); assert.deepEqual([again.initialFen, again.player], [game.initialFen, 'w']);
+});
+
+test('a pasted position is checked first, and never helps in an online game', () => {
+  const app = appHarness(CC.fresh(), '#play');
+  app.send('position-form', { fen: 'abc' }); assert.match(app.text('position-feedback'), /FEN/); assert.equal(app.run('startFrom'), null);
+  app.send('position-form', { fen: '4k3R/R8/9/9/9/9/9/9/9/3K5 b' }); assert.match(app.text('position-feedback'), /ván đã kết thúc/); assert.equal(app.run('startFrom'), null);
+  app.send('position-form', { fen: CC.shareFen(reviewedGame().fen) }); assert.match(app.html(), /Ván bắt đầu từ thế này/);
+  app.run('window.CCOnline={isLive:()=>true}'); app.send('new-game-form', { color: 'b', time: '0+0', engine: 'local' }); assert.equal(app.stored()?.games?.length ?? 0, 0);
+  app.run('window.CCOnline={isLive:()=>false}'); app.send('new-game-form', { color: 'b', time: '0+0', engine: 'local' }); assert.equal(app.stored().games.length, 1);
+});
+
+test('games from a chosen position do not move the bot level', () => {
+  const won = (i, fen) => ({ id: 'g' + i, mode: 'bot', engineChoice: 'server', level: 2, player: 'w', createdAt: 1000 + i, initialFen: fen, fen, moves: [], clock: { enabled: false }, status: { over: true, winner: 'w', reason: 'Chiếu hết' } });
+  for (const [fen, level] of [[XQ.START_FEN, 3], ['4k4/9/9/9/9/9/9/9/9/3K4R w', 2]]) {
+    const state = CC.fresh(); state.games = [...Array(10)].map((_, i) => won(i, fen)); const app = appHarness(state, '#play'); assert.equal(app.run('prefs.botLevel'), level, fen);
+  }
+});
+
+test('a record with one wrong move can be opened up to that move', () => {
+  const app = appHarness(CC.fresh(), '#play'), form = { fen: '', moves: '1. P2-5 M8.7 2. M2.3 B9.5', reviewSide: 'b', completeRecord: 'on' };
+  app.send('import-form', form); assert.match(app.text('import-feedback'), /Nửa nước 4/); assert.match(app.part('import-part'), /Chỉ mở 3 nửa nước đầu/); assert.equal(app.run('state.games.length'), 0);
+  app.send('import-form', { ...form, moves: 'xyz' }); assert.equal(app.part('import-part'), '', 'nothing could be read');
+  const { completeRecord, ...running } = form; app.send('import-form', running); assert.equal(app.part('import-part'), '', 'a game that may still be running is not opened');
+  app.send('import-form', form); app.click('import-keep'); const game = app.stored().games[0];
+  assert.deepEqual([game.moves.map(m => m.move), game.player, game.mode, game.status.reason], [['h2e2', 'h9g7', 'h0g2'], 'b', 'import', 'Đã nhập phần đọc được để học']);
+});
+
+test('moves are numbered as in the record when Black starts', () => {
+  const app = appHarness(CC.fresh(), '#home');
+  assert.deepEqual(app.run(`[XQ.START_FEN,XQ.START_FEN.replace(' w',' b')].map(initialFen=>[0,1,2,3].map(ply=>moveNumber({initialFen},ply)).join())`).join(' '), '1,1,2,2 1,2,2,3');
 });
 
 test('a fresh direct learn route displays an empty state without dereferencing a missing session', () => {
