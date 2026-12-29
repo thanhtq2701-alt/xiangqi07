@@ -107,7 +107,11 @@ class CloudTests(unittest.TestCase):
             status, _, headers = self.client.request(path)
             self.assertEqual(status, 200, path)
             self.assertIn('Content-Security-Policy', headers)
-        for path in ('/co_chill_server.py', '/README.md', '/var/co_chill_accounts.sqlite3', '/.env',
+        for path, kind in (('/robots.txt', 'text/plain'), ('/sitemap.xml', 'xml')):  # what search engines ask for
+            status, body, headers = self.client.request(path)
+            self.assertEqual((status, body), (200, (Path(__file__).resolve().parents[1] / 'web' / path[1:]).read_bytes()), path)
+            self.assertIn(kind, headers['Content-Type'])
+        for path in ('/co_chill_server.py', '/README.md', '/requirements.txt', '/var/co_chill_accounts.sqlite3', '/.env',
                      '/%2e%2e/server.py', '/legacy/server.py'):
             self.assertEqual(self.client.request(path)[0], 404, path)
         for path in ('/api/state', '/api/export', '/api/admin/users'):

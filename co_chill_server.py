@@ -188,7 +188,7 @@ class CloudApplication:
                 if '\\' in relative or '\0' in relative or any(part.startswith('.') for part in relative.split('/')):
                     raise APIError(404, 'Không tìm thấy trang.')
                 file = (self.static_root / relative).resolve()
-                if not file.is_relative_to(self.static_root) or file.suffix.lower() not in {'.html', '.js', '.css', '.svg', '.png', '.jpg', '.jpeg', '.webp', '.ico', '.woff2'} or not os.path.isfile(file):
+                if not file.is_relative_to(self.static_root) or file.suffix.lower() not in {'.html', '.js', '.css', '.svg', '.png', '.jpg', '.jpeg', '.webp', '.ico', '.woff2', '.txt', '.xml'} or not os.path.isfile(file):
                     raise APIError(404, 'Không tìm thấy trang.')
                 mime = {'.js': 'text/javascript', '.css': 'text/css'}.get(file.suffix, mimetypes.guess_type(file.name)[0] or 'application/octet-stream')
                 if mime.startswith('text/'):
