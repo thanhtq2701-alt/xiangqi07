@@ -160,9 +160,24 @@ async function maybeBot(g){
  }finally{busy=false;if(route()[0]==='game')render();}
 }
 function inferSkill(pos,move){if(pos.inCheck())return 'safety';return({c:'cannon',h:'horse'})[pos.board[XQ.index(move.slice(0,2))].toLowerCase()]||'material';}
-// Whose moves a review looks at, and how many of the latest ones: the server also has other learners to answer.
+// Whose moves a review looks at, and how many of them: the server also has other learners to answer.
 const REVIEW_TURNS={server:20,device:60};
 function reviewTurns(g){return g.moves.map((m,i)=>({...m,ply:i})).filter(m=>g.mode==='local'||m.side===g.player);}
+// Which moves of a long game are worth the server's time: the ones this device suspects, the largest first, then the
+// latest ones. A suspicion only picks a move: Pikafish decides whether it was a mistake. Null when the review was stopped.
+async function pickTurns(turns,places,running){
+ const suspects=[];
+ for(let n=0;n<turns.length;n++){
+   analysisProgress=`Đang quét cả ván ${n+1} / ${turns.length}`;
+   if($('analysis-progress'))$('analysis-progress').textContent=analysisProgress;
+   await new Promise(r=>setTimeout(r,0));
+   if(!running())return null;
+   const seen=CoChillEngine.device(XQ.Position.fromFen(turns[n].before),turns[n].move,CCLocalReview.analyze),mistake=CoChillEngine.mistake(seen.candidates[0],seen.selected,{flag:1});
+   if(mistake)suspects.push({turn:turns[n],weight:momentWeight(mistake)});
+ }
+ const picked=suspects.sort((a,b)=>b.weight-a.weight||b.turn.ply-a.turn.ply).slice(0,places).map(x=>x.turn),rest=turns.filter(m=>!picked.includes(m));
+ return [...picked,...rest.slice(rest.length-(places-picked.length))].sort((a,b)=>a.ply-b.ply);
+}
 async function analyzeGame(g,analysisMode='quick'){
  if(!g||!g.status.over||busy||activeGame())return;
  const task={controller:new AbortController(),route:location.hash};analysisTask=task;busy=true;analysisProgress='Đang chuẩn bị phân tích…';render();
@@ -170,7 +185,9 @@ async function analyzeGame(g,analysisMode='quick'){
    const cloud=window.CCCloudUI?.snapshot(),remote=!!cloud?.client.session.authenticated;
    if(remote&&cloud.client.pending&&!await cloud.client.flush())throw new Error('Chưa đồng bộ được ván. Mở Tài khoản để xử lý trước khi phân tích.');
    // Guests: the device checks the game itself (local-review.js), so more moves fit. Signed in: Pikafish on the server.
-   const turns=reviewTurns(g).slice(-REVIEW_TURNS[remote?'server':'device']),found=[];
+   const all=reviewTurns(g),places=REVIEW_TURNS[remote?'server':'device'],picked=remote&&all.length>places,found=[];
+   const turns=picked?await pickTurns(all,places,()=>analysisTask===task&&!task.controller.signal.aborted):all.slice(-places);
+   if(!turns)return;
    const limits={flag:remote?80:1};
    let fallback=!remote,engineName='Máy trên thiết bị',checked=0;
    for(let n=0;n<turns.length;n++){
@@ -195,7 +212,7 @@ async function analyzeGame(g,analysisMode='quick'){
    }
    if(analysisTask!==task||task.controller.signal.aborted)return;
    g.moments=found.sort((a,b)=>a.ply-b.ply);
-   g.analysis={at:Date.now(),mode:analysisMode,positions:checked,fallback,engineName,limited:turns.length<g.moves.length};save();
+   g.analysis={at:Date.now(),mode:analysisMode,positions:checked,fallback,engineName,limited:turns.length<g.moves.length,picked};save();
  }catch(error){if(!task.controller.signal.aborted)toast(error.message||'Chưa phân tích được. Biên bản ván được giữ.');}
  finally{if(analysisTask===task){analysisTask=null;busy=false;render();}}
 }
@@ -210,10 +227,10 @@ function moments(g){
  const played=p=>{if(!p.played)return '';const pos=XQ.Position.fromFen(p.fen);return `<p><span>${window.CCSteps?CCSteps.say('Bạn',CCSteps.half(pos,p.played.move)):'Bạn đã đi:'}</span> <span class="tiny-badge">${esc(CC.notateMove(pos,p.played.move))}</span></p>`;};
  const picture=p=>window.CCPieces?.diagram({fen:p.fen,arrow:p.played?[p.played.move.slice(0,2),p.played.move.slice(2)]:null,flip:XQ.Position.fromFen(p.fen).turn==='b',note:'Bàn cờ trước nước đi này'},prefs.pieces,window.CCV6UI?.language?.()==='en')||'';
  const body=busy?`<section class="panel empty"><span class="spinner"></span><p id="analysis-progress">${esc(analysisProgress)}</p>${btn('Hủy lượt phân tích','cancel-analysis','','secondary')}</section>`
-  :!g.moments?`<section class="panel empty"><h3>Tìm một nước để học từ ván này</h3><p>Máy xem lại các nước của bạn, rồi chọn ra nước đáng học nhất. Bạn tự tìm nước tốt hơn trước khi xem lời giải.</p>${all>limit?`<p class="subtle">Ván này dài, nên máy chỉ xem ${limit} nước gần nhất.</p>`:''}${btn('Tìm nước đáng học nhất →','review-game',g.id)}</section>`
+  :!g.moments?`<section class="panel empty"><h3>Tìm một nước để học từ ván này</h3><p>Máy xem lại các nước của bạn, rồi chọn ra nước đáng học nhất. Bạn tự tìm nước tốt hơn trước khi xem lời giải.</p>${all>limit?`<p class="subtle">${inAccount()?`Ván này dài, nên máy quét nhanh cả ván rồi Pikafish xem kỹ ${limit} nước đáng xem nhất.`:`Ván này dài, nên máy chỉ xem ${limit} nước gần nhất.`}</p>`:''}${btn('Tìm nước đáng học nhất →','review-game',g.id)}</section>`
   :!top?empty('Chưa thấy nước nào làm mất quân rõ ràng','Kết quả này chưa chứng minh toàn ván hoàn hảo. Bạn có thể xem lại toàn ván, hoặc chơi ván tiếp theo.','play','Chơi ván tiếp')
   :`<section class="panel moment-top"><div class="moment-board">${picture(top)}</div><div><p class="eyebrow">${done(top)?'ĐÃ LUYỆN HẾT CÁC NƯỚC TRONG VÁN NÀY':'NƯỚC ĐÁNG HỌC NHẤT'}</p><h2>${esc(top.title)}</h2>${played(top)}<p>${momentNote(top)}</p><p class="subtle">${momentStatus(top)}</p>${btn(done(top)?'Luyện lại nước này →':'Tự tìm nước tốt hơn →','start',top.id)}</div></section>${rest.length?`<h3 class="separation">Những nước khác trong ván</h3><div class="list">${rest.map(p=>`<div class="list-row"><div class="row-main"><span class="mini-icon">${Math.floor((p.ply||0)/2)+1}</span><div><h3>${esc(p.title)}</h3>${played(p)}<p class="subtle">${momentStatus(p)}</p></div></div>${btn(done(p)?'Luyện lại nước này →':'Tự tìm nước tốt hơn →','start',p.id,'secondary')}</div>`).join('')}</div>`:''}`;
- return `${heading('Những điểm đáng nhìn lại','Chọn một nước, tự nghĩ trước, rồi mới xem phương án.','mistakes')}${body}${a?`<p class="notice separation"><span>${esc(a.engineName)} · đã xem lại ${a.positions}/${all} nước${all>limit?' · chỉ những nước gần nhất':''}</span>${a.fallback?'. <span>Máy nhìn trước vài nước của cả hai bên, rồi chỉ báo lỗi thấy được trên bàn cờ: mất quân, bỏ lỡ một quân, hoặc chiếu hết. Máy vẫn có thể bỏ sót, và nước gợi ý chưa chắc là nước tốt nhất.</span>'+(inAccount()?'':' <span>Đăng nhập để Pikafish trên máy chủ xem kỹ hơn.</span>'):` · <span>${a.mode==='deep'?'lượt phân tích kỹ hơn':'lượt phân tích nhanh'}.</span>`}</p>`:''}<div class="button-row">${!busy&&g.moments&&!a?.fallback?btn('Phân tích kỹ hơn','analyze-deep',g.id,'secondary'):''}<a class="secondary" href="#replay/${g.id}">Xem lại toàn ván</a><a class="quiet" href="#lessons">Chọn bài học khác</a></div>`;
+ return `${heading('Những điểm đáng nhìn lại','Chọn một nước, tự nghĩ trước, rồi mới xem phương án.','mistakes')}${body}${a?`<p class="notice separation"><span>${esc(a.engineName)} · đã xem lại ${a.positions}/${all} nước${all>limit?(a.picked?' · chỉ những nước máy thấy đáng xem nhất':' · chỉ những nước gần nhất'):''}</span>${a.fallback?'. <span>Máy nhìn trước vài nước của cả hai bên, rồi chỉ báo lỗi thấy được trên bàn cờ: mất quân, bỏ lỡ một quân, hoặc chiếu hết. Máy vẫn có thể bỏ sót, và nước gợi ý chưa chắc là nước tốt nhất.</span>'+(inAccount()?'':' <span>Đăng nhập để Pikafish trên máy chủ xem kỹ hơn.</span>'):` · <span>${a.mode==='deep'?'lượt phân tích kỹ hơn':'lượt phân tích nhanh'}.</span>`}</p>`:''}<div class="button-row">${!busy&&g.moments&&!a?.fallback?btn('Phân tích kỹ hơn','analyze-deep',g.id,'secondary'):''}<a class="secondary" href="#replay/${g.id}">Xem lại toàn ván</a><a class="quiet" href="#lessons">Chọn bài học khác</a></div>`;
 }
 function replay(g){if(!g)return empty('Không tìm thấy ván','Mở lại từ danh sách ván.','mistakes');replayIndex=Math.max(0,Math.min(replayIndex,g.moves.length));const fen=replayIndex?g.moves[replayIndex-1].after:g.initialFen;return `${heading('Xem lại toàn ván','Chế độ xem tự do. Khi luyện một điểm, các nước sau sẽ được giấu.','moments/'+g.id)}<div class="learn-grid"><div class="board-panel">${boardHTML(XQ.Position.fromFen(fen),{last:replayIndex?g.moves[replayIndex-1].move:null})}<div class="button-row">${btn('← Trước','replay-prev',g.id,'secondary')}<span class="pill">${replayIndex} / ${g.moves.length}</span>${btn('Sau →','replay-next',g.id,'secondary')}</div></div><div class="panel"><h3>${esc(g.title)}</h3><p>${replayIndex?`<span>${lastSaid({...g,moves:g.moves.slice(0,replayIndex)})}</span> <span class="tiny-badge">${esc(CC.notateMove(XQ.Position.fromFen(g.moves[replayIndex-1].before),g.moves[replayIndex-1].move))}</span>`:'Thế cờ ban đầu'}</p>${notationTable(g,true)}<div class="button-row"><a class="primary" href="#moments/${g.id}">Chọn điểm để học →</a>${btn('Xuất biên bản','export-game',g.id,'secondary')}${btn('Xóa ván','delete-game',g.id,'danger')}</div></div></div>`;}
 function mistakes(){return heading('Ván của tôi','Ván cá nhân và những vị trí bạn muốn hiểu rõ hơn.')+(state.games.length?gameList():empty('Bắt đầu từ một ván của bạn','Sau ván, hệ thống gợi ý những điểm để nhìn lại.','play','Chơi hoặc nhập ván'))+`<p class="subtle separation">“Ôn tập” là lịch luyện đến hạn; khu vực này là nơi tìm lại các ván. Hai nơi dùng chung kết quả học.</p>`;}

@@ -213,14 +213,15 @@ test('the move most worth learning comes first: a missed mate, a mate allowed, t
   assert.equal(order([{id:'small', kind:'loss', loss:200}, {id:'done', kind:'missed_mate', mateIn:1}, {id:'big', kind:'loss', loss:900}, {id:'allowed', kind:'allowed_mate', mateIn:1}, {id:'missed', kind:'missed_mate', mateIn:2}]), 'missed,allowed,big,small,done');
 });
 test('the review says how many moves it looked at, and that only the latest ones of a long game were checked', () => {
-  // Pikafish on the server looks at the 20 latest moves of the learner, the device at 60. An earlier mistake is not seen.
+  // Pikafish on the server looks at 20 moves of the learner, the device at the 60 latest. A mistake elsewhere is not seen.
   let pos = start, seed = 5; const moves = [];
   while (moves.length < 50) { const legal = pos.legalMoves(); seed = (seed * 1103515245 + 12345) % 2147483648; const move = legal[seed % legal.length]; moves.push(move); pos = pos.play(move); assert.ok(pos.legalMoves().length); }
   const over = {over:true, winner:'b', reason:'Xin thua'}, long = saved({moves, status:over}), short = saved({moves:moves.slice(0, 10), status:over});
   const page = app(), shown = (game, signedIn, extra = {}) => page.run(`inAccount=()=>${signedIn};moments(${JSON.stringify({...game, ...extra})})`);
-  assert.match(shown(long, true), /máy chỉ xem 20 nước gần nhất/); for (const html of [shown(long, false), shown(short, true)]) assert.doesNotMatch(html, /gần nhất/);
+  assert.match(shown(long, true), /máy quét nhanh cả ván rồi Pikafish xem kỹ 20 nước đáng xem nhất/); for (const html of [shown(long, false), shown(short, true)]) assert.doesNotMatch(html, /gần nhất|đáng xem nhất/);
   const server = {moments:[], analysis:{engineName:'Pikafish', positions:20, fallback:false, mode:'quick'}}, device = {moments:[], analysis:{engineName:'Máy trên thiết bị', positions:25, fallback:true, mode:'quick'}};
-  assert.match(shown(long, true, server), /Pikafish · đã xem lại 20\/25 nước · chỉ những nước gần nhất/);
+  assert.match(shown(long, true, server), /Pikafish · đã xem lại 20\/25 nước · chỉ những nước gần nhất/, 'a review made before the moves were picked');
+  assert.match(shown(long, true, {...server, analysis:{...server.analysis, picked:true}}), /đã xem lại 20\/25 nước · chỉ những nước máy thấy đáng xem nhất/);
   assert.match(shown(long, false, device), /Máy trên thiết bị · đã xem lại 25\/25 nước</); assert.doesNotMatch(shown(long, true, device), /gần nhất/, 'the note follows the review that was done, not who is signed in now');
 });
 test('the next step starts under the header, or at the top edge when the header has scrolled away', () => {
