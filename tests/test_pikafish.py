@@ -26,7 +26,9 @@ import time
 sys.stdin.reconfigure(encoding='utf-8')
 sys.stdout.reconfigure(encoding='utf-8')
 mode, log_path = sys.argv[1:3]
+script = json.loads(sys.argv[3]) if len(sys.argv) > 3 else None
 position = ''
+best = None
 loading_network = False
 def emit(line):
     print(line, flush=True)
@@ -69,6 +71,13 @@ for raw in sys.stdin:
         if len(history) % 2:
             turn = 'b' if turn == 'w' else 'w'
         chosen = line.split('searchmoves ', 1)[1] if 'searchmoves ' in line else None
+        if script:
+            # Prints the given lines: [depth, rank, move, score text]; the last line of rank 1 names the best move.
+            for depth, rank, move, score in script['played' if chosen else 'best']:
+                emit(f'info depth {depth} multipv {rank} score {score} nodes 100 pv {move}')
+                best = move if rank == 1 else best
+            emit('bestmove ' + best)
+            continue
         first = chosen or ('b0c2' if turn == 'w' else 'b9c7')
         second = 'h0g2' if turn == 'w' else 'h9g7'
         response = 'b9c7' if turn == 'w' else 'b0c2'
@@ -116,7 +125,8 @@ class FakeEngineCase(unittest.TestCase):
     def engine(self, mode='normal', queue=None, **options):
         handshake_seconds = options.pop('handshake_seconds', 2.0)
         request_seconds = options.pop('request_seconds', 10.0)
-        config = EngineConfig(command=(sys.executable, str(self.script), mode, str(self.log)),
+        script = options.pop('script', None)
+        config = EngineConfig(command=(sys.executable, str(self.script), mode, str(self.log), *([json.dumps(script)] if script else [])),
                               quick_ms=50, deep_ms=100, handshake_seconds=handshake_seconds,
                               request_seconds=request_seconds, **options)
         engine = AnalysisEngine(config, LocalEngine(max_depth=1, seconds=.1), queue=queue or _EngineQueue())
@@ -355,6 +365,73 @@ class PikafishAdapterTests(FakeEngineCase):
         self.assertIsNone(result['score'])
         self.assertIsNone(result['best_move'])
         self.assertFalse(self.log.exists())
+
+
+class UnfinishedDepthTests(FakeEngineCase):
+    """The clock often stops Pikafish inside a depth, on a bound ("at most -474") instead of a score.
+
+    A review compares two scores and cannot use a bound: on 29/12/2026 it lost 37 of 69 serious mistakes.
+    """
+    FINISHED = [(11, 1, 'b0c2', 'cp 35'), (11, 2, 'h0g2', 'cp 10')]
+    PLAYED = [(13, 1, 'a0a1', 'cp -430')]
+
+    def search(self, best, played, **request):
+        engine = self.engine(script={'best': best, 'played': played})
+        result = engine.analyze(START_FEN, selected_move='a0a1', **request)
+        self.assertFalse(result['fallback'], result.get('fallback_reason'))
+        facts = lambda x: (x['move'], x['score_type'], x['score'], x['bound'], x['depth'])
+        return [facts(x) for x in result['candidates']], result['selected'] and facts(result['selected']), result
+
+    def test_a_review_reads_the_last_exact_score_instead_of_a_bound(self):
+        for purpose in ('review', 'review-scan'):
+            best, played, result = self.search(self.FINISHED + [(12, 1, 'b0c2', 'cp 52 lowerbound')],
+                                               self.PLAYED + [(14, 1, 'a0a1', 'cp -474 upperbound')], purpose=purpose)
+            self.assertEqual(best, [('b0c2', 'cp', 35, 'exact', 11), ('h0g2', 'cp', 10, 'exact', 11)])
+            self.assertEqual(played, ('a0a1', 'cp', -430, 'exact', 13))
+            self.assertEqual((result['score'], result['search']['depth'], result['selected']['search']['depth']), (35, 11, 13))
+
+    def test_a_finished_first_line_keeps_its_depth(self):
+        best, played, _ = self.search(self.FINISHED + [(12, 1, 'b0c2', 'cp 40'), (12, 2, 'h0g2', 'cp -60 upperbound')], self.PLAYED)
+        self.assertEqual(best, [('b0c2', 'cp', 40, 'exact', 12), ('h0g2', 'cp', -60, 'upperbound', 12)])
+        self.assertEqual(played, ('a0a1', 'cp', -430, 'exact', 13))
+
+    def test_an_exact_score_is_not_used_when_the_bound_says_the_loss_is_smaller(self):
+        # The best move just fell, or the move played just rose: the older score would report a mistake that is not there.
+        for score, bound in (('cp -60', 'upperbound'), ('mate -4', 'upperbound')):
+            with self.subTest(best=score):
+                best, _, _ = self.search(self.FINISHED + [(12, 1, 'b0c2', f'{score} {bound}')], self.PLAYED)
+                self.assertEqual((best[0][2], best[0][3:]), (int(score.split()[1]), (bound, 12)))
+        for older, score in (('cp -430', 'cp -390'), ('mate -3', 'cp -200')):
+            with self.subTest(played=score):
+                _, played, _ = self.search(self.FINISHED, [(13, 1, 'a0a1', older), (14, 1, 'a0a1', score + ' lowerbound')])
+                self.assertEqual(played, ('a0a1', 'cp', int(score.split()[1]), 'lowerbound', 14))
+        # A few points are the normal noise of a search that is starting over.
+        best, played, _ = self.search(self.FINISHED + [(12, 1, 'b0c2', 'cp 5 upperbound')], self.PLAYED + [(14, 1, 'a0a1', 'cp -400 lowerbound')])
+        self.assertEqual((best[0][2:], played[2:]), ((35, 'exact', 11), (-430, 'exact', 13)))
+
+    def test_a_move_that_led_only_in_a_much_shallower_search_keeps_its_bound(self):
+        # The best move changed in the unfinished depth. Its last exact score as the best move may be old.
+        def after(gap):
+            others = [row for depth in range(13 - gap, 12) for row in ((depth, 1, 'h0g2', 'cp 40'), (depth, 2, 'b0c2', 'cp 38'))]
+            best, _, _ = self.search([(12 - gap, 1, 'b0c2', 'cp 35'), *others, (12, 1, 'b0c2', 'cp 52 lowerbound')], self.PLAYED)
+            return best[0][2:]
+        self.assertEqual(after(4), (35, 'exact', 8))
+        self.assertEqual(after(5), (52, 'lowerbound', 12))
+
+    def test_lines_repeated_at_the_stop_do_not_break_the_review(self):
+        # Pikafish repeats the finished depth for the lines it did not reach; one move can then stand there twice.
+        best, _, _ = self.search([(10, 1, 'b0c2', 'cp 30'), (10, 2, 'h0g2', 'cp 12'), (10, 3, 'b2e2', 'cp 4')] + self.FINISHED + [(11, 3, 'b2e2', 'cp 6'),
+                                  (12, 1, 'b0c2', 'cp 52 lowerbound'), (12, 2, 'b2e2', 'cp 20'), (11, 3, 'h0g2', 'cp 10')], self.PLAYED)
+        self.assertEqual([(x[0], x[3]) for x in best], [('b0c2', 'exact'), ('h0g2', 'exact'), ('b2e2', 'exact')])
+
+    def test_bot_moves_and_exercise_judging_still_read_the_deepest_depth(self):
+        best = self.FINISHED + [(12, 1, 'b0c2', 'cp 52 lowerbound')]
+        played = self.PLAYED + [(14, 1, 'a0a1', 'cp -474 upperbound')]
+        lines, selected, _ = self.search(best, played, purpose='line-check', mode='deep')
+        self.assertEqual((lines, selected), ([('b0c2', 'cp', 52, 'lowerbound', 12)], ('a0a1', 'cp', -474, 'upperbound', 14)))
+        for level in (3, 7, None):
+            lines, _, result = self.search(best, played, purpose='bot', level=level)
+            self.assertEqual((lines, result['best_move']), ([('b0c2', 'cp', 52, 'lowerbound', 12)], 'b0c2'), level)
 
 
 MATE_IN_ONE = '3k5/2P6/3P5/9/9/9/9/9/9/4K4 w'      # Soldier lesson net: three mates in one

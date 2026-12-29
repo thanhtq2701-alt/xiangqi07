@@ -68,7 +68,7 @@ Seven short tasks show how each piece moves. The pieces carry the traditional Ch
 <td width="50%" valign="top">
 
 ### 傌 Learn from your own games
-After a game, the app picks the move most worth learning from and asks you to find a better one. For guests, the check runs on their own device, looks a few moves ahead, and reports only what it can show on the board: a lost piece, a missed piece or a checkmate. With an account, Pikafish checks your latest 20 moves.
+After a game, the app picks the move most worth learning from and asks you to find a better one. For guests, the check runs on their own device, looks a few moves ahead, and reports only what it can show on the board: a lost piece, a missed piece or a checkmate. With an account, Pikafish checks up to 20 of your moves; in a longer game, your device first picks the ones most worth checking.
 
 </td>
 </tr>

@@ -490,6 +490,14 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
   ván giả lập dài 28–50 nước mỗi bên (Pikafish xét 100 nghìn nút): 20 nước được chọn chứa 55
   trong 69 nước làm mất từ 0,3 khả năng thắng, 20 nước cuối chỉ chứa 25. Lỗi mà thiết bị không
   thấy vẫn có thể sót; trang ghi rõ đã xem bao nhiêu nước. Khách: 60 nước gần nhất.
+- Hết giờ giữa chừng, Pikafish có khi chỉ để lại điểm cận ("tệ hơn hoặc bằng −474"), không so
+  được. Từ 29/12/2026 lượt xem ván đọc điểm chính xác gần nhất của cùng nước đó, lùi tối đa 4
+  nửa nước (`_settled_depth()` trong `app/pikafish.py`), trừ khi điểm cận cho thấy nước đi mất
+  ít hơn hẳn (quá 35 điểm); khi đó trang không kết luận. Đo trên 757 nước của 18 ván trên ở
+  thời gian mặc định (0,6 giây mỗi lượt tìm, máy tính của chủ dự án, không phải VM): lỗi nặng
+  được báo tăng từ 32 lên 69 trong 69; tính cả giới hạn 20 nước mỗi ván thì từ 12 lên 55.
+  Trong 99 nước báo thêm, lượt tìm dài gấp bốn đồng ý 98; nước còn lại mất ít hơn ngưỡng báo
+  80 điểm. Bot và phần chấm bài (§2) vẫn đọc tầng sâu nhất.
 - Bản dành cho người mới (28/12/2026) chưa có người mới nào thử. Đã đi hết đường của người
   mới bằng Chromium, Firefox và WebKit (nhân của Safari) ở cỡ máy tính và điện thoại giả
   lập; điện thoại nằm ngang thì đo bàn cờ ở bốn cỡ màn hình bằng cả ba trình duyệt; cỡ máy
