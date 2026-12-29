@@ -204,7 +204,7 @@
   function vnDay(value) { return Math.floor((value + VN_OFFSET) / DAY); }
   function weekCalendar(state, options) {
     const now = nowValue(options && options.now), today = vnDay(now);
-    const monday = today - ((today + 3) % 7); // day 0 (1970-01-01) was a Thursday
+    const monday = today - ((today + 3) % 7) - 7 * (options && options.back || 0); // day 0 (1970-01-01) was a Thursday; back: earlier weeks
     const days = Array.from({ length: 7 }, (_, index) => {
       const key = monday + index, date = new Date(key * DAY).toISOString().slice(0, 10);
       return { date, weekday: index, isToday: key === today, isPast: key < today, done: 0, due: 0 };

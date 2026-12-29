@@ -86,6 +86,41 @@ test('left out: running games, games without a review, two people on one device,
   assert.doesNotThrow(() => Practice.patterns([game(1, []), {...game(2, []), moments:[{kind:'loss', fen:'broken'}, {}]}]));
 });
 
+test('games on this device save their date as a number and online games as a text: both are put in order', () => {
+  const number = (day, themes) => game(day, themes, {createdAt:Date.parse(game(day, []).createdAt)});
+  assert.deepEqual(count([game(4, ['lost'], {mode:'online'}), number(6, []), number(5, ['lost']), game(3, [])]).games.map(g => g.id), ['g3', 'g4', 'g5', 'g6']);
+});
+
+const iso = text => new Date(at(text)).toISOString(), tried = (text, extra) => ({completedAt:iso(text), success:true, assisted:false, ...extra});
+const now = at('2026-12-31T20:00:00');   // a Thursday; its week is 28/12 to 03/01
+const inWeek = (saved, back = 0, clock = now) => Practice.week(saved, {now:clock, back, theme:p => p.theme});
+test('a week runs from Monday to Sunday in Vietnam and counts what was finished', () => {
+  const saved = {
+    records:{a:{attempts:[tried('2026-12-27T23:59:00'), tried('2026-12-28T00:00:00'), tried('2026-12-28T09:00:00', {success:false})]}, b:{attempts:[tried('2026-12-30T09:00:00', {assisted:true}), {completedAt:'broken'}, null]}, c:null},
+    lineAttempts:[{puzzleId:'x', ...tried('2026-12-30T10:00:00')}, {puzzleId:'y', ...tried('2026-12-30T11:00:00', {success:false})}, null],
+    games:[game(20, ['lost'], {analysis:{at:at('2026-12-29T21:00:00')}}), game(29, [], {moments:null}), game(30, [], {mode:'import', analysis:undefined}), game(30, ['lost'], {id:'running', status:{over:false}})]
+  };
+  const w = inWeek(saved), {practiced, alone, played, reviewed, days, goal, oldest} = w;
+  assert.deepEqual({practiced, alone, played, reviewed, days, goal, oldest}, {practiced:4, alone:2, played:1, reviewed:2, days:3, goal:{practice:3, review:2, met:true}, oldest:2});
+  assert.deepEqual([w.top.key, w.top.count], ['lost', 1]);
+  const last = inWeek(saved, 1); assert.deepEqual([last.practiced, last.played, last.reviewed, last.goal.met, last.from], [1, 0, 0, false, w.from - 7]);
+  assert.equal(inWeek(saved, 2).played, 1, 'the game was played a week before it was reviewed');
+  assert.equal(inWeek(saved, 0, at('2027-01-03T23:59:00')).from, w.from); assert.equal(inWeek(saved, 0, at('2027-01-04T00:00:00')).from, w.from + 7);
+});
+test('three exercises or one reviewed game reach the goal; the same exercise again on one day does not count twice', () => {
+  const goal = (attempts, games = []) => inWeek({records:{a:{attempts}}, games}).goal;
+  assert.deepEqual(goal([tried('2026-12-29T09:00:00'), tried('2026-12-29T10:00:00'), tried('2026-12-30T09:00:00')]), {practice:2, review:0, met:false});
+  assert.equal(goal([28, 29, 30].map(day => tried(`2026-12-${day}T09:00:00`))).met, true);
+  assert.equal(goal([], [game(29, [])]).met, true); assert.equal(goal([], [game(29, [], {moments:null})]).met, false);
+});
+test('days in a row: today may still be empty, a day without learning ends it, playing alone is not learning', () => {
+  const run = (...days) => Practice.streak({records:{a:{attempts:days.map(day => tried(`2026-12-${day}T23:30:00`))}}}, at('2026-12-31T08:00:00'));
+  assert.equal(run('28', '29', '30'), 3); assert.equal(run('27', '29', '30'), 2); assert.equal(run('28', '29'), 0); assert.equal(run('30', '30'), 1); assert.equal(run('29', '30', '31'), 3);
+  assert.equal(Practice.streak({records:{a:{attempts:[tried('2027-01-01T09:00:00')]}}}, now), 0, 'a date after today is left out');
+  assert.equal(Practice.streak({games:[game(30, [], {moments:null})]}, now), 0); assert.equal(Practice.streak({games:[game(30, [])]}, now), 1);
+  for (const nothing of [null, {}, {records:{}, games:[], lineAttempts:[]}]) { assert.equal(Practice.streak(nothing, now), 0); assert.deepEqual([inWeek(nothing).days, inWeek(nothing).oldest], [0, 0]); }
+});
+
 let failed = 0;
 for (const {name, fn} of tests) { try { fn(); console.log('PASS ' + name); } catch (error) { failed++; console.error('FAIL ' + name + '\n' + error.stack); } }
 console.log(`${tests.length - failed}/${tests.length} next-practice tests passed`);
