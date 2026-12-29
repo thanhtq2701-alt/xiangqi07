@@ -498,6 +498,13 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
   được báo tăng từ 32 lên 69 trong 69; tính cả giới hạn 20 nước mỗi ván thì từ 12 lên 55.
   Trong 99 nước báo thêm, lượt tìm dài gấp bốn đồng ý 98; nước còn lại mất ít hơn ngưỡng báo
   80 điểm. Bot và phần chấm bài (§2) vẫn đọc tầng sâu nhất.
+- Từ 29/12/2026 lượt xem bằng Pikafish bỏ qua nước đi khi người chơi đã kém từ 500 điểm trước
+  đó, hoặc vẫn hơn từ 500 điểm sau đó (`DECIDED` trong `web/app.js`); bỏ lỡ chiếu hết trong ba
+  nước thì luôn nhắc. Người đang thua đậm vì vậy không được nhắc các lỗi sau đó, kể cả mất
+  thêm quân; trang ghi rõ điều này. Trên 18 ván giả lập ở trên, nước hiện đầu tiên đúng là
+  nước làm mất nhiều khả năng thắng nhất ở 15 ván (trước đó 10), số nước được báo giảm từ 139
+  xuống 101, không mất lỗi nặng nào. Mức 500 chọn trên chính các ván đó, chưa thử với ván của
+  người thật.
 - Bản dành cho người mới (28/12/2026) chưa có người mới nào thử. Đã đi hết đường của người
   mới bằng Chromium, Firefox và WebKit (nhân của Safari) ở cỡ máy tính và điện thoại giả
   lập; điện thoại nằm ngang thì đo bàn cờ ở bốn cỡ màn hình bằng cả ba trình duyệt; cỡ máy

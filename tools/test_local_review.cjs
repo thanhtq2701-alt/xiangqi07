@@ -214,11 +214,19 @@ test('a game without a clear loss says so instead of inventing a mistake', async
   assert.equal(page.game().moments.length, 0);
   assert.match(page.element('main').innerHTML, /Chưa thấy nước nào làm mất quân rõ ràng/);
 });
-// A signed-in learner. This Pikafish finds every move fine and writes down which moves it was asked about.
-function pikafish() {
+// A signed-in learner. This Pikafish writes down which moves it was asked about and finds every move fine, except where
+// `scores` gives [best, played] for a ply: a number, or 'mate n'.
+function pikafish(scores = {}) {
   const asked = [], client = {session:{authenticated:true}, pending:false, request:async (path, {body}) => {
     const line = {move:body.selectedMove, score:0, score_type:'cp', bound:'exact', pv:[body.selectedMove]};
-    asked.push(body.moves.length); return {engine:'pikafish', engine_name:'Pikafish', fallback:false, status:'ready', best_move:line.move, candidates:[line], selected:line, search:{depth:12}};
+    asked.push(body.moves.length);
+    const pair = scores[body.moves.length];
+    if (pair) {
+      const pos = body.moves.reduce((p, move) => p.play(move), XQ.Position.fromFen(body.fen)), other = pos.legalMoves().find(move => move !== line.move);
+      const [best, played] = [other, line.move].map((move, i) => ({move, pv:[move], bound:'exact', ...(typeof pair[i] === 'number' ? {score:pair[i], score_type:'cp'} : {score:Number(pair[i].slice(5)), score_type:'mate'})}));
+      return {engine:'pikafish', engine_name:'Pikafish', fallback:false, status:'ready', best_move:other, candidates:[best], selected:played, search:{depth:12}};
+    }
+    return {engine:'pikafish', engine_name:'Pikafish', fallback:false, status:'ready', best_move:line.move, candidates:[line], selected:line, search:{depth:12}};
   }};
   return {asked, client};
 }
@@ -252,6 +260,25 @@ test('with more suspects than places the largest go first, and a move the device
   const {asked, client} = pikafish(), page = app({...LONG_GAME(30), cloud:client, review});
   await page.run('analyzeGame(state.games[0])');
   assert.deepEqual(asked, [0, ...Array.from({length:19}, (_, i) => 10 + i * 2)]);
+});
+test('Pikafish reports nothing from a decided position, except a checkmate the learner missed', async () => {
+  // Before, a move from +1488 to +1117 came first although a level position was thrown away in the same game.
+  const {client} = pikafish({0:[337, -23], 2:[1488, 1117], 4:[-600, -1400], 6:[900, -100], 8:['mate 1', 1200], 10:[-499, -800], 12:[-500, -800], 14:[620, 499], 16:[620, 500], 18:[-700, 'mate -2'], 20:[40, 'mate -2']});
+  const page = app({...LONG_GAME(14), cloud:client});
+  await page.run('analyzeGame(state.games[0])');
+  assert.deepEqual(page.toasts(), []);
+  assert.deepEqual(Array.from(page.game().moments, m => m.ply + ' ' + m.kind), ['0 loss', '6 loss', '8 missed_mate', '10 loss', '14 loss', '20 allowed_mate']);
+  assert.match(page.element('main').innerHTML, /Khi ván đã nghiêng hẳn về một bên, trang chỉ nhắc lúc bạn bỏ lỡ chiếu hết trong ba nước\./);
+});
+test('a game with only decided positions does not claim that no piece was lost; a guest and an older review keep their text', async () => {
+  const {client} = pikafish({2:[1488, 1117]}), page = app({...LONG_GAME(14), cloud:client}), html = () => page.element('main').innerHTML;
+  await page.run('analyzeGame(state.games[0])');
+  assert.equal(page.game().moments.length, 0);
+  assert.match(html(), /Chưa thấy nước nào đáng học trong ván này/); assert.doesNotMatch(html(), /làm mất quân rõ ràng/);
+  page.run('delete state.games[0].analysis.decided;render()');
+  assert.match(html(), /làm mất quân rõ ràng/); assert.doesNotMatch(html(), /nghiêng hẳn/);
+  const guest = app(HANG_GAME); await guest.run('analyzeGame(state.games[0])');
+  assert.doesNotMatch(guest.element('main').innerHTML, /nghiêng hẳn/);
 });
 test('the look at the whole game can be cancelled before anything is sent', async () => {
   const {asked, client} = pikafish(), page = app({...LONG_GAME(30), cloud:client}), work = page.run('analyzeGame(state.games[0])');

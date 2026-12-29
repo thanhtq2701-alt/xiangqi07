@@ -1391,6 +1391,8 @@
     "Tìm một nước để học từ ván này": "Find one move to learn from in this game",
     "Máy xem lại các nước của bạn, rồi chọn ra nước đáng học nhất. Bạn tự tìm nước tốt hơn trước khi xem lời giải.": "The engine goes back over your moves and picks the one most worth learning. You look for a better move yourself before you see the explanation.",
     "Chưa thấy nước nào làm mất quân rõ ràng": "No move that clearly lost a piece was found",
+    "Chưa thấy nước nào đáng học trong ván này": "No move worth learning from was found in this game",
+    "Khi ván đã nghiêng hẳn về một bên, trang chỉ nhắc lúc bạn bỏ lỡ chiếu hết trong ba nước.": "Once one side is clearly winning, only a missed checkmate within three moves is pointed out.",
     "Kết quả này chưa chứng minh toàn ván hoàn hảo. Bạn có thể xem lại toàn ván, hoặc chơi ván tiếp theo.": "This does not prove that the whole game was perfect. You can replay the whole game or play another one.",
     "ĐÃ LUYỆN HẾT CÁC NƯỚC TRONG VÁN NÀY": "ALL MOVES FROM THIS GAME PRACTICED",
     "NƯỚC ĐÁNG HỌC NHẤT": "THE MOVE MOST WORTH LEARNING",
