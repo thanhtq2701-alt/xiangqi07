@@ -243,10 +243,13 @@ Khi người dùng vướng:
 
 - 3 khóa khai/trung/tàn, 8 chương; trung cuộc có Xe, Pháo, Mã, Tốt (thêm
   20/11/2026, đứng sau Mã), an toàn Tướng và phối hợp. Người học chọn chương tự
-  do. Có bản đồ chương và 9 bài hướng dẫn; bài của chương Tốt (thêm 20/11/2026)
+  do. Có bản đồ chương và 11 bài hướng dẫn; bài của chương Tốt (thêm 20/11/2026)
   gồm 4 hình: hướng đi trước/sau sông, ăn quân, hàng cuối, lưới hai Tốt và mặt
   Tướng, mỗi câu đều được test đối chiếu với bộ luật.
-- 12 bài cũ là bài cơ bản. Hai bài nhiều lượt thí điểm có cây quyết định hợp
+- 27 bài cơ bản: 12 bài đầu và 15 bài thêm 29/12/2026 (5 khai cuộc, 5 Tốt, 5 chiếu hết một nước; thế cờ
+  ở `app/puzzles.py`, câu chữ ở `tools/export_preview_fixtures.py`, chạy file này để tạo lại `web/fixtures.js`).
+  Bài có `chapterId` hiện trong chương đó, bài còn lại hiện trong chương cùng kỹ năng. Hai bài học Pháo đầu và
+  Bình phong mã dùng chung một chuỗi nước với trang công khai; hết bài có nút chơi tiếp với máy. Hai bài nhiều lượt thí điểm có cây quyết định hợp
   lệ, mục tiêu chiếu hết bằng chuỗi chiếu liên tục, 3–4 lượt quyết định trên
   các nhánh được duyệt; cả hai cùng một họ chiến thuật.
 - 70 bài nhiều lượt từ file Excel của chủ dự án (nhập 20/11/2026; chủ dự án tự làm
@@ -456,13 +459,14 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
   khai; người vận hành chưa có công cụ ẩn một hồ sơ ngoài khóa tài khoản.
 - Chưa có LLM chấm tư duy/cá nhân hóa, bảy cấp bot đã hiệu chỉnh bằng số đo,
   hay số đo thời gian chờ thật của hàng đợi bot (hạn 10 giây mới kiểm bằng engine giả).
-- Kho bài: 12 cơ bản, 9 hướng dẫn, 252 bài nhiều lượt (2 thí điểm + 70 bài của
+- Kho bài: 27 cơ bản, 11 hướng dẫn, 252 bài nhiều lượt (2 thí điểm + 70 bài của
   chủ dự án + 180 bài Claude soạn: lô 07/12/2026 mở 5 bài mỗi ngày tới 10/12, lô
   11/12/2026 tới 15/12, lô 16/12/2026 tới 21/12, lô 22/12/2026 tới 28/12, lô
   29/12/2026 tới 04/01/2027, lô 18/01/2027 tới 24/01/2027). Từ 19/12/2026 mọi chương
   có ít nhất 10 bài; khi mở hết, chương ít bài nhất là Tốt (20 bài). Các chương Xe, Pháo, Mã, An toàn Tướng và
-  Đường thoát của Tướng gợi ý lại 12 bài cơ bản theo kỹ năng; chương Tốt và
-  Khai cuộc chưa có bài cơ bản cùng kỹ năng. Hình minh họa luật chỉ được bộ luật
+  Đường thoát của Tướng gợi ý lại bài cơ bản theo kỹ năng; chương Tốt và
+  Khai cuộc mỗi chương có 5 bài cơ bản riêng. Ở bài khai cuộc không phải chiếu hết, đáp án dựa vào
+  Pikafish chạy trên máy của chủ dự án, không chạy lại trong CI. Hình minh họa luật chỉ được bộ luật
   kiểm tra tính hợp lệ, không phải nội dung chiến thuật được chuyên gia thẩm
   định.
 - 70 bài của chủ dự án: nước đúng và nước đáp theo cây tác giả đã duyệt, có đối
@@ -727,8 +731,8 @@ xóa các file đó. Chưa có kênh liên hệ dùng được mà không cần 
   (không lấy từ sách hay kho ván ngoài), lời giải là biến Pikafish chọn ở 800 nghìn
   nút, chiếu hết được bộ luật chứng minh; câu chữ do Claude viết, chưa qua chuyên
   gia. Pikafish là phần mềm GPL-3.0 chạy riêng trên máy, không nằm trong repo.
-- Bài học và 12 bài cơ bản là nội dung tự dựng của dự án; 12 bài cơ bản do Codex
-  soạn (nhãn `synthetic-codex-v1`). Không scrape kho ván hay sao
+- Bài học và 27 bài cơ bản là nội dung tự dựng của dự án: 12 bài do Codex soạn
+  (nhãn `synthetic-codex-v1`), 15 bài do Claude soạn (nhãn `synthetic-claude-v1`). Không scrape kho ván hay sao
   chép chú giải/sách. Thống kê/cấp/lịch ôn là quy tắc thử nghiệm; không công bố
   Elo, số người dùng hay hiệu quả chưa đo.
 - Logo và cover (`web/logo-co-chill.webp`, `web/cover-co-chill.webp`) do chủ

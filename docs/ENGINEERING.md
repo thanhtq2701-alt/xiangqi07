@@ -10,7 +10,7 @@ AI tools wrote nearly all of the code described here; the [README](../README.md#
 
 **What was done.** [`tools/check_browser_rules.py`](../tools/check_browser_rules.py) gives both versions the same positions and compares the answers: the legal moves, whether the side to move is in check, whether the game is over, and the position after every legal move. The positions are:
 
-- the starting position and the 12 basic exercises;
+- the starting position and the 27 basic exercises;
 - cases chosen because they are easy to get wrong, such as a blocked horse or elephant, a cannon with no piece to jump over, a soldier before and after the river, and two generals facing each other. Each one is also tested with the colors swapped;
 - positions from four short games of random moves, the same games on every run.
 

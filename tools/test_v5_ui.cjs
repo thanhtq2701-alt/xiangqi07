@@ -239,6 +239,15 @@ test('the home start button opens the sample exercise directly, without choosing
   assert.equal(app.run('prefs.level'),'intermediate','the hint level stays the default until the learner picks one');
 });
 
+test('the opening tab leads to the two lessons and has its own exercises, which the other tabs leave out',async()=>{
+  const C=require('../web/curriculum.js'),all=new Function(fs.readFileSync(path.join(__dirname,'../web/fixtures.js'),'utf8')+';return FIXTURES;')(),app=harness({initialHash:'#lessons'});await settle();
+  app.run('window.CCCurriculum='+JSON.stringify({lessons:C.lessons}));app.run(`FIXTURES.push(...${JSON.stringify(all)});`);
+  const tab=phase=>{app.run(`lessonPhase='${phase}';render();`);const html=app.element('main').innerHTML;return {html,started:[...html.matchAll(/data-action="start" data-value="([^"]+)"/g)].map(m=>m[1]).sort()};};
+  const opening=tab('opening'),ids=fits=>all.filter(fits).map(p=>p.id).sort();
+  assert.deepEqual(opening.started,ids(p=>p.phase==='opening'));for(const id of ['opening-central-cannon','opening-screen-horses'])assert.ok(opening.html.includes(`href="#chapter-lesson/${id}"`),id);
+  for(const phase of ['middle','end'])assert.deepEqual(tab(phase).started,ids(p=>p.phase!=='opening'));
+});
+
 test('a basic exercise says which AI wrote it, and the link to the piece rules comes before the board',async()=>{
   // "Bài tự dựng" read as if the owner had made it, and the link stood below the board (found 23/12/2026).
   const app=harness({initialHash:'#home'});await settle();
@@ -246,7 +255,7 @@ test('a basic exercise says which AI wrote it, and the link to the piece rules c
   const shown=puzzle=>{app.run(`FIXTURES.splice(0,FIXTURES.length,${JSON.stringify(puzzle)});state.session=CC.createSession(FIXTURES[0]);location.hash='#learn';render();`);return app.element('main').innerHTML;};
   for(const puzzle of basic){
     const html=shown(puzzle),link=html.indexOf('href="#rules"');
-    assert.match(html,/Bài do AI \(Codex\) soạn · chưa được chuyên gia duyệt sư phạm\./,puzzle.id);
+    assert.ok(html.includes(`Bài do AI (${puzzle.source==='synthetic-codex-v1'?'Codex':'Claude'}) soạn · chưa được chuyên gia duyệt sư phạm.`),puzzle.id);
     assert.ok(link>0&&link<html.indexOf('data-square='),'the link comes before the board');
     assert.equal(html.indexOf('href="#rules"',link+1),-1,'one link is enough');
   }

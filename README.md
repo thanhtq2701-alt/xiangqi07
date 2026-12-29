@@ -179,7 +179,7 @@ No Xiangqi expert has reviewed any of them. The app checks the rules, checkmates
 **What AI did**
 
 - Claude, OpenAI Codex and GitHub Copilot wrote nearly all of the code and tests, and documentation too. I changed code myself only when something failed. Gemini was used very little, for general information.
-- Codex wrote the 12 basic exercises. Claude wrote 180 of the multi-move exercises and translated the first 70 into English.
+- Codex wrote the first 12 basic exercises and Claude the other 15. Claude also wrote 180 of the multi-move exercises and translated the first 70 into English.
 - The cover and logo started as images made with ChatGPT. Claude drew the small rule diagrams and wrote the pages for beginners.
 - The commit history shows much less AI work than there was. Only 38 of the 150 commits up to pull request #75 (merges not counted) name Claude or Copilot as co-author, but AI wrote nearly all the code in the others too. The first commits have no such line, though a [note from the first day](https://github.com/thanhtq2701-alt/xiangqi07/blob/e66c6c060ef71e52db3b5f944a1cad4c5ecca9b3/AI_USAGE.md) says that Codex generated the app. Commits after 6 December 2026 have none either.
 
