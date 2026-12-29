@@ -1353,6 +1353,7 @@ html[lang="en"] .only-vi,html:not([lang="en"]) .only-en { display:none; }
 @media(max-width:620px) { .week-line { grid-template-columns:minmax(0,1fr); padding:16px; } .week-line > .secondary { justify-self:start; } .week-goal { gap:8px; } .week-goal li { padding:6px 10px; font-size:14px; } .week-goal b { font-size:16px; } }
 
 /* ---- Finding an exercise, and how far each one has come (next-practice.js) ---- */
+.pattern-rows.phase-rows li { grid-template-columns:minmax(0,1fr) auto; }
 .find-filters { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
 .find-filters .field { margin:0; }
 .find-count { margin:18px 0 6px; }

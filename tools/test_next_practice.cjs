@@ -149,9 +149,9 @@ test('finding: every choice narrows the list, what waits comes first, then the e
 // The page "Tìm bài" with the real exercises, as app.js calls it.
 function finder(state = {}, curriculum = C) {
   const box = {console, CCCurriculum:curriculum, CC:require('../web/learning.js'), state:{records:{}, lineAttempts:[], games:[], session:null, lineSession:null, ...state}, puzzleBank:() => basics,
-    SKILLS:{material:'Quân', cannon:'Pháo', horse:'Mã', safety:'Tướng'}, heading:title => `<h1>${title}</h1>`, activeGame:() => null}; box.window = box; box.globalThis = box; box.self = box;
+    SKILLS:{material:'Quân', cannon:'Pháo', horse:'Mã', safety:'Tướng'}, prefs:{level:'beginner'}, XQ, CCSteps:Steps, heading:title => `<h1>${title}</h1>`, activeGame:() => null}; box.window = box; box.globalThis = box; box.self = box;
   vm.createContext(box); vm.runInContext(fs.readFileSync(path.join(__dirname, '../web/next-practice.js'), 'utf8'), box);
-  return {page:() => box.CCPractice.find(), choose:box.CCPractice.choose, more:box.CCPractice.more, count:() => Number(/find-count" role="status"><b>(\d+)</.exec(box.CCPractice.find())[1]), rows:() => (box.CCPractice.find().match(/find-row/g) || []).length};
+  return {app:box.CCPractice, page:() => box.CCPractice.find(), choose:box.CCPractice.choose, more:box.CCPractice.more, count:() => Number(/find-count" role="status"><b>(\d+)</.exec(box.CCPractice.find())[1]), rows:() => (box.CCPractice.find().match(/find-row/g) || []).length};
 }
 test('the page lists every open exercise twenty at a time, and a new choice starts from the top again', () => {
   const f = finder(); assert.equal(f.count(), basics.length + lines.length); assert.equal(f.rows(), 20); f.more(); assert.equal(f.rows(), 40);
@@ -168,6 +168,44 @@ test('an open exercise goes on where it was, a due one opens as a review', () =>
   const button = f => new RegExp(`data-action="([a-z-]+)" data-value="${p.id}"`).exec(f.page())?.[1];
   assert.equal(button(finder({records})), 'start-review'); assert.equal(button(finder({records, session:{puzzleId:p.id, stage:'reflect'}})), 'resume');
   const e = lines[0], open = finder({lineSession:{exerciseId:e.id, stage:'reflect'}}).page(); assert.ok(open.includes(`href="#line/${e.id}"`)); assert.ok(!open.includes(`data-line-action="start" data-value="${e.id}"`));
+});
+
+test('the phase of a mistake: few big pieces is the endgame, the first ten moves of each side are the opening', () => {
+  const start = XQ.START_FEN, few = '4k4/9/9/9/9/9/9/9/4R4/3K1C3 w', phase = (fen, ply, initialFen = start) => Practice.phaseOf({fen, ply}, {initialFen});
+  assert.equal(phase(start, 0), 'opening'); assert.equal(phase(start, 19), 'opening'); assert.equal(phase(start, 20), 'middle'); assert.equal(phase(few, 5), 'end');
+  assert.equal(phase(start, 3, start.replace(/w$/, 'b')), 'middle', 'a game set up from another position has no opening'); assert.equal(phase(start, 3, undefined), 'opening');
+  const played = (...plies) => ({id:'g', initialFen:start, moments:plies.map(ply => ({fen:start, ply, theme:'lost'}))}), by = (...games) => Practice.byPhase(games, p => p.theme);
+  assert.deepEqual(by(played(1, 3), played(30)), {count:{opening:2, middle:1, end:0}, total:3, top:'opening'});
+  assert.equal(by(played(1, 30)).top, null, 'half is not more than half'); assert.equal(by(played(1, 3)).top, null, 'two mistakes say too little');
+  assert.equal(by({moments:[{fen:start, ply:1}]}).total, 0, 'only mistakes that have a name are counted');
+});
+test('exercises of the same kind: same goal and piece, one basic first for newcomers, short before long, the same set every time', () => {
+  for (const kind of ['missed_mate', 'allowed_mate', 'missed', 'lost']) for (const [piece, chapter] of [['r', 'rook'], ['c', 'cannon'], ['h', 'horse'], ['p', 'pawn'], ['', null]]) {
+    const set = Practice.alike({kind, piece, seed:'g1-p7', basics, lines}), told = kind + ' ' + piece; assert.equal(set.length, 4, told); assert.equal(new Set(set.map(x => x.item.id)).size, 4);
+    assert.deepEqual(set.map(x => x.type), ['basic', 'line', 'line', 'line']); assert.deepEqual(Practice.alike({kind, piece, seed:'g1-p7', basics, lines}), set);
+    const long = set.slice(1).map(x => x.item); assert.deepEqual(long.map(e => e.decisions), long.map(e => e.decisions).sort());
+    for (const e of long) { assert.equal(e.objective !== 'material', kind.endsWith('mate'), told); if (chapter) assert.ok(e.chapterId === chapter || e.pieceTags.includes(chapter), told + ' ' + e.id); }
+  }
+  assert.ok(Practice.alike({kind:'lost', level:'intermediate', basics, lines}).every(x => x.type === 'line')); assert.deepEqual(Practice.alike({kind:'position', basics, lines}), []); assert.deepEqual(Practice.alike({kind:'nothing', basics, lines}), []);
+  assert.equal(Practice.alike({kind:'missed', piece:'c', basics, lines})[0].item.skill, 'cannon');
+});
+test('the piece of a mistake is the one that could win, or the one of the opponent that did', () => {
+  const fen = '4k4/9/9/9/4r4/9/9/9/4R4/3K5 w';   // two Chariots that look at each other
+  assert.equal(Practice.pieceOf({fen, pv:['e1e5'], played:{pv:['d0d1']}}, 'missed'), 'r'); assert.equal(Practice.pieceOf({fen, pv:['e1e5'], played:{pv:['d0d1', 'e5e1']}}, 'lost'), 'r');
+  assert.equal(Practice.pieceOf({fen, pv:['e1e5'], played:{pv:['d0d1']}}, 'lost'), ''); assert.equal(Practice.pieceOf({fen}, 'lost'), '', 'an older saved move without its line');
+});
+test('the piece of most lines is the piece of their chapter', () => {
+  const chapters = {r:'rook', c:'cannon', h:'horse', p:'pawn'}, known = C.exercises.filter(e => Object.values(chapters).includes(e.chapterId));
+  const right = known.filter(e => { const pv = []; for (let node = e.nodes[e.root]; node; node = e.nodes[node.choices[0].next]) { pv.push(node.choices[0].move); if (node.choices[0].reply) pv.push(node.choices[0].reply); }
+    return chapters[Practice.pieceOf({fen:e.fen, pv}, e.objective === 'material' ? 'missed' : 'missed_mate')] === e.chapterId; });
+  assert.ok(right.length / known.length > .8, right.length + '/' + known.length);
+});
+test('the exercises for a move of the learner stay closed until that move was worked on', () => {
+  const lost = {id:'g1-p6', kind:'missed_mate', mateIn:3, ply:6, fen:lines.find(e => e.id === 'mid-rook-02').fen, solution:lines.find(e => e.id === 'mid-rook-02').nodes.n0.choices[0].move}, games = [{id:'g1', mode:'bot', status:{over:true}, moments:[lost]}];
+  const shut = finder({games}).app; assert.equal(shut.similarLink(lost), ''); assert.doesNotMatch(shut.similar(lost.id), /find-row|Chiếu hết|chiếu hết/); assert.match(shut.similar(lost.id), /data-action="start" data-value="g1-p6"/);
+  const old = '2026-12-28T03:00:00.000Z', open = finder({games, records:{[lost.id]:{completedAt:old, attempts:[{completedAt:old, success:true}]}}}).app;
+  assert.match(open.similarLink(lost), /href="#similar\/g1-p6"/); assert.equal((open.similar(lost.id).match(/find-row/g) || []).length, 4); assert.match(open.similar(lost.id), /<b>0\/4<\/b>/);
+  const kind = finder().app.similar('allowed_mate'); assert.equal((kind.match(/find-row/g) || []).length, 4); assert.match(kind, /chưa có bài phòng thủ/); for (const id of ['position', 'gone', 'toString', undefined]) assert.match(finder().app.similar(id), /Chưa có bài nào cùng loại/, String(id));
 });
 
 let failed = 0;
