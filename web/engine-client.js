@@ -37,15 +37,14 @@
     return validate(position,{engine:'browser-basic',engine_name:'Máy cơ bản trên thiết bị',fallback:true,status:'fallback',confidence:'limited',best_move:raw.bestMove,
       candidates:lines.slice(0,3),selected:lines.find(x=>x.move===selectedMove)||null,search:{depth:raw.depth,exhaustive_root:false},warnings:['Tìm kiếm nông; chưa chứng minh nước tối ưu.']});
   }
-  // The on-device review of a guest's own game (local-review.js). It tried every legal move, so every equally good
-  // move stays an accepted answer. An unfinished search has no candidates: it teaches nothing.
+  // The on-device review of a guest's own game (local-review.js). It tried every legal move and says which ones it
+  // accepts as an answer. An unfinished search has no candidates: it teaches nothing.
   function device(position, selectedMove, analyze) {
     const raw=analyze(position,{selected:selectedMove});
-    const lines=raw.ranked.map(x=>({...x,depth:raw.depth,perspective:position.turn,bound:'exact'})),best=lines[0];
-    const same=x=>x===best||(best.score_type==='mate'?x.score_type==='mate'&&x.score===best.score:(difference(best,x)??Infinity)<=35);
+    const lines=raw.ranked.map(x=>({...x,depth:raw.depth,perspective:position.turn}));
     return validate(position,{engine:'browser-review',engine_name:'Máy trên thiết bị',fallback:true,status:raw.complete?'fallback':'incomplete',confidence:'limited',
-      best_move:raw.bestMove,candidates:lines.filter(same),selected:lines.find(x=>x.move===selectedMove)||null,search:{depth:raw.depth,exhaustive_root:raw.complete},
-      warnings:['Thử mọi nước của bạn rồi theo các nước ăn quân và chiếu; chưa chứng minh nước tối ưu.']});
+      best_move:raw.bestMove,candidates:lines.filter(x=>x.answer),selected:lines.find(x=>x.move===selectedMove)||null,search:{depth:raw.depth,exhaustive_root:raw.complete},
+      warnings:['Nhìn trước vài nước của cả hai bên; chưa chứng minh nước tối ưu.']});
   }
   // What one move of a game can teach: a mate missed, a mate allowed, or material lost. Null when the move was fine,
   // when nothing better was left, or when the game was already decided by `decided` points for either side.
@@ -53,7 +52,8 @@
   function mistake(best, played, {flag=80,decided=Infinity}={}) {
     if (!best||!played||best.move===played.move) return null;
     const mateIn=line=>line.score_type==='mate'&&(!line.bound||line.bound==='exact')&&line.score!==0&&Math.abs(line.score)<=3?line.score:null;
-    if (mateIn(best)>0) return played.score_type==='mate'&&played.score>0?null:{kind:'missed_mate',mateIn:mateIn(best),loss:null};
+    // A mate in one is worth seeing even when the move played still mates later.
+    if (mateIn(best)>0) return played.score_type==='mate'&&played.score>0&&(best.score>1||played.score===1)?null:{kind:'missed_mate',mateIn:mateIn(best),loss:null};
     if (mateIn(played)<0) return best.score_type==='mate'||best.score<=-decided?null:{kind:'allowed_mate',mateIn:-mateIn(played),loss:null};
     const loss=difference(best,played);
     return loss===null||loss<flag||best.score<=-decided||played.score>=decided?null:{kind:'loss',loss};

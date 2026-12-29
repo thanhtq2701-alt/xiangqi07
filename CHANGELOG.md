@@ -13,6 +13,9 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 ## Tháng 12/2026
 
+- **29/12:** Máy xem ván cho khách ít báo nhầm hơn: tính cả câu trả lời của đối thủ và những nước yên lặng, rồi kiểm lại một lần nữa trước khi nói một nước là lỗi. Máy vẫn bỏ sót nhiều lỗi khó, và trang nói rõ điều đó.
+- **29/12:** Bỏ lỡ một nước chiếu hết ngay thì trang luôn nhắc, kể cả khi sau đó bạn vẫn chiếu hết được.
+- **29/12:** Lời giải kể hết chuỗi ăn quân tới nước cuối. Trước đây một quân bị ăn rồi ăn lại được ngay vẫn bị kể là mất.
 - **29/12:** Quân cờ luôn là chữ Hán như bộ cờ thật, ngay từ bàn đầu tiên. Ai chưa quen mặt chữ thì bấm "Kèm tên quân" để có thêm nhãn tên. Kiểu "Hình vẽ" và kiểu chỉ có chữ Việt đã bỏ.
 - **29/12:** Link "Về bản thử" ở chân trang đổi thành "Về Cờ Chill".
 - **29/12:** Khách xem lại được ván của mình ngay trên thiết bị. Trước đây trang báo cần tài khoản, trừ khi bạn đã tự chọn mức mới học. Máy trên thiết bị chỉ thấy lỗi mất quân hoặc chiếu hết, và trang nói rõ điều đó.

@@ -68,7 +68,7 @@ Seven short tasks show how each piece moves. The pieces carry the traditional Ch
 <td width="50%" valign="top">
 
 ### 傌 Learn from your own games
-After a game, the app picks the move most worth learning from and asks you to find a better one. For guests, the check runs on their own device and only finds lost pieces and missed or allowed checkmates. With an account, Pikafish checks your latest 20 moves.
+After a game, the app picks the move most worth learning from and asks you to find a better one. For guests, the check runs on their own device, looks a few moves ahead, and reports only what it can show on the board: a lost piece, a missed piece or a checkmate. With an account, Pikafish checks your latest 20 moves.
 
 </td>
 </tr>
@@ -169,7 +169,7 @@ No Xiangqi expert has reviewed any of them. The app checks the rules, checkmates
 
 - **The same movement rules in two languages.** They exist in Python for the server and in JavaScript for the browser. [`tools/check_browser_rules.py`](tools/check_browser_rules.py) compares them on every change. Repetition is judged only in the browser.
 - **One account on two devices.** [`tools/test_two_devices.cjs`](tools/test_two_devices.cjs) runs 27 tests, including conflicts and merging when both devices have new progress.
-- **A game review that runs in the browser.** [`web/local-review.js`](web/local-review.js) checks a guest's game on their own device: it tries every legal move, then follows captures and checks. On 270 positions from simulated beginner games, Pikafish agreed with 41 of the 42 mistakes it reported. It found only 31 of the 61 larger ones, so the page never says that a game had no mistakes.
+- **A game review that runs in the browser.** [`web/local-review.js`](web/local-review.js) checks a guest's game on their own device. It looks a few moves ahead for both sides, and looks again, deeper, before it calls a move a mistake. On 840 positions from simulated beginner games, made after the search was final, Pikafish agreed with 79 of the 87 mistakes it reported. It found only 43 of the 76 larger ones, so the page never says that a game had no mistakes.
 - **Exercises that state their source.** In [`web/curriculum-pack.js`](web/curriculum-pack.js), every exercise says where its position comes from, how its solution was checked, and that no expert has reviewed it.
 
 [docs/ENGINEERING.md](docs/ENGINEERING.md) explains the rules and the two-device sync, and how slow room polling was fixed, in about two pages.

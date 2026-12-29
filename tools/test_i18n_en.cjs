@@ -100,8 +100,8 @@ const KEEP = new Set(['bạn', 'đối thủ', '. Chọn Vào chơi để tham g
   'hình minh họa ·', 'Biến mẫu đã kiểm chứng:', 'Cấp', '· chưa hiệu chỉnh; không phải Elo.', '· chưa hiệu chỉnh',
   'Đã đổi sang cấp', 'sau 10 ván gần nhất ở cấp', 'thắng,', 'thua.',
   // Sentences about moves and pieces (lesson-steps.js, app.js) and about progress (beginner-ui.js), built at runtime.
-  'dùng', 'đi', 'và', 'và chiếu hết', 'và chiếu Tướng', 'Máy', 'Bạn mất', ', đối thủ mất', 'Nước này bỏ qua', 'đang ăn được.', 'Bạn ăn được', 'mà không mất quân nào', ', đổi lại mất',
-  'Có', 'nước khác cũng tốt như vậy.', 'nước khác cũng chiếu hết như vậy.', 'Lúc đó bạn có thể chiếu hết trong', 'nước.', 'của bạn', 'Trong ván bạn đi:', 'Phương án để đối chiếu:', '· đã xem lại', '· chỉ những nước gần nhất', 'Ván này dài, nên máy chỉ xem', 'nước gần nhất.',
+  'dùng', 'đi', 'và', 'và chiếu hết', 'và chiếu Tướng', 'Máy', 'Bạn mất', ', đối thủ mất', 'Nước này bỏ lỡ cơ hội ăn', 'Bạn ăn được', 'mà không mất quân nào', ', đổi lại mất',
+  'Máy thấy có', 'Có', 'nước khác cũng tốt như vậy.', 'nước khác cũng chiếu hết như vậy.', 'Lúc đó bạn có thể chiếu hết trong', 'nước.', 'của bạn', 'Trong ván bạn đi:', 'Phương án để đối chiếu:', '· đã xem lại', '· chỉ những nước gần nhất', 'Ván này dài, nên máy chỉ xem', 'nước gần nhất.',
   'Hãy bấm một quân', 'trước.', 'Đó là', '. Hãy bấm một quân', 'Đã xong', 'quân. Mỗi quân một bài đi thử ngắn.', 'Bạn nhận ra', 'quân ngay lần đầu', 'nước từng đi chưa tốt, bạn đã tự tìm ra nước tốt hơn ở',
   // Thanh's City building name: kept in Vietnamese in English mode (the city has no English yet); data-no-translate in the footer sign.
   'Quảng trường']);
@@ -131,7 +131,7 @@ const RUNTIME = ['3 hình đến hạn', 'Nước bạn chọn: P2-5', 'Phòng 0
   'Mở thư viện →', 'Chọn bài khác →', 'Quay lại ván →', 'Mở dữ liệu →', 'Mở hành trình →', 'Hành trình →', 'Bài học →', 'Quay lại phòng →',
   'Đỏ đến lượt · bị chiếu', 'Đen đến lượt · bị chiếu',
   'Bạn đi Mã.', 'Máy dùng Xe ăn Pháo và chiếu Tướng.', 'Đối thủ đi Tướng.', 'Đỏ dùng Tốt ăn Sĩ và chiếu hết.', 'Đen đi Tượng và chiếu Tướng.', 'Bạn mất Pháo.', 'Bạn mất Xe, Mã và Tốt, đối thủ mất Tượng và Sĩ.',
-  'Nước này bỏ qua Xe đang ăn được.', 'Bạn ăn được Mã và Tốt mà không mất quân nào.', 'Bạn ăn được Xe, đổi lại mất Pháo.', 'Có 1 nước khác cũng tốt như vậy.', 'Có 2 nước khác cũng chiếu hết như vậy.', 'Lúc đó bạn có thể chiếu hết trong 3 nước.',
+  'Nước này bỏ lỡ cơ hội ăn Xe.', 'Bạn ăn được Mã và Tốt mà không mất quân nào.', 'Bạn ăn được Xe, đổi lại mất Pháo.', 'Máy thấy có 1 nước khác cũng tốt như vậy.', 'Có 2 nước khác cũng chiếu hết như vậy.', 'Lúc đó bạn có thể chiếu hết trong 3 nước.',
   'Nước 12 của bạn', 'Trong ván bạn đi: P2.7; sau đó M8/7.', 'Phương án để đối chiếu: Xt.1.', 'Máy trên thiết bị · đã xem lại 24/24 nước', 'Pikafish · đã xem lại 20/41 nước · chỉ những nước gần nhất', 'Ván này dài, nên máy chỉ xem 20 nước gần nhất.', 'Hãy bấm một quân Đỏ trước.', 'Đó là Tướng Đen. Hãy bấm một quân Đỏ trước.',
   'Đã xong 3/7 quân. Mỗi quân một bài đi thử ngắn.', 'Bạn nhận ra 5/7 quân ngay lần đầu', 'Trong 6 nước từng đi chưa tốt, bạn đã tự tìm ra nước tốt hơn ở 2 nước.',
   'Pháo Đen · đi được', 'Tốt Đỏ · ăn được', 'Tìm nước đáng học nhất →', 'Luyện lại nước này →', 'Tự tìm nước tốt hơn →', 'Chơi ngay →'];
