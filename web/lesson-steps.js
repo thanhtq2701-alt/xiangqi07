@@ -44,6 +44,17 @@
   }
   // Can the board show this mistake? A mate always can be shown.
   function shows(p) { return p.kind !== 'loss' || !!proof(XQ.Position.fromFen(p.fen), p.played.pv, p.pv); }
+  const forcing = step => step.taken || step.mate || step.check;
+  const lossLines = (start, played, best) => proof(start, played, best) || [told(start, played, 4), told(start, best, 3, forcing)];
+  // Pieces given up, a chance to take missed, or neither. The explanation and the list of repeated mistakes both ask here.
+  const lossKind = (cost, gain) => cost.lost.length && (balance(cost) < 0 || !gain.won.length) ? 'lost' : gain.won.length ? 'missed' : 'position';
+  const bestLine = p => p.pv?.length ? p.pv : [p.solution];
+  // What kind of mistake a moment is: missed_mate, allowed_mate, lost, missed or position.
+  function theme(p) {
+    if (p.kind !== 'loss') return ['missed_mate', 'allowed_mate'].includes(p.kind) ? p.kind : null;
+    const start = XQ.Position.fromFen(p.fen), [shown, answer] = lossLines(start, p.played.pv, bestLine(p));
+    return lossKind(losses(start, shown, start.turn), losses(start, answer, start.turn));
+  }
   function walk(pos, pv, learner, titles) {
     return pv.map((move, i) => {
       const step = half(pos, move), who = pos.turn === learner ? 'Bạn' : 'Đối thủ', fen = pos.fen();
@@ -53,18 +64,18 @@
   }
   // A moment of the learner's own game: what was played, what it allowed, what the engine suggests instead.
   function moment(p) {
-    const start = XQ.Position.fromFen(p.fen), learner = start.turn, played = p.played.pv, best = p.pv?.length ? p.pv : [p.solution];
+    const start = XQ.Position.fromFen(p.fen), learner = start.turn, played = p.played.pv, best = bestLine(p);
     const steps = [{fen:p.fen, title:'Thế cờ lúc đó', text:['Đến lượt bạn đi.']}];
     // Follow each line only while it proves the point, and a mate to its end. After a missed mate, one that the learner
     // still gave later does not count.
-    const forcing = step => step.taken || step.mate || step.check, costly = step => step.taken || step.mate && step.next.turn === learner;
+    const costly = step => step.taken || step.mate && step.next.turn === learner;
     const [shown, answer] = p.kind === 'missed_mate' ? [told(start, played, 4, costly), told(start, best, 5, () => true)]
       : p.kind === 'allowed_mate' ? [told(start, played, 6), told(start, best, 3, forcing)]
-      : proof(start, played, best) || [told(start, played, 4), told(start, best, 3, forcing)];
-    const story = walk(start, shown, learner, ['Nước bạn đã đi', 'Đối thủ có thể đáp', 'Tiếp theo']), cost = losses(start, shown, learner), gain = losses(start, answer, learner);
-    if (p.kind === 'loss' && cost.lost.length && (balance(cost) < 0 || !gain.won.length)) story.at(-1).text.push(`Bạn mất ${list(cost.lost)}${cost.won.length ? `, đối thủ mất ${list(cost.won)}` : ''}.`);
-    else if (p.kind === 'loss' && gain.won.length) story.at(-1).text.push(`Nước này bỏ lỡ cơ hội ăn ${list(gain.won)}.`);
-    else if (p.kind === 'loss') story.at(-1).text.push('Theo máy, thế cờ sau nước này kém hơn rõ so với nước gợi ý.');
+      : lossLines(start, played, best);
+    const story = walk(start, shown, learner, ['Nước bạn đã đi', 'Đối thủ có thể đáp', 'Tiếp theo']), cost = losses(start, shown, learner), gain = losses(start, answer, learner), kind = p.kind === 'loss' ? lossKind(cost, gain) : p.kind;
+    if (kind === 'lost') story.at(-1).text.push(`Bạn mất ${list(cost.lost)}${cost.won.length ? `, đối thủ mất ${list(cost.won)}` : ''}.`);
+    else if (kind === 'missed') story.at(-1).text.push(`Nước này bỏ lỡ cơ hội ăn ${list(gain.won)}.`);
+    else if (kind === 'position') story.at(-1).text.push('Theo máy, thế cờ sau nước này kém hơn rõ so với nước gợi ý.');
     if (p.kind === 'missed_mate') story.at(-1).text.push(p.mateIn > 1 ? `Lúc đó bạn có thể chiếu hết trong ${p.mateIn} nước.` : 'Lúc đó bạn có thể chiếu hết ngay.');
     steps.push(...story, {fen:p.fen, mark:p.solution, title:'Quay lại thế cờ đó', text:['Mũi tên là nước máy gợi ý.']});
     const better = walk(start, answer, learner, ['Nước máy gợi ý', 'Đối thủ có thể đáp', 'Tiếp theo']), others = (p.alternatives || []).filter(move => move !== p.solution).length;
@@ -94,5 +105,5 @@
   }
   // One tap on a quick answer adds its text to what the learner wrote; a second tap takes it out again.
   function toggle(answer, text) { const said = String(answer || ''); return (said.includes(text) ? said.replace(text + '.', '').replace(text, '') : (said.trim() ? said.trim().replace(/([^.!?…])$/, '$1.') + ' ' : '') + text + '.').trim(); }
-  return Object.freeze({half, say, losses, shows, moment, puzzle, walk, card, ask, toggle});
+  return Object.freeze({half, say, losses, shows, theme, moment, puzzle, walk, card, ask, toggle});
 });
