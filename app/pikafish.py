@@ -280,6 +280,28 @@ def _candidate(state, line):
                 perspective=state.turn)
 
 
+SETTLED_CP = 35      # the review page treats two moves this close as equally good
+SETTLED_PLIES = 4    # an older score comes from a much shallower search
+
+
+def _settled_depth(records, depth, played):
+    """The depth a game review reads when the clock stopped the search on a bound at `depth`.
+
+    A bound ("at most -474") cannot be compared, so the review would drop the mistake; the same
+    move almost always has an exact score one half-move earlier. That score is not used when the
+    bound already makes the loss clearly smaller: the best move fell, or the move played rose.
+    """
+    last = records[depth][1]
+    for earlier in range(depth - 1, depth - 1 - SETTLED_PLIES, -1):
+        lines = records.get(earlier, {})
+        # At the stop Pikafish repeats the lines it did not reach, so one move may stand here twice.
+        if (1 in lines and lines[1]['move'] == last['move'] and lines[1]['bound'] == 'exact'
+                and len({r['move'] for r in lines.values()}) == len(lines)):
+            change = _value(last) - _value(lines[1])
+            return earlier if (change if played else -change) <= SETTLED_CP else depth
+    return depth
+
+
 class _UciProcess:
     """A UCI process with bounded output per request and guaranteed cleanup.
 
@@ -386,8 +408,9 @@ class _UciProcess:
         while self.next_line(deadline) != 'readyok':
             pass
 
-    def search(self, state, position_command, movetime_ms, multipv, selected=None, nodes=None):
-        """nodes: stop after this many nodes (bot levels); movetime_ms still caps the time."""
+    def search(self, state, position_command, movetime_ms, multipv, selected=None, nodes=None, settled=False):
+        """nodes: stop after this many nodes (bot levels); movetime_ms still caps the time.
+        settled: prefer the last exact score to a bound (game reviews, see _settled_depth)."""
         if 'MultiPV' in self.options:
             self.option('MultiPV', 1 if selected else multipv)
         self.ready()
@@ -418,6 +441,8 @@ class _UciProcess:
                       if 1 in records[d] and records[d][1]['move'] == best), None)
         if depth is None:
             raise EngineUnavailable('missing_analysis')
+        if settled and records[depth][1]['bound'] != 'exact':
+            depth = _settled_depth(records, depth, selected is not None)
         raw = [r for rank, r in sorted(records[depth].items()) if rank <= (1 if selected else multipv)]
         if len({r['move'] for r in raw}) != len(raw):
             raise EngineUnavailable('duplicate_variation')
@@ -550,12 +575,15 @@ class AnalysisEngine:
             began = monotonic()
             engine = self._uci(deadline)
             engine.send('ucinewgame')  # each request starts from an empty hash table
-            lines, depth, nodes = engine.search(state, command, movetime, multipv, nodes=level_nodes)
+            # Only a review compares the two scores. The bot needs the move, and the exercise
+            # judge (web/line-practice.js) reads bounds itself.
+            settled = level is None and purpose in ('review', 'review-scan')
+            lines, depth, nodes = engine.search(state, command, movetime, multipv, nodes=level_nodes, settled=settled)
             selected = None
             if selected_move:
                 # Same root/side; do not negate a child score or assume that
                 # absence from MultiPV means the chosen move is a mistake.
-                chosen, chosen_depth, chosen_nodes = engine.search(state, command, movetime, 1, selected_move)
+                chosen, chosen_depth, chosen_nodes = engine.search(state, command, movetime, 1, selected_move, settled=settled)
                 selected = chosen[0]
                 selected['search'] = {'restricted_root': True, 'movetime_ms': movetime,
                                       'depth': chosen_depth, 'nodes': chosen_nodes}
