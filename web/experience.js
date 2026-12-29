@@ -5,11 +5,11 @@
   root.CC = Object.assign(root.CC || {}, api);
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const DEFAULT_PREFS = {theme:'warm',pieces:'han',font:'normal',sound:false,sidebar:false,autoFlip:true,showTargets:true,level:'intermediate',tone:'neutral',botLevel:2,botAutoLevel:true,botLevelSince:0,onboarded:false,pieceStep:0};
+  const DEFAULT_PREFS = {theme:'warm',pieces:'han',font:'normal',sound:false,volume:'normal',sidebar:false,autoFlip:true,showTargets:true,level:'intermediate',tone:'neutral',botLevel:2,botAutoLevel:true,botLevelSince:0,onboarded:false,pieceStep:0};
   function preferences(raw) {
     raw = raw && typeof raw === 'object' ? raw : {};
     const result = {...DEFAULT_PREFS};
-    for (const [key, choices] of Object.entries({theme:['warm','cool','dark'],pieces:['han','vi'],font:['normal','large'],level:['new','beginner','intermediate'],tone:['neutral','friendly']})) {
+    for (const [key, choices] of Object.entries({theme:['warm','cool','dark'],pieces:['han','vi'],font:['normal','large'],level:['new','beginner','intermediate'],tone:['neutral','friendly'],volume:['low','normal','high']})) {
       if (choices.includes(raw[key])) result[key]=raw[key];
     }
     result.sound=raw.sound===true;result.sidebar=raw.sidebar===true;

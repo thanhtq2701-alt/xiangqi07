@@ -40,7 +40,8 @@ test('preferences accept only supported options and exact booleans', () => {
   assert.deepEqual(CC.preferences(null), CC.DEFAULT_PREFS);
   assert.deepEqual(CC.preferences({ theme: 'purple', pieces: 'secret', font: 44, level: 'master', sound: 'true', sidebar: 1, injected: true }), CC.DEFAULT_PREFS);
   const result = CC.preferences({ theme: 'dark', pieces: 'vi', font: 'large', sound: true, sidebar: true, level: 'beginner', tone: 'friendly' });
-  assert.deepEqual(result, { theme: 'dark', pieces: 'vi', font: 'large', sound: true, sidebar: true, autoFlip: true, showTargets: true, level: 'beginner', tone: 'friendly', botLevel: 2, botAutoLevel: true, botLevelSince: 0, onboarded: false, pieceStep: 0 });
+  assert.deepEqual(result, { theme: 'dark', pieces: 'vi', font: 'large', sound: true, sidebar: true, autoFlip: true, showTargets: true, level: 'beginner', tone: 'friendly', botLevel: 2, botAutoLevel: true, botLevelSince: 0, onboarded: false, pieceStep: 0, volume: 'normal' });
+  for (const [given, kept] of [['low', 'low'], ['high', 'high'], ['loud', 'normal'], [9, 'normal']]) assert.equal(CC.preferences({ volume: given }).volume, kept);
   // Bot level: 1-7 integers only, new players start at 2, automatic change on unless exactly false.
   for (const bad of [0, 8, '3', 2.5, true, null]) assert.equal(CC.preferences({ botLevel: bad }).botLevel, 2);
   assert.equal(CC.preferences({ botLevel: 6 }).botLevel, 6);
@@ -369,6 +370,39 @@ test('a game can start from a chosen position, on the side of the learner, and b
   app.run("busy=false;state.games.at(-1).status={over:true,winner:'b',reason:'Xin thua'};location.hash='#game/'+state.games.at(-1).id;render()"); assert.match(app.html(), />Chơi lại từ thế này</);
   app.advance(1000); app.click('rematch', game.id); const again = app.stored().games.at(-1);
   assert.notEqual(again.id, game.id); assert.deepEqual([again.initialFen, again.player], [game.initialFen, 'w']);
+});
+
+test('pieces are put, moved and taken away freely, and the rules say whether the position can be played', () => {
+  const app = appHarness(CC.fresh(), '#setup'), board = () => app.run('setup.board'), play = () => (app.html().match(/data-action="play-from" data-value="([^"]+)"/) || [])[1];
+  assert.equal(play(), 'w|' + XQ.START_FEN);
+  app.click('setup-open', '4k4/9/9/9/9/9/9/9/9/3K5 w'); assert.equal(board().filter(p => p !== '.').length, 2);
+  app.click('setup-tool', 'R'); app.tap('a5'); app.tap('b5'); assert.equal(app.run('setup.tool'), null, 'both Chariots are on the board');
+  assert.match(app.html(), /data-value="R" aria-pressed="false" disabled/); assert.equal(play(), 'w|4k4/9/9/9/RR7/9/9/9/9/3K5 w');
+  app.tap('b5'); app.tap('e5'); assert.equal(play(), undefined, 'Red to move, but Black is in check already'); assert.match(app.html(), /Bên không đến lượt đang bị chiếu/);
+  app.click('setup-turn', 'b'); assert.equal(play(), 'b|4k4/9/9/9/R3R4/9/9/9/9/3K5 b');
+  app.click('setup-tool', 'x'); app.tap('d0'); assert.match(app.html(), /mỗi bên cần một Tướng/); assert.equal(play(), undefined);
+  app.click('setup-tool', 'K'); app.tap('a9'); assert.match(app.html(), /Tướng và Sĩ phải ở trong cung/);
+  app.tap('a9'); app.tap('d0'); assert.ok(play());
+  // A finished position is refused too, and nothing of this was saved as a game.
+  app.click('setup-open', '4k3R/R8/9/9/9/9/9/9/9/3K5 b'); assert.match(app.html(), /ván đã kết thúc/); assert.equal(play(), undefined);
+  assert.equal(app.run('state.games.length'), 0);
+  app.click('setup-open', '4k4/9/9/9/9/9/9/9/9/3K4R b'); app.click('play-from', play()); app.run("location.hash='#play';render()"); assert.match(app.html(), /Ván bắt đầu từ thế này/);
+  app.send('new-game-form', { color: 'b', time: '0+0', engine: 'local' }); assert.equal(app.stored().games[0].initialFen, '4k4/9/9/9/9/9/9/9/9/3K4R b');
+  app.run("location.hash='#setup';render()"); assert.match(app.html(), /Ván đang diễn ra/); const before = JSON.stringify(board()); app.tap('e9'); app.tap('e8'); assert.equal(JSON.stringify(board()), before);
+});
+
+test('a game uses the clock the learner typed, within limits, or else the one from the list', () => {
+  for (const [fields, clock] of [[{}, [300000, 3000]], [{ minutes: '', increment: '9' }, [300000, 3000]], [{ minutes: '7', increment: '4' }, [420000, 4000]], [{ minutes: '0', increment: '5' }, [0, 5000]], [{ minutes: '999', increment: '-3' }, [3600000, 0]]]) {
+    const app = appHarness(CC.fresh(), '#play'); app.send('new-game-form', { color: 'w', time: '300+3', engine: 'local', ...fields });
+    const g = app.stored().games[0]; assert.deepEqual([g.clock.initial, g.clock.increment, g.clock.enabled], [...clock, clock[0] > 0]);
+  }
+});
+
+test('the volume changes how loud a sound is, and no sound is made when sounds are off', () => {
+  const app = appHarness(CC.fresh(), '#home'); app.run("var peaks=[];window.AudioContext=class{constructor(){this.currentTime=0;this.state='running'}createOscillator(){return{frequency:{setValueAtTime(){}},connect(){},start(){},stop(){}}}createGain(){return{gain:{setValueAtTime(){},exponentialRampToValueAtTime(v){peaks.push(v)}},connect(){}}}}");
+  const peak = volume => { app.run(`peaks=[];prefs=CC.preferences({sound:true,volume:'${volume}'});playSound('move')`); return app.run('Math.max(...peaks)'); };
+  assert.ok(peak('low') < peak('normal') && peak('normal') < peak('high')); assert.equal(peak('normal'), .06);
+  app.run("peaks=[];prefs=CC.preferences({sound:false,volume:'high'});playSound('move')"); assert.equal(app.run('peaks.length'), 0);
 });
 
 test('a pasted position is checked first, and never helps in an online game', () => {

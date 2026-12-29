@@ -1390,3 +1390,13 @@ form[data-cloud-form] .report-reasons .check-line input { width:18px; min-height
 .start-card p { margin:4px 0 8px; }
 .start-card button { padding-inline:0; text-align:left; }
 .try-card { margin-bottom:16px; }
+/* ---- The page "Tự xếp quân" (app.js, setupPage) ---- */
+.setup-pieces { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; margin-bottom:8px; }
+.setup-pieces button { display:grid; justify-items:center; gap:2px; min-height:44px; padding:5px 0; border:2px solid var(--line); border-radius:12px; background:var(--paper); color:var(--muted); font-size:12px; }
+.setup-pieces .guide-piece { width:min(44px,100%); height:auto; }
+.setup-pieces button:disabled { opacity:.4; }
+.setup-pieces button[aria-pressed="true"],.button-row button[data-value="x"][aria-pressed="true"] { border-color:var(--accent); background:var(--soft); color:var(--ink); }
+.setup-turn { margin:14px 0; }
+@media(max-width:820px) { .setup-page { gap:10px; } .setup-page .board-tools { display:none; } .setup-page .panel { padding-top:12px; } .setup-page h3 { margin:0 0 8px; font-size:16px; } }
+.setup-turn button { min-height:40px; padding:6px 14px; border:0; border-radius:11px; background:transparent; color:var(--muted); font-weight:600; }
+.setup-turn button[aria-pressed="true"] { background:var(--paper); color:var(--ink); box-shadow:0 2px 0 var(--line); }

@@ -13,6 +13,9 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 ## Tháng 12/2026
 
+- **29/12:** Tự xếp quân trên bàn rồi chơi từ thế đó: ở trang Chơi, mở "Chơi từ một thế cờ khác". Trang báo ngay nếu thế cờ chưa đúng luật và nói rõ vì sao.
+- **29/12:** Ván với máy và ván hai người một máy có thêm "Tự chọn đồng hồ": tối đa 60 phút mỗi bên và 30 giây cộng mỗi nước, như phòng online.
+- **29/12:** Cài đặt có thêm âm lượng: nhỏ, vừa hoặc lớn.
 - **29/12:** Khi xem lại ván, đi quân ngay trên bàn để thử một nước khác. Ván đã lưu không đổi, và trang không chấm các nước bạn thử.
 - **29/12:** Chơi tiếp với máy từ một thế cờ: bấm "Chơi tiếp từ thế này" khi xem lại ván hoặc ở lời giải, hay dán FEN ở trang Chơi. Hết ván thì chơi lại được đúng thế đó. Những ván này không tính vào việc tự đổi cấp máy.
 - **29/12:** Nhập biên bản mà có một nước sai thì mở được phần đúng ở trước, không phải nhập lại từ đầu.
