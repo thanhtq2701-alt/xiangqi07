@@ -257,5 +257,11 @@
     return base;
   }
 
-  return Object.freeze({ notateMove, parseNotation, notateSavedText, parseGameNotation, pairMoveHistory, illegalMoveReason, repetitionStatus });
+  // The position as other Xiangqi programs read it: N for the Horse, B for the Elephant, and the four fields they expect.
+  function shareFen(fen) {
+    const [board, turn] = XQ.Position.fromFen(fen).fen().split(' '), letters = { h: 'n', H: 'N', e: 'b', E: 'B' };
+    return board.replace(/[he]/gi, letter => letters[letter]) + ' ' + turn + ' - - 0 1';
+  }
+
+  return Object.freeze({ shareFen, notateMove, parseNotation, notateSavedText, parseGameNotation, pairMoveHistory, illegalMoveReason, repetitionStatus });
 });

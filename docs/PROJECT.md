@@ -104,6 +104,12 @@ hay mức sẵn sàng vận hành.
   khi có bài mới mở. Giai đoạn: tàn cuộc khi hai bên còn tối đa 4 quân Xe, Pháo, Mã; khai cuộc
   là 10 nước đầu mỗi bên của ván bắt đầu từ thế chuẩn; còn lại là trung cuộc. Ván dài của khách
   chỉ được xem phần cuối, nên lỗi khai cuộc có thể bị thiếu.
+- Báo lời giải và chép thế cờ (29/12/2026): `reportForm()` trong `v5-ui.js` gửi lý do đã chọn,
+  lời viết thêm và mã bài qua `/api/feedback` (loại `content`), xem ở trang Quản trị. Riêng nước
+  từ ván của người học thì kèm FEN của nước đó, vì quản trị không tra được bằng mã; form ghi rõ
+  điều này. Khách cần đăng nhập để gửi. `CC.shareFen()` trong `game-tools.js` đổi chữ Mã và Tượng
+  sang N và B như các phần mềm khác; nút chép chỉ có ở lời giải và khi xem lại ván đã xong, không
+  có lúc đang chơi hay trước khi trả lời.
 - Trang công khai không cần JavaScript: `web/luat-co-tuong.html` và `web/xiangqi-rules.html`, sinh
   bằng `node tools/build_public_pages.cjs` từ `piece-guide.js`, không sửa tay. Thẻ xem trước khi
   gửi link nằm trong `<head>` của `index.html`, ảnh là `web/share-co-chill.jpg` (cắt từ ảnh bìa);

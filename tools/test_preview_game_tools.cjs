@@ -15,6 +15,10 @@ function rotate(p) {
 const mirroredMove = move => XQ.square(89 - XQ.index(move.slice(0, 2))) + XQ.square(89 - XQ.index(move.slice(2)));
 const start = XQ.Position.fromFen(XQ.START_FEN);
 
+test('a copied position uses the letters and fields of other programs, and this app reads it back unchanged', () => {
+  assert.equal(CC.shareFen(XQ.START_FEN), 'rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1');
+  const black = start.play('h2e2').fen(); assert.match(CC.shareFen(black), / b - - 0 1$/); assert.equal(XQ.Position.fromFen(CC.shareFen(black)).fen(), black);
+});
 test('Vietnamese notation uses moving-side files and movement directions for all seven pieces', () => {
   const samples = [
     [pos({ d0: 'K', f9: 'k' }), 'd0d1', 'Tg6.1'],
