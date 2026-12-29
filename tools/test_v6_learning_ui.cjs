@@ -121,6 +121,10 @@ test('an exercise before its opening day is never suggested and its link says it
  assert.equal(related(harness()),hidden.id,'open: the only unseen exercise is suggested first');
  const a=harness({curriculum:{...C,isReleased:e=>e.id!==hidden.id}});assert.notEqual(related(a),hidden.id,'not open: never suggested');
  a.run(`go('line/${hidden.id}')`);assert.match(a.html(),/Bài này chưa mở/);a.action('start',hidden.id);assert.equal(a.run('state.lineSession'),null);});
+test('an exercise reports its own id: a problem with the position before the explanation, the explanation itself after it',()=>{
+ const e=C.exercises[0],a=begun();a.run("window.CCCloudUI={snapshot:()=>null,feedbackForm:(route,id)=>'FEEDBACK '+route+' '+id,reportForm:({puzzleId})=>'REPORT '+puzzleId};window.copyFen=()=>'COPY';render()");
+ assert.ok(a.html().includes(`FEEDBACK #line/${e.id} ${e.id}`));assert.doesNotMatch(a.html(),/REPORT|COPY/);
+ solveLine(a,e);assert.equal(a.run('state.lineSession.stage'),'explain');assert.ok(a.html().includes('REPORT '+e.id));assert.match(a.html(),/COPY/);assert.doesNotMatch(a.html(),/FEEDBACK/);});
 test('a guest keeps the waiting note and is told that signing in lets Pikafish check the move',()=>{const t=offTree(),a=startLine(t.e.id);answer(a);choose(a,t.move);a.action('submit');assert.equal(a.run('state.lineSession.stage'),'awaiting_verification');assert.match(a.html(),/Chưa chấm sai/);assert.match(a.html(),/Đăng nhập để Pikafish trên máy chủ kiểm tra nước ngoài nhánh này\./);assert.doesNotMatch(a.html(),/data-line-action="check"/);
  const b=harness();b.run(`state.lineSession=${a.run('JSON.stringify(state.lineSession)')};go('line/${t.e.id}')`);assert.match(b.html(),/data-line-action="check"/,'a draft reopened later can still ask Pikafish');
  b.action('check');assert.match(b.html(),/Đăng nhập để Pikafish/);assert.equal(b.run('state.lineSession.stage'),'awaiting_verification');});

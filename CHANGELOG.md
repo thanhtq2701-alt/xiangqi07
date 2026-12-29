@@ -13,6 +13,9 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 ## Tháng 12/2026
 
+- **29/12:** Dưới mỗi lời giải có mục "Báo lời giải sai hoặc khó hiểu": chọn một lý do rồi gửi, viết thêm hay không tùy bạn. Cần đăng nhập.
+- **29/12:** Bài nhiều nước cũng có chỗ báo vấn đề về hình.
+- **29/12:** Có nút "Chép thế cờ (FEN)" ở phần lời giải và khi xem lại ván, để dán vào phần mềm cờ tướng khác.
 - **29/12:** Luyện xong một nước trong ván của mình, bạn có thêm "Các bài cùng loại": 4 bài chọn theo loại lỗi và quân cờ, từ ngắn đến dài. Mục "Lỗi hay lặp lại" cũng có nút này.
 - **29/12:** Trang Tiến độ cho biết lỗi của bạn nằm ở khai cuộc, trung cuộc hay tàn cuộc, kèm nút luyện đúng giai đoạn đó.
 - **29/12:** Có trang "Tìm bài" (mở từ Bài học): lọc mọi bài đang mở theo kỹ năng, giai đoạn, độ khó và trạng thái.

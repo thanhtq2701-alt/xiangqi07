@@ -271,4 +271,25 @@ test('a withdrawn custom lesson keeps its draft but removes grading controls',as
   assert.equal(app.run('state.session.stage'),'reflect');
 });
 
+// A saved mistake of the learner's own game, opened at its explanation.
+const ownMistake={id:'g1-p6',title:'Nước 4 của bạn',fen:XQ.START_FEN,solution:'b2e2',alternatives:[],skill:'material',source:'game-local',gameId:'g1',ply:6,kind:'loss',loss:300,what:'a',why:'b',how:'c',engine:{name:'Máy trên thiết bị',fallback:true,depth:4}};
+const openStage=(app,stage)=>{app.run(`state.session={...CC.createSession(${JSON.stringify(ownMistake)}),stage:'${stage}'};state.games=[{id:'g1',title:'Ván',mode:'bot',player:'w',initialFen:XQ.START_FEN,fen:XQ.START_FEN,moves:[],status:{over:true},clock:{enabled:false},moments:[${JSON.stringify(ownMistake)}]}];location.hash='#learn';render();`);return app.element('main').innerHTML;};
+test('the report and the copied position belong to the explanation, never to the question before it',async()=>{
+  const app=harness({session:{authenticated:true,csrf:'x',user:{id:'u1',username:'u1',displayName:'An',role:'player'}}});await settle();
+  const before=openStage(app,'reflect');assert.doesNotMatch(before,/copy-fen|data-cloud-form="report"/);assert.match(before,/Báo vấn đề về hình này/);
+  const after=openStage(app,'explain');assert.match(after,/data-cloud-form="report"/);assert.match(after,/data-action="copy-fen" data-value="rnbakabnr[^"]* w - - 0 1"/);assert.match(after,/name="fen" value="rheakaehr/);
+  assert.doesNotMatch(app.run("CCCloudUI.reportForm({puzzleId:'loose-rook'})"),/name="fen" value="[^"]/,'an exercise of the app is known by its id');
+});
+test('a report sends the reason, the words, the exercise and the position, nothing else; a guest is asked to sign in',async()=>{
+  const app=harness({session:{authenticated:true,csrf:'x',user:{id:'u1',username:'u1',displayName:'An',role:'player'}}});await settle();openStage(app,'explain');
+  const sent=[];app.client().request=async(url,options)=>{sent.push([url,options.method,JSON.parse(JSON.stringify(options.body))]);return {};};
+  const error={textContent:''},send=async fields=>{app.run('window').FormData=class{*[Symbol.iterator](){yield* Object.entries(fields);}};
+    await app.dispatch('submit',{target:{dataset:{cloudForm:'report'},reset(){},querySelector:q=>q==='.form-error'?error:{}},preventDefault(){}});await settle();};
+  await send({reason:'Lý do khác',message:' ',puzzleId:'g1-p6',fen:''});assert.equal(sent.length,0);assert.match(error.textContent,/Viết vài chữ/);
+  await send({reason:'made up',message:'x',puzzleId:'g1-p6',fen:''});assert.equal(sent.length,0);assert.match(error.textContent,/Chọn một lý do/);
+  await send({reason:'Tôi đọc không hiểu',message:' Vì sao Mã đi? ',puzzleId:'g1-p6',fen:XQ.START_FEN});
+  assert.deepEqual(sent,[['/api/feedback','POST',{category:'content',message:'Tôi đọc không hiểu · Vì sao Mã đi? · FEN: '+XQ.START_FEN,context:{route:'#learn',puzzleId:'g1-p6'}}]]);
+  const guest=harness({initialHash:'#home'});await settle();const html=guest.run("CCCloudUI.reportForm({puzzleId:'x'})");assert.doesNotMatch(html,/<form/);assert.match(html,/href="#account"/);
+});
+
 (async()=>{let failed=0;for(const {name,fn} of tests){try{await fn();console.log('PASS '+name);}catch(error){failed++;console.error('FAIL '+name+'\n'+error.stack);}}console.log(`${tests.length-failed}/${tests.length} V5 UI regression tests passed`);process.exitCode=failed?1:0;})();

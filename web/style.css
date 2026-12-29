@@ -1354,6 +1354,9 @@ html[lang="en"] .only-vi,html:not([lang="en"]) .only-en { display:none; }
 
 /* ---- Finding an exercise, and how far each one has come (next-practice.js) ---- */
 .pattern-rows.phase-rows li { grid-template-columns:minmax(0,1fr) auto; }
+.report-reasons { min-width:0; margin:12px 0; padding:0; border:0; }
+form[data-cloud-form] .report-reasons .check-line input { width:18px; min-height:0; height:18px; padding:0; }
+.report-reasons legend { padding:0; font-weight:700; }
 .find-filters { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
 .find-filters .field { margin:0; }
 .find-count { margin:18px 0 6px; }
