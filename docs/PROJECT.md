@@ -123,6 +123,18 @@ hay mức sẵn sàng vận hành.
   trong `sanitizeRecord()` nên mọi máy tính ra cùng một ngày. Nhánh đang đi dở chỉ ở trong tab: tải lại
   trang là mất, nên trang không tự tải bản mới lúc đó (`occupied()` ở `v5-ui.js`). Trang bị khóa khi
   đang có ván. Test kiểm từng câu giảng nói về bàn cờ bằng bộ luật: `tools/test_opening_tree.cjs`.
+- Nhắc nghỉ và lịch ôn (31/12/2026, `reminders.js`): thời gian dùng liền đếm trong từng tab bằng khóa
+  `co-chill-stretch` của sessionStorage, không vào tiến độ và không gửi đi; 10 phút không bấm gì thì coi như đã nghỉ.
+  Mặc định nhắc sau 45 phút (`breakAfter` trong sở thích: 30, 45, 60 hoặc tắt); mốc này do trang tự đặt. Lời nhắc không
+  hiện khi đang có ván, đang mở bài, ván mẫu, cây khai cuộc, trang xếp quân hay thế cờ được chia sẻ. Lịch ôn là file
+  iCalendar tạo ngay trên thiết bị, đọc số bài từ `weekCalendar()` nên không có quy tắc lịch riêng: mỗi ngày có bài đến
+  hạn là một lịch nhắc lúc 19:00 giờ Việt Nam. Test: `tools/test_reminders.cjs`.
+- Link thế cờ (31/12/2026, `positionCode()` và `positionFrom()` ở `game-tools.js`, trang `#position/<mã>`): mã là FEN
+  thay dấu `/` và dấu cách bằng `-`. Bộ luật kiểm tra lại thế cờ khi mở; mã sai thì trang nói link bị thiếu hoặc sai.
+  Link không có tên người gửi, và phần sau dấu `#` không được trình duyệt gửi lên máy chủ. Trang không chấm điểm thế cờ
+  và bị khóa khi đang có ván với máy hoặc hai người một máy.
+- Điều khoản sử dụng (31/12/2026, trang `#terms` trong `v5-ui.js`): chưa có luật sư xem. Đổi nội dung thì đổi ngày ở
+  đầu trang. Test so câu về độ tuổi với trang quyền riêng tư.
 - Bài đã được kiểm tới đâu (30/12/2026, `content-status.js`, trang `#checked`): đọc `proof`, `source` và
   `verification` có sẵn trong bài, không thêm khẳng định mới. Câu "đã thử mọi cách đỡ" chỉ dùng cho chuỗi toàn
   nước chiếu, và test chứng minh lại từng bài đó. `REVIEWS` đang trống; khi có người chơi giỏi duyệt thì
@@ -162,9 +174,9 @@ hay mức sẵn sàng vận hành.
   người học. `tools/test_startup.cjs` giữ điều này và giữ phần tải lúc mở dưới 330 KB khi nén (không tính phông, ảnh).
   Trang mở lâu: ngày mở bài được tính lại mỗi khi sang ngày mới (`curriculum.js`), không cần tải lại trang.
   Phòng cờ tự cập nhật mỗi 2 giây; khi chuột đang được giữ, việc vẽ lại chờ đến lúc nhả (`redraw()` trong `online-play.js`).
-  `tools/test_browser.cjs` (30/12/2026) đi trọn 8 hành trình trong trình duyệt thật bằng chuột và bàn phím giả lập:
-  ván đầu của khách và lời giải, bài nhiều nước, tài khoản trên hai máy, phòng hai người, tiếng Anh, mất mạng, để nền,
-  mở lâu. `tools/browser.cjs` điều khiển trình duyệt qua cổng gỡ lỗi của nó, không cần npm package. Chỉ thử với
+  `tools/test_browser.cjs` (30/12/2026) đi trọn 10 hành trình trong trình duyệt thật bằng chuột và bàn phím giả lập:
+  ván đầu của khách và lời giải, bài nhiều nước, tài khoản trên hai máy, phòng hai người, cây khai cuộc, link thế cờ và nhắc nghỉ, tiếng Anh,
+  mất mạng, để nền, mở lâu. `tools/browser.cjs` điều khiển trình duyệt qua cổng gỡ lỗi của nó, không cần npm package. Chỉ thử với
   Chrome và Edge trên máy tính; chưa thử Safari, Firefox hay điện thoại thật, và không chạy Pikafish.
   Màu: `--primary` là màu nền của nút, `--primary-text` là màu chữ. Test: `tools/test_keyboard.cjs`.
 - Kế hoạch tuần, huy hiệu và số quân (30/12/2026, `next-practice.js`): cả ba tính lại từ dữ liệu
@@ -297,6 +309,8 @@ Khi người dùng vướng:
 | Muốn gặp lại một bài, hoặc nhớ điều mình nghĩ ở một nước | Bấm ★ thì bài nằm ở trang Ôn tập; khi xem lại ván thì viết ghi chú ngay ở nước đó, trang tự lưu |
 | Muốn biết "nếu đi nước khác thì sao" | Khi xem lại ván, đi thử ngay trên bàn, hoặc chơi tiếp với máy từ đúng thế đó; trang không chấm nhánh thử |
 | Có một thế cờ trong sách muốn chơi thử | Tự xếp quân trên bàn; trang nói ngay thế đó chơi được chưa, và vì sao chưa |
+| Muốn hỏi bạn bè về một thế cờ | Chép link thế cờ rồi gửi; người nhận thấy bàn cờ ngay và chơi tiếp được từ đó, không cần tài khoản |
+| Quên ngày ôn | Tải lịch ôn ở trang Ôn tập; ứng dụng lịch của máy nhắc lúc 19:00 |
 | Biên bản nhập vào có một nước sai | Chỉ ra nửa nước bị sai, và mời mở phần đúng ở trước |
 | Bỏ dở giữa chừng | Ván, câu trả lời và bước đang làm được giữ; trang chủ đưa về đúng chỗ |
 | Máy không thấy nước nào đáng học | Nói rõ điều đó chưa chứng minh ván hoàn hảo; mời xem lại cả ván hoặc chơi tiếp |
@@ -745,6 +759,9 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
   đồng bộ. Đây là quy tắc thử nghiệm, chưa kiểm chứng hiệu quả ghi nhớ.
 - Nhánh hợp lệ ngoài cây duyệt: Pikafish chỉ chấm nước đầu tiên ra ngoài cây
   (cũng tốt / chưa đạt / chờ); bài không đi tiếp theo nhánh mới và không có LLM chấm.
+- File lịch ôn là bản chụp lúc tải: học thêm thì lịch trong máy không tự đổi, phải xóa lịch nhắc cũ rồi tải lại.
+  Chưa thử nhập vào ứng dụng lịch nào trên điện thoại thật. Nhắc nghỉ đếm riêng từng tab, nên đổi tab hoặc đổi máy thì
+  đếm lại từ đầu.
 - Database, localStorage và backup chưa mã hóa ở mức ứng dụng.
 - Bộ kiểm thử chạy trên source; không xác nhận Pikafish thật, VM, HTTPS/DNS,
   hai mạng Internet hay tải lớn, và không phải kiểm toán bảo mật, khả năng truy

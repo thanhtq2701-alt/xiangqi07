@@ -42,7 +42,7 @@ function harness({session={authenticated:false},available=true,initialHash='#hom
 
 test('entry is a presentation choice and never masks real account/help/privacy routes',()=>{
   assert.equal(UI.shouldShowEntry({}),true);
-  for(const page of ['account','help','privacy'])assert.equal(UI.shouldShowEntry({page}),false);
+  for(const page of ['account','help','privacy','terms','position'])assert.equal(UI.shouldShowEntry({page}),false);
   assert.equal(UI.shouldShowEntry({booting:true}),false);
   assert.equal(UI.shouldShowEntry({user:{id:'A'}}),false);
   assert.equal(UI.shouldShowEntry({guest:true,page:'learn'}),false);

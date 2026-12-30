@@ -118,11 +118,22 @@ test('a learner walks an opening branch, hears why a move is weak, and meets the
   await page.run("(real => { Date.now = () => real() + 2 * 86400000; })(Date.now)"); await go(page, '#home'); await page.until("/1 bài đã đến lúc ôn/.test(document.querySelector('.next-up').innerText)", 'the reminder');
   await page.click('text=Ôn hôm nay'); await page.click('a[href="#tree/' + branch.id + '"]'); await page.until(`document.querySelector('.tree-ask')?.textContent === ${JSON.stringify(branch.steps[0].ask[0])}`, 'the first question');
 });
+test('a link to a position opens at once for a new visitor, and the reminder to rest can be put away', async journey => {
+  const page = await journey.open(); await go(page, '#position/4k4-9-9-9-9-9-9-R8-9-3K5-w'); await page.until("document.querySelector('.board')", 'the shared position'); assert.equal(await page.run("!!document.querySelector('.v6-entry')"), false);
+  assert.equal(await page.run("document.querySelectorAll('main [data-action=\"flip-board\"]').length"), 1, 'one button to turn the board');
+  await page.click('text=Chơi từ thế này'); await page.click('.v6-entry [data-v6-action="guest"]'); await page.until("/Ván bắt đầu từ thế này/.test(document.querySelector('main').innerText)", 'the position to play from');
+  await register(page); await page.run("sessionStorage.setItem('co-chill-stretch', JSON.stringify({since:Date.now() - 50 * 60000, last:Date.now()}))"); await page.reload(); await go(page, '#home'); await page.until("document.querySelector('.break-note')", 'the reminder');
+  assert.ok(await page.run("(box => box.left >= 10 && box.right <= innerWidth - 10)(document.querySelector('.break-note').getBoundingClientRect())"), 'it keeps clear of the edges of the screen');
+  // On the account page the name of the learner stays as it was typed, and the reminder is translated.
+  await page.click('#v6-header-language [data-value="en"]'); await go(page, '#account'); await page.until("document.querySelector('div.next-up [data-no-translate]')", 'the name to be left as it is');
+  await page.until("document.querySelector('.break-note strong').textContent === 'Time for a short break'", 'the reminder in English');
+  await page.click('[data-action="break-done"]'); assert.equal(await page.run("!!document.querySelector('.break-note')"), false); await go(page, '#home'); await sleep(150); assert.equal(await page.run("!!document.querySelector('.break-note')"), false);
+});
 test('English comes when it is asked for, on every page', async journey => {
   const page = await journey.visitor(); await page.click('#v6-header-language [data-value="en"]'); await page.until("document.documentElement.lang === 'en'", 'English');
   const left = `(() => { const left = [], walk = document.createTreeWalker(document.body, 4); while (walk.nextNode()) { const node = walk.currentNode, box = node.parentElement;
     if (/[ăâđêôơưàáạảãằắặẳẵầấậẩẫèéẹẻẽềếệểễìíịỉĩòóọỏõồốộổỗờớợởỡùúụủũừứựửữỳýỵỷỹ]/i.test(node.nodeValue.replace(/Cờ Chill/gi, '')) && !box.closest('[data-no-translate],script,noscript') && box.getClientRects().length) left.push(node.nodeValue.trim().slice(0, 80)); } return left; })()`;
-  for (const name of ['home', 'play', 'lessons', 'find', 'model', 'checked', 'tree', 'tree/screen-trade', 'review', 'profile', 'mistakes', 'settings', 'rules', 'pieces', 'howto', 'help', 'about', 'online', 'account']) { await go(page, '#' + name); await sleep(120); assert.deepEqual(await page.run(left), [], '#' + name); }
+  for (const name of ['home', 'play', 'lessons', 'find', 'model', 'checked', 'tree', 'tree/screen-trade', 'review', 'profile', 'mistakes', 'settings', 'rules', 'pieces', 'howto', 'help', 'about', 'terms', 'position/4k4-9-9-9-9-9-9-9-9-3K5-b', 'position/x', 'online', 'account']) { await go(page, '#' + name); await sleep(120); assert.deepEqual(await page.run(left), [], '#' + name); }
   await page.reload(); assert.equal(await page.run('document.documentElement.lang'), 'en'); assert.deepEqual(await page.run(left), []);
 });
 

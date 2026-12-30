@@ -7,11 +7,11 @@
   'use strict';
   // The first letter of the name, or the piece of a badge (next-practice.js): a chapter of the course, or the learner's own moves.
   const AVATARS = ['name','opening-foundation','rook','cannon','horse','pawn','kingSafety','coordination','end-basic','own'];
-  const DEFAULT_PREFS = {theme:'warm',board:'wood',avatar:'name',pieces:'han',font:'normal',sound:false,volume:'normal',sidebar:false,autoFlip:true,showTargets:true,level:'intermediate',tone:'neutral',botLevel:2,botAutoLevel:true,botLevelSince:0,onboarded:false,pieceStep:0};
+  const DEFAULT_PREFS = {theme:'warm',board:'wood',avatar:'name',pieces:'han',font:'normal',sound:false,volume:'normal',sidebar:false,autoFlip:true,showTargets:true,level:'intermediate',tone:'neutral',breakAfter:'45',botLevel:2,botAutoLevel:true,botLevelSince:0,onboarded:false,pieceStep:0};
   function preferences(raw) {
     raw = raw && typeof raw === 'object' ? raw : {};
     const result = {...DEFAULT_PREFS};
-    for (const [key, choices] of Object.entries({theme:['warm','cool','dark'],board:['wood','dark','paper','jade'],avatar:AVATARS,pieces:['han','vi'],font:['normal','large'],level:['new','beginner','intermediate'],tone:['neutral','friendly'],volume:['low','normal','high']})) {
+    for (const [key, choices] of Object.entries({theme:['warm','cool','dark'],board:['wood','dark','paper','jade'],avatar:AVATARS,pieces:['han','vi'],font:['normal','large'],level:['new','beginner','intermediate'],tone:['neutral','friendly'],volume:['low','normal','high'],breakAfter:['30','45','60','off']})) {
       if (choices.includes(raw[key])) result[key]=raw[key];
     }
     result.sound=raw.sound===true;result.sidebar=raw.sidebar===true;

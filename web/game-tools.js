@@ -272,5 +272,13 @@
     return board.replace(/[he]/gi, letter => letters[letter]) + ' ' + turn + ' - - 0 1';
   }
 
-  return Object.freeze({ shareFen, notateMove, notateReach, parseNotation, notateSavedText, parseGameNotation, pairMoveHistory, illegalMoveReason, repetitionStatus });
+  // A position inside a link, and back: '-' stands where a FEN has '/' or a space, so the link needs no escaping.
+  function positionCode(fen) { return XQ.Position.fromFen(fen).fen().split(' ').slice(0, 2).join('/').replace(/\//g, '-'); }
+  function positionFrom(code) {
+    const parts = String(code || '').split('-');
+    if (parts.length !== 11 || !/^[wb]$/.test(parts[10])) throw new Error('Link thế cờ bị thiếu hoặc sai.');
+    return XQ.Position.fromFen(parts.slice(0, 10).join('/') + ' ' + parts[10]);
+  }
+
+  return Object.freeze({ shareFen, positionCode, positionFrom, notateMove, notateReach, parseNotation, notateSavedText, parseGameNotation, pairMoveHistory, illegalMoveReason, repetitionStatus });
 });
