@@ -1,0 +1,169 @@
+/* Whole journeys in a real browser, against the real server on this computer: what a person sees, clicks and types.
+ * The other tests check rules and data in detail; these check that the pieces work together, on a phone-sized screen.
+ * Also a page that stays open for long, that is put in the background, and that loses its connection.
+ * Needs Chrome, Chromium or Edge (or CO_CHILL_BROWSER=path). Nothing leaves this computer; the database is a temporary file.
+ * Run: node tools/test_browser.cjs [--python PATH] [part of a test's name] */
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawn } = require('node:child_process');
+const { Browser, findBrowser, sleep } = require('./browser.cjs');
+
+const ROOT = path.resolve(__dirname, '..'), PASSWORD = 'browser-test-password';
+const PYTHON = process.argv.includes('--python') ? process.argv[process.argv.indexOf('--python') + 1] : process.env.PYTHON || 'python';
+const ONLY = process.argv.slice(2).find((word, i, all) => word !== '--python' && all[i - 1] !== '--python');
+const tests = [], test = (name, fn) => tests.push({name, fn});
+let base = '', browser = null, names = 0;
+
+/** One journey: the pages it opened, each on a phone or computer of its own. */
+class Journey {
+  constructor() { this.pages = []; }
+  async open(options) { const page = await browser.page(base, {person:await browser.person(), ...options}); this.pages.push(page); return page; }
+  /** A new visitor who has said that they want to go straight to the home page. */
+  async visitor(options) { const page = await this.open(options); await skipQuestion(page, '.v6-entry [data-v6-action="guest"]'); return page; }
+}
+async function skipQuestion(page, first) {
+  if (first) await page.click(first);
+  await page.click('text=Bỏ qua, xem trang chủ'); await page.until("document.querySelector('.v7-home') && !document.querySelector('.welcome')", 'the home page');
+}
+const go = (page, hash) => page.run(`location.hash = ${JSON.stringify(hash)}`);
+async function move(page, text, count) {
+  await page.click(`[data-square="${text.slice(0, 2)}"]`); await page.click(`[data-square="${text.slice(2)}"]`);
+  if (count) await page.until(`state.games[0].moves.length === ${count}`, `the computer's answer to ${text}`);
+}
+/** Creates an account by filling in the form. */
+async function register(page) {
+  const username = 'browser_' + ++names, form = 'form[data-cloud-form="register"]';
+  await go(page, '#account'); await page.type(`${form} [name="username"]`, username); await page.type(`${form} [name="password"]`, PASSWORD); await page.type(`${form} [name="displayName"]`, 'Lan ' + names);
+  await page.click(`${form} input[type="checkbox"]`); await page.click(`${form} button[type="submit"],${form} button:not([type])`);
+  // The account starts with a page of its own, which asks the first question again.
+  await page.until("CCCloudUI.sessionUser() && location.hash !== '#account'", 'the new account'); await skipQuestion(page); return username;
+}
+const saved = (page, seconds) => page.until("(c => !c.pending && !c.sending && !c.conflict)(CCCloudUI.snapshot().client)", 'everything to be saved in the account', seconds);
+
+test('a guest plays, finds the move most worth learning, thinks first, and only then sees the explanation', async journey => {
+  const page = await journey.visitor(); await page.click('text=Chơi ngay');
+  // The Chariot takes an Advisor and is lost.
+  await move(page, 'i0i1', 2); await move(page, 'i1d1', 4); await move(page, 'd1d9', 6);
+  assert.doesNotMatch(await page.text(), /nước tốt hơn|lời giải|phương án/i, 'no coaching while the game is going on');
+  await page.click('text=Đầu hàng'); assert.equal(page.dialogs.length, 1); await page.click('text=Tìm nước đáng học nhất'); await page.click('text=Tự tìm nước tốt hơn');
+  await page.until("state.session?.stage === 'reflect' && document.querySelector('[data-action=\"unknown\"]')", 'the questions');
+  const answer = await page.run('CC.notateMove(XQ.Position.fromFen(currentPuzzle().fen), currentPuzzle().solution)'), hidden = () => page.run(`!document.querySelector('main').innerHTML.includes(${JSON.stringify(answer)})`);
+  assert.equal(await hidden(), true, 'the better move is not in the page before the learner has thought');
+  for (let question = 0; question < 3; question++) { await page.click(`[data-action="choose"][data-value^="${question}"]`); assert.equal(await hidden(), true); await page.click('[data-action="ask"].primary'); }
+  await move(page, await page.run('currentPuzzle().solution')); await page.click('text=Gửi suy nghĩ');
+  await page.until("['explain','complete'].includes(state.session.stage)", 'the explanation'); assert.match(await page.text(), /ĐỐI CHIẾU SUY NGHĨ/); assert.equal(await hidden(), false);
+  const kept = await page.run('JSON.stringify([state.games.length, Object.keys(state.records)])'); await page.reload(); assert.equal(await page.run('JSON.stringify([state.games.length, Object.keys(state.records)])'), kept, 'all of it is still there after a reload');
+});
+test('progress follows the account from a phone to a computer, and signing out leaves nothing behind there', async journey => {
+  const phone = await journey.visitor(), username = await register(phone);
+  await go(phone, '#lessons'); await phone.click('main [data-action="start"]'); await phone.until("state.session?.stage === 'reflect'", 'an exercise');
+  await phone.click('[data-action="star"]'); const starred = await phone.run('JSON.stringify(state.starred)'); assert.notEqual(starred, '[]'); await saved(phone);
+  const computer = await journey.open({width:1280, height:800}), form = 'form[data-cloud-form="login"]';
+  await computer.click('text=Đăng nhập hoặc tạo tài khoản'); await computer.type(`${form} [name="username"]`, username); await computer.type(`${form} [name="password"]`, PASSWORD); await computer.click(`${form} button.primary`);
+  await computer.until(`CCCloudUI.sessionUser() && JSON.stringify(state.starred) === ${JSON.stringify(starred)}`, 'the progress of the phone');
+  await go(computer, '#account'); computer.expected = / 401 .*\/api\/rooms/;   // the regular look for open rooms may be under way just as the session ends
+  await computer.click('text=Đăng xuất'); await computer.until("!CCCloudUI.sessionUser() && !state.starred.length", 'the guest state again');
+});
+test('two friends meet in a private room, see each other\'s names, play and finish', async journey => {
+  const host = await journey.visitor(), guest = await journey.visitor({width:844, height:390});
+  await go(host, '#online'); await host.type('main input[name="displayName"]', 'Bạn Lan'); await host.click('text=Vào bằng tên khách'); await host.click('text=Tạo phòng');
+  const link = await host.until("location.hash.match(/^#online\\/[0-9A-F]{10}$/)?.[0]", 'a room'); guest.expected = / 403 .*\/api\/rooms\//; await go(guest, link);   // a private room is closed to those who have not joined
+  await guest.type('main input[name="displayName"]', 'Bạn Minh'); await guest.click('text=Vào bằng tên khách'); await guest.click('text=Vào chơi');
+  await host.until("document.querySelector('main').innerText.includes('Bạn Minh')", 'the name of the friend'); await guest.until("document.querySelector('main').innerText.includes('Bạn Lan')", 'the name of the host');
+  // The room is drawn again every few seconds. A click under way at that moment must still count.
+  const upper = () => host.run("document.querySelector('main .board-meta').innerText"), before = await upper();
+  await host.click('main [data-online-action="flip"]', () => host.run('CCOnline.refresh({quiet:true})')); await host.until(`document.querySelector('main .board-meta').innerText !== ${JSON.stringify(before)}`, 'the board to turn', 3);
+  for (const page of [host, guest]) await page.click('main [data-online-action="ready"]');
+  // Whoever holds Red moves first. The other one sees it without doing anything.
+  const red = await host.run("document.querySelector('main').innerText.includes('Bạn cầm Đỏ')") ? host : guest, black = red === host ? guest : host;
+  await move(red, 'h2e2'); await black.until("/P2-5/.test(document.querySelector('main').innerText)", 'the move of the other one'); await move(black, 'h9g7'); await red.until("/M8\\.7/.test(document.querySelector('main').innerText)", 'the answer');
+  // One of them loses the connection for a moment: the move made meanwhile is there when it comes back.
+  black.expected = new RegExp(black.expected ? `${black.expected.source}|ERR_INTERNET_DISCONNECTED` : 'ERR_INTERNET_DISCONNECTED'); await black.offline(true); await move(red, 'h0g2'); await red.until("/M2\\.3/.test(document.querySelector('main').innerText)", 'the move'); await sleep(2500);
+  assert.doesNotMatch(await black.text(), /M2\.3/); await black.offline(false); await black.until("/M2\\.3/.test(document.querySelector('main').innerText)", 'the move that was missed');
+  await black.click('text=Đầu hàng');
+  await red.until("/Bạn thắng ván này/.test(document.querySelector('main').innerText)", 'the result'); await black.until("/Bạn thua ván này/.test(document.querySelector('main').innerText)", 'the result');
+});
+test('an exercise of several moves works without a connection, and its explanation comes when the connection is back', async journey => {
+  const page = await journey.visitor(); page.expected = /ERR_INTERNET_DISCONNECTED/; await page.offline(true); await go(page, '#line/mid-rook-01'); await page.click('text=Bắt đầu hình này');
+  const {line, first} = await page.run("(e => ({line:e.exampleLine, first:CC.notateMove(XQ.Position.fromFen(e.fen), e.exampleLine[0])}))(CCCurriculum.findExercise('mid-rook-01'))");
+  // The questions come once, before the first move. Later decisions ask for the move alone.
+  for (let question = 0; question < 3; question++) {
+    await page.click(`[data-line-action="choose"][data-value^="${question}"]`); assert.ok(!(await page.run("document.querySelector('main').innerHTML")).includes(first), 'the first move is not shown before the learner has thought');
+    await page.click(`[data-line-action="question"][data-value="${question + 1}"]`);
+  }
+  for (let ply = 0; ply < line.length; ply += 2) {
+    await page.until(`state.lineSession.history.length === ${ply / 2}`, `decision ${ply / 2 + 1}`); await move(page, line[ply]); await page.click(ply ? 'text=Thử nước đã chọn' : 'text=Gửi suy nghĩ');
+  }
+  await page.click('[data-line-action="load-texts"]');   // the explanation is a file of its own: asked for without a connection, and again with one
+  await page.until("document.querySelector('[data-line-action=\"load-texts\"]')", 'the page to say that the explanation is missing'); await page.offline(false); await page.click('[data-line-action="load-texts"]');
+  await page.until("CCCurriculum.textsReady(CCCurriculum.findExercise('mid-rook-01')) && document.querySelector('.learning-panel .step-card')", 'the explanation');
+  assert.equal(await page.run("!!state.lineSession.solved"), true);
+});
+test('English comes when it is asked for, on every page', async journey => {
+  const page = await journey.visitor(); await page.click('#v6-header-language [data-value="en"]'); await page.until("document.documentElement.lang === 'en'", 'English');
+  const left = `(() => { const left = [], walk = document.createTreeWalker(document.body, 4); while (walk.nextNode()) { const node = walk.currentNode, box = node.parentElement;
+    if (/[ăâđêôơưàáạảãằắặẳẵầấậẩẫèéẹẻẽềếệểễìíịỉĩòóọỏõồốộổỗờớợởỡùúụủũừứựửữỳýỵỷỹ]/i.test(node.nodeValue.replace(/Cờ Chill/gi, '')) && !box.closest('[data-no-translate],script,noscript') && box.getClientRects().length) left.push(node.nodeValue.trim().slice(0, 80)); } return left; })()`;
+  for (const name of ['home', 'play', 'lessons', 'find', 'model', 'checked', 'review', 'profile', 'mistakes', 'settings', 'rules', 'pieces', 'howto', 'help', 'about', 'online', 'account']) { await go(page, '#' + name); await sleep(120); assert.deepEqual(await page.run(left), [], '#' + name); }
+  await page.reload(); assert.equal(await page.run('document.documentElement.lang'), 'en'); assert.deepEqual(await page.run(left), []);
+});
+
+// ---- Open for long, in the background, without a connection ----
+test('without a connection a guest plays on, and an account catches up as soon as it is back', async journey => {
+  const page = await journey.visitor(); await register(page); await saved(page); page.expected = /ERR_INTERNET_DISCONNECTED/;
+  await page.offline(true); await go(page, '#home'); await page.click('text=Chơi ngay'); await move(page, 'h2e2', 2); await move(page, 'h0g2', 4); await sleep(1200);
+  assert.equal(await page.run("!!CCCloudUI.snapshot().client.pending"), true, 'the unsent moves are remembered'); assert.match(await page.text('body'), /chưa gửi|ngoại tuyến|mất kết nối|chưa đồng bộ|trên máy/i, 'and the page says so');
+  await page.offline(false); await page.run("window.dispatchEvent(new Event('online'))"); await saved(page, 8);   // at once, not with the next regular check
+  assert.equal(await page.run("fetch('/api/state').then(r => r.json()).then(d => d.state.games[0].moves.length)"), 4, 'the server has the whole game');
+});
+test('a clock runs on while the page sleeps in the background, and a lost game is over when the player returns', async journey => {
+  const page = await journey.visitor(); await go(page, '#play'); await page.run("document.querySelector('[name=time]').value = '180+2'"); await page.click('text=Bắt đầu chơi'); await move(page, 'h2e2', 2);
+  const left = () => page.run("(g => g.clock.w - (Date.now() - g.clock.last))(state.games[0])"), sleepFor = async ms => { await page.send('Page.setWebLifecycleState', {state:'frozen'}); await sleep(ms); await page.send('Page.setWebLifecycleState', {state:'active'}); };
+  const before = await left(); await sleepFor(1500); assert.ok(before - await left() >= 1450, 'time passed'); await move(page, 'h0g2', 4);
+  await page.run('state.games[0].clock.w = 600; save()'); await sleepFor(1200); await page.until("state.games[0].status.over && /Hết thời gian/.test(document.querySelector('main').innerText)", 'the end on time'); assert.equal(await page.run('state.games[0].status.winner'), 'b');
+});
+test('a page that stays open for hours does not grow', async journey => {
+  const page = await journey.visitor(); const pages = ['home', 'play', 'lessons', 'find', 'line/mid-rook-01', 'model/coming-back', 'review', 'profile', 'settings', 'rules', 'pieces', 'chapter/rook'];
+  const round = async times => { for (let i = 0; i < times; i++) for (const name of pages) await page.run(`location.hash = '#${name}'; new Promise(resolve => setTimeout(resolve, 15))`);
+    await page.send('HeapProfiler.collectGarbage'); const {metrics} = await page.send('Performance.getMetrics'), value = name => metrics.find(m => m.name === name).value; return {nodes:value('Nodes'), listeners:value('JSEventListeners'), heap:value('JSHeapUsedSize') / 1e6}; };
+  await page.send('Performance.enable'); await page.send('HeapProfiler.enable'); const early = await round(4), late = await round(16); if (process.env.SHOW) console.log(early, late);
+  assert.ok(late.nodes < early.nodes * 1.2 + 200, `${early.nodes} -> ${late.nodes} elements`); assert.ok(late.listeners < early.listeners * 1.2 + 20, `${early.listeners} -> ${late.listeners} listeners`); assert.ok(late.heap < early.heap * 1.25 + 1, `${early.heap} -> ${late.heap} MB`);
+});
+
+async function startServer() {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'co-chill-browser-test-'));
+  // The owner's own settings (public address, database, engine) must not reach this server.
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(CO_CHILL_|PIKAFISH_)/.test(key)));
+  const child = spawn(PYTHON, ['co_chill_server.py', 'serve', '--port', '0', '--db', path.join(folder, 'test.sqlite3')], {cwd:ROOT, env:{...env, PYTHONIOENCODING:'utf-8', PYTHONDONTWRITEBYTECODE:'1'}, stdio:['ignore', 'pipe', 'pipe']});
+  const stopped = new Promise(resolve => child.once('close', resolve)); process.once('exit', () => child.kill());
+  let said = '';
+  const address = await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('The test server did not start: ' + said)), 60000);
+    const read = chunk => { said += chunk; const found = said.match(/http:\/\/127\.0\.0\.1:\d+/); if (found) { clearTimeout(timer); resolve(found[0]); } };
+    child.stdout.on('data', read); child.stderr.on('data', read); child.once('error', reject); child.once('exit', () => reject(new Error('The test server stopped: ' + said)));
+  });
+  return {address, stop:async () => { child.kill(); await stopped; fs.rmSync(folder, {recursive:true, force:true, maxRetries:10, retryDelay:200}); }};
+}
+
+(async () => {
+  const file = findBrowser(); if (!file) { console.log('SKIPPED: no Chrome, Chromium or Edge here. Set CO_CHILL_BROWSER to run the browser journeys.'); return; }
+  const server = await startServer(); base = server.address; let failed = 0, ran = 0;
+  try {
+    browser = await Browser.start(file);
+    const waiting = tests.filter(({name}) => !ONLY || name.includes(ONLY)), work = async () => {
+      for (let next; (next = waiting.shift());) {
+        const started = Date.now(), journey = new Journey(); ran++;
+        try { await next.fn(journey); assert.deepEqual(journey.pages.flatMap(page => page.errors), [], 'errors in the page'); console.log(`PASS ${next.name} (${((Date.now() - started) / 1000).toFixed(1)} s)`); }
+        catch (error) {
+          failed++; console.error('FAIL ' + next.name + '\n' + error.stack);
+          for (const [i, page] of journey.pages.entries()) console.error(`  page ${i + 1}:`, await page.run("location.hash + ' ' + document.body.innerText.replace(/\\s+/g, ' ').slice(0, 900)").catch(problem => problem.message));
+        }
+        for (const page of journey.pages) await page.close().catch(() => {});
+      }
+    };
+    await Promise.all([work(), work(), work()]);   // the journeys share nothing, so three run side by side
+  } finally { await browser?.stop(); await server.stop(); }
+  console.log(`${ran - failed}/${ran} browser journeys passed`); process.exitCode = failed ? 1 : 0;
+})().catch(error => { console.error(error); process.exitCode = 1; });

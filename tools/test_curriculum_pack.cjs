@@ -207,6 +207,18 @@ test('Claude-written exercises open on their day in Vietnam time and stay findab
   assert.equal(C.isReleased(PACK.exercises[0]), true, "the owner's exercises have no opening day");
 });
 
+test('a page that stays open past midnight opens the exercises of the new day', () => {
+  const vm = require('node:vm'), fs = require('node:fs'), path = require('node:path'); let now = Date.parse('2026-12-07T16:59:00Z');   // 23:59 on 7/12 in Vietnam
+  const MovingDate = class extends Date { constructor(...args) { super(...(args.length ? args : [now])); } static now() { return now; } };
+  const [today, tomorrow] = structuredClone(PACK.exercises.slice(0, 2)); today.releaseOn = '2026-12-07'; tomorrow.releaseOn = '2026-12-08'; tomorrow.chapterId = today.chapterId;
+  const sandbox = { XQ, CCCurriculumPack: { exercises: [today, tomorrow] }, Date: MovingDate }; vm.createContext(sandbox);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'web', 'curriculum.js'), 'utf8'), sandbox);
+  const { CCCurriculum: page } = sandbox, open = () => page.findChapter(today.chapterId).exerciseIds, before = [...open()];
+  assert.ok(before.includes(today.id) && !before.includes(tomorrow.id)); assert.equal(page.isReleased(tomorrow), false); assert.equal(open(), open(), 'counted once a day');
+  now += 2 * 60000; assert.deepEqual([...open()], [...before, tomorrow.id]); assert.equal(page.isReleased(tomorrow), true); assert.equal(page.chapterProgress(today.chapterId, []).total, before.length + 1);
+  assert.throws(() => { 'use strict'; open().push('x'); }, 'the list cannot be changed from outside');
+});
+
 test('on the last move of a checkmate exercise, a move that does not mate fails by the rules alone', () => {
   let checked = 0;
   for (const e of pack.filter(x => x.objective === 'mate')) {

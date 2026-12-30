@@ -144,6 +144,12 @@ hay mức sẵn sàng vận hành.
   Việt; tải hỏng thì trang báo bằng tiếng Anh và bấm EN lại được.
   Lúc mở trang không script nào được tính nước cờ: bài học được kiểm trong test, không kiểm lại trên máy
   người học. `tools/test_startup.cjs` giữ điều này và giữ phần tải lúc mở dưới 330 KB khi nén (không tính phông, ảnh).
+  Trang mở lâu: ngày mở bài được tính lại mỗi khi sang ngày mới (`curriculum.js`), không cần tải lại trang.
+  Phòng cờ tự cập nhật mỗi 2 giây; khi chuột đang được giữ, việc vẽ lại chờ đến lúc nhả (`redraw()` trong `online-play.js`).
+  `tools/test_browser.cjs` (30/12/2026) đi trọn 8 hành trình trong trình duyệt thật bằng chuột và bàn phím giả lập:
+  ván đầu của khách và lời giải, bài nhiều nước, tài khoản trên hai máy, phòng hai người, tiếng Anh, mất mạng, để nền,
+  mở lâu. `tools/browser.cjs` điều khiển trình duyệt qua cổng gỡ lỗi của nó, không cần npm package. Chỉ thử với
+  Chrome và Edge trên máy tính; chưa thử Safari, Firefox hay điện thoại thật, và không chạy Pikafish.
   Màu: `--primary` là màu nền của nút, `--primary-text` là màu chữ. Test: `tools/test_keyboard.cjs`.
 - Kế hoạch tuần, huy hiệu và số quân (30/12/2026, `next-practice.js`): cả ba tính lại từ dữ liệu
   đã lưu, không lưu thêm gì. `plan()` lấy lỗi hay gặp nhất trong các ván đã xem lại trước thứ Hai
@@ -893,6 +899,15 @@ vào Git.
 
 ```powershell
 python tools/run_checks.py
+```
+
+Phần cuối của bộ kiểm tra mở Chrome, Chromium hoặc Edge có sẵn trên máy, chạy ẩn với hồ sơ trống riêng, và đi trọn
+các hành trình của người dùng (tự bật máy chủ riêng với database tạm, khoảng nửa phút). Máy không có trình duyệt nào
+thì phần này ghi `SKIPPED`; trình duyệt ở chỗ khác thì đặt `CO_CHILL_BROWSER`. Chạy riêng, hoặc chỉ một hành trình:
+
+```powershell
+node tools/test_browser.cjs
+node tools/test_browser.cjs "two friends"
 ```
 
 Chỉ chạy phần một tài khoản trên nhiều máy (tự bật máy chủ riêng với database tạm, khoảng
