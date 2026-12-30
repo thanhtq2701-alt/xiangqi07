@@ -167,21 +167,47 @@
     linked=null;
     try { const url=new URL(root.location.href); url.searchParams.delete('lang'); root.history.replaceState(root.history.state,'',url); } catch {}
   }
+  // The English texts are a quarter of what the page would download, so they come only when English is chosen. index.html
+  // names the two files with their versions, in script elements that a browser does not run. Until they are here the page
+  // stays in Vietnamese; a page that opens in English is covered in the meantime (language-start.js).
+  let englishTask=null, englishFailedAt=0;
+  const covered=()=>!!document.documentElement?.classList?.contains?.('opening-en');
+  const uncover=()=>document.documentElement?.classList?.remove?.('opening-en');
+  const englishFiles=()=>[...(root.document?.querySelectorAll?.('script[data-english]')||[])].map(tag=>tag.getAttribute('src'));
+  const englishMissing=()=>!(root.CCI18nEN&&root.CCContentEN)&&englishFiles().length>0;
+  function addEnglish() {
+    if(root.CCI18nEN&&root.CCContentEN)root.CCI18nEN.addEntries([...Object.values(root.CCContentEN).map(entry=>[entry.vi,entry.en]),...(root.CCModel?.pairs()||[]),...(root.CCCurriculum?.chapters||[]).flatMap(chapter=>root.CCCurriculum.textPairs?.(chapter.id)||[])]);
+  }
+  function loadEnglish(pressed=false) {
+    if(englishTask||(!pressed&&Date.now()-englishFailedAt<60000))return;
+    englishTask=Promise.all(englishFiles().map(src=>new Promise((resolve,reject)=>{
+      const script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=()=>reject(new Error('Could not load '+src));document.head.appendChild(script);
+    }))).then(()=>{if(englishMissing())throw new Error('The English texts are incomplete');addEnglish();}).catch(()=>{
+      englishFailedAt=Date.now();
+      if(typeof toast==='function')toast('English could not be loaded. Check your connection, then press EN again.');
+    }).then(()=>{englishTask=null;uncover();refresh();showLetters();});
+  }
+  // The language to show now for the one that is wanted.
+  function available(wanted,pressed=false) {
+    if(wanted!=='en'||!englishMissing())return wanted;
+    loadEnglish(pressed);return covered()?'en':'vi';
+  }
+  function showLetters() { root.document?.querySelectorAll?.('[data-letter]').forEach(label=>{label.textContent=language==='en'?label.dataset.letter:label.dataset.name;}); }
   function readLanguage() {
     const nextScope = languageKey(currentUser());
     // While the account is still being checked the page keeps the language it was opened in (language-start.js).
     const checking = typeof booting !== 'undefined' && booting && document.documentElement?.lang === 'en';
     const stored = linked || memoryLanguages.get(nextScope) || (checking ? 'en' : storageRead(nextScope));
-    scope = nextScope; language = stored === 'en' ? 'en' : 'vi';
+    scope = nextScope; language = available(stored === 'en' ? 'en' : 'vi');
     if (document.documentElement) document.documentElement.lang=language;
     return language;
   }
   function setLanguage(value) {
     if (!['vi','en'].includes(value)) return false;
     forgetLink();
-    scope=languageKey(currentUser()); language=value; memoryLanguages.set(scope,value); storageWrite(scope,value);
+    scope=languageKey(currentUser()); memoryLanguages.set(scope,value); storageWrite(scope,value); language=available(value,true);
     refresh(false);
-    root.document?.querySelectorAll?.('[data-letter]').forEach(label=>{label.textContent=language==='en'?label.dataset.letter:label.dataset.name;});
+    showLetters();
     return true;
   }
   function textNodes(node) {
@@ -290,7 +316,7 @@
     root.CCBeginner?.demo?.();
     markUserContent(main);
     for(const element of decorationRoots())translateElement(element);
-    for(const element of document.querySelectorAll('[data-v6-action="language"]'))element.setAttribute('aria-pressed',String(element.dataset.value===language));
+    for(const element of document.querySelectorAll('[data-v6-action="language"]'))element.setAttribute('aria-pressed',String(element.dataset.value===(englishTask&&!covered()?memoryLanguages.get(scope)||language:language)));
     translateTitle();
     } finally {
       decorating=false;
@@ -385,9 +411,9 @@
       const title=document.querySelector('head title');
       if(title)observer.observe(title,{childList:true,characterData:true,subtree:true});
     }
-    if(root.CCI18nEN&&root.CCContentEN)root.CCI18nEN.addEntries([...Object.values(root.CCContentEN).map(entry=>[entry.vi,entry.en]),...(root.CCModel?.pairs()||[])]);
+    addEnglish();
     render();
-    document.documentElement?.classList?.remove?.('opening-en');   // language-start.js: the page is in English now
+    if(!englishTask)uncover();
   }
   return {install,refresh,setLanguage,language:()=>language,t:translate,icon,mascot,languageKey,shouldShowEntry,entryHTML,themePicker,ENTRY_KEY};
 });

@@ -12,7 +12,7 @@ const tests=[];const test=(name,fn)=>tests.push({name,fn});
 const response=data=>({ok:true,status:200,headers:{get:()=> 'application/json'},json:async()=>data});
 const account=id=>({authenticated:true,user:{id,username:'user_'+id,displayName:'Player '+id,role:'user'},csrf:'test-csrf'});
 async function settle(){for(let i=0;i<40;i++)await Promise.resolve();}
-function harness({session={authenticated:false},available=true,initialHash='#home',initialSearch='',initialStorage={},initialLanguage='vi',answer=null,scripts=[]}={}){
+function harness({session={authenticated:false},available=true,initialHash='#home',initialSearch='',initialStorage={},initialLanguage='vi',answer=null,scripts=[],english=[],opening=false}={}){
   const listeners={},elements=new Map(),storage=new Map(Object.entries(initialStorage)),writes=[],replaced=[];
   function element(id){if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',hidden:false,dataset:{},classList:{toggle(){}},setAttribute(){},focus(){}});return elements.get(id);}
   const fetcher=async(url,options={})=>{
@@ -23,7 +23,9 @@ function harness({session={authenticated:false},available=true,initialHash='#hom
     if(url==='/api/state'&&options.method==='PUT')return response({revision:1});
     throw new Error('Unexpected test request '+url);
   };
-  const document={getElementById:element,documentElement:{dataset:{},lang:initialLanguage},body:{classList:{toggle(){}}},querySelector:()=>null,querySelectorAll:()=>[],addEventListener:(kind,fn)=>(listeners[kind]??=[]).push(fn),hidden:false};
+  const asked=[],marks=new Set(opening?['opening-en']:[]),tags=english.map(src=>({getAttribute:()=>src}));
+  const document={getElementById:element,documentElement:{dataset:{},lang:initialLanguage,classList:{contains:name=>marks.has(name),remove:name=>marks.delete(name)}},body:{classList:{toggle(){}}},querySelector:()=>null,querySelectorAll:selector=>selector==='script[data-english]'?tags:[],
+    createElement:()=>({remove(){}}),head:{appendChild:script=>asked.push(script)},addEventListener:(kind,fn)=>(listeners[kind]??=[]).push(fn),hidden:false};
   const location={hash:initialHash,search:initialSearch,href:'https://example.test/'+initialSearch+initialHash};
   const sandbox={CC,XQ,FIXTURES:[],document,location,history:{state:null,replaceState:(state,title,url)=>replaced.push(String(url))},URL,URLSearchParams,console,Date,AbortController,
     CoChillCloud:{...Cloud,Client:class extends Cloud.Client{constructor(options){super({...options,fetcher});}}},
@@ -33,7 +35,8 @@ function harness({session={authenticated:false},available=true,initialHash='#hom
     addEventListener(){},scrollTo(){}};
   sandbox.window=sandbox;vm.createContext(sandbox);
   for(const name of [...scripts,'app.js','v5-ui.js','v6-ui.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../web',name),'utf8'),sandbox,{filename:name});
-  return {run:s=>vm.runInContext(s,sandbox),api:sandbox.CCV6UI,storage,writes,replaced,element,document,client:()=>sandbox.CCCloudUI.snapshot().client,
+  const texts=new Map(),arrive=()=>{sandbox.CCContentEN={x:{vi:'Xin chào quân Xe',en:'Hello, Chariot'}};sandbox.CCI18nEN={addEntries:pairs=>{for(const [vi,en] of pairs)texts.set(vi,en);},translate:(text,legacy)=>texts.get(text)||legacy(text)};for(const script of asked)script.onload?.();};
+  return {asked,marks,arrive,fail:()=>{for(const script of asked)script.onerror?.();},run:s=>vm.runInContext(s,sandbox),api:sandbox.CCV6UI,storage,writes,replaced,element,document,client:()=>sandbox.CCCloudUI.snapshot().client,
     async dispatch(kind,event){for(const listener of listeners[kind]||[])await listener(event);}};
 }
 
@@ -152,6 +155,35 @@ test('pressing VI or EN takes over from the link and cleans the address, so a re
   assert.deepEqual(app.replaced,['https://example.test/?from=readme#lessons']);
   app.client().session=account('B');app.api.refresh();
   assert.equal(app.api.language(),'vi','the link no longer applies to an account that signs in later');
+});
+// The English texts are two files that only an English reader downloads.
+const TAGS=['content-en.js?v=1','i18n-en-ui.js?v=2'];
+test('pressing EN downloads the texts, leaves the page in Vietnamese until they are here, then turns it',async()=>{
+  const app=harness({english:TAGS});await settle();assert.deepEqual(app.asked,[],'a Vietnamese reader asks for nothing');
+  assert.equal(app.api.setLanguage('en'),true);assert.deepEqual(app.asked.map(x=>x.src),TAGS);assert.equal(app.api.language(),'vi');assert.equal(app.document.documentElement.lang,'vi');
+  assert.equal(app.storage.get(UI.languageKey(null)),'en','the choice is kept');app.api.setLanguage('en');app.api.refresh();assert.equal(app.asked.length,2,'asked once');
+  app.arrive();await settle();assert.equal(app.api.language(),'en');assert.equal(app.document.documentElement.lang,'en');assert.equal(app.api.t('Xin chào quân Xe'),'Hello, Chariot');
+  app.api.setLanguage('vi');app.api.setLanguage('en');assert.equal(app.api.language(),'en');assert.equal(app.asked.length,2,'not again');
+});
+test('whoever goes back to Vietnamese while the texts are on their way stays there',async()=>{
+  const app=harness({english:TAGS});await settle();app.api.setLanguage('en');app.api.setLanguage('vi');app.arrive();await settle();
+  assert.equal(app.api.language(),'vi');assert.equal(app.document.documentElement.lang,'vi');
+});
+test('without a connection the page stays readable in Vietnamese, says so in English, and EN can be pressed again',async()=>{
+  const app=harness({english:TAGS});await settle();app.api.setLanguage('en');app.fail();await settle();
+  assert.equal(app.api.language(),'vi');assert.match(app.element('toast').textContent,/^English could not be loaded/);
+  app.api.refresh();assert.equal(app.asked.length,2,'the page does not ask again with every change');
+  app.api.setLanguage('en');assert.equal(app.asked.length,4);app.arrive();await settle();assert.equal(app.api.language(),'en');
+});
+test('a page that opens in English stays covered until its texts are here, and is uncovered when they never come',async()=>{
+  const open=()=>harness({english:TAGS,initialSearch:'?lang=en',initialLanguage:'en',opening:true});
+  const app=open();await settle();assert.equal(app.marks.has('opening-en'),true);assert.equal(app.document.documentElement.lang,'en');app.arrive();await settle();
+  assert.equal(app.marks.has('opening-en'),false);assert.equal(app.api.language(),'en');
+  const lost=open();await settle();lost.fail();await settle();assert.equal(lost.marks.has('opening-en'),false);assert.equal(lost.api.language(),'vi');assert.equal(lost.document.documentElement.lang,'vi');
+});
+test('explanations that were opened in Vietnamese get their English too',async()=>{
+  const app=harness({english:TAGS});await settle();app.run("window.CCCurriculum={chapters:[{id:'rook'},{id:'pawn'}],textPairs:id=>id==='rook'?[['Lời giải đã mở','An opened explanation']]:[]}");
+  app.api.setLanguage('en');app.arrive();await settle();assert.equal(app.api.t('Lời giải đã mở'),'An opened explanation');
 });
 test('the start screen stands alone, even when another layer added its list above it',async()=>{
   // online-play.js refreshes before v6-learning-ui.js adds the list of #lessons, #review or #profile (found 22/12/2026).

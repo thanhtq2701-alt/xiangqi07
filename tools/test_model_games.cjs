@@ -127,10 +127,10 @@ test('every text has its own English', () => {
   assert.equal(new Map(Model.pairs()).size, new Set(Model.pairs().map(([, en]) => en)).size, 'two texts share a translation');
 });
 test('in the browser the English is added too, whatever the order in which the files load', () => {
-  // The scripts of index.html in their order, then the start of the interface, which knows that all of them are there.
-  const order = [...source('index.html').matchAll(/<script src="([\w-]+\.js)/g)].map(m => m[1]), box = {}; box.window = box; box.globalThis = box; const sandbox = vm.createContext(box);
+  // The scripts of index.html in their order; the English texts come last, when a reader asks for them.
+  const order = [...source('index.html').matchAll(/<script (?:type="text\/plain" data-english )?src="([\w-]+\.js)/g)].map(m => m[1]), box = {}; box.window = box; box.globalThis = box; const sandbox = vm.createContext(box);
   for (const file of order.filter(name => ['xiangqi.js', 'lesson-steps.js', 'model-games-data.js', 'model-games.js', 'content-en.js', 'i18n-en-ui.js'].includes(name))) vm.runInContext(source(file), sandbox, {filename:file});
-  const added = source('v6-ui.js').match(/^\s*if\(root\.CCI18nEN&&root\.CCContentEN\).*$/m)[0]; vm.runInContext('(root => {' + added + '})(window)', sandbox);
+  const added = source('v6-ui.js').match(/^\s*if\(root\.CCI18nEN&&root\.CCContentEN\)root.*$/m)[0]; vm.runInContext('(root => {' + added + '})(window)', sandbox);
   for (const [vi, en] of Model.pairs()) assert.equal(box.CCI18nEN.translate(vi, text => text), en);
 });
 test('the answer to a choice says what is known and no more', () => {

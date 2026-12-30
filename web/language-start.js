@@ -12,6 +12,11 @@
   } catch {}
   if (language !== 'en') return;
   page.lang = 'en'; page.classList?.add('opening-en');
+  // The English texts are not part of the page (v6-ui.js runs them); asked for here, they arrive with the other files, but
+  // not before the ones that build the page.
+  for (const text of root.document.querySelectorAll?.('script[data-english]') || []) {
+    root.document.head.appendChild(Object.assign(root.document.createElement('link'), {rel:'preload', as:'script', fetchPriority:'low', href:text.getAttribute('src')}));
+  }
   // A script that never arrives must not leave the page empty.
   root.setTimeout(() => page.classList?.remove('opening-en'), 8000);
 })(window);

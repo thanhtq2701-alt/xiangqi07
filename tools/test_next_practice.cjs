@@ -242,6 +242,11 @@ test('a badge counts different exercises that were solved without help, once eac
   assert.deepEqual(badge({x0:{attempts:[day]}}, [{puzzleId:'x0', ...day}, {puzzleId:'x3', ...day}, {puzzleId:'x4', ...day, assisted:true}]), [2, 0, 1]);
   assert.deepEqual(badge({x0:{attempts:[day, {...day, success:false}]}}), [1, 0, 2], 'a later miss does not take it back');
 });
+test('the badges and pictures have English, sentence by sentence as the page shows them', () => {
+  const english = require('../web/i18n-en-ui.js'), {app} = finder({profile:{name:'Lan'}}), legacy = text => require('../web/v6-ui.js').t(text, 'en');
+  const left = (app.badgeHTML() + app.avatarHTML()).split(/<[^>]*>/).map(text => text.trim()).filter(text => /[ăâđêôơưạảấầẩậắằặẻẽếềểệỉịọỏốồổộớờởợụủứừửựỳỷỹ]/i.test(text) && english.translate(text, legacy) === text);
+  assert.deepEqual(left.filter(text => !C.chapters.some(chapter => chapter.title === text)), []);
+});
 test('every chapter has enough open exercises for its highest badge, and the page names all nine', () => {
   const page = finder().app.badgeHTML(); assert.equal((page.match(/class="level-0"/g) || []).length, C.chapters.length + 1); assert.match(page, /Đã nhận 0\/9 huy hiệu/);
   for (const c of C.chapters) {
