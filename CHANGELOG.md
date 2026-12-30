@@ -2,6 +2,7 @@
 
 Những thay đổi người học nhìn thấy được, mỗi dòng một thay đổi, mới nhất ở trên.
 Ngày là ngày bài đầu tiên của lô mở ra, hoặc ngày thay đổi được gộp vào bản chính.
+Từ 30/12/2026 mỗi bản phát hành có số `năm.tháng.lần thứ mấy trong tháng`, ghi ở cuối trang Trợ giúp.
 Thay đổi kỹ thuật nằm trong lịch sử Git, tình trạng hiện tại nằm trong `docs/PROJECT.md`.
 
 Các lô bài dưới đây do Claude (AI) soạn từ ván Pikafish tự đấu, nguồn ghi trong từng
@@ -12,6 +13,12 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 - **18/01/2027:** Thêm 35 bài luyện nhiều nước, mở 5 bài mỗi ngày tới 24/01: 25 bài chiếu hết, 10 bài ăn quân, 5 bài khó (5–7 nước). Lô này có thêm 7 bài tàn cuộc, 6 bài khai cuộc và 4 bài Tốt.
 
 ## Tháng 12/2026
+
+### 2026.12.1
+
+- **30/12:** Cuối trang Trợ giúp ghi số phiên bản đang mở. Số này được gửi kèm phản hồi để biết lỗi xảy ra ở bản nào.
+
+### Trước khi đánh số phiên bản
 
 - **30/12:** Để trang mở qua nửa đêm vẫn thấy bài mới của ngày hôm sau, không cần tải lại trang.
 - **30/12:** Trong phòng chơi trực tuyến, cú bấm chuột không còn bị mất khi trang tự cập nhật đúng lúc đang bấm. Mở trang

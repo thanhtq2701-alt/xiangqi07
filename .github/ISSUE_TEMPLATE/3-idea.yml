@@ -1,0 +1,14 @@
+name: Góp ý / Suggest an idea
+description: Điều gì giúp bạn học hoặc chơi dễ hơn? / What would make learning or playing easier for you?
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Bạn đang vướng ở đâu? / What is difficult today?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Bạn muốn nó thế nào? / What would you like instead?

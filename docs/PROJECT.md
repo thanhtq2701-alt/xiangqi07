@@ -880,8 +880,15 @@ Trước hết: cho vài người mới thử bản 28/12/2026 theo
 4. Không push thẳng vào `main`, không viết lại lịch sử. Chỉ chủ dự án
    deploy Production theo `deploy/DEPLOY_GCP_VI.md`.
 5. Không làm yếu test, không commit secret, database, dữ liệu người học hay
-   backup; giữ chức năng xuất/xóa dữ liệu.
-6. Báo lỗi: hệ điều hành, phiên bản Python, commit, các bước tái hiện, kết quả
+   backup; giữ chức năng xuất/xóa dữ liệu. `python tools/check_secrets.py` (nằm trong bộ kiểm tra) dò khóa, mật khẩu
+   và file riêng tư trong repo; thêm `--history` để dò cả lịch sử Git (lần dò 30/12/2026: không có khóa thật nào).
+   Khóa đã lỡ push thì phải đổi khóa mới, xóa dòng là không đủ. Bộ dò chỉ biết các mẫu khóa thường gặp.
+6. Thư viện: `.github/dependabot.yml` cho GitHub tìm bản mới của `requirements.txt` và các action mỗi tháng một lần
+   và mở Pull Request. Đọc ghi chú phát hành trước khi merge, vì bản Gunicorn mới được cài khi chạy `deploy/update.sh`.
+7. Số phiên bản: thay đổi người dùng thấy được thì tăng số trong thẻ `<meta name="version">` của `web/index.html` và
+   thêm mục cùng số ở đầu tháng trong `CHANGELOG.md` (`năm.tháng.lần thứ mấy trong tháng`, sang tháng đếm lại từ 1;
+   `test_startup.cjs` so hai nơi). Deploy xong, chủ dự án có thể tạo bản phát hành trên GitHub với tag `v` + số đó.
+8. Báo lỗi: hệ điều hành, phiên bản Python, commit, các bước tái hiện, kết quả
    mong đợi và thực tế. Lỗi luật kèm thế tự tạo, bên đi và nước đi. Xóa thông
    tin cá nhân khỏi log và ảnh chụp.
 

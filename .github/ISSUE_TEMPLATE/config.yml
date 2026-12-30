@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Gửi phản hồi ngay trong Cờ Chill / Send feedback inside the app
+    url: https://cochill.vn/#help
+    about: Cần tài khoản Cờ Chill, không cần tài khoản GitHub. Lời nhắn không công khai. / Needs a Cờ Chill account, not a GitHub one. The message is not public.

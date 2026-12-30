@@ -306,6 +306,9 @@ test('a report sends the reason, the words, the exercise and the position, nothi
   await send({reason:'made up',message:'x',puzzleId:'g1-p6',fen:''});assert.equal(sent.length,0);assert.match(error.textContent,/Chọn một lý do/);
   await send({reason:'Tôi đọc không hiểu',message:' Vì sao Mã đi? ',puzzleId:'g1-p6',fen:XQ.START_FEN});
   assert.deepEqual(sent,[['/api/feedback','POST',{category:'content',message:'Tôi đọc không hiểu · Vì sao Mã đi? · FEN: '+XQ.START_FEN,context:{route:'#learn',puzzleId:'g1-p6'}}]]);
+  app.run(`document.querySelector=q=>q==='meta[name="version"]'?{content:'2026.12.1'}:null`);
+  await send({reason:'Tôi đọc không hiểu',message:'',puzzleId:'g1-p6',fen:''});assert.equal(sent.at(-1)[2].context.route,'#learn · 2026.12.1','the release that the page itself is');
+  app.run("location.hash='#help';render()");assert.match(app.element('main').innerHTML,/Phiên bản<\/span> <span data-no-translate>2026\.12\.1</);
   const guest=harness({initialHash:'#home'});await settle();const html=guest.run("CCCloudUI.reportForm({puzzleId:'x'})");assert.doesNotMatch(html,/<form/);assert.match(html,/href="#account"/);
 });
 
