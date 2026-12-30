@@ -89,7 +89,7 @@ class CloudTests(unittest.TestCase):
         self.assertEqual(status, 201)
         self.assertEqual(result['user']['role'], 'user')
         self.assertFalse(result['user']['emailVerified'])
-        self.assertFalse(result['capabilities']['passwordRecovery'])
+        self.assertTrue(result['capabilities']['passwordRecovery'])  # with a recovery code: tests/test_recovery.py
         self.assertIn('HttpOnly', headers['Set-Cookie'])
         self.assertIn('SameSite=Strict', headers['Set-Cookie'])
         with self.app.store.connect() as db:

@@ -33,11 +33,12 @@ async function move(page, text, count) {
   await page.click(`[data-square="${text.slice(0, 2)}"]`); await page.click(`[data-square="${text.slice(2)}"]`);
   if (count) await page.until(`state.games[0].moves.length === ${count}`, `the computer's answer to ${text}`);
 }
-/** Creates an account by filling in the form. */
+/** Creates an account by filling in the form, and notes the recovery code (page.code). */
 async function register(page) {
   const username = 'browser_' + ++names, form = 'form[data-cloud-form="register"]';
   await go(page, '#account'); await page.type(`${form} [name="username"]`, username); await page.type(`${form} [name="password"]`, PASSWORD); await page.type(`${form} [name="displayName"]`, 'Lan ' + names);
   await page.click(`${form} input[type="checkbox"]`); await page.click(`${form} button[type="submit"],${form} button:not([type])`);
+  await page.until("document.querySelector('#code-dialog[open]')", 'the recovery code'); page.code = await page.text('#code-dialog .recovery-code'); assert.match(page.code, /^\w{4}(-\w{4}){3}$/); await page.click('text=Tôi đã lưu mã');
   // The account starts with a page of its own, which asks the first question again.
   await page.until("CCCloudUI.sessionUser() && location.hash !== '#account'", 'the new account'); await skipQuestion(page); return username;
 }
@@ -76,6 +77,21 @@ test('progress follows the account from a phone to a computer, and signing out l
   await computer.until(`CCCloudUI.sessionUser() && JSON.stringify(state.starred) === ${JSON.stringify(starred)}`, 'the progress of the phone');
   await go(computer, '#account'); computer.expected = / 401 .*\/api\/rooms/;   // the regular look for open rooms may be under way just as the session ends
   await computer.click('text=Đăng xuất'); await computer.until("!CCCloudUI.sessionUser() && !state.starred.length", 'the guest state again');
+});
+test('a learner forgets the password and comes back with the code that was shown at the sign-up', async journey => {
+  const page = await journey.visitor(), username = await register(page), form = 'form[data-cloud-form="recover"]', next = 'another-long-password', dialog = '#code-dialog';
+  await go(page, '#lessons'); await page.click('main [data-action="start"]'); await page.until("state.session?.stage === 'reflect'", 'an exercise'); await page.click('[data-action="star"]'); const starred = await page.run('JSON.stringify(state.starred)'); await saved(page);
+  await go(page, '#account'); await page.until("/Bạn đã lưu mã khôi phục ngày \\d\\d\\/\\d\\d\\/\\d{4}\\./.test(document.querySelector('main').textContent)", 'the day of the code'); page.expected = / 401 .*\/api\/(rooms|auth\/recover)/; await page.click('text=Đăng xuất'); await page.until("!CCCloudUI.sessionUser() && !state.starred.length", 'the guest state');
+  // One wrong letter first. Then as somebody types it from paper: small letters, no dashes.
+  await page.click('text=Quên mật khẩu?'); await page.type(`${form} [name="username"]`, username); await page.type(`${form} [name="code"]`, page.code.slice(0, -1) + (page.code.endsWith('2') ? '3' : '2')); await page.type(`${form} [name="password"]`, next);
+  await page.click(`${form} button`); await page.until(`/Tên đăng nhập hoặc mã khôi phục chưa đúng/.test(document.querySelector('${form} .form-error').textContent)`, 'the refusal'); await page.run(`document.querySelector('${form} [name="code"]').value = ''`);
+  await page.type(`${form} [name="code"]`, page.code.toLowerCase().replaceAll('-', '')); await page.click(`${form} button`); await page.until(`document.querySelector('${dialog}[open]')`, 'the next code'); const second = await page.text(`${dialog} .recovery-code`); assert.notEqual(second, page.code);
+  // Closed with the keyboard, without saying that it is saved: signed in with everything, and the account page still asks for it.
+  for (const type of ['keyDown', 'keyUp']) await page.send('Input.dispatchKeyEvent', {type, key:'Escape', code:'Escape', windowsVirtualKeyCode:27}); await page.until(`CCCloudUI.sessionUser() && JSON.stringify(state.starred) === ${JSON.stringify(starred)}`, 'the account with its progress');
+  assert.equal(await page.run(`document.querySelector('${dialog}').innerHTML`), '', 'the code is not left in the page'); await go(page, '#account'); await page.until("/Bạn chưa lưu mã khôi phục nào/.test(document.querySelector('main').innerText)", 'the reminder');
+  await page.click('#v6-header-language [data-value="en"]'); await page.until("document.documentElement.lang === 'en'", 'English'); await page.type('form[data-cloud-form="recovery-code"] [name="currentPassword"]', next); await page.click('form[data-cloud-form="recovery-code"] button'); await page.until(`document.querySelector('${dialog}[open]')`, 'a new code');
+  await page.until(`/Your recovery code/.test(document.querySelector('${dialog}').innerText)`, 'the dialog in English'); assert.deepEqual(await page.run(VIETNAMESE), []); assert.notEqual(await page.text(`${dialog} .recovery-code`), second); await page.click('text=I saved the code');
+  await page.until("/You saved a recovery code on/.test(document.querySelector('main').textContent)", 'the day of the new code'); assert.deepEqual(await page.run(VIETNAMESE), []);
 });
 test('two friends meet in a private room, see each other\'s names, play and finish', async journey => {
   const host = await journey.visitor(), guest = await journey.visitor({width:844, height:390});

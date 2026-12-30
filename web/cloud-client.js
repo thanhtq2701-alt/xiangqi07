@@ -24,15 +24,17 @@
       const abort = () => controller.abort();
       signal?.addEventListener('abort', abort, {once:true});
       const timer = setTimeout(abort, path.includes('/engine/') ? 25000 : 15000);
+      // The browser's own words, such as "Failed to fetch", say nothing to a learner. No status: nobody answered.
+      const unanswered = error => { throw signal?.aborted ? error : new ApiError('Máy chủ chưa trả lời. Hãy kiểm tra mạng rồi thử lại.'); };
       try {
         const headers = {'Accept':'application/json'};
         if (body !== undefined) headers['Content-Type'] = 'application/json';
         if (this.session.csrf) headers['X-CSRF-Token'] = this.session.csrf;
         const response = await this.fetcher(path, {method, credentials:'same-origin', cache:'no-store', headers, signal:controller.signal,
-          ...(body !== undefined ? {body:JSON.stringify(body)} : {})});
+          ...(body !== undefined ? {body:JSON.stringify(body)} : {})}).catch(unanswered);
         const type = response.headers?.get('content-type') || '';
         if (!type.includes('application/json')) throw new ApiError('Máy chủ tài khoản chưa được bật ở địa chỉ này.', response.status);
-        const data = await response.json();
+        const data = await response.json().catch(unanswered);
         if (!response.ok) throw new ApiError(typeof data.error === 'string' ? data.error : data.message || data.error?.message || 'Yêu cầu chưa thực hiện được.', response.status, data);
         return data;
       } finally { clearTimeout(timer); signal?.removeEventListener('abort', abort); this.controllers.delete(controller); }
@@ -66,13 +68,14 @@
       return this.session;
     }
     async authenticate(kind, credentials) {
-      if (!['login','register'].includes(kind)) throw new ApiError('Thao tác tài khoản không hợp lệ.', 400);
+      if (!['login','register','recover'].includes(kind)) throw new ApiError('Thao tác tài khoản không hợp lệ.', 400);
       if (this.authenticating || this.loggingOut) throw new ApiError('Đang xử lý tài khoản. Hãy chờ hoàn tất.', 409, {code:'auth_busy'});
       this.authenticating = true;
       try {
-        const session = await this.request('/api/auth/' + kind, {method:'POST',body:credentials});
+        // A recovery code is for the person, once. It never becomes part of the session, which stays in memory.
+        const {recoveryCode, ...session} = await this.request('/api/auth/' + kind, {method:'POST',body:credentials});
         this.adoptSession(session); this.available = true;
-        return session;
+        return {...session, recoveryCode};
       } finally { this.authenticating = false; }
     }
     async readState() {

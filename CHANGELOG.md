@@ -15,6 +15,14 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 ## Tháng 12/2026
 
+### 2026.12.5
+
+- **31/12:** Quên mật khẩu vẫn vào lại được: tạo tài khoản xong, bạn nhận một mã khôi phục để cất ở nơi an toàn. Khi cần, bấm "Quên mật khẩu?" ở trang đăng nhập, nhập mã rồi đặt mật khẩu mới. Không cần email.
+- **31/12:** Tài khoản đã có từ trước nhận mã ở lần đăng nhập tới, hoặc tự tạo mã trong Tài khoản. Mỗi mã dùng một lần; đặt mật khẩu mới thì có mã mới.
+- **31/12:** Trang Điều khoản sử dụng và trang Dữ liệu và quyền riêng tư nói thêm về mã khôi phục; cả hai trang vẫn ghi ngày 01/01/2027.
+- **31/12:** Khi mất mạng, trang tài khoản và trang Chơi trực tuyến báo bằng tiếng Việt, không còn hiện "Failed to fetch".
+- **31/12:** Trang mở nhẹ hơn một chút: mọi chữ tiếng Anh giờ chỉ tải khi bạn chọn EN. Các ô nhập trong phần gập lại ở trang Tài khoản có cỡ chữ bằng các ô khác.
+
 ### 2026.12.4
 
 - **31/12:** Báo cáo người chơi: trong phòng và trên hồ sơ công khai có nút "Báo cáo hoặc chặn" cạnh tên người kia. Chọn một lý do có sẵn rồi gửi. Báo cáo tới người vận hành; người bị báo không biết ai đã báo.

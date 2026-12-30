@@ -26,6 +26,11 @@ FORBIDDEN_KEYS = {'__proto__', 'prototype', 'constructor'}
 # corresponding CPU work factor. Existing p=1 pilot hashes upgrade at login.
 # https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#scrypt
 SCRYPT_PREFIX = 'scrypt$16384$8$5$'
+# A recovery code takes the place of a forgotten password, because there is no e-mail to send a link to. 16 characters
+# hold 69 random bits; NIST SP 800-63B-4 ("Saved Recovery Codes") asks for 64. Vietnamese keyboards turn vowels, D and W
+# into other letters, and 0/O, 1/I/L, 2/Z, 5/S, 6/G, 8/B look alike on paper: the alphabet keeps only 2, 5, 6 and 8.
+CODE_LETTERS = '23456789CFHJKMNPRTVX'
+CODE_MISREAD = str.maketrans('ZSGB', '2568')
 
 
 class APIError(Exception):
@@ -42,7 +47,7 @@ def sha(value):
     return hashlib.sha256(value.encode('utf-8')).hexdigest()
 
 
-def password_hash(password):
+def password_hash(password, passes=5):
     if not isinstance(password, str) or not 10 <= len(password) <= 256:
         raise APIError(400, 'Mật khẩu cần từ 10 đến 256 ký tự.', 'password_policy')
     salt = secrets.token_hex(16)
@@ -50,8 +55,8 @@ def password_hash(password):
         encoded = password.encode('utf-8')
     except UnicodeEncodeError:
         raise APIError(400, 'Mật khẩu chứa ký tự không hợp lệ.', 'password_policy')
-    derived = hashlib.scrypt(encoded, salt=bytes.fromhex(salt), n=16384, r=8, p=5, dklen=32)
-    return SCRYPT_PREFIX + salt + '$' + derived.hex()
+    derived = hashlib.scrypt(encoded, salt=bytes.fromhex(salt), n=16384, r=8, p=passes, dklen=32)
+    return f'scrypt$16384$8${passes}${salt}${derived.hex()}'
 
 
 def verify_password(password, encoded):
@@ -65,6 +70,12 @@ def verify_password(password, encoded):
         return hmac.compare_digest(actual.hex(), expected)
     except (ValueError, TypeError):
         return False
+
+
+def typed_code(value):
+    """A recovery code as somebody typed it: small letters, spaces, dashes and look-alikes do not matter."""
+    text = value.upper().translate(CODE_MISREAD) if isinstance(value, str) else ''
+    return ''.join(letter for letter in text if letter in CODE_LETTERS)
 
 
 def totp(secret, step):
@@ -208,6 +219,7 @@ class CloudStore:
             raise ValueError('CO_CHILL_ADMIN_TOTP_SECRET must be a base32 secret of at least 20 bytes.')
         # Constant synthetic hash keeps unknown-account login work comparable.
         self.dummy_hash = password_hash(secrets.token_hex(20))
+        self.dummy_code = password_hash(secrets.token_hex(20), passes=1)
         with self.connect() as db:
             db.executescript('''
                 PRAGMA journal_mode=WAL;
@@ -249,6 +261,9 @@ class CloudStore:
             if 'profile_hidden_at' not in columns:
                 db.execute('ALTER TABLE users ADD COLUMN profile_hidden_at REAL')
                 db.execute("ALTER TABLE users ADD COLUMN profile_hidden_reason TEXT NOT NULL DEFAULT ''")
+            if 'recovery_hash' not in columns:
+                db.execute('ALTER TABLE users ADD COLUMN recovery_hash TEXT')
+                db.execute('ALTER TABLE users ADD COLUMN recovery_at REAL')
             db.execute('CREATE UNIQUE INDEX IF NOT EXISTS users_public_id ON users(public_id)')
             for (uid,) in db.execute('SELECT id FROM users WHERE public_id IS NULL').fetchall():
                 db.execute('UPDATE users SET public_id=? WHERE id=?', (new_public_id(), uid))
@@ -292,13 +307,16 @@ class CloudStore:
     @staticmethod
     def user_view(row):
         return {'id': row['id'], 'username': row['username'], 'displayName': row['display_name'], 'role': row['role'], 'createdAt': utc(row['created_at']), 'emailVerified': False, 'authMethod': 'password', 'mfaRequired': row['role'] == 'admin', 'testAccount': bool(row['test_account']),
+                'recoveryCodeAt': utc(row['recovery_at']) if row['recovery_at'] else None,
                 'publicId': row['public_id'], 'profileVisibility': row['profile_visibility'],
                 'profileHidden': {'since': utc(row['profile_hidden_at']), 'reason': row['profile_hidden_reason']} if row['profile_hidden_at'] else None}
 
     @staticmethod
     def staff_view(row):
         """For the lists of the administration page: that a profile is hidden, not the words written to its owner."""
-        return {**CloudStore.user_view(row), 'profileHidden': bool(row['profile_hidden_at'])}
+        view = {**CloudStore.user_view(row), 'profileHidden': bool(row['profile_hidden_at'])}
+        del view['recoveryCodeAt']
+        return view
 
     def create_user(self, db, data, role='user'):
         name = username(data.get('username'))
@@ -321,15 +339,49 @@ class CloudStore:
         db.execute('UPDATE users SET last_login=?,last_activity=? WHERE id=?', (now, now, user['id']))
         return token, csrf
 
-    def login(self, db, data):
-        value = data.get('username')
+    @staticmethod
+    def named(db, value):
         value = value.lower() if isinstance(value, str) else ''
-        row = db.execute('SELECT * FROM users WHERE username=?', (value,)).fetchone()
+        return db.execute('SELECT * FROM users WHERE username=?', (value,)).fetchone()
+
+    @staticmethod
+    def refuse_locked(row):
+        if row['locked_until'] and row['locked_until'] > time.time():
+            raise APIError(403, 'Tài khoản đang tạm khóa. Liên hệ quản trị để được hỗ trợ.', 'account_locked', reason=row['lock_reason'], until=utc(row['locked_until']))
+
+    def new_recovery_code(self, db, uid):
+        """The old code ends. Only a hash stays here, so the answer to this one request is the only place to read the code.
+
+        It works at once, but recovery_at stays empty until its owner says that it is saved (recovery_code_saved).
+        """
+        code = ''.join(secrets.choice(CODE_LETTERS) for _ in range(16))
+        # Random and long, unlike a password: the lighter hash is enough and does not hold up the other writers.
+        db.execute('UPDATE users SET recovery_hash=?,recovery_at=NULL WHERE id=?', (password_hash(code, passes=1), uid))
+        return '-'.join(code[i:i + 4] for i in range(0, 16, 4))
+
+    def recovery_code_saved(self, db, uid):
+        db.execute('UPDATE users SET recovery_at=? WHERE id=? AND recovery_hash IS NOT NULL AND recovery_at IS NULL', (time.time(), uid))
+
+    def recover(self, db, data):
+        """A new password for whoever has the recovery code. It is used up: the caller hands out the next one.
+
+        A wrong name, a wrong code, an account without one and a staff account get the same answer after the same work.
+        """
+        row = self.named(db, data.get('username'))
+        encoded = row['recovery_hash'] if row and row['role'] == 'user' else None
+        valid = verify_password(typed_code(data.get('code')), encoded or self.dummy_code)
+        if not encoded or not valid:
+            raise APIError(401, 'Tên đăng nhập hoặc mã khôi phục chưa đúng.', 'invalid_recovery')
+        self.refuse_locked(row)
+        db.execute('UPDATE users SET password_hash=? WHERE id=?', (password_hash(data.get('password')), row['id']))
+        return row
+
+    def login(self, db, data):
+        row = self.named(db, data.get('username'))
         valid = verify_password(data.get('password'), row['password_hash'] if row else self.dummy_hash)
         if not row or not valid:
             raise APIError(401, 'Tên đăng nhập, mật khẩu hoặc mã xác thực chưa đúng.', 'invalid_credentials')
-        if row['locked_until'] and row['locked_until'] > time.time():
-            raise APIError(403, 'Tài khoản đang tạm khóa. Liên hệ quản trị để được hỗ trợ.', 'account_locked', reason=row['lock_reason'], until=utc(row['locked_until']))
+        self.refuse_locked(row)
         if row['role'] == 'admin':
             code = data.get('totpCode', '')
             step = int(time.time() / 30)

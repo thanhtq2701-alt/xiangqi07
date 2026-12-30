@@ -57,6 +57,10 @@ test('a redraw of the room waits while a mouse button is down, so that the click
   fire('pointerdown');fire('pointercancel');assert.equal(later.length,0,'nothing was waiting');assert.equal(await poll(),true);
   fire('pointerdown');now+=3100;assert.equal(await poll(),true,'a release that never came does not stop the page');
 });
+test('without a connection the online page says so in words that a player can read',async()=>{
+  const app=harness({hash:'#online/'+code,responder:async()=>{throw new TypeError('Failed to fetch');}});await settle();
+  assert.match(app.element('main').innerHTML,/Máy chủ chưa trả lời\. Hãy kiểm tra mạng rồi thử lại\./);assert.doesNotMatch(app.element('main').innerHTML,/Failed to fetch/);
+});
 test('opening the lobby while the page is asking the server in the background does not leave it waiting for ever',async()=>{
   // The first background look comes two seconds after the start. On a slow connection it is easy to open the lobby during it (found 30/12/2026).
   for(const [hash,ready] of [['#online',/data-online-form="create"/],['#online/'+code,/Bạn được mời vào phòng/]]){

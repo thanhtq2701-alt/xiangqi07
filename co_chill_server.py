@@ -34,6 +34,7 @@ COOKIE = 'co_chill_session'
 ROOM_COOKIE = 'co_chill_room_guest'
 GUEST_ROOM_SECONDS = 24 * 3600
 MAX_BODY = MAX_STATE_BYTES + 65536
+SIGN_IN = ('/api/auth/login', '/api/auth/register', '/api/auth/recover')  # the writes that need no session yet
 
 
 def same_token(given, expected):
@@ -208,13 +209,15 @@ class CloudApplication:
             ip = self.client_ip(environ)
             if path.startswith('/api/auth/') and write:
                 self.store.throttle('auth-ip', ip, 40, 900)
-                if path == '/api/auth/login':
+                if path in ('/api/auth/login', '/api/auth/recover'):
                     identity = data.get('username', '')
                     identity = identity.lower() if isinstance(identity, str) else ''
+                    # Apart from each other: ten wrong passwords must not close the way back with the recovery code.
+                    kind = 'auth' if path == '/api/auth/login' else 'recover'
                     # Counted per address first, so that a stranger's wrong passwords do not lock the owner out;
                     # the second limit covers many addresses that try the same account.
-                    self.store.throttle('auth-user-ip', identity[:100] + ' ' + ip, 10, 900)
-                    self.store.throttle('auth-user', identity[:100], 100, 900)
+                    self.store.throttle(kind + '-user-ip', identity[:100] + ' ' + ip, 10, 900)
+                    self.store.throttle(kind + '-user', identity[:100], 100, 900)
                 elif path == '/api/auth/register':
                     self.store.throttle('register-ip', ip, 20, 3600)
             token = self.read_cookie(environ)
@@ -233,7 +236,7 @@ class CloudApplication:
                         raise APIError(403, 'Mã bảo vệ phiên không hợp lệ. Hãy tải lại trang.', 'csrf_rejected')
                 if actor and self.rooms.has_live_context(actor):
                     raise APIError(409, 'Kết thúc hoặc rời phần xem ván trực tuyến trước khi mở máy phân tích.', 'live_online_no_coaching')
-            if path in ('/api/auth/login', '/api/auth/register') and write:
+            if path in SIGN_IN and write:
                 guest = self.room_guest(environ)
                 if guest and self.rooms.has_live_context(guest):
                     raise APIError(409, 'Hãy hoàn tất ván khách hoặc rời phần xem trước khi đổi tài khoản.', 'guest_game_live')
@@ -245,11 +248,11 @@ class CloudApplication:
                     if actor:
                         self.limit_reports(actor['id'], ip)
             # Rate-limit before transaction: failure counters survive rollback.
-            if path in ('/api/account', '/api/account/visibility', '/api/engine/analyze', '/api/feedback') and write:
+            if path in ('/api/account', '/api/account/visibility', '/api/account/recovery-code', '/api/engine/analyze', '/api/feedback') and write:
                 self.store.throttle('action-' + path, sha(token) if token else ip, 30 if path == '/api/engine/analyze' else 20, 60)
             with self.store.connect(transaction=write and path != '/api/engine/analyze') as db:
                 user = self.store.session(db, token)
-                if write and path not in ('/api/auth/register', '/api/auth/login'):
+                if write and path not in SIGN_IN:
                     if not user:
                         raise APIError(401, 'Phiên đã hết hạn hoặc tài khoản vừa đăng nhập ở thiết bị khác.', 'session_expired')
                     csrf = environ.get('HTTP_X_CSRF_TOKEN', '')
@@ -266,10 +269,18 @@ class CloudApplication:
 
     def session_result(self, user, csrf=None):
         return {'authenticated': bool(user), 'user': self.store.user_view(user) if user else None, 'csrf': csrf or (user['csrf'] if user else None),
-                'capabilities': {'accounts': True, 'cloudSync': True, 'passwordLogin': True, 'emailLogin': False, 'oauth': False, 'passwordRecovery': False, 'adminMfa': True, 'guestCloudSync': False,
+                'capabilities': {'accounts': True, 'cloudSync': True, 'passwordLogin': True, 'emailLogin': False, 'oauth': False, 'passwordRecovery': True, 'adminMfa': True, 'guestCloudSync': False,
                                  'onlineRooms': True, 'guestRooms': True, 'ranked': False, 'freeTextChat': False},
                 'privacy': {'training': False, 'guestStorage': 'learning-browser-only', 'guestRoomStorage': 'server',
                             'deletion': 'server-hard-delete', 'maxStateBytes': MAX_STATE_BYTES}}
+
+    def sign_in(self, db, user, headers, new_code):
+        """A new session. With new_code also the next recovery code, which is in this one answer and nowhere else; staff has none."""
+        code = self.store.new_recovery_code(db, user['id']) if new_code and user['role'] == 'user' else None
+        token, csrf = self.store.new_session(db, user)
+        headers.append(('Set-Cookie', self.cookie(token)))
+        user = db.execute('SELECT * FROM users WHERE id=?', (user['id'],)).fetchone()
+        return {**self.session_result(user, csrf), 'recoveryCode': code}
 
     def room_guest(self, environ):
         token = self.read_cookie(environ, ROOM_COOKIE)
@@ -432,16 +443,17 @@ class CloudApplication:
             return 200, {'puzzles': content_store.list_content(db, published=True), 'updatedAt': utc()}, headers
         if path.startswith('/api/public/') and method == 'GET':
             return 200, self.public_profile(db, path[len('/api/public/'):]), headers
-        if path in ('/api/auth/register', '/api/auth/login') and method == 'POST':
+        if path in SIGN_IN and method == 'POST':
             if user:
                 raise APIError(409, 'Hãy đăng xuất trước khi đổi tài khoản.', 'already_authenticated')
-            if path.endswith('register'):
-                user = self.store.create_user(db, data)
-            else:
+            if path == '/api/auth/login':
                 user = self.store.login(db, data)
-            new_token, csrf = self.store.new_session(db, user)
-            headers.append(('Set-Cookie', self.cookie(new_token)))
-            return (201 if path.endswith('register') else 200), self.session_result(user, csrf), headers
+                # Nobody has said that a code is saved: the account is older than the codes, or the page with the code was
+                # closed or never arrived. So here is a new one.
+                return 200, self.sign_in(db, user, headers, new_code=not user['recovery_at']), headers
+            if path == '/api/auth/recover':
+                return 200, self.sign_in(db, self.store.recover(db, data), headers, new_code=True), headers
+            return 201, self.sign_in(db, self.store.create_user(db, data), headers, new_code=True), headers
         if not user:
             raise APIError(401, 'Hãy đăng nhập để dùng tính năng này.', 'authentication_required')
         uid = user['id']
@@ -464,12 +476,22 @@ class CloudApplication:
             return 200, {'ok': True}, headers
         if path == '/api/account/visibility' and method == 'POST':
             return 200, {'user': self.store.user_view(self.store.set_profile_visibility(db, user, data))}, headers
+        if path == '/api/account/recovery-code' and method == 'POST':
+            code = None
+            if data.get('saved') is True:
+                self.store.recovery_code_saved(db, uid)
+            else:
+                if not verify_password(data.get('currentPassword'), user['password_hash']):
+                    raise APIError(401, 'Mật khẩu hiện tại chưa đúng.', 'invalid_credentials')
+                if user['role'] != 'user':
+                    raise APIError(409, 'Tài khoản quản trị không dùng mã khôi phục.', 'operator_no_recovery')
+                code = self.store.new_recovery_code(db, uid)
+            return 200, {'recoveryCode': code, 'user': self.store.user_view(self.store.session(db, token))}, headers
         if path == '/api/account' and method == 'PATCH':
             updated = self.store.update_account(db, user, data)
             if 'newPassword' in data:
-                new_token, csrf = self.store.new_session(db, updated)
-                headers.append(('Set-Cookie', self.cookie(new_token)))
-                return 200, self.session_result(updated, csrf), headers
+                # Whoever knew the old password may have made a code of their own: it ends together with that password.
+                return 200, self.sign_in(db, updated, headers, new_code=True), headers
             return 200, {'user': self.store.user_view(updated)}, headers
         if path == '/api/account' and method == 'DELETE':
             if not verify_password(data.get('password'), user['password_hash']):
@@ -809,9 +831,30 @@ def delete_account_by_username(store, username, confirm=False):
         return summary
 
 
+def recovery_code_by_username(store, username, confirm=False):
+    """For somebody who has neither the password nor a code, once the operator is sure who is asking.
+
+    Preview by default. With confirm, makes a code to hand over: that person then sets a password alone, so the
+    operator never knows it, and the code is used up.
+    """
+    with store.connect(True) as db:
+        user = store.named(db, username)
+        if not user:
+            raise ValueError('No account with this username; nothing changed.')
+        if user['role'] != 'user':
+            raise ValueError('Only a learner account has a recovery code; nothing changed.')
+        code = None
+        if confirm:
+            code = store.new_recovery_code(db, user['id'])
+            db.execute('INSERT INTO audit(subject_id,action,created_at) VALUES (?,?,?)', (user['id'], 'recovery-code', time.time()))
+        return {'username': user['username'], 'displayName': user['display_name'], 'createdAt': utc(user['created_at']),
+                'lastActivity': utc(user['last_activity']) if user['last_activity'] else None,
+                'savedCodeAt': utc(user['recovery_at']) if user['recovery_at'] else None, 'recoveryCode': code}
+
+
 def main():
     parser = argparse.ArgumentParser(description='Cờ Chill accounts, sync and website (single-instance SQLite pilot)')
-    parser.add_argument('command', nargs='?', choices=('serve', 'create-admin', 'create-report', 'backup', 'prune-inactive', 'prune-rooms', 'delete-account', 'generate-admin-totp'), default='serve')
+    parser.add_argument('command', nargs='?', choices=('serve', 'create-admin', 'create-report', 'backup', 'prune-inactive', 'prune-rooms', 'delete-account', 'recovery-code', 'generate-admin-totp'), default='serve')
     parser.add_argument('--host', default='127.0.0.1')
     parser.add_argument('--port', type=int, default=int(os.environ.get('PORT', '8769')))
     parser.add_argument('--db', default=os.environ.get('CO_CHILL_DB_PATH', str(ROOT / 'var/co_chill_accounts.sqlite3')))
@@ -869,6 +912,20 @@ def main():
         print(f"Synced progress: {'yes' if info['hasProgress'] else 'no'} | feedback: {info['feedback']} | finished online games: {info['onlineGames']}")
         print('Deleted. Finished online games stay for the other player under the deleted-player name. Backups still hold old copies until they rotate.'
               if info['deleted'] else 'Preview only; nothing changed. Check the details above, then run again with --confirm to delete this account.')
+    elif args.command == 'recovery-code':
+        if not args.username:
+            parser.error('--username is required')
+        try:
+            info = recovery_code_by_username(store, args.username, confirm=args.confirm)
+        except ValueError as exc:
+            parser.error(str(exc))
+        print(f"Account: {info['username']} | display name: {info['displayName']}")
+        print(f"Created {info['createdAt']} | last activity {info['lastActivity'] or 'never'} | saved a code: {info['savedCodeAt'] or 'never'}")
+        if info['recoveryCode']:
+            print(f"New recovery code: {info['recoveryCode']}")
+            print('It is shown only now and works once, under "Forgot your password?" on the sign-in page. Give it to the owner of this account alone.')
+        else:
+            print('Preview only; nothing changed. Make sure who is asking, then run again with --confirm to make a new code.')
     elif args.command == 'prune-rooms':
         if args.days < 1:
             parser.error('--days must be at least 1')

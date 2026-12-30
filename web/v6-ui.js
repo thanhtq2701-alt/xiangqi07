@@ -9,115 +9,6 @@
   'use strict';
   const ENTRY_KEY = 'co-chill-entry-v6';
   const LANGUAGE_PREFIX = 'co-chill-interface-language-v6:';
-  const dictionary = {
-    'Trang chủ':'Home', 'Chơi':'Play', 'Chơi cờ':'Play Xiangqi', 'Bài học':'Lessons',
-    'Ván của tôi':'My games', 'Ôn tập':'Review', 'Hành trình học':'Learning journey',
-    'Tiến độ':'Progress', 'Cách học & luật':'How to learn & rules', 'Cài đặt':'Settings',
-    'Về Cờ Chill':'About Cờ Chill', 'Của tôi':'My space', 'Góc của bạn':'Your space',
-    'Tiến độ & hồ sơ':'Progress & profile', 'CHƠI · SUY NGHĨ · TIẾN BỘ':'PLAY · REFLECT · IMPROVE',
-    'Mỗi lần hiểu thêm một chút.':'Learn a little more each time.',
-    'Đăng nhập / đăng ký':'Sign in / register', 'Quản trị':'Administration', 'Trợ giúp':'Help',
-    'Cài đặt & dữ liệu':'Settings & data',
-    '♪ Âm thanh bật':'♪ Sound on', '♪ Âm thanh tắt':'♪ Sound off',
-    '← Quay lại':'← Back', 'Bản thử nghiệm':'Preview', 'Đăng nhập':'Sign in',
-    'Tạo tài khoản':'Create an account', 'Tài khoản Cờ Chill':'Cờ Chill account',
-    'Giữ ván cờ và tiến độ khi đổi máy.':'Keep your games and progress across devices.',
-    'Chào bạn trở lại':'Welcome back', 'Bắt đầu một hành trình':'Start your journey',
-    'Tên đăng nhập':'Username', 'Mật khẩu':'Password', 'Tên hiển thị':'Display name',
-    'Mật khẩu · ít nhất 10 ký tự':'Password · at least 10 characters',
-    'Ví dụ: co_thu_07':'Example: co_thu_07', '6 chữ số':'6 digits',
-    'Tên hiển thị (không cần tên thật)':'Display name (your real name is not required)',
-    'Mã xác thực quản trị (nếu có)':'Administrator verification code (if applicable)',
-    'Quên mật khẩu?':'Forgot your password?', 'Đăng nhập →':'Sign in →',
-    'Chưa kết nối máy chủ tài khoản':'Account service is unavailable',
-    'Bản web tĩnh vẫn chơi và học trên máy này. Tài khoản cần chạy cùng API Cờ Chill. Nếu bạn đã mở đúng máy chủ, hãy thử kết nối lại.':'You can play and learn on this device. Accounts need the Cờ Chill account service. If this is the main website, try reconnecting.',
-    'học với chế độ khách':'learn as a guest',
-    'Chưa dùng email hoặc tài khoản mạng xã hội. Không yêu cầu ngày sinh hay số điện thoại.':'This version uses a username and password. Your date of birth and phone number are not required.',
-    'Tôi đã đọc':'I have read', 'cách lưu và xóa dữ liệu':'how data is saved and deleted',
-    '. Một tài khoản chỉ có một phiên đăng nhập đang hoạt động.':'. Each account can have one active sign-in session.',
-    'Bản này chưa có email khôi phục. Liên hệ chủ website để xác minh quyền sở hữu; không tạo tài khoản mới với kỳ vọng tự nhận lại dữ liệu cũ.':'Email recovery is not available in this version. Contact the website owner to verify ownership; a new account will not automatically recover old progress.',
-    'Thử kết nối lại':'Try again', 'Đăng xuất':'Sign out', 'Đồng bộ ngay':'Sync now',
-    'Xuất dữ liệu tài khoản':'Export account data', 'Xuất dữ liệu cá nhân':'Export my data',
-    'Xem / chuyển dữ liệu khách':'Review / transfer guest data',
-    'Xóa tài khoản và dữ liệu':'Delete account and data', 'Xóa tài khoản của tôi':'Delete my account',
-    'Nhập mật khẩu để xác nhận':'Enter your password to confirm',
-    'Chọn cách hiển thị thoải mái cho bạn.':'Make this space comfortable for you.',
-    'Giao diện và bàn cờ':'Appearance & board', 'Chủ đề':'Theme', 'Sáng ấm':'Warm light',
-    'Trắng lạnh':'Cool light', 'Tối':'Dark', 'Tên quân':'Piece labels', 'Chữ Hán':'Chinese characters',
-    'Tiếng Việt':'Vietnamese', 'Cỡ chữ':'Text size', 'Dễ đọc':'Standard', 'Lớn hơn':'Larger',
-    'Mức tự chọn':'Preferred level', 'Chưa biết chơi':'New to Xiangqi', 'Mới biết luật':'Learning the rules',
-    'Đã biết chơi':'Familiar with the game', 'Giọng hướng dẫn':'Coaching tone',
-    'Trung tính':'Neutral', 'Bạn học cùng':'Study companion', 'Bật âm thanh nhẹ':'Enable gentle sounds',
-    'Lưu tùy chọn':'Save preferences', 'Dữ liệu và quyền riêng tư':'Data & privacy',
-    'Khách lưu trên trình duyệt. Khi đăng nhập, tiến độ được đồng bộ vào tài khoản; xem trạng thái lưu ở đầu trang.':'Guest progress stays in this browser. When signed in, progress syncs to your account; check the save status at the top.',
-    'Không gửi ván hoặc câu trả lời để huấn luyện. Bản xuất không chứa đáp án ẩn của bài tập.':'Games and answers are not sent for training. Exports do not include hidden puzzle solutions.',
-    'File xuất đọc được và nhập lại được vào Cờ Chill; không kèm đáp án ẩn. Xóa dữ liệu không thể hoàn tác.':'The export can be read and imported back into Cờ Chill; it contains no hidden answers. Deleting data cannot be undone.',
-    'Âm thanh được tổng hợp trên thiết bị. Không sử dụng âm thanh từ ứng dụng khác.':'Sounds are generated on your device. No audio from other apps is used.',
-    'Tài khoản, xuất và xóa dữ liệu':'Account, export & delete data',
-    'Xóa lịch sử học và lịch ôn':'Delete learning history & review schedule',
-    'Xóa toàn bộ dữ liệu':'Delete all data', 'Quay về hồ sơ →':'Back to profile →',
-    'Giao diện và dữ liệu →':'Appearance & data →', 'Tài khoản & đồng bộ →':'Account & sync →',
-    'Góc cá nhân':'Personal space', 'Lưu tên':'Save name', 'Tiến độ của bạn':'Your progress',
-    'Ngôn ngữ giao diện':'Interface language',
-    'Nền giấy dó, sơn đỏ và gỗ bàn cờ.':'Rice paper, lacquer red and board wood.',
-    'Sắc xanh trầm trên nền xám lạnh.':'Muted blue on a cool slate background.',
-    'Nền tối dịu, quân cờ dễ phân biệt.':'A calm dark surface with distinct pieces.',
-    'Chọn màu để xem ngay. Tùy chọn được lưu cùng hồ sơ hiện tại.':'Preview a theme instantly. Preferences are saved for the current profile.',
-    'Chọn cách bắt đầu':'Choose how to begin', 'Chơi một ván, học từ nước đi của mình.':'Play a game. Learn from your own moves.',
-    'Một không gian để chơi, suy nghĩ và tiến bộ.':'A space to play Xiangqi (Chinese chess), reflect and improve.',
-    'Tiếp tục với tài khoản':'Continue with an account', 'Đăng nhập hoặc tạo tài khoản':'Sign in or create an account',
-    'Lưu tiến độ và tiếp tục trên thiết bị khác.':'Save your progress and continue on another device.',
-    'Tiếp tục với tư cách khách':'Continue as a guest', 'Bắt đầu ngay trên thiết bị này.':'Start here on this device.',
-    'Tiến độ khách được lưu trong trình duyệt này.':'Guest progress is saved in this browser.',
-    'Bản xem trước chưa có dịch vụ tài khoản. Bạn có thể chơi và học với chế độ khách.':'Account services are not available in this preview. You can play and learn as a guest.',
-    'Cách lưu dữ liệu':'How data is saved', 'Chơi · Suy nghĩ · Tiến bộ':'Play · Reflect · Improve',
-    'Ván của bạn đang tiếp tục':'Your game is in progress', 'Bài học của bạn vẫn ở đây':'Your lesson is waiting',
-    'Bắt đầu bằng một thế cờ nhỏ':'Start with a position', 'Tiếp tục ván →':'Continue game →',
-    'Ôn hôm nay →':'Review today →', 'Tiếp tục →':'Continue →', 'Bắt đầu chơi →':'Start playing →',
-    'Ôn một chút, rồi tiếp tục hành trình.':'Review a position, then continue your journey.',
-    'Câu trả lời và bước đang làm đã được giữ lại.':'Your answers and current step have been saved.',
-    'Khoảng 3–5 phút · Không cần tài khoản':'About 3–5 minutes · No account required',
-    'Một ván với máy, hoặc cùng một người bạn trên thiết bị này.':'Play the computer or a friend on this device.',
-    'Từ ý tưởng khai cuộc đến cách nhìn một thế cờ.':'From opening ideas to understanding a position.',
-    'Trở lại những khoảnh khắc đáng học từ ván của bạn.':'Return to learning moments from your own games.',
-    'Tiếp tục bài đang dở và luyện lại khi đến hẹn.':'Resume unfinished work and revisit it when due.',
-    'Máy nhẹ · Hai người':'Basic bot · Two players', 'Theo nhịp của bạn':'At your own pace',
-    'hình đã luyện':'positions practised', 'ván đã lưu':'games saved', 'lần tự nhìn lại':'session reflections',
-    'Không có lời giải trước khi bạn suy nghĩ.':'Reflect before seeing the answer.',
-    'Tìm hiểu cách học ↗':'Explore the learning flow ↗',
-    'Học một ý tưởng, rồi đặt nó vào một thế cờ cụ thể.':'Learn an idea, then use it on the board.',
-    'Khai cuộc':'Opening', 'Trung cuộc':'Middlegame', 'Tàn cuộc':'Endgame', 'Luyện':'Practise',
-    'Xem hướng dẫn →':'View lesson →', 'Chọn bài':'Choose a lesson', 'Xem luật':'View rules',
-    'Mở lịch ôn':'Open reviews', 'Cần học tiếp':'Continue learning', 'Đến hạn ôn':'Due for review',
-    'Cơ bản':'Basic', 'Trung cấp':'Intermediate', 'Nâng cao':'Advanced',
-    'Độ khó':'Difficulty', 'Chiến thuật':'Tactic', 'Tất cả':'All',
-    'Gửi suy nghĩ & nước đi':'Submit reflection & move', 'Gửi câu trả lời':'Submit answers',
-    'Tạm dừng':'Pause', 'Thử lại':'Retry', 'Xem lời giải':'View explanation',
-    'Nước trước':'Previous move', 'Nước tiếp':'Next move', 'Lật bàn':'Flip board',
-    'Đầu hàng':'Resign', 'Xin thua':'Resign', 'Cầu hòa':'Offer a draw', 'Xin hòa':'Offer a draw',
-    'Đồng ý hòa':'Accept draw', 'Từ chối':'Decline', 'Tái đấu':'Rematch',
-    'Chơi với máy':'Play the computer', 'Hai người một máy':'Two players on one device',
-    'Trực tuyến':'Online', 'Tạo phòng':'Create room', 'Vào phòng':'Join room',
-    'Mã phòng':'Room code', 'Phòng cộng đồng':'Community lobby', 'Ký phổ':'Moves',
-    'Bắt đầu ván':'Start game', 'Thời gian':'Time control', 'Màu quân':'Your side',
-    'Đỏ':'Red', 'Đen':'Black', 'Ngẫu nhiên':'Random', 'Không giới hạn':'Unlimited',
-    'Gửi phản hồi':'Send feedback', 'Vấn đề bạn gặp':'What happened?',
-    'Câu hỏi / lời giải':'Question / explanation', 'Luật hoặc nước đi':'Rules or moves',
-    'Giao diện / thao tác':'Interface / interaction', 'Tài khoản / đồng bộ':'Account / sync',
-    'Khác':'Other', 'Mô tả · điều xảy ra và điều bạn mong đợi':'Describe what happened and what you expected',
-    'Đang kiểm tra kết nối':'Checking connection', 'Khách · lưu trên máy này':'Guest · saved on this device',
-    'Chế độ khách · chưa có máy chủ tài khoản':'Guest mode · account service unavailable',
-    'Đang tải tiến độ':'Loading progress', 'Đã đồng bộ':'Synced',
-    'Có thay đổi chưa đồng bộ':'Changes waiting to sync', 'Đang đồng bộ…':'Syncing…',
-    'Mất kết nối · nháp vẫn ở máy này':'Offline · draft kept on this device',
-    'Có hai bản tiến độ · mở Tài khoản để gộp':'Two copies of your progress · open Account to merge them',
-    'Phiên đăng nhập đã kết thúc':'Your sign-in session has ended',
-    'Khách · lưu trên thiết bị':'Guest · saved on this device',
-    'Đang mở Cờ Chill và kiểm tra phiên đăng nhập…':'Opening Cờ Chill and checking your session…',
-    'Đến nội dung chính':'Skip to content', 'Bật / tắt âm thanh':'Toggle sound',
-    'Điều hướng chính':'Main navigation',
-    'Điều hướng điện thoại':'Mobile navigation', 'Bốn khu vực chính':'Four main areas'
-  };
   const icons = {
     play:'<path d="M7 3h10v4h-2v3l4 8v3H5v-3l4-8V7H7zM5 18h14M9 7h6"/>',
     lessons:'<path d="M12 5C8 2 4 3 3 4v16c3-1 6-1 9 1 3-2 6-2 9-1V4c-1-1-5-2-9 1zm0 0v16M6 8h3M15 8h3"/>',
@@ -137,20 +28,8 @@
   const languageKey = user => LANGUAGE_PREFIX + (user?.id ? 'account:'+encodeURIComponent(String(user.id)) : 'guest');
   const shouldShowEntry = ({booting=false,user=null,guest=false,page='home'}={}) => !booting && !user && !guest && !['account','privacy','terms','position','help'].includes(page);
   function icon(name) { return `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${icons[name] || icons.question}</svg>`; }
-  function legacyTranslate(text) {
-    const raw = String(text), trimmed = raw.trim();
-    let result = dictionary[trimmed];
-    if (!result) {
-      let m;
-      if ((m=trimmed.match(/^(\d+) hình cờ · (\d+) kỹ năng$/))) result=`${m[1]} positions · ${m[2]} skills`;
-      else if (trimmed.startsWith('Tài khoản · ')) result='Account · '+translate(trimmed.slice(12),'en');
-    }
-    return result ? raw.replace(trimmed,result) : raw;
-  }
   function translate(text, lang = language) {
-    if (lang !== 'en') return text;
-    const english = root.CCI18nEN;
-    return english ? english.translate(text, legacyTranslate) : legacyTranslate(text);
+    return lang === 'en' && root.CCI18nEN ? root.CCI18nEN.translate(text) : text;
   }
   function storageRead(key) { try { return root.localStorage?.getItem(key); } catch { return null; } }
   function storageWrite(key,value) { try { root.localStorage?.setItem(key,value); return true; } catch { return false; } }
@@ -274,7 +153,7 @@
     originalTitle={source,displayed};
   }
   function decorationRoots() {
-    return ['#main','#page-tabs','header','#sidebar','.mobile-nav','footer','.account-strip','#storage-warning','#toast','.skip-link','#board-help','#safety-dialog']
+    return ['#main','#page-tabs','header','#sidebar','.mobile-nav','footer','.account-strip','#storage-warning','#toast','.skip-link','#board-help','#safety-dialog','#code-dialog']
       .map(selector=>document.querySelector(selector)).filter(Boolean);
   }
   function languageControls() {

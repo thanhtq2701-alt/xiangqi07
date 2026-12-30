@@ -81,8 +81,8 @@ test('the terms say what the privacy page says about age, and are linked where a
   const box = app('#terms'), terms = box.page(), privacy = box.run('CCCloudUI.privacy()'), source = fs.readFileSync(path.join(__dirname, '../web/v5-ui.js'), 'utf8');
   for (const text of ['Cờ Chill dành cho người từ 8 tuổi.', 'Người dưới 16 tuổi cần cha mẹ hoặc người giám hộ đồng ý trước khi tạo tài khoản']) { assert.ok(terms.includes(text)); assert.ok(privacy.includes(text)); }
   assert.match(source, /Khi tạo tài khoản, bạn đồng ý với <a href="#terms">[^\n]{0,60}<button class="primary" type="submit">Tạo tài khoản/); assert.match(fs.readFileSync(path.join(__dirname, '../web/index.html'), 'utf8'), /<a href="#terms">/);
-  // The sentence about lost passwords goes when recovery comes (see the capabilities in co_chill_server.py).
-  assert.equal(/chưa có cách tự lấy lại mật khẩu/.test(terms), /'passwordRecovery': False/.test(fs.readFileSync(path.join(__dirname, '../co_chill_server.py'), 'utf8')));
+  // The sentence about lost passwords follows what the server can do (see the capabilities in co_chill_server.py).
+  assert.equal(/Quên mật khẩu mà không có mã thì bạn không tự vào lại được/.test(terms), /'passwordRecovery': True/.test(fs.readFileSync(path.join(__dirname, '../co_chill_server.py'), 'utf8')));
 });
 
 (async () => { let passed = 0; for (const {name, fn} of tests) { try { await fn(); passed++; } catch (error) { console.error('FAIL ' + name + '\n' + (error.stack || error)); process.exitCode = 1; } } console.log(`${passed}/${tests.length} reminder and link tests passed`); })();

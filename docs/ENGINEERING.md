@@ -38,7 +38,7 @@ Merging ([`mergeCopies` in `web/progress-import.js`](../web/progress-import.js))
 
 One case is easy to miss. The server may save the progress, but its reply gets lost on a bad network. The device would then see its own save as someone else's. It now compares the server's copy with what it sent before calling it a conflict.
 
-**How it is checked.** [`tools/test_two_devices.cjs`](../tools/test_two_devices.cjs) starts the real server with a temporary database and runs the page's own scripts as separate devices and tabs. Its 29 tests include a lost reply, two tabs, a page closed before saving, and a page left open while a new version of the app is deployed. The work is in pull requests [#60](https://github.com/thanhtq2701-alt/xiangqi07/pull/60), [#61](https://github.com/thanhtq2701-alt/xiangqi07/pull/61) and [#62](https://github.com/thanhtq2701-alt/xiangqi07/pull/62).
+**How it is checked.** [`tools/test_two_devices.cjs`](../tools/test_two_devices.cjs) starts the real server with a temporary database and runs the page's own scripts as separate devices and tabs. Its 34 tests include a lost reply, two tabs, a page closed before saving, and a page left open while a new version of the app is deployed. The work is in pull requests [#60](https://github.com/thanhtq2701-alt/xiangqi07/pull/60), [#61](https://github.com/thanhtq2701-alt/xiangqi07/pull/61) and [#62](https://github.com/thanhtq2701-alt/xiangqi07/pull/62).
 
 **What it does not cover.**
 

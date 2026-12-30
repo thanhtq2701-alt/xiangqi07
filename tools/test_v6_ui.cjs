@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
-const UI=require('../web/v6-ui.js');
+const UI=require('../web/v6-ui.js');require('../web/i18n-en-ui.js');   // the English words: v6-ui.js has none of its own
 const Cloud=require('../web/cloud-client.js');
 const XQ=require('../web/xiangqi.js');
 const CC={...require('../web/learning.js'),...require('../web/experience.js'),...require('../web/game-tools.js')};
@@ -35,7 +35,7 @@ function harness({session={authenticated:false},available=true,initialHash='#hom
     addEventListener(){},scrollTo(){}};
   sandbox.window=sandbox;vm.createContext(sandbox);
   for(const name of [...scripts,'app.js','v5-ui.js','v6-ui.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../web',name),'utf8'),sandbox,{filename:name});
-  const texts=new Map(),arrive=()=>{sandbox.CCContentEN={x:{vi:'Xin chào quân Xe',en:'Hello, Chariot'}};sandbox.CCI18nEN={addEntries:pairs=>{for(const [vi,en] of pairs)texts.set(vi,en);},translate:(text,legacy)=>texts.get(text)||legacy(text)};for(const script of asked)script.onload?.();};
+  const texts=new Map(),arrive=()=>{sandbox.CCContentEN={x:{vi:'Xin chào quân Xe',en:'Hello, Chariot'}};sandbox.CCI18nEN={addEntries:pairs=>{for(const [vi,en] of pairs)texts.set(vi,en);},translate:text=>texts.get(text)||text};for(const script of asked)script.onload?.();};
   return {asked,marks,arrive,fail:()=>{for(const script of asked)script.onerror?.();},run:s=>vm.runInContext(s,sandbox),api:sandbox.CCV6UI,storage,writes,replaced,element,document,client:()=>sandbox.CCCloudUI.snapshot().client,
     async dispatch(kind,event){for(const listener of listeners[kind]||[])await listener(event);}};
 }
