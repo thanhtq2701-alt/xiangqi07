@@ -152,18 +152,18 @@ Play as a guest with no account, or sign in to sync. Export, import with preview
 
 <div align="center">
 
-| 🧩 **12** | 📖 **9** | 🎯 **252** | 🤖 **7** | 🌐 **2** |
+| 🧩 **27** | 📖 **11** | 🎯 **273** | 🤖 **7** | 🌐 **2** |
 |:---:|:---:|:---:|:---:|:---:|
 | basic exercises | lessons | multi-move exercises | bot levels | languages |
 
 </div>
 
-Of the 252 multi-move exercises, 152 were open on 22 December 2026. The other 100 are already merged and open on set days, the last on 24 January 2027.
+Together that makes 300 exercises. Of the 273 multi-move ones, 152 were open on 22 December 2026. The other 121 open on set days, the last on 31 January 2027.
 
 Where they come from:
 
 - **70** come from my workbook. I worked out about 20 to 30 of them by hand. AI tools made the rest from those examples, including the analysis and hints, and I checked each one before adding it. Of the 70 positions, 35 come from games that Pikafish, a Xiangqi engine, played against itself; the other 35 were constructed.
-- **180** were written by Claude (AI) from games that Pikafish played against itself. Some of those games started without a few pieces, as each exercise's source says. The rules prove the checkmates. Where the goal is to win material, the solution is the line Pikafish chose, not a proven best line.
+- **201** were written by Claude (AI) from games that Pikafish played against itself. Some of those games started without a few pieces, as each exercise's source says. The rules prove the checkmates. Where the goal is to win material, the solution is the line Pikafish chose, not a proven best line.
 - **2** are early test positions built for the app. Their checkmates are proven by checking every defense.
 
 No Xiangqi expert has reviewed any of them. The app checks the rules, checkmates and material of every exercise, not its quality.
@@ -182,7 +182,7 @@ No Xiangqi expert has reviewed any of them. The app checks the rules, checkmates
 **What AI did**
 
 - Claude, OpenAI Codex and GitHub Copilot wrote nearly all of the code and tests, and documentation too. I changed code myself only when something failed. Gemini was used very little, for general information.
-- Codex wrote the first 12 basic exercises and Claude the other 15. Claude also wrote 180 of the multi-move exercises and translated the first 70 into English.
+- Codex wrote the first 12 basic exercises and Claude the other 15. Claude also wrote 201 of the multi-move exercises and translated the first 70 into English.
 - The cover and logo started as images made with ChatGPT. Claude drew the small rule diagrams and wrote the pages for beginners.
 - The commit history shows much less AI work than there was. Only 38 of the 150 commits up to pull request #75 (merges not counted) name Claude or Copilot as co-author, but AI wrote nearly all the code in the others too. The first commits have no such line, though a [note from the first day](https://github.com/thanhtq2701-alt/xiangqi07/blob/e66c6c060ef71e52db3b5f944a1cad4c5ecca9b3/AI_USAGE.md) says that Codex generated the app. Commits after 6 December 2026 have none either.
 
@@ -196,7 +196,7 @@ No Xiangqi expert has reviewed any of them. The app checks the rules, checkmates
 
 **What nobody has checked yet**
 
-- No Xiangqi expert has reviewed the lessons or the exercises. I looked through all 252 multi-move exercises myself and approved them, which is not an expert review.
+- No Xiangqi expert has reviewed the lessons or the exercises. I looked through 252 of the 273 multi-move exercises myself and approved them, which is not an expert review. The app says that the other 21, which open from 25 January 2027, are still waiting for that.
 - No other programmer has reviewed the code: none of the pull requests up to #75 has a review.
 - The bot levels have not been measured against rated players.
 - A few people have tried the app and told me what confused them; one of them did not know how to play. The changes of 28 December 2026 answer those comments, but nobody has tried the new version yet. Nothing here claims that it helps people learn.

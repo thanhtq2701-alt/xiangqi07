@@ -13,6 +13,8 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (root, XQ) {
   'use strict';
   const REVIEWS = Object.freeze([]);
+  // Batches that the project owner has not gone through yet: how their ids start. Take one out once the owner has.
+  const OWNER_PENDING = Object.freeze(['ai-20270125-']);
   const html = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   // Every move of the learner in the sample line gives check. Then the rules can try every defense and find the end of
   // it (tools/test_content_status.cjs does so); a line with a quiet move cannot be proved that way.
@@ -31,6 +33,7 @@
     const proof = item.proof, said = String(item.verification || ''), pack = proof?.method === 'author-tree';
     const claude = proof ? proof.author === 'claude' : item.source === 'synthetic-claude-v1', review = reviewOf(item, reviews);
     const site = item.status === 'published';            // written and approved by the site owner in the editor
+    const owner = site || pack && !OWNER_PENDING.some(start => item.id.startsWith(start));
     const rules = proof && proved(item) ? 'Bộ luật đã thử mọi cách đỡ: chuỗi chiếu này luôn dẫn tới chiếu hết.'
       : pack ? item.objective === 'mate' ? 'Bộ luật chạy lại mọi nước và xác nhận thế cuối là chiếu hết.' : 'Bộ luật chạy lại mọi nước và đếm quân ở cuối bài.'
       : /nước chiếu hết duy nhất/.test(said) ? 'Bộ luật xác nhận chỉ có một nước chiếu hết.'
@@ -39,7 +42,7 @@
       : /^Pikafish/.test(said) ? 'Pikafish xếp nước trong lời giải ở đầu, 700 nghìn nút.' : null;
     return {author:site ? 'Chủ website' : pack && !claude ? 'Chủ dự án, phần lớn cùng công cụ AI' : claude ? 'Claude (AI)' : proof ? 'Cờ Chill, có công cụ AI' : 'Codex (AI)',
       checks:[{key:'rules', done:true, text:rules}, {key:'engine', done:!!engine, text:engine || 'Chưa kiểm bằng Pikafish.'},
-        {key:'owner', done:pack || !!site, text:pack || site ? 'Chủ dự án đã tự xem và duyệt.' : 'Chưa ghi nhận chủ dự án duyệt riêng bài này.'},
+        {key:'owner', done:owner, text:owner ? 'Chủ dự án đã tự xem và duyệt.' : 'Chưa ghi nhận chủ dự án duyệt riêng bài này.'},
         {key:'expert', done:!!review, text:review ? 'Người chơi giỏi đã duyệt:' : 'Chưa có người chơi giỏi duyệt.', review}]};
   }
   const count = (items, reviews = REVIEWS) => items.reduce((sum, item) => { for (const check of of(item, reviews).checks) if (check.done) sum[check.key]++; return sum; }, {all:items.length, rules:0, engine:0, owner:0, expert:0});
@@ -59,5 +62,5 @@
     const kinds = [['rules', 'Bộ luật chạy lại', 'Mọi nước trong bài phải hợp lệ. Nếu bài chiếu hết chỉ gồm nước chiếu, bộ luật còn thử mọi cách đỡ.'], ['engine', 'Có Pikafish kiểm', 'Pikafish là máy tính cờ mạnh. Nó tìm trong giới hạn, nên đây là đánh giá, không phải chứng minh.'], ['owner', 'Chủ dự án đã duyệt', 'Chủ dự án tự xem và duyệt. Đây chưa phải ý kiến chuyên gia.'], ['expert', 'Người chơi giỏi đã duyệt', 'Khi có người duyệt, tên và ngày duyệt sẽ hiện ngay ở bài đó.']];
     return `${heading('Các bài được kiểm thế nào?', 'Mỗi bài đang mở được kiểm tới đâu, đếm từ chính kho bài.', 'lessons')}<section class="panel"><div class="check-table">${kinds.map(([key, name, copy]) => `<div class="check-kind"><h2>${name}</h2><p>${copy}</p><dl>${all.map(([label, sum]) => `<div><dt>${label}</dt><dd>${sum[key]}/${sum.all}</dd></div>`).join('')}</dl></div>`).join('')}</div><p class="notice">Thấy một bài sai? Mở bài đó và bấm “Báo vấn đề về hình này”.</p><a class="primary" href="#lessons">Trở lại bài học →</a></section>`;
   }
-  return Object.freeze({REVIEWS, proved, of, count, card, page});
+  return Object.freeze({REVIEWS, OWNER_PENDING, proved, of, count, card, page});
 });
