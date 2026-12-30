@@ -13,6 +13,9 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 ## Tháng 12/2026
 
+- **30/12:** Trả lời câu hỏi bằng mũi tên: bấm "Vẽ mũi tên trên bàn cờ", bấm một quân rồi bấm nơi nó tới. Mũi tên được ghi thành một câu ngắn trong câu trả lời. Dùng được cả trong bài nhiều nước và bằng bàn phím.
+- **30/12:** Sau lời giải, bấm "Xem các phương án của máy" để xem tối đa ba nước máy chấm cao nhất, so với nước bạn đã chọn, và đi thử từng dòng trên bàn cờ. Trang xem lại toàn ván cũng có, ở những chỗ không làm lộ nước bạn chưa luyện.
+- **30/12:** Mỗi phương án ghi điểm bằng lời ("Bạn nhỉnh hơn · 120 điểm") và độ sâu máy đã nhìn, kèm giải thích hai con số đó nghĩa là gì.
 - **30/12:** Chơi và học được bằng bàn phím: Tab để vào bàn cờ, phím mũi tên để đi từng ô, Enter để chọn. Con trỏ giữ nguyên chỗ sau mỗi nước đi. Cách dùng có ở trang Trợ giúp.
 - **30/12:** Phần mềm đọc màn hình đọc nước vừa đi, lượt đi, quân đang chọn và Tướng đang bị chiếu, cả khi chơi với máy lẫn trong phòng trực tuyến.
 - **30/12:** Nước vừa đi hiện bằng chữ dưới bàn cờ cả lúc máy đang tính, sau khi ván kết thúc và trong phòng trực tuyến.
