@@ -77,8 +77,8 @@ hay mức sẵn sàng vận hành.
   `v6-learning-ui.js`,
   `beginner-ui.js` (làm quen quân cờ, luật và hướng dẫn bằng hình, việc tiếp theo),
   `next-practice.js` (bài hôm nay, lỗi hay lặp lại, mục tiêu và báo cáo tuần, trang Tìm bài, bài cùng loại với một lỗi và nhãn từng bài; chỉ đọc dữ liệu đã lưu, không lưu gì thêm),
-  `v6-ui.js` (trình bày), `public-profile.js` (hồ sơ công khai, nạp cuối để thêm vào
-  trang đã dựng). Khi đổi render, giữ các
+  `v6-ui.js` (trình bày), `public-profile.js` (hồ sơ công khai, nạp sau để thêm vào
+  trang đã dựng), `keyboard.js` (bàn phím và trình đọc màn hình, nạp cuối để bọc ngoài mọi lớp). Khi đổi render, giữ các
   lớp bảo vệ; phần học phải tôn trọng `activeGame` và guard `CCOnline`.
 - Hình và lời kể (28/12/2026): `piece-guide.js` vẽ quân cờ chữ Hán và các bàn cờ minh họa,
   `lesson-steps.js` biến lời giải thành từng bước trên bàn cờ. Cả hai lấy mọi ô đi được
@@ -105,6 +105,17 @@ hay mức sẵn sàng vận hành.
   thoát chiếu khi lỗi là để bị chiếu hết (30/12/2026). Giai đoạn: tàn cuộc khi hai bên còn tối đa 4 quân Xe, Pháo, Mã; khai cuộc
   là 10 nước đầu mỗi bên của ván bắt đầu từ thế chuẩn; còn lại là trung cuộc. Ván dài của khách
   chỉ được xem phần cuối, nên lỗi khai cuộc có thể bị thiếu.
+- Bàn phím, trình đọc màn hình và màn đầu tiếng Anh (30/12/2026): mỗi lần `render()` trang được dựng
+  lại, nên `keyboard.js` nhớ nút đang có con trỏ rồi trả con trỏ về đúng nút đó; nút không còn thì con
+  trỏ về thẻ câu hỏi hoặc đầu trang. Bàn cờ là một điểm dừng Tab, phím mũi tên đi từng ô (`app.js`).
+  Vùng `#said` nằm ngoài `#main` và chỉ đọc lại những gì trang đang hiện: nước vừa đi, lượt, kết quả,
+  thông báo; không thêm lời khuyên nào. Ô đang gõ chữ thì `keyboard.js` không can thiệp.
+  `language-start.js` là script duy nhất chạy trước khi vẽ trang: `index.html` viết bằng tiếng Việt, nên
+  với người đọc tiếng Anh nó ẩn chữ cho tới khi `v6-ui.js` dịch xong, tối đa 8 giây. Lúc đó chưa biết ai
+  đăng nhập, nên nó dùng lựa chọn của khách, không có thì chỉ mở bằng tiếng Anh khi mọi tài khoản từng chọn
+  ngôn ngữ trên máy đều chọn tiếng Anh. Không lưu thêm khóa nào. Máy có cả hai ngôn ngữ thì vẫn có thể
+  thấy tiếng Việt trong lúc kiểm tra phiên đăng nhập.
+  Màu: `--primary` là màu nền của nút, `--primary-text` là màu chữ. Test: `tools/test_keyboard.cjs`.
 - Kế hoạch tuần, huy hiệu và số quân (30/12/2026, `next-practice.js`): cả ba tính lại từ dữ liệu
   đã lưu, không lưu thêm gì. `plan()` lấy lỗi hay gặp nhất trong các ván đã xem lại trước thứ Hai
   (chưa có thì lấy ván trong tuần), rồi chọn 4 bài cùng loại chưa làm trước thứ Hai, một nước của
@@ -589,6 +600,8 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
   mới bằng Chromium, Firefox và WebKit (nhân của Safari) ở cỡ máy tính và điện thoại giả
   lập; điện thoại nằm ngang thì đo bàn cờ ở bốn cỡ màn hình bằng cả ba trình duyệt; cỡ máy
   tính bảng chỉ xem bằng Chromium. Chưa thử trên Safari thật hay điện thoại thật.
+- Độ tương phản và nhãn được kiểm bằng axe-core 4 trong Chromium trên khoảng 30 trang (30/12/2026); công cụ
+  này không thấy hết mọi lỗi. Chưa có ai dùng NVDA, TalkBack hay VoiceOver thật để thử.
 - `tools/import_positions.py` (file JSON) chỉ kiểm luật, trùng thế và trường bắt
   buộc; không đánh giá nước tốt nhất, mục tiêu "advantage" vẫn chỉ thành bản
   nháp `line-v1-draft`. `tools/import_curriculum_xlsx.py` (file Excel của chủ dự

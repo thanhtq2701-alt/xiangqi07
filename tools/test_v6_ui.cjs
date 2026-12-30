@@ -12,7 +12,7 @@ const tests=[];const test=(name,fn)=>tests.push({name,fn});
 const response=data=>({ok:true,status:200,headers:{get:()=> 'application/json'},json:async()=>data});
 const account=id=>({authenticated:true,user:{id,username:'user_'+id,displayName:'Player '+id,role:'user'},csrf:'test-csrf'});
 async function settle(){for(let i=0;i<40;i++)await Promise.resolve();}
-function harness({session={authenticated:false},available=true,initialHash='#home',initialSearch='',initialStorage={},answer=null,scripts=[]}={}){
+function harness({session={authenticated:false},available=true,initialHash='#home',initialSearch='',initialStorage={},initialLanguage='vi',answer=null,scripts=[]}={}){
   const listeners={},elements=new Map(),storage=new Map(Object.entries(initialStorage)),writes=[],replaced=[];
   function element(id){if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',hidden:false,dataset:{},classList:{toggle(){}},setAttribute(){},focus(){}});return elements.get(id);}
   const fetcher=async(url,options={})=>{
@@ -23,7 +23,7 @@ function harness({session={authenticated:false},available=true,initialHash='#hom
     if(url==='/api/state'&&options.method==='PUT')return response({revision:1});
     throw new Error('Unexpected test request '+url);
   };
-  const document={getElementById:element,documentElement:{dataset:{},lang:'vi'},body:{classList:{toggle(){}}},querySelector:()=>null,querySelectorAll:()=>[],addEventListener:(kind,fn)=>(listeners[kind]??=[]).push(fn),hidden:false};
+  const document={getElementById:element,documentElement:{dataset:{},lang:initialLanguage},body:{classList:{toggle(){}}},querySelector:()=>null,querySelectorAll:()=>[],addEventListener:(kind,fn)=>(listeners[kind]??=[]).push(fn),hidden:false};
   const location={hash:initialHash,search:initialSearch,href:'https://example.test/'+initialSearch+initialHash};
   const sandbox={CC,XQ,FIXTURES:[],document,location,history:{state:null,replaceState:(state,title,url)=>replaced.push(String(url))},URL,URLSearchParams,console,Date,AbortController,
     CoChillCloud:{...Cloud,Client:class extends Cloud.Client{constructor(options){super({...options,fetcher});}}},
@@ -119,6 +119,14 @@ test('one account does not inherit another account language',async()=>{
   assert.equal(app.api.language(),'en');
   app.client().session={authenticated:false};app.api.refresh();
   assert.equal(app.api.language(),'vi');
+});
+// language-start.js opens the page in English before anybody is known.
+test('while the account is being checked the page keeps the language it was opened in; nothing is saved for it',async()=>{
+  const key=UI.languageKey({id:'A'}),app=harness({session:account('A'),initialStorage:{[key]:'en'},initialLanguage:'en'});
+  assert.equal(app.run('booting'),true);assert.equal(app.api.language(),'en','no Vietnamese in between');await settle();assert.equal(app.api.language(),'en');
+  app.client().session={authenticated:false};app.api.refresh();assert.equal(app.api.language(),'vi','a guest does not inherit it');
+  assert.deepEqual(app.writes.filter(w=>w.key.startsWith('co-chill-interface-language')),[],'no key shared between accounts');
+  const other=harness({session:account('B'),initialLanguage:'en'});await settle();assert.equal(other.api.language(),'vi','an account that never chose English');
 });
 // A link shared with English readers: https://cochill.vn/?lang=en
 test('a link with ?lang=en opens in English for this visit and saves nothing',async()=>{

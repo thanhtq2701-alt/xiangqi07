@@ -84,10 +84,21 @@
     return `${heading('Chơi trực tuyến','Giao hữu · máy chủ xác nhận nước và đồng hồ','play')}${notices()}${!session?`<section class="panel"><p>${loading?'Đang kiểm tra máy chủ…':'Cần máy chủ Cờ Chill để mở phòng.'}</p>${button('Thử kết nối lại','refresh')}</section>`:!session.user?guestHTML():`<p class="subtle"><span data-no-translate>${esc(session.user.displayName)}</span> · ${session.guest?'Phiên khách 24 giờ':'Tài khoản'} · Chưa xếp hạng sức cờ</p>${roomCard}${roomChoices}`}`;
   }
   function offerHTML(kind,offer){if(!offer)return '';const mine=offer.by===session.user.id,label=kind==='draw'?'hòa':'đi lại';return `<div class="notice"><p>${mine?'Bạn':'Đối thủ'} đề nghị ${label}${kind==='draw'?' · hiệu lực 15 giây':''}.</p>${!mine&&room.side?button('Đồng ý',kind+'-accept')+button('Từ chối',kind+'-decline','','quiet'):''}</div>`;}
+  // The last move in words, as in a game on this device. The server sends the moves without positions, so they are told from
+  // the position this page showed before; a page that has just opened says nothing until the next move.
+  let told=null;
+  function lastSaid(){
+    if(told?.game!==room.gameId||told.count!==room.moves.length||told.fen!==room.fen){
+      const fresh=told?.game===room.gameId&&room.moves.length>told.count?room.moves.slice(told.count):[];let text='';
+      if(fresh.length&&fresh.length<5)try{let p=XQ.Position.fromFen(told.fen);for(const move of fresh){const step=CCSteps.half(p,move);text=CCSteps.say(p.turn==='w'?'Đỏ':'Đen',step);p=step.next;}if(p.fen()!==room.fen)text='';}catch{text='';}
+      told={game:room.gameId,count:room.moves.length,fen:room.fen,text};
+    }
+    return told.text;
+  }
   function roomHTML(){
     const raw=route()[1];if(!session?.user)return lobbyHTML();if(!room||room.code!==code(raw))return heading('Vào phòng','Chọn vai trò trước khi tham gia.','online')+notices()+`<section class="panel">${joinHTML(code(raw)||'')}</section>`;
     const p=XQ.Position.fromFen(room.fen),mine=room.side,canMove=room.status==='playing'&&mine===p.turn&&!working;
-    const old=boardFlipped;boardFlipped=flipped;let board;try{board=boardHTML(p,{interactive:canMove,chosen,last:room.moves.at(-1)});}finally{boardFlipped=old;}
+    const old=boardFlipped;boardFlipped=flipped;let board;try{board=boardHTML(p,{interactive:canMove,chosen,last:room.moves.at(-1),said:lastSaid()});}finally{boardFlipped=old;}
     board=board.replace(/data-action="flip-board"/g,'data-online-action="flip"');
     // As in a local game: the two clocks next to the board, the tools below them.
     const cut=board.indexOf('<div class="board-tools">'),tools=cut<0?'':board.slice(cut);if(cut>=0)board=board.slice(0,cut);
