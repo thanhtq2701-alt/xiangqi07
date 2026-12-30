@@ -222,8 +222,8 @@ Không khôi phục database trong khi service đang ghi; không đưa backup v�
 
 ## Xóa tài khoản theo yêu cầu
 
-Dùng khi người dùng không tự xóa được tài khoản của mình, ví dụ quên mật khẩu,
-hoặc khi cha mẹ hay người giám hộ yêu cầu xóa tài khoản của con. Xác nhận yêu
+Dùng khi người dùng không tự xóa được tài khoản của mình, ví dụ mất cả mật khẩu lẫn
+mã khôi phục, hoặc khi cha mẹ hay người giám hộ yêu cầu xóa tài khoản của con. Xác nhận yêu
 cầu đến từ đúng người trước khi chạy. Lệnh không dừng service.
 
 Thay `TEN_DANG_NHAP` bằng tên đăng nhập thật. Không gõ thêm dấu `<` hay `>`:
@@ -251,6 +251,30 @@ Backup cũ vẫn giữ bản trước khi xóa cho tới khi tự xoá sau 14 ng
 `manual-*` không tự xoá. Ghi ngày và tên đăng nhập của mỗi yêu cầu xóa ở chỗ
 riêng của người vận hành (không đưa vào repo). Nếu phải khôi phục một backup,
 chạy lại lệnh này cho mọi yêu cầu xóa nhận sau ngày của backup đó.
+
+## Đưa mã khôi phục cho người mất cả mật khẩu lẫn mã
+
+Người còn mã khôi phục thì tự đặt mật khẩu mới bằng "Quên mật khẩu?" ở trang đăng
+nhập, không cần lệnh này. Lệnh này dành cho người mất cả hai. Ai có mã mới là vào được
+tài khoản, nên phải chắc chắn người đang hỏi là chủ tài khoản: gặp trực tiếp hoặc gọi
+cho người bạn đã biết, đừng chỉ dựa vào một tin nhắn. Lệnh không dừng service.
+
+Lần đầu luôn xem trước; lệnh này không đổi gì:
+
+```bash
+cd /var/www/html
+.venv/bin/python co_chill_server.py recovery-code --db /var/www/html/var/co_chill_accounts.sqlite3 --username TEN_DANG_NHAP
+```
+
+Lệnh in tên đăng nhập, tên hiển thị, ngày tạo, lần hoạt động cuối và ngày người đó lưu
+mã gần nhất. Đúng người thì chạy lại đúng lệnh đó, thêm `--confirm` ở cuối. Mã mới hiện
+một lần trên màn hình; mã cũ, nếu có, hết dùng được. Mật khẩu và phiên đang mở không
+đổi.
+
+Đưa mã cho đúng người đó, không gửi vào nhóm chat. Họ mở trang đăng nhập, bấm "Quên mật
+khẩu?", nhập tên đăng nhập và mã, rồi tự đặt mật khẩu mới. Người vận hành không biết mật
+khẩu mới, và mã vừa đưa hết dùng được ngay sau đó. Nhật ký vận hành ghi lại lần tạo mã. Lệnh
+từ chối tài khoản owner admin và vai trò report.
 
 ## 6. Gia hạn chứng chỉ
 

@@ -39,7 +39,7 @@
       const response=await fetch('/api/rooms'+path,{method,credentials:'same-origin',cache:'no-store',headers,body:body===undefined?undefined:JSON.stringify(body),signal:controller.signal});
       if(!(response.headers.get('content-type')||'').includes('application/json'))throw new Error('Nơi này chưa chạy máy chủ phòng cờ. Mở bản Python cùng API để chơi trực tuyến.');
       const data=await response.json();if(!response.ok){const e=new Error(data.error||'Không kết nối được phòng cờ.');e.status=response.status;throw e;}return data;
-    }catch(e){if(e.name==='AbortError')throw new Error('Máy chủ phản hồi chậm. Hãy đợi trạng thái mới; không tự gửi lặp nước.');throw e;}finally{clearTimeout(timer);}
+    }catch(e){if(e.name==='AbortError')throw new Error('Máy chủ phản hồi chậm. Hãy đợi trạng thái mới; không tự gửi lặp nước.');throw e.name==='TypeError'?new Error('Máy chủ chưa trả lời. Hãy kiểm tra mạng rồi thử lại.'):e;}finally{clearTimeout(timer);}
   }
   async function identity(){const token=syncAuth(),value=await request('/session');if(token!==epoch)return false;if(session?.user?.id!==value.user?.id){room=null;listing=null;chosen=null;lastHistory='';}session=value;lastSession=Date.now();return true;}
   function accept(value){if(!code(value?.code)||!value.gameId||!LABELS[value.status])throw new Error('Trạng thái phòng không hợp lệ.');if(room?.gameId!==value.gameId||room?.fen!==value.fen)chosen=null;if(room?.gameId!==value.gameId)flipped=value.side==='b';room=value;inviteMessage='';remember(room.code);}

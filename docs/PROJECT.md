@@ -168,16 +168,16 @@ hay mức sẵn sàng vận hành.
   đăng nhập, nên nó dùng lựa chọn của khách, không có thì chỉ mở bằng tiếng Anh khi mọi tài khoản từng chọn
   ngôn ngữ trên máy đều chọn tiếng Anh. Không lưu thêm khóa nào. Máy có cả hai ngôn ngữ thì vẫn có thể
   thấy tiếng Việt trong lúc kiểm tra phiên đăng nhập.
-  Bản tiếng Anh (`content-en.js`, `i18n-en-ui.js`, khoảng 93 KB khi nén) chỉ tải khi có người chọn tiếng Anh:
+  Bản tiếng Anh (`content-en.js`, `i18n-en-ui.js`, khoảng 106 KB khi nén) chỉ tải khi có người chọn tiếng Anh:
   `index.html` ghi tên và phiên bản của chúng trong thẻ `data-english` mà trình duyệt không chạy, `v6-ui.js`
-  tải và áp dụng, `language-start.js` xin sớm nếu trang mở bằng tiếng Anh. Trong lúc chờ, trang giữ tiếng
+  tải và áp dụng (nó không còn từ điển riêng), `language-start.js` xin sớm nếu trang mở bằng tiếng Anh. Trong lúc chờ, trang giữ tiếng
   Việt; tải hỏng thì trang báo bằng tiếng Anh và bấm EN lại được.
   Lúc mở trang không script nào được tính nước cờ: bài học được kiểm trong test, không kiểm lại trên máy
   người học. `tools/test_startup.cjs` giữ điều này và giữ phần tải lúc mở dưới 330 KB khi nén (không tính phông, ảnh).
   Trang mở lâu: ngày mở bài được tính lại mỗi khi sang ngày mới (`curriculum.js`), không cần tải lại trang.
   Phòng cờ tự cập nhật mỗi 2 giây; khi chuột đang được giữ, việc vẽ lại chờ đến lúc nhả (`redraw()` trong `online-play.js`).
-  `tools/test_browser.cjs` (30/12/2026) đi trọn 12 hành trình trong trình duyệt thật bằng chuột và bàn phím giả lập:
-  ván đầu của khách và lời giải, bài nhiều nước, tài khoản trên hai máy, phòng hai người, báo cáo và chặn, cây khai cuộc,
+  `tools/test_browser.cjs` (30/12/2026) đi trọn 13 hành trình trong trình duyệt thật bằng chuột và bàn phím giả lập:
+  ván đầu của khách và lời giải, bài nhiều nước, tài khoản trên hai máy, quên mật khẩu, phòng hai người, báo cáo và chặn, cây khai cuộc,
   link thế cờ và nhắc nghỉ, tiếng Anh, mất mạng, để nền, mở lâu. `tools/browser.cjs` điều khiển trình duyệt qua cổng gỡ lỗi của nó, không cần npm package. Chỉ thử với
   Chrome và Edge trên máy tính; chưa thử Safari, Firefox hay điện thoại thật, và không chạy Pikafish.
   Màu: `--primary` là màu nền của nút, `--primary-text` là màu chữ. Test: `tools/test_keyboard.cjs`.
@@ -242,6 +242,15 @@ hay mức sẵn sàng vận hành.
   gửi không bị từ chối. Mã lý do được lưu, câu chữ của lý do nằm ở `player-safety.js`. Hộp thoại là một `<dialog>` nằm
   ngoài `#main`, vì phòng được vẽ lại vài giây một lần. Test: `tests/test_player_safety.py`, `tools/test_player_safety.cjs`
   và một hành trình trong `tools/test_browser.cjs`.
+- Mã khôi phục (31/12/2026, `app/cloud_store.py`, `co_chill_server.py`, `web/v5-ui.js`): 16 ký tự ngẫu nhiên lấy từ 20 ký tự,
+  khoảng 69 bit; NIST SP 800-63B-4 yêu cầu ít nhất 64. Bảng ký tự bỏ nguyên âm, D và W (bộ gõ tiếng Việt đổi chúng thành chữ
+  khác) và bỏ các ký tự dễ đọc nhầm; Z, S, G, B gõ vào được đọc là 2, 5, 6, 8. Máy chủ chỉ giữ bản băm (`recovery_hash`) và gửi mã
+  đúng một lần, trong câu trả lời của lần tạo tài khoản, đặt mật khẩu mới, hoặc tạo mã. `recovery_at` là lúc người dùng bấm
+  "Tôi đã lưu mã"; chưa bấm thì lần đăng nhập sau có mã mới, nên trang bị đóng sớm hay câu trả lời bị mất không để ai thiếu
+  mã. Đặt lại mật khẩu xong thì trang đăng nhập luôn, cùng đường với đổi mật khẩu, và phiên ở máy khác kết thúc.
+  Sai tên, sai mã, tài khoản chưa có mã và tài khoản quản trị nhận cùng một câu trả lời sau cùng một lượng tính toán. Giới
+  hạn đếm riêng với mật khẩu: 10 lần mỗi 15 phút cho một tài khoản từ một địa chỉ mạng, 100 lần từ mọi địa chỉ. Test:
+  `tests/test_recovery.py`, `tools/test_v5_ui.cjs`, `tools/test_two_devices.cjs` và một hành trình trong `tools/test_browser.cjs`.
 - Một instance, một worker: tiến trình Pikafish sống lâu và hàng đợi engine
   (ưu tiên bot > phân tích > quét ván, hạn 10 giây, từ chối sớm khi không kịp),
   trạng thái online của phòng và vòng đời phòng đều gắn với process.
@@ -429,7 +438,7 @@ Khi người dùng vướng:
 |---|---|
 | Username/password, một phiên tài khoản; social sau | Có scrypt/cookie/thu hồi phiên cũ |
 | Quản trị xem người đăng ký và thống kê | Có owner TOTP và vai trò report riêng |
-| Email tự khôi phục mật khẩu | Chưa có |
+| Tự lấy lại mật khẩu | Có mã khôi phục dùng một lần, hiện khi tạo tài khoản (31/12/2026); chưa có email |
 | Đồng bộ chơi/học, không lẫn danh tính | Có revision/conflict và phạm vi local từng người |
 | Xuất/xóa dữ liệu của mình | Có; backup phải xử lý xóa riêng |
 | Nhập file tiến độ cũ tự động | Có nhập file xuất của Cờ Chill trong Cài đặt: xem trước, chọn gộp hoặc thay thế, xác nhận dữ liệu của mình; vẫn có chuyển guest trong cùng origin và nhập ký phổ |
@@ -565,8 +574,17 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
 - Chưa xác minh độc lập VM Google Cloud, binary/NNUE Pikafish thật, HTTPS/DNS,
   tải thực hoặc backup/restore. Thông số VM, service và lịch backup là thông tin
   do chủ dự án cung cấp.
-- Chưa có email tự khôi phục mật khẩu, OAuth, ảnh đại diện công khai, chat tự do có quản trị.
+- Chưa có email khôi phục mật khẩu, OAuth, ảnh đại diện công khai, chat tự do có quản trị.
   Không dùng tài khoản pilot làm kho lưu duy nhất cho dữ liệu quan trọng.
+- Mã khôi phục: ai có mã và biết tên đăng nhập thì đặt được mật khẩu mới, như người biết mật khẩu. Không có email nên
+  không báo được cho chủ tài khoản khi mã bị người khác dùng; họ chỉ thấy phiên của mình đã kết thúc. Mất cả mật khẩu lẫn
+  mã thì phải nhờ người vận hành, và người vận hành phải tự xác nhận ai đang hỏi. Tài khoản quản trị và vai trò đọc báo
+  cáo không có mã. Trang không kiểm tra được người dùng có lưu mã thật hay chỉ bấm cho qua.
+- Nhiều người vào cùng lúc: một địa chỉ mạng (ví dụ Wi-Fi của lớp) tạo được tối đa 20 tài khoản mỗi giờ, và
+  gửi được 40 lần đăng nhập, tạo tài khoản hay đặt lại mật khẩu mỗi 15 phút. Mật khẩu được băm trong lúc giữ
+  quyền ghi của SQLite, nên các lần đó phải chờ nhau: trên máy của người soạn (30/12/2026), 30 người tạo tài
+  khoản trong cùng một giây thì người cuối chờ khoảng 12 giây. SQLite chờ tối đa 15 giây, nên đông hơn nữa thì
+  có thể có người gặp lỗi. Chưa đo trên VM.
 - Hồ sơ công khai chỉ có ván online do máy chủ ghi; không có tìm kiếm người
   chơi, theo dõi hay bình luận. Hồ sơ riêng tư, chưa chọn, bị khóa, bị ẩn, quản trị hoặc
   không tồn tại đều trả cùng một lỗi 404. Ai có link đều xem được hồ sơ công
@@ -812,13 +830,13 @@ xóa các file đó. Chưa có kênh liên hệ dùng được mà không cần 
 |---|---|
 | Học/chơi local với khách | localStorage: ván, nháp, lượt học, lịch ôn, bài đánh dấu, ghi chú, sở thích |
 | Khách tham gia phòng online | Server: danh tính khách, tên hiển thị, phòng, biên bản, lời nhắn mẫu, người đã chặn, báo cáo đã gửi; cookie phòng 24 giờ, lượt chặn có khách cũng hết sau 24 giờ; sau 30 ngày `prune-rooms` ẩn danh hoặc xóa |
-| Đăng nhập | SQLite: username, tên hiển thị, hash mật khẩu, phiên, tiến độ đồng bộ, phản hồi, nhật ký vận hành, mã hồ sơ công khai và lựa chọn công khai/riêng tư, người đã chặn, báo cáo đã gửi (giữ 90 ngày), lý do nếu hồ sơ bị ẩn |
+| Đăng nhập | SQLite: username, tên hiển thị, hash mật khẩu, hash mã khôi phục và ngày lưu mã, phiên, tiến độ đồng bộ, phản hồi, nhật ký vận hành, mã hồ sơ công khai và lựa chọn công khai/riêng tư, người đã chặn, báo cáo đã gửi (giữ 90 ngày), lý do nếu hồ sơ bị ẩn |
 | Bản nháp tài khoản trên thiết bị | Cache riêng theo tài khoản; không mã hóa; đăng xuất thì xóa, hết phiên thì còn giữ |
 
 - Đăng ký không hỏi email, ngày sinh hay số điện thoại. Không tracker, không
   gửi dữ liệu người học cho AI hay để huấn luyện. Gửi phản hồi là thao tác chủ
   động.
-- Mật khẩu băm scrypt có salt; token ngẫu nhiên lưu bản băm. Cookie HttpOnly,
+- Mật khẩu và mã khôi phục băm scrypt có salt; token ngẫu nhiên lưu bản băm. Cookie HttpOnly,
   SameSite, Secure khi có HTTPS; một phiên mỗi tài khoản; server kiểm tra
   Origin, CSRF và vai trò. Tên, nước đi, lời nhắn trong phòng được người tham
   gia và người xem thấy; suy nghĩ sau ván không công khai. Hồ sơ công khai (tắt
@@ -835,7 +853,7 @@ xóa các file đó. Chưa có kênh liên hệ dùng được mà không cần 
   khoản hoặc khách thì mọi lượt chặn có người đó và báo cáo về người đó bị xóa; báo cáo người đó đã gửi được giữ, không còn
   ghi ai gửi. File xuất không chứa khóa đáp án; có thể nhập lại vào tài khoản hoặc trình duyệt đang dùng sau khi xem trước và xác nhận. Có
   lệnh xem trước/xóa tài khoản không hoạt động 365 ngày, lệnh xem trước/xóa một tài
-  khoản theo yêu cầu khi người dùng không tự xóa được, ví dụ quên mật khẩu
+  khoản theo yêu cầu khi người dùng không tự xóa được, ví dụ mất cả mật khẩu lẫn mã khôi phục
   (`delete-account`, cách dùng trong `deploy/DEPLOY_GCP_VI.md`), và lệnh dọn phòng/khách
   sau 30 ngày (`prune-rooms`), đều chỉ xóa khi người vận hành xác nhận (với
   `prune-rooms`, người vận hành đã xác nhận bằng cron hằng ngày).
@@ -907,8 +925,8 @@ Trước hết: cho vài người mới thử bản 28/12/2026 theo
    tay bằng máy tính và điện thoại thật, trên hai mạng thật. Nút gộp hai bản khi cả hai
    máy đều có thay đổi: đã làm (13/12/2026).
 2. Xác minh GCP/Pikafish: version, path, NNUE, UCI handshake, timeout, tải.
-3. Email khôi phục mật khẩu: email đã xác minh, token một lần có hạn, chống dò
-   tài khoản, rate limit, thu hồi phiên; cần chủ dự án duyệt dịch vụ gửi thư.
+3. Lấy lại mật khẩu: đã làm bằng mã khôi phục, không cần email (31/12/2026, §1). Nếu sau này thêm
+   email khôi phục thì cần email đã xác minh và link một lần có hạn; chủ dự án duyệt dịch vụ gửi thư.
 4. Nhập tiến độ: đã có xem trước, gộp/thay thế và kiểm tra theo bộ sanitize;
    còn thiếu nhập bài đang dở/ván chưa kết thúc và chưa thử với file lớn thật.
 5. Bài trung/nâng cao thật: đã nhập 70 bài từ file Excel của chủ dự án (20/11/2026) với kết

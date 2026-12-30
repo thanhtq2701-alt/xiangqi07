@@ -116,17 +116,20 @@ class Machine {
 class Tab {
   constructor(machine, hash, version) {
     Object.assign(this, { machine, dead: false, listeners: {}, windowListeners: {}, timers: new Map(), intervals: [], elements: new Map(), questions: [], agrees: true,
-      fields: [], session: new Map(), reloads: 0, asked: false });
+      fields: [], session: new Map(), reloads: 0, asked: false, code: '', savesCode: true });
     const tab = this, on = list => (type, listener) => (list[type] ??= []).push(listener);
     const element = () => new Proxy({ innerHTML: '', textContent: '', value: '', hidden: false, dataset: {}, style: {}, children: [], childNodes: [],
       classList: { add() {}, remove() {}, toggle() {}, contains: () => false } }, {
       get: (target, key) => key in target ? target[key] : typeof key === 'symbol' ? undefined : /^(querySelectorAll|getElementsBy)/.test(key) ? () => [] :
         /^(parent|first|last|next|previous)/.test(key) ? null : () => null });
-    this.document = { hidden: false, readyState: 'complete', title: '', documentElement: element(), body: element(), head: Object.assign(element(), { innerHTML: version.index }), querySelector: () => null, querySelectorAll: selector => selector.includes('textarea') ? tab.fields : [],
+    this.document = { hidden: false, readyState: 'complete', title: '', documentElement: element(), body: element(), head: Object.assign(element(), { innerHTML: version.index }), querySelector: selector => selector === 'dialog[open]' && tab.dialog.open ? tab.dialog : null, querySelectorAll: selector => selector.includes('textarea') ? tab.fields : [],
       getElementById: id => { if (!tab.elements.has(id)) tab.elements.set(id, element()); return tab.elements.get(id); },
       createElement: element, createTextNode: element, createDocumentFragment: element, createTreeWalker: () => ({ nextNode: () => null }), addEventListener: on(this.listeners) };
     let current = hash;
     this.document.getElementById('page-update').hidden = true;   // As in index.html.
+    // The dialog with the recovery code. Its reader notes the code and says so at once, unless savesCode is off: then it stays open.
+    this.dialog = Object.assign(this.document.getElementById('code-dialog'), { open: false, close() { this.open = false; this.onclose(); }, showModal() {
+      this.open = true; tab.code = this.innerHTML.match(/recovery-code"[^>]*>([^<]*)</)[1]; if (tab.savesCode) setImmediate(() => tab.click('cloud-code-saved')); } });
     // A reload is counted; the test opens the new page itself. `asked`: the browser would ask before leaving.
     const location = { reload: () => { tab.reloads++; tab.fire(tab.windowListeners, 'beforeunload', { preventDefault() { tab.asked = true; } }); }, href: base + '/', origin: base, protocol: 'http:', pathname: '/', get hash() { return current; },
       set hash(value) { const next = value.startsWith('#') ? value : '#' + value; if (next !== current) { current = next; setImmediate(() => tab.fire(tab.windowListeners, 'hashchange', {})); } } };
@@ -180,6 +183,7 @@ class Tab {
   }
   register(name) { return this.submit('register', { username: name, password: PASSWORD, displayName: name }); }
   login(name, password = PASSWORD) { return this.submit('login', { username: name, password }); }
+  recover(name, code, password) { return this.submit('recover', { username: name, code, password }); }
 
   // A finished game kept by the app's own save(), then the time it needs to reach the server.
   play(...ids) { for (const id of ids) this.run(`state.games.push({id:'${id}',title:'${id}',createdAt:Date.now(),mode:'local',player:'w',initialFen:XQ.START_FEN,fen:XQ.START_FEN,moves:[],status:{over:true,winner:null,reason:'test'},clock:{enabled:false}});save();`); return this; }
@@ -638,6 +642,78 @@ test('a new password ends the session on the other machine and refuses the old p
   assert.match(await page.login('new_password'), /chưa đúng/);
   assert.equal(await page.login('new_password', PASSWORD + '-2'), '');
   assert.equal(page.games, 'one,two');
+});
+
+test('a forgotten password: the saved code opens the account on another machine, with everything in it', async () => {
+  const pc = new Machine('PC'), phone = new Machine('phone'), NEXT = PASSWORD + '-2';
+  const page = await pc.open('#account'), other = await phone.open('#account');
+  await page.register('forgot_it');
+  await page.play('one').wait();
+  const saved = page.code;
+  assert.match(saved, /^\w{4}(-\w{4}){3}$/);
+  assert.match(await other.recover('forgot_it', '2222-2222-2222-2222', NEXT), /mã khôi phục chưa đúng/);
+  assert.equal(await other.recover('Forgot_It', saved.toLowerCase().replaceAll('-', ' '), NEXT), '');
+  assert.deepEqual([other.status, other.games], ['saved', 'one']);
+  assert.notEqual(other.code, saved, 'and shows the next code');
+  await page.play('not-sent-yet');
+  await page.sessionCheck();
+  assert.equal(page.status, 'expired', 'the machine that knew the old password is signed out');
+  assert.match(await page.login('forgot_it'), /chưa đúng/);
+  assert.equal(await page.login('forgot_it', NEXT), '');
+  assert.deepEqual([page.status, page.games], ['saved', 'one,not-sent-yet'], 'what it had not sent is not lost');
+  assert.equal(page.code, saved, 'no new code: the next one was saved on the phone');
+});
+
+test('an answer that never arrives leaves nobody without a code or a way in', async () => {
+  const phone = new Machine('phone'), NEXT = PASSWORD + '-2';
+  let page = await phone.open('#account');
+  phone.loseReplies = true;
+  assert.match(await page.register('lost_code'), /Máy chủ chưa trả lời/);
+  phone.loseReplies = false;
+  assert.equal(page.code, '');
+  assert.equal(await page.login('lost_code'), '', 'the account is there');
+  const first = page.code;
+  assert.match(first, /^\w{4}-/, 'and its code comes with the next sign-in');
+  await page.click('cloud-logout');
+  phone.loseReplies = true;
+  assert.match(await page.recover('lost_code', first, NEXT), /Mật khẩu mới có thể đã được đặt: hãy thử đăng nhập bằng mật khẩu đó trước/);
+  phone.loseReplies = false;
+  assert.equal(await page.login('lost_code', NEXT), '');
+  assert.notEqual(page.code, first);
+  const last = page.code;
+  await page.click('cloud-logout');
+  await page.login('lost_code', NEXT);
+  assert.equal(page.code, last, 'saved now: it stays as it is');
+});
+
+test('the code stays on the screen: no reload takes it away, also when the page is out of date or signed out elsewhere', async () => {
+  const pc = new Machine('PC'), phone = new Machine('phone');
+  const page = await pc.open('#account', OLD);
+  page.savesCode = false;
+  let done = page.register('code_first');
+  await idle();
+  await page.comeBack();   // The reader went to another app to write the code down.
+  assert.deepEqual([page.reloads, page.notice, page.dialog.open], [0, true, true]);
+  await page.click('cloud-code-saved');
+  await done;
+  assert.deepEqual([page.reloads, page.dialog.open], [1, false], 'the newer page comes right after it');
+  await page.close();
+  const next = await pc.open('#account'), other = await phone.open('#account');
+  assert.equal(next.status, 'saved');
+  await next.click('cloud-logout');
+  next.savesCode = false;
+  done = next.register('two_places');
+  await idle();
+  const shown = next.code;
+  await other.login('two_places');
+  assert.notEqual(other.code, shown, 'nobody had said that the first one is saved');
+  await next.sessionCheck();
+  assert.deepEqual([next.status, next.dialog.open], ['expired', true]);
+  await next.click('cloud-code-saved');
+  await done;
+  assert.deepEqual([next.status, next.games, next.run('KEY')], ['expired', '', GUEST], 'the page stays with the guest');
+  assert.equal(await next.login('two_places'), '');
+  assert.equal(next.code, shown, 'the code that the other machine saved is not replaced');
 });
 
 test('a page opened before a deploy keeps work on exercises it does not know', async () => {

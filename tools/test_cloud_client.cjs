@@ -300,6 +300,23 @@ test('credentials only travel in request body, never persist in Client or browse
   }
 });
 
+test('a recovery signs in like a login, and a recovery code is handed over without staying in the client', async () => {
+  const code='K7MP-4RTX-92HC-VT6N',sent=[];
+  const client=new Client({fetcher:async(url,options)=>{sent.push([url,JSON.parse(options.body)]);return response({authenticated:true,user:{id:'A'},csrf:'csrf-A',recoveryCode:code});}});
+  for(const kind of ['recover','register','login'])assert.equal((await client.authenticate(kind,{username:'a',code:'old',password:'new'})).recoveryCode,code);
+  assert.deepEqual(sent[0],['/api/auth/recover',{username:'a',code:'old',password:'new'}]);
+  assert.equal(client.session.authenticated,true);assert.equal(client.session.csrf,'csrf-A');assert.ok(!JSON.stringify(client).includes(code));
+  await assert.rejects(client.authenticate('delete',{}),error=>error.status===400);assert.equal(sent.length,3);
+});
+
+test('when nobody answers, the learner reads a sentence and not the words of the browser', async () => {
+  const broken=async()=>{throw new TypeError('Failed to fetch');},half=async()=>({...response({}),json:async()=>{throw new TypeError('network error');}});
+  for(const fetcher of [broken,half])await assert.rejects(new Client({fetcher}).request('/api/session'),error=>error.message==='Máy chủ chưa trả lời. Hãy kiểm tra mạng rồi thử lại.'&&error.status===undefined);
+  // Whoever cancelled a request themselves still gets their own signal back.
+  const controller=new AbortController(),client=new Client({fetcher:(url,{signal})=>new Promise((_,no)=>signal.addEventListener('abort',()=>no(signal.reason)))});
+  const waiting=client.request('/api/engine/analyze',{signal:controller.signal});controller.abort();await assert.rejects(waiting,error=>error.name==='AbortError');
+});
+
 test('invalid success revision never silently marks draft saved', async () => {
   const client=logged(async()=>response({revision:50}));
   client.queue({important:true});

@@ -13,6 +13,8 @@ thử, và tài liệu này không thu dữ liệu của người chơi.
   chơi ở lại bài.
 - Chỉ tạo tài khoản cho người chơi khi đã có đồng ý cần thiết theo quy trình của
   người tổ chức. Tên hiển thị dùng biệt danh, không dùng tên thật.
+- Nhóm đông dùng chung một mạng Wi-Fi: mỗi mạng tạo được tối đa 20 tài khoản mỗi giờ. Cho
+  từng nhóm nhỏ tạo tài khoản lần lượt, hoặc tạo từ hôm trước.
 - Giấy ghi chép: mỗi người chơi một mã (A, B, C…), không ghi họ tên, tuổi, trường
   hay thông tin liên hệ.
 - Nếu cho người chơi đấu với nhau: chỉ dùng phòng riêng. Người tổ chức mở thẻ "Chơi
@@ -44,6 +46,9 @@ trừ khi họ kẹt quá 2 phút; nếu phải nhắc, ghi lại đã nhắc g�
    - Quan sát: có hiểu "Tên đăng nhập" khác "Tên hiển thị" không; có vướng ở
      "Mật khẩu · ít nhất 10 ký tự" không; có đọc dòng "Hồ sơ công khai tắt sẵn" không.
      Hồ sơ của tài khoản mới đã riêng tư, không cần chuyển.
+   - Tạo xong, trang hiện "Mã khôi phục của bạn" một lần. Quan sát: có hiểu mã để làm gì không;
+     lưu bằng cách nào (chép ra giấy, chụp lại, tải về) hay chỉ bấm cho qua. Không ghi mã của
+     người chơi vào giấy ghi chép.
 4. **Chơi với máy cấp 1.** "Chơi" → "Chọn máy mạnh hơn · cần tài khoản" → "Bộ tính
    nước": chọn "Máy chủ · cần tài khoản" → chọn cấp 1 → chọn thời gian (nên chọn "Không
    giới hạn thời gian" cho lần đầu) → "Bắt đầu chơi →". Chơi tới hết ván, hoặc "Đầu hàng" nếu hết giờ buổi.

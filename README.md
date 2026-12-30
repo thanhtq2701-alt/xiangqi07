@@ -171,7 +171,7 @@ No Xiangqi expert has reviewed any of them. The app checks the rules, checkmates
 ## 🔎 Worth a look
 
 - **The same movement rules in two languages.** They exist in Python for the server and in JavaScript for the browser. [`tools/check_browser_rules.py`](tools/check_browser_rules.py) compares them on every change. Repetition is judged only in the browser.
-- **One account on two devices.** [`tools/test_two_devices.cjs`](tools/test_two_devices.cjs) runs 29 tests, including conflicts and merging when both devices have new progress.
+- **One account on two devices.** [`tools/test_two_devices.cjs`](tools/test_two_devices.cjs) runs 34 tests, including conflicts and merging when both devices have new progress.
 - **A game review that runs in the browser.** [`web/local-review.js`](web/local-review.js) checks a guest's game on their own device. It looks a few moves ahead for both sides, and looks again, deeper, before it calls a move a mistake. On 840 positions from simulated beginner games, made after the search was final, Pikafish agreed with 79 of the 87 mistakes it reported. It found only 43 of the 76 larger ones, so the page never says that a game had no mistakes.
 - **Exercises that state their source.** In [`web/curriculum-pack.js`](web/curriculum-pack.js), every exercise says where its position comes from, how its solution was checked, and that no expert has reviewed it.
 

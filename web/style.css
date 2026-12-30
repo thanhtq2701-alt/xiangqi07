@@ -1550,11 +1550,27 @@ form[data-cloud-form] + .subtle { margin-top:20px; }
 .person-line > .subtle { margin:0; }
 .safety-dialog { width:min(500px,100vw - 24px); max-height:calc(100dvh - 24px); padding:0; overflow:auto; overscroll-behavior:contain; border:1px solid var(--line); border-radius:22px; background:var(--paper); color:var(--ink); box-shadow:0 24px 60px rgba(20,14,8,.35); }
 .safety-dialog::backdrop { background:rgba(20,14,8,.55); }
-.safety-dialog form { padding:24px 26px; }
+.safety-dialog form, .safety-dialog > div { padding:24px 26px; }
 .safety-dialog h2 { margin:0 0 6px; font-size:24px; }
 .safety-dialog p { margin:0 0 10px; overflow-wrap:anywhere; }
 .safety-dialog .check-line { margin:0; padding:10px 0; line-height:24px; }
 .safety-dialog .check-line input { margin-top:3px; }
 .safety-dialog .advice { display:none; padding:10px 14px; border-radius:12px; background:var(--soft); }
 .safety-dialog form:has([value="contact"]:checked) .advice { display:block; }
-@media(max-width:620px) { .safety-dialog form { padding:20px 18px; } }
+/* The recovery code (v5-ui.js), with the username that is needed as well. One tap selects all of the code; the last row stays in view on a small screen. */
+.recovery-card { margin:14px 0; padding:14px 8px; border:1px dashed var(--line); border-radius:12px; background:var(--soft); text-align:center; }
+.safety-dialog .recovery-card p { margin:0; }
+.recovery-code { font:700 clamp(18px,5.4vw,25px)/1.5 ui-monospace,Consolas,Menlo,monospace; letter-spacing:.03em; -webkit-user-select:all; user-select:all; }
+#code-dialog > div { font-size:16px; line-height:1.5; }
+:root[data-font="large"] #code-dialog > div { font-size:19px; }
+#code-dialog [role="status"]:empty { margin:0; }
+#code-dialog .plain-list { margin:8px 0 12px; }
+#code-dialog .plain-list + .button-row { position:sticky; bottom:0; margin:0 -26px -24px; padding:14px 26px 22px; border-top:1px solid var(--line); background:var(--paper); }
+@media(max-width:620px) {
+  .safety-dialog form, .safety-dialog > div { padding:20px 18px; }
+  #code-dialog .recovery-card { margin:10px 0; padding-block:10px; }
+  #code-dialog .recovery-card + p + .button-row > * { flex:1 1 auto; padding-inline:8px; }
+  #code-dialog .plain-list + .button-row { margin:0 -18px -20px; padding:12px 18px 18px; }
+}
+/* A folded panel has smaller words, its fields do not: below 16px an iPhone zooms into the field. */
+form[data-cloud-form] .field input { font-size:1rem; }

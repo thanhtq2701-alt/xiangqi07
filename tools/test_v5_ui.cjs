@@ -286,6 +286,82 @@ test('the privacy page and the terms say what a report and a block keep, for how
   assert.match(html,/Người vận hành có thể ẩn một tên hoặc một hồ sơ không phù hợp/);assert.match(app.run('CCCloudUI.terms()'),/bạn có thể báo cáo hoặc chặn họ ngay trong phòng hay trên hồ sơ công khai/);
 });
 
+// The recovery code. The server is played by `reply`; the dialog closes when the reader presses one of its last two buttons.
+const learner={id:'u1',username:'player1',displayName:'Lan',role:'user',recoveryCodeAt:null},CODE='K7MP-4RTX-92HC-VT6N',SAVED='2026-12-30T18:00:00Z';
+const signedIn=(more={})=>({authenticated:true,csrf:'c',user:{...learner,...more}});
+async function codePage({session,reply=()=>null,hash='#account',english:inEnglishPage=false}={}){
+  const sent=[],app=harness({session,initialHash:hash,answer:(url,{method,body})=>{
+    if(method==='GET'||url==='/api/state')return null;const data=JSON.parse(body);sent.push([url.replace('/api/',''),data]);
+    return reply(url,data)||(data.saved?{recoveryCode:null,user:{...learner,recoveryCodeAt:SAVED}}:signedIn());}});
+  const box=app.run('window'),dialog=app.element('code-dialog'),status={textContent:''},files=[],copied=[],errors={};let open=false;
+  Object.assign(dialog,{showModal(){open=true;},close(){open=false;this.onclose();},querySelector:q=>q==='[role=status]'?status:q==='.recovery-code'?{textContent:dialog.innerHTML.match(/recovery-code"[^>]*>([^<]*)</)[1]}:null});
+  box.CCPublic=require('../web/public-profile.js');box.navigator={clipboard:{writeText:async text=>{copied.push(text);}}};box.document.querySelector=q=>q==='dialog[open]'&&open?dialog:null;
+  if(inEnglishPage)box.CCV6UI={language:()=>'en',t:inEnglish};app.run('download=(...file)=>window.files.push(file)');box.files=files;await settle();
+  return {app,sent,box,dialog,status,files,copied,isOpen:()=>open,html:()=>app.element('main').innerHTML,toast:()=>app.element('toast').textContent,
+    send(kind,values){const error=errors[kind]={textContent:''},form={dataset:{cloudForm:kind},data:Object.entries(values),reset(){},querySelector:q=>q==='.form-error'?error:null};const done=app.dispatch('submit',{target:form,preventDefault(){}});return settle().then(()=>({done,error}));},
+    async press(action){const target={dataset:{action,value:''},disabled:false};await app.dispatch('click',{target:{closest:q=>q==='[data-action]'?target:null}});await settle();}};
+}
+const guestForms=html=>Object.fromEntries([...html.matchAll(/<form data-cloud-form="(\w+)">([\s\S]*?)<\/form>/g)].map(m=>[m[1],m[2]]));
+test('a visitor finds the way back under the sign-in form, and learns why there is a code before making an account',async()=>{
+  const p=await codePage({session:{authenticated:false}}),forms=guestForms(p.html());assert.deepEqual(Object.keys(forms),['login','recover','register']);
+  assert.deepEqual([...forms.recover.matchAll(/name="(\w+)"/g)].map(m=>m[1]),['username','code','password']);assert.match(forms.recover,/name="password" type="password" autocomplete="new-password" required minlength="10"/);
+  assert.match(forms.recover,/name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" required/);assert.doesNotMatch(p.html(),/chưa có email khôi phục|không tự lấy lại mật khẩu/);
+  assert.match(p.html(),/tạo tài khoản xong bạn nhận một mã khôi phục để dùng khi quên mật khẩu/);assert.match(p.html(),/Không có mã\? Hãy nhờ người đã giới thiệu Cờ Chill/);
+});
+test('after signing up the code is on the screen before anything else happens, and nothing keeps it afterwards',async()=>{
+  for(const [button,said] of [['cloud-code-saved',true],['cloud-code-later',false]]){
+    const p=await codePage({session:{authenticated:false},reply:(url,data)=>url.includes('register')?{...signedIn(),recoveryCode:CODE}:null}),{done}=await p.send('register',{username:'player1',password:'long-password',displayName:'Lan'});
+    assert.equal(p.isOpen(),true);assert.match(p.dialog.innerHTML,new RegExp(`<span>Tên đăng nhập</span> <b data-no-translate>player1</b></p><p class="recovery-code" data-no-translate>${CODE}</p>`));assert.equal(p.app.run('location.hash'),'#account','the page waits');assert.equal(p.app.run('CCCloudUI.snapshot().ready'),false);
+    assert.match(p.dialog.innerHTML,/Mã chỉ hiện lần này/);assert.match(p.dialog.innerHTML,/hãy nhờ cha mẹ giữ giúp/);assert.match(p.dialog.innerHTML,/Chỉ mã mới nhất dùng được\. Nếu để sau, lần đăng nhập tới bạn nhận một mã mới\./);
+    await p.press(button);await done;assert.equal(p.isOpen(),false);assert.equal(p.dialog.innerHTML,'');assert.equal(p.app.run('location.hash').replace('#',''),'home');assert.match(p.toast(),/Đã đăng nhập/);
+    assert.deepEqual(p.sent.slice(1),said?[['account/recovery-code',{saved:true}]]:[],button);assert.equal(p.app.run('CCCloudUI.sessionUser().recoveryCodeAt'),said?SAVED:null);
+    assert.equal(p.app.run('JSON.stringify([state,CCCloudUI.snapshot().client.session])').includes('K7MP'),false);assert.equal([...p.app.storage.values()].join().includes('K7MP'),false);
+  }
+});
+test('a sign-in shows a code only when the server sends one',async()=>{
+  const plain=await codePage({session:{authenticated:false}}),{done}=await plain.send('login',{username:'player1',password:'long-password'});await done;assert.equal(plain.isOpen(),false);assert.equal(plain.app.run('location.hash').replace('#',''),'home');
+  const first=await codePage({session:{authenticated:false},reply:url=>url.includes('login')?{...signedIn(),recoveryCode:CODE}:null});await first.send('login',{username:'player1',password:'long-password'});assert.equal(first.isOpen(),true);
+});
+test('a forgotten password: a wrong code says so, the right one signs in and shows the next code',async()=>{
+  const p=await codePage({session:{authenticated:false},reply:url=>url.includes('recover')?{...signedIn(),recoveryCode:'2222-3333-4444-5555'}:null}),{done}=await p.send('recover',{username:'player1',code:CODE,password:'another-long-password'});
+  assert.deepEqual(p.sent,[['auth/recover',{username:'player1',code:CODE,password:'another-long-password'}]]);assert.match(p.dialog.innerHTML,/2222-3333-4444-5555/);await p.press('cloud-code-saved');await done;assert.equal(p.toast(),'Đã đặt mật khẩu mới và đăng nhập.');
+  // An answer that never came is not a wrong code: the password may be changed and the code used up. The same for a server that breaks off.
+  for(const [status,said] of [[undefined,/Chưa nhận được trả lời của máy chủ\. Mật khẩu mới có thể đã được đặt/],[502,/Chưa nhận được trả lời/],[401,/^Tên đăng nhập hoặc mã khôi phục chưa đúng\.$/]]){
+    const q=await codePage({session:{authenticated:false}});q.app.client().authenticate=async()=>{throw Object.assign(new Error('Tên đăng nhập hoặc mã khôi phục chưa đúng.'),{status});};
+    const {done,error}=await q.send('recover',{username:'player1',code:'x',password:'another-long-password'});await done;assert.match(error.textContent,said);assert.equal(q.isOpen(),false);
+    const again=await q.send('login',{username:'player1',password:'x'});await again.done;assert.equal(again.error.textContent,'Tên đăng nhập hoặc mã khôi phục chưa đúng.','other forms show what came back');
+  }
+});
+test('the account page says whether a code is saved, makes a new one for the password, and shows it once',async()=>{
+  const none=await codePage({session:signedIn()});assert.match(none.html(),/<details class="separation" open><summary>Mã khôi phục<\/summary><p>Bạn chưa lưu mã khôi phục nào\./);assert.match(none.html(),/>Tạo mã khôi phục</);
+  const p=await codePage({session:signedIn({recoveryCodeAt:SAVED}),reply:(url,data)=>data.currentPassword?{recoveryCode:CODE,user:learner}:null});
+  assert.match(p.html(),/<details class="separation"><summary>Mã khôi phục<\/summary><p><span>Bạn đã lưu mã khôi phục ngày<\/span> 31\/12\/2026\./,'the day in Vietnam');assert.match(p.html(),/>Tạo mã mới</);assert.doesNotMatch(p.html(),/K7MP/);
+  const {done}=await p.send('recovery-code',{currentPassword:'long-password'});assert.deepEqual(p.sent,[['account/recovery-code',{currentPassword:'long-password'}]]);assert.equal(p.isOpen(),true);
+  await p.press('cloud-code-later');await done;assert.match(p.html(),/Bạn chưa lưu mã khôi phục nào/,'the old one has ended');assert.equal(p.sent.length,1);
+  const staff=await codePage({session:signedIn({role:'admin'})});assert.doesNotMatch(staff.html(),/recovery-code|Mã khôi phục/);
+});
+test('a new password brings a new code, a new name does not',async()=>{
+  for(const [values,shown] of [[{displayName:'Mai',username:'player1',currentPassword:'long-password',newPassword:'another-long-password'},true],[{displayName:'Mai',username:'player1',currentPassword:'',newPassword:''},false]]){
+    const p=await codePage({session:signedIn({recoveryCodeAt:SAVED}),reply:(url,data)=>url.endsWith('/account')?data.newPassword?{...signedIn({displayName:'Mai'}),csrf:'c2',recoveryCode:CODE}:{user:{...learner,displayName:'Mai',recoveryCodeAt:SAVED}}:null}),{done}=await p.send('account',values);
+    assert.equal(p.isOpen(),shown);if(shown)await p.press('cloud-code-saved');await done;assert.equal(p.toast(),'Đã cập nhật tài khoản.');assert.equal(p.app.run('state.profile.name'),'Mai');
+    assert.equal(p.app.client().session.csrf,shown?'c2':'c');assert.equal('recoveryCode' in p.app.client().session,false);assert.match(p.html(),/Bạn đã lưu mã khôi phục ngày/);
+  }
+});
+test('the code can be copied or saved as a file, and a copy that fails says what to do',async()=>{
+  const p=await codePage({session:signedIn(),reply:(url,data)=>data.currentPassword?{recoveryCode:CODE,user:learner}:null});await p.send('recovery-code',{currentPassword:'x'});
+  await p.press('cloud-code-copy');assert.deepEqual(p.copied,[CODE]);assert.match(p.status.textContent,/^Đã chép mã\./);
+  p.box.navigator.clipboard.writeText=async()=>{throw new Error('denied');};await p.press('cloud-code-copy');assert.equal(p.status.textContent,'Không chép tự động được. Hãy tự chép mã ra giấy.');
+  p.app.run("location.origin='https://example.test';location.pathname='/'");await p.press('cloud-code-save');const [name,text,type]=p.files[0];assert.equal(name,'co-chill-ma-khoi-phuc.txt');assert.equal(type,'text/plain;charset=utf-8');assert.match(p.status.textContent,/^Đã tải về\./);
+  assert.match(text,/^Cờ Chill\r\nTên đăng nhập: player1\r\nMã khôi phục: K7MP-4RTX-92HC-VT6N\r\nNgày tạo: \d\d\/\d\d\/20\d\d\r\n\r\nKhi quên mật khẩu, [^\n]+\r\nhttps:\/\/example\.test\/#account\r\n$/);assert.equal(p.isOpen(),true,'still there');
+  const en=await codePage({session:signedIn(),english:true,reply:(url,data)=>data.currentPassword?{recoveryCode:CODE,user:learner}:null});await en.send('recovery-code',{currentPassword:'x'});await en.press('cloud-code-save');
+  assert.match(en.files[0][1],/^Cờ Chill\r\nUsername: player1\r\nRecovery code: K7MP-4RTX-92HC-VT6N\r\nMade on: /);assert.doesNotMatch(en.files[0][1].replace(/Cờ Chill/g,''),/[^\x00-\x7F]/);
+});
+test('the terms and the privacy page say what a recovery code is for and what the server keeps of it',async()=>{
+  const p=await codePage({session:{authenticated:false},hash:'#privacy'}),privacy=p.html(),terms=p.app.run('CCCloudUI.terms()');
+  assert.match(privacy,/mật khẩu và mã khôi phục đã băm, ngày bạn lưu mã/);assert.match(privacy,/người vận hành xác nhận bạn là chủ tài khoản rồi đưa bạn một mã mới; mật khẩu mới do bạn tự đặt/);
+  assert.match(terms,/Giữ mật khẩu và mã khôi phục cho riêng mình/);assert.match(terms,/Quên mật khẩu mà không có mã thì bạn không tự vào lại được\./);
+});
+
 const Safety=require('../web/player-safety.js'),reportOf=(id,status)=>({id,reason:'name',place:'room',status,createdAt:'2026-12-30T10:00:00Z',shownName:'Tên xấu',by:{kind:'account',username:'binh',name:'Bình'}});
 /** The administration page with one account in its list, and a reported person who is not in it. */
 async function adminPage(role='admin'){

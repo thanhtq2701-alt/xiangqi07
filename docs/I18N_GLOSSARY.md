@@ -144,6 +144,7 @@ Mọi chỗ người dùng nhìn thấy không hiện tọa độ máy kiểu `a
 | chặn / bỏ chặn | block / unblock |
 | ẩn hồ sơ / hiện lại hồ sơ | hide profile / show profile again |
 | người vận hành | operator |
+| mã khôi phục (khi quên mật khẩu) | recovery code |
 
 ## Nguồn tham khảo
 
