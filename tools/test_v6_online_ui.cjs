@@ -11,7 +11,7 @@ function harness({hash='#online',memberRoom=null,responder=null,booting=false}={
   const session={authenticated:false,guest:true,user:{id:'guest_a',displayName:'A'},csrf:'test-csrf'};
   const element=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:''});return elements.get(id);};
   const sandbox={console,XQ,AbortController,crypto:require('node:crypto').webcrypto,Date,Math,Set,Map,
-    document:{addEventListener:(kind,fn)=>(events[kind]??=[]).push(fn),getElementById:element,querySelector:()=>null},location:{hash},
+    document:{events,addEventListener:(kind,fn)=>(events[kind]??=[]).push(fn),getElementById:element,querySelector:()=>null},location:{hash},
     state:{games:[]},booting,boardFlipped:false,
     CCCloudUI:{snapshot:()=>({client:{epoch:cloudEpoch}}),sessionUser:()=>user},
     esc:v=>String(v??'').replace(/[<>"&]/g,c=>({'<':'&lt;','>':'&gt;','"':'&quot;','&':'&amp;'}[c])),
@@ -46,6 +46,27 @@ test('lobby with a waiting player room offers return and leave instead of room f
 test('unjoined invite link is neutral when its room differs from the remembered room',async()=>{const app=harness({hash:'#online/'+code});app.storage.set('co-chill-room:guest_a','ABCDEF1234');await settle();let html=app.element('main').innerHTML;assert.match(html,new RegExp(`Bạn được mời vào phòng ${code}\\. Chọn Vào chơi để tham gia hoặc Xem ván để theo dõi\\.`));assert.match(html,/<p class="subtle" role="status">/);assert.doesNotMatch(html,/role="alert"/);const returned=harness({hash:'#online/'+code});returned.storage.set('co-chill-room:guest_a',code);await settle();html=returned.element('main').innerHTML;assert.match(html,/Bạn chưa vào phòng này hoặc đã rời phòng/);assert.doesNotMatch(html,/Bạn được mời vào phòng/);});
 test('live room blocks coaching routes and preserves local board orientation',async()=>{const app=harness({hash:'#online/'+code,memberRoom:initialRoom({status:'playing'})});await settle();for(const page of ['learn','line','practice','lesson','lessons','replay','moments','path','editor'])assert.equal(app.api.blocks(page),true);assert.equal(app.api.blocks('settings'),false);assert.equal(app.sandbox.boardFlipped,false);app.sandbox.location.hash='#learn';app.sandbox.render();assert.match(app.element('main').innerHTML,/trực tuyến đang diễn ra/);});
 test('a move carries revision and nonce; board changes only after server response',async()=>{const app=harness({hash:'#online/'+code,memberRoom:initialRoom({status:'playing'})});await settle();await app.square('a3');await app.square('a4');const sent=app.requests.find(r=>r.url.endsWith('/move')),body=JSON.parse(sent.options.body);assert.equal(body.move,'a3a4');assert.equal(body.expectedRevision,0);assert.match(body.nonce,/^move_/);assert.equal(app.api.snapshot().room.moves[0],'a3a4');assert.equal('fen' in body,false);});
+test('a redraw of the room waits while a mouse button is down, so that the click is not lost',async()=>{
+  const app=harness({hash:'#online/'+code,memberRoom:initialRoom({status:'playing'})});await settle();
+  const later=[],main=app.element('main'),fire=type=>(app.sandbox.document.events[type]||[]).forEach(fn=>fn({}));let now=Date.now();
+  app.sandbox.setTimeout=(fn,ms)=>{if(!ms)later.push(fn);return 1;};app.sandbox.Date=class extends Date{static now(){return now;}};
+  const poll=async()=>{main.innerHTML='pressed page';await app.api.refresh({quiet:true});await settle();return main.innerHTML!=='pressed page';};
+  assert.equal(await poll(),true,'nothing pressed: drawn at once');
+  fire('pointerdown');assert.equal(await poll(),false,'the pressed button stays in the page');
+  fire('pointerup');assert.equal(main.innerHTML,'pressed page','the click comes after the release');assert.equal(later.length,1);later.pop()();assert.match(main.innerHTML,/board/,'and then the page is drawn');
+  fire('pointerdown');fire('pointercancel');assert.equal(later.length,0,'nothing was waiting');assert.equal(await poll(),true);
+  fire('pointerdown');now+=3100;assert.equal(await poll(),true,'a release that never came does not stop the page');
+});
+test('opening the lobby while the page is asking the server in the background does not leave it waiting for ever',async()=>{
+  // The first background look comes two seconds after the start. On a slow connection it is easy to open the lobby during it (found 30/12/2026).
+  for(const [hash,ready] of [['#online',/data-online-form="create"/],['#online/'+code,/Bạn được mời vào phòng/]]){
+    let answer;const app=harness({hash:'#home',booting:true,responder:async url=>url==='/api/rooms/session'&&!answer?new Promise(done=>{answer=()=>done(null);}):null});
+    await settle();app.sandbox.booting=false;for(const tick of app.timers)tick();await settle();assert.ok(answer,'the background look is under way');
+    app.sandbox.go(hash.slice(1));await settle();assert.match(app.element('main').innerHTML,/Đang kiểm tra máy chủ/);
+    answer();await settle();assert.match(app.element('main').innerHTML,ready);
+    assert.ok(app.requests.length<8,'asked again once, not in a circle');assert.equal(app.requests.some(r=>r.options.method==='POST'),false);
+  }
+});
 test('spectators cannot send moves',async()=>{const app=harness({hash:'#online/'+code,memberRoom:initialRoom({status:'playing',side:null})});await settle();await app.square('a3');await app.square('a4');assert.equal(app.requests.some(r=>r.url.endsWith('/move')),false);});
 
 test('direct reload into learning restores server membership and blocks every curriculum route',async()=>{const app=harness({hash:'#lessons',memberRoom:initialRoom({status:'playing'})});await settle();assert.equal(app.api.isLive(),true);for(const page of ['course','chapter','chapter-lesson'])assert.equal(app.api.blocks(page),true);assert.match(app.element('main').innerHTML,/trực tuyến đang diễn ra/);});

@@ -53,11 +53,17 @@
       try{state.games.push(historyGame(raw,XQ));added++;}catch{problem='Một biên bản không vượt qua kiểm tra luật; bản gốc vẫn ở máy chủ.';}}
     if(added)save();
   }
+  // The browser forgets a mouse click when the page is drawn again between press and release, so a redraw waits for the release.
+  let pressedAt=0,held=false,missed=false;
+  function redraw(){if(Date.now()-pressedAt<3000)held=true;else render();}
+  function released(){pressedAt=0;if(held){held=false;setTimeout(()=>render(),0);}}
   async function refresh({quiet=false}={}){
-    if(loading||working||typeof booting!=='undefined'&&booting)return;
+    // A page that opens while a background look is under way still needs its own, or it would wait for ever.
+    if(loading){if(loading==='quiet'&&!quiet)missed=true;return;}
+    if(working||typeof booting!=='undefined'&&booting)return;
     syncAuth();const [page,raw]=route();if(page!=='online'&&!room&&session)return;
     if(quiet&&!room&&session)return;
-    const wasLive=isLive();loading=true;try{
+    const wasLive=isLive();loading=quiet?'quiet':'full';try{
       if(!session||Date.now()-lastSession>10000){if(!await identity())return;}
       const token=epoch;if(!session.user)return;
       const target=page==='online'&&raw?code(raw):room?.code||remembered();
@@ -70,7 +76,7 @@
         if(!room&&value.mine?.[0]){const valueRoom=await request('/'+value.mine[0].code);if(token!==epoch)return;accept(valueRoom);}}
       if(room?.status==='finished'&&lastHistory!==room.gameId){await importHistory();if(token!==epoch)return;lastHistory=room.gameId;}
     }catch(e){problem=e.message;if(e.status===401){session=null;room=null;lastSession=0;}}
-    finally{loading=false;const [currentPage,currentCode]=route();if(!quiet||(currentPage==='online'&&currentCode)||wasLive!==isLive())render();}
+    finally{loading=false;const [currentPage,currentCode]=route();if(missed){missed=false;refresh();}if(!quiet||(currentPage==='online'&&currentCode)||wasLive!==isLive())redraw();}
   }
   function button(label,action,value='',style='secondary',disabled=false){return `<button type="button" class="${style}" data-online-action="${action}" data-value="${esc(value)}" ${disabled||working?'disabled':''}>${esc(label)}</button>`;}
   function presetSelect(){return `<select name="preset">${Object.entries(PRESETS).map(([id,name])=>`<option value="${id}">${name}</option>`).join('')}</select>`;}
@@ -113,11 +119,13 @@
     return `${heading('Phòng '+room.code,'Chia sẻ mã hoặc địa chỉ trang này để mời bạn.','online')}${room.status==='waiting'?`<div class="button-row">${button('Sao chép link mời','copy-invite')}</div>`:''}${notices()}${over}<div class="learn-grid"><div class="board-panel">${turnLine}<div class="board-meta">${player(flipped?'w':'b')}</div>${board}<div class="board-meta">${player(flipped?'b':'w')}</div>${tools}<p class="subtle">Đồng hồ cập nhật từ máy chủ. Giữ trang mở và mạng ổn định; mất kết nối 30 giây có thể bị xử thua.</p></div><section class="panel game-panel"><h2>${esc(LABELS[room.status])}</h2><p>${mine?'Bạn cầm '+(mine==='w'?'Đỏ':'Đen'):'Bạn đang xem ván'}${room.status==='playing'?' · '+(p.turn==='w'?'Đỏ':'Đen')+' đến lượt':''}</p>${room.status==='paused'?'<p>Máy chủ đã tạm dừng. Cả hai xác nhận để tiếp tục, không tự ghi thắng/thua khi cùng mất kết nối.</p>':''}${room.status==='finished'?`<p class="notice">${result} · ${esc(reasonText(room.result.reason))}</p>`:''}${offerHTML('draw',room.drawOffer)}${offerHTML('takeback',room.takebackOffer)}${playActions}${playerActions}<h3>Biên bản</h3>${notationTable({initialFen:room.initialFen,moves:room.moves.map(move=>({move}))})}<p class="subtle">Không mở hướng dẫn hoặc phân tích khi đang chơi/xem ván sống. ${esc(room.rulesNotice||'')}</p></section></div><section class="panel separation"><h2>Lời nhắn trong phòng</h2><div class="button-row">${Object.entries(room.chatOptions||{}).map(([id,text])=>button(text,'chat',id,'secondary')).join('')}</div><p class="subtle">Chỉ lời nhắn trung tính; chưa có chat tự do.</p>${(room.messages||[]).slice(-8).map(m=>`<p><b>${esc(m.displayName)}:</b> ${esc(m.message)}</p>`).join('')}<details><summary>Người xem · ${(room.spectators||[]).length}</summary>${(room.spectators||[]).map(s=>`<p>${esc(s.displayName)} ${room.ownerId===session.user.id?button('Mời rời phòng','kick',s.id,'quiet'):''}</p>`).join('')}</details></section>`;
   }
   function guardHTML(){return empty('Ván trực tuyến đang diễn ra','Hoàn tất ván hoặc rời phần xem trước khi mở nội dung học.','online/'+room.code,'Quay lại phòng');}
-  async function mutate(task){if(working)return;syncAuth();const token=epoch;working=true;problem='';render();try{await task(token);}catch(e){if(token===epoch)problem=e.message;}finally{working=false;render();}}
+  async function mutate(task){if(working)return;syncAuth();const token=epoch;working=true;problem='';render();try{await task(token);}catch(e){if(token===epoch)problem=e.message;}finally{working=false;redraw();}}
   async function action(name,data={}){if(!room)return;const target=room.code;await mutate(async token=>{const value=await request('/'+target+'/'+name,'POST',data);if(token!==epoch)return;accept(value);chosen=null;if(name==='leave'){room=null;remember('');go('online');}if(value.status==='finished'){await importHistory();if(token===epoch)lastHistory=value.gameId;}});}
   async function join(target,watch=false){if(activeGame())throw new Error('Kết thúc ván trên thiết bị trước khi vào phòng trực tuyến.');target=code(target);if(!target)throw new Error('Mã phòng gồm 10 ký tự 0–9 hoặc A–F.');const token=epoch,value=await request('/'+target+'/'+(watch?'watch':'join'),'POST',{});if(token!==epoch)return;accept(value);go('online/'+room.code);}
   function install(){if(installed)return;installed=true;const previous=render;
     render=function onlineRender(){syncAuth();previous();if(booting)return;const [page,id]=route();if(blocks(page))$('main').innerHTML=guardHTML();else if(page==='online'){if(!session&&!problem)refresh();$('main').innerHTML=id?roomHTML():lobbyHTML();document.title='Chơi trực tuyến · Cờ Chill';}else if(page==='play'){const card=document.querySelector('[data-action="mode"][data-value="online"]');if(card){card.disabled=false;card.dataset.onlineAction='lobby';card.removeAttribute('data-action');const text=card.querySelector('span:last-child');if(text)text.textContent='Phòng mời bạn · ghép cộng đồng';}}root.CCV6UI?.refresh(false);};
+    document.addEventListener('pointerdown',()=>{pressedAt=Date.now();},true);
+    for(const type of ['pointerup','pointercancel'])document.addEventListener(type,released,true);
     document.addEventListener('click',async event=>{
       const target=event.target.closest?.('[data-online-action]'),square=event.target.closest?.('[data-square]');
       if(square&&route()[0]==='online'){

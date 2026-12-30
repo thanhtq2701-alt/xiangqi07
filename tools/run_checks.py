@@ -38,6 +38,8 @@ def main():
     commands += [[args.node, 'tools/' + name + '.cjs'] for name in JS_TESTS]
     # One account on several machines: the real server on this computer, with a temporary database.
     commands += [[args.node, 'tools/test_two_devices.cjs', '--python', sys.executable]]
+    # Whole journeys in an installed Chrome, Chromium or Edge; says SKIPPED when there is none.
+    commands += [[args.node, 'tools/test_browser.cjs', '--python', sys.executable]]
     results = []
     for command in commands:
         started = time.monotonic()

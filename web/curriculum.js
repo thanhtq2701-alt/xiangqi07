@@ -673,9 +673,11 @@
  // tools/import_curriculum_xlsx.py). The authored exercises above stay first and unchanged.
  // Claude-written exercises open on their releaseOn day, Vietnam time (owner decision 05/12/2026). Until then they stay out of
  // chapters and suggestions, but findExercise still finds them: a draft or attempt synced from a device whose clock is ahead is kept.
- const today=new Date(Date.now()+7*3600000).toISOString().slice(0,10);
- function isReleased(exercise,day=today){return !exercise?.releaseOn||exercise.releaseOn<=day;}
- for(const exercise of Array.isArray(PACK?.exercises)?PACK.exercises:[]){const chapter=chapters.find(c=>c.id===exercise.chapterId);if(!chapter)throw new Error('Unknown exercise chapter '+exercise.chapterId);if(exercises.some(x=>x.id===exercise.id))throw new Error('Duplicate exercise id '+exercise.id);exercises.push(exercise);if(isReleased(exercise))chapter.exerciseIds.push(exercise.id);}
+ const today=()=>new Date(Date.now()+7*3600000).toISOString().slice(0,10);
+ function isReleased(exercise,day=today()){return !exercise?.releaseOn||exercise.releaseOn<=day;}
+ for(const exercise of Array.isArray(PACK?.exercises)?PACK.exercises:[]){const chapter=chapters.find(c=>c.id===exercise.chapterId);if(!chapter)throw new Error('Unknown exercise chapter '+exercise.chapterId);if(exercises.some(x=>x.id===exercise.id))throw new Error('Duplicate exercise id '+exercise.id);exercises.push(exercise);}
+ // A page can stay open past midnight, so a chapter's list of open exercises is looked up again on every new day.
+ for(const chapter of chapters){const first=chapter.exerciseIds,later=exercises.filter(e=>e.chapterId===chapter.id&&!first.includes(e.id));let day='',ids;Object.defineProperty(chapter,'exerciseIds',{enumerable:true,get(){const now=today();if(now!==day){day=now;ids=Object.freeze([...first,...later.filter(e=>isReleased(e,now)).map(e=>e.id)]);}return ids;}});}
  // The explanation texts of those exercises (assessment, idea, urgency, move reasons, notes, watch-outs) live in one file
  // per chapter, web/curriculum-text-<chapter>.js, written with the pack, which names each file with its content version.
  // The trees above are always loaded, so a saved draft or attempt replays without them. The browser loads a chapter file
