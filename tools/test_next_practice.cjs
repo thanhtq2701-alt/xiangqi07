@@ -151,7 +151,7 @@ function finder(state = {}, curriculum = C, activeGame = () => null) {
   const box = {console, CCCurriculum:curriculum, CC:require('../web/learning.js'), state:{records:{}, lineAttempts:[], games:[], session:null, lineSession:null, ...state}, puzzleBank:() => basics, findPuzzle:id => [...basics, ...(state.games || []).flatMap(g => g.moments || [])].find(p => p.id === id) || null,
     SKILLS:{material:'Quân', cannon:'Pháo', horse:'Mã', safety:'Tướng'}, prefs:{level:'beginner'}, XQ, CCSteps:Steps, heading:title => `<h1>${title}</h1>`, activeGame, momentWeight:p => p.mateIn ? 9000 : 0}; box.window = box; box.globalThis = box; box.self = box;
   vm.createContext(box); vm.runInContext(fs.readFileSync(path.join(__dirname, '../web/next-practice.js'), 'utf8'), box);
-  return {app:box.CCPractice, prefs:box.prefs, page:() => box.CCPractice.find(), choose:box.CCPractice.choose, more:box.CCPractice.more, count:() => Number(/find-count" role="status"><b>(\d+)</.exec(box.CCPractice.find())[1]), rows:() => (box.CCPractice.find().match(/find-row/g) || []).length};
+  return {app:box.CCPractice, prefs:box.prefs, set:more => Object.assign(box, more), page:() => box.CCPractice.find(), choose:box.CCPractice.choose, more:box.CCPractice.more, count:() => Number(/find-count" role="status"><b>(\d+)</.exec(box.CCPractice.find())[1]), rows:() => (box.CCPractice.find().match(/find-row/g) || []).length};
 }
 test('the page lists every open exercise twenty at a time, and a new choice starts from the top again', () => {
   const f = finder(); assert.equal(f.count(), basics.length + lines.length); assert.equal(f.rows(), 20); f.more(); assert.equal(f.rows(), 40);
@@ -254,6 +254,12 @@ test('every chapter has enough open exercises for its highest badge, and the pag
     const records = {}, lineAttempts = []; for (const e of inside) if (e.nodes) lineAttempts.push({puzzleId:e.id, ...tried('2026-12-29T09:00:00')}); else records[e.id] = {attempts:[tried('2026-12-29T09:00:00')]};
     assert.ok(finder({records, lineAttempts}).app.badgeHTML().includes(`Tự làm được ${inside.length} bài. Đây là mức cao nhất.`), c.id);
   }
+});
+test('a branch of the opening tree counts as one exercise of the opening chapter', () => {
+  const Tree = require('../web/opening-tree.js'), box = {CCTree:Tree}, walked = (n, extra = {}) => Object.fromEntries(Tree.BRANCHES.slice(0, n).map(branch => [Tree.idOf(branch), {attempts:[{...tried('2026-12-29T09:00:00'), ...extra}]}]));
+  const said = (records, chapter = 'opening-foundation') => { const {app, set} = finder({records}); set(box); return app.badgeHTML().split('chapter/' + chapter)[1].match(/<p>([^<]*)</)[1]; };
+  assert.equal(said(walked(2)), 'Tự làm được 2 bài. Thêm 1 bài nữa để nhận huy hiệu.'); assert.equal(said(walked(8)), 'Tự làm được 8 bài. Thêm 7 bài nữa để lên mức 3.'); assert.equal(said(walked(8, {assisted:true})), 'Tự làm 3 bài để nhận huy hiệu.');
+  assert.equal(said(walked(8), 'rook'), 'Tự làm 3 bài để nhận huy hiệu.', 'only that chapter');
 });
 
 test('the picture of the learner is the piece of an earned badge, and the letter again when the badge is gone', () => {

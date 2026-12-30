@@ -33,7 +33,7 @@ MOVE_RE = re.compile(r'^[a-i][0-9][a-i][0-9]$')
 # Who waits first for the single engine: a learner waiting for the bot's move,
 # then someone reading an analysis or waiting for an exercise move to be judged,
 # then a whole-game scan (docs/BOT_LEVELS.md §4).
-PRIORITY = {'bot': 0, 'review': 1, 'practice': 1, 'line-check': 1, 'review-scan': 2}
+PRIORITY = {'bot': 0, 'review': 1, 'practice': 1, 'lesson': 1, 'line-check': 1, 'review-scan': 2}
 
 
 # Bot levels (docs/BOT_LEVELS.md §3; starting values, NOT calibrated, no Elo).

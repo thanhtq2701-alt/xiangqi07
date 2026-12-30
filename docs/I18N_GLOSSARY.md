@@ -59,6 +59,7 @@ Tên tiếng Anh và chữ viết tắt trong bảng này theo hệ ký hiệu W
 | Tiếng Việt | Tiếng Anh | Chữ Hán |
 |---|---|---|
 | Khai cuộc | Opening | |
+| Cây khai cuộc; nhánh | Opening tree; branch | |
 | Trung cuộc | Middlegame | |
 | Tàn cuộc | Endgame | |
 | Pháo đầu | Central Cannon | 中炮 / 当头炮 |

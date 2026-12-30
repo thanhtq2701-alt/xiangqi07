@@ -134,8 +134,8 @@ window.CCCloudUI = (() => {
       sessionStorage.setItem('co-chill-reloaded',current);await reload();
     }catch{}   // No network: this page goes on and asks again later.
   }
-  // Progress is saved at every step; what a reload would interrupt or lose is a game, an analysis or unsent text.
-  function occupied(){return document.hidden||busy||!!analysisTask||!!importDraft||!!activeGame()||!!window.CCOnline?.isLive()||[...document.querySelectorAll('main input,main textarea')].some(field=>field.value!==field.defaultValue);}
+  // Progress is saved at every step; what a reload would interrupt or lose is a game, an analysis, an opening branch or unsent text.
+  function occupied(){return document.hidden||busy||!!analysisTask||!!importDraft||!!activeGame()||!!window.CCOnline?.isLive()||!!window.CCTree?.walking()||[...document.querySelectorAll('main input,main textarea')].some(field=>field.value!==field.defaultValue);}
   // Unsent work goes first, or the new page would take it for a second copy of the progress.
   async function reload(){clearTimeout(timer);await client.flush();reloading=true;location.reload();}
   async function recheckAccount() {
@@ -253,7 +253,7 @@ window.CCCloudUI = (() => {
         const used=copy=>{const all=CC.withCarried(copy);return !!(all.games.length||Object.keys(all.records).length||all.session||all.lineSession||all.lineAttempts.length||all.lessonViews.length||all.starred.length);};
         if(!used(guest))return toast('Không có dữ liệu khách để chuyển.');
         if(used(state))return toast('Tài khoản đã có tiến độ. Hãy xuất hai bản để đối chiếu; chưa tự hợp nhất vì có thể trùng hoặc khác chủ.');
-        if(!confirm(`Dữ liệu khách trên máy này có ${guest.games.length} ván và ${Object.keys(guest.records).length} hình cơ bản, ${guest.lineAttempts?.length||0} lượt nhiều bước. Xác nhận đây là dữ liệu của bạn và chuyển vào tài khoản?`))return;
+        if(!confirm(`Dữ liệu khách trên máy này có ${guest.games.length} ván và ${Object.keys(guest.records).length} bài đã luyện, ${guest.lineAttempts?.length||0} lượt nhiều bước. Xác nhận đây là dữ liệu của bạn và chuyển vào tài khoản?`))return;
         state=guest;state.profile.name=sessionUser().displayName;save();await client.flush();render();
       }
       if(action==='admin-refresh')await loadAdmin();

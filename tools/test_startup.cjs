@@ -24,7 +24,7 @@ test('no chess is calculated while the lessons and exercises load', () => {
   const box = {}; box.window = box; box.globalThis = box; const sandbox = vm.createContext(box); let moves = 0;
   vm.runInContext(read('xiangqi.js'), sandbox); const play = box.XQ.Position.prototype.play, legal = box.XQ.Position.prototype.legalMoves;
   box.XQ.Position.prototype.play = function (...args) { moves++; return play.apply(this, args); }; box.XQ.Position.prototype.legalMoves = function (...args) { moves++; return legal.apply(this, args); };
-  for (const name of ['game-tools.js', 'piece-guide.js', 'fixtures.js', 'learning.js', 'experience.js', 'curriculum-pack.js', 'curriculum.js', 'line-practice.js', 'lesson-steps.js', 'next-practice.js', 'content-status.js', 'model-games-data.js', 'model-games.js']) vm.runInContext(read(name), sandbox, {filename:name});
+  for (const name of ['game-tools.js', 'piece-guide.js', 'fixtures.js', 'learning.js', 'experience.js', 'curriculum-pack.js', 'curriculum.js', 'line-practice.js', 'lesson-steps.js', 'next-practice.js', 'content-status.js', 'model-games-data.js', 'model-games.js', 'opening-tree-data.js', 'opening-tree.js']) vm.runInContext(read(name), sandbox, {filename:name});
   assert.equal(moves, 0); assert.equal(box.CCCurriculum.validate(), true); assert.ok(moves > 0, 'the lessons are still checked, here');
 });
 test('the positions of the opening lessons are the ones that their moves reach', () => {

@@ -352,6 +352,37 @@
     return result;
   }
 
+  /* A branch of the opening tree is one record, like an exercise. Its questions are the moves of the branch, so there are no
+   * written answers and no session. Walking a branch again before its day is practice, but no proof that it was remembered:
+   * the day and the streak stay as they are (sanitizeRecord, which also rebuilds a record from its attempts). */
+  const BRANCH = /^opening:[a-z]/;
+
+  function finishBranch(state, id, options) {
+    options = options || {};
+    if (!validId(id) || !BRANCH.test(id)) throw new TypeError('Branch ID is invalid.');
+    if (typeof options.success !== 'boolean') throw new TypeError('An observed result is required.');
+    const completed = nowValue(options.now);
+    const started = time(options.startedAt);
+    if (started === null || completed < started) throw new RangeError('Completion cannot precede the start of the branch.');
+    const previous = (state.records || {})[id] || emptyRecord({ id });
+    const attempt = {
+      id: 'o_' + hash(id) + '_' + started,
+      startedAt: iso(started),
+      completedAt: iso(completed),
+      source: time(previous.dueAt) !== null && vnDay(completed) >= vnDay(time(previous.dueAt)) ? 'review' : 'lesson',
+      success: options.success,
+      assisted: options.assisted === true
+    };
+    if ((previous.attempts || []).some(item => item.id === attempt.id)) return state;
+    // A clock that was set back must not cost the attempts that are already there.
+    const record = sanitizeRecord(id, Object.assign({}, previous, { skill: 'opening', attempts: (previous.attempts || []).concat(attempt) }),
+      Math.max(completed, time(previous.completedAt) || 0));
+    if (!record.attempts.some(item => item.id === attempt.id)) throw new RangeError('Completion cannot precede the previous review.');
+    const result = copyState(state);
+    result.records[id] = record;
+    return result;
+  }
+
   function recommend(puzzles, records, skill, excludeId) {
     records = records || {};
     const candidates = (Array.isArray(puzzles) ? puzzles : []).filter(puzzle =>
@@ -500,7 +531,8 @@
       if (time(result.completedAt) !== null && completed < time(result.completedAt)) return;
       seenIds.add(rawAttempt.id);
       const assisted = rawAttempt.assisted === true || rawAttempt.unknown === true;
-      const scheduleResult = schedule(result, rawAttempt.success, assisted);
+      const early = BRANCH.test(id) && rawAttempt.success && !assisted && time(result.dueAt) !== null && vnDay(completed) < vnDay(time(result.dueAt));
+      const scheduleResult = early ? { successStreak: result.successStreak, intervalDays: result.intervalDays } : schedule(result, rawAttempt.success, assisted);
       const attempt = {
         id: rawAttempt.id,
         startedAt: iso(started),
@@ -520,7 +552,7 @@
       result.attempts.push(attempt);
       Object.assign(result, scheduleResult, {
         completedAt: iso(completed),
-        dueAt: iso(completed + scheduleResult.intervalDays * DAY),
+        dueAt: early ? result.dueAt : iso(completed + scheduleResult.intervalDays * DAY),
         lastSuccess: attempt.success,
         assisted,
         learningStatus: assisted ? 'assisted' : attempt.success ? 'independent_move' : 'needs_practice'
@@ -622,5 +654,5 @@
     return result;
   }
 
-  return { DAY, INTERVALS: INTERVALS.slice(), MAX_STARS, NOTE_LENGTH, isStarred, toggleStar, notesOf, withNotes, writeNote, mergeNotes, keepParts, fresh, sanitize, withCarried, createSession, canReveal, reveal, markSeen, finishPuzzle, recommend, summarizeSession, nextVietnamDay, reviewDueAt, weekCalendar, parkPuzzle, resumeParked };
+  return { DAY, INTERVALS: INTERVALS.slice(), MAX_STARS, NOTE_LENGTH, isStarred, toggleStar, notesOf, withNotes, writeNote, mergeNotes, keepParts, fresh, sanitize, withCarried, createSession, canReveal, reveal, markSeen, finishPuzzle, finishBranch, recommend, summarizeSession, nextVietnamDay, reviewDueAt, weekCalendar, parkPuzzle, resumeParked };
 });

@@ -97,10 +97,11 @@ hay mức sẵn sàng vận hành.
   nói mũi tên đúng hay sai. `CC.notateReach` chỉ đặt tên cho điểm quân nhắm tới, kể cả Tướng.
 - Các phương án của máy (30/12/2026, `engine-lines.js`): tối đa ba nước, kèm điểm và độ sâu, chỉ ở bước
   lời giải của bài một nước và ở ván đã kết thúc, đã xem lại. Trong ván, `gameLines()` ở `app.js` khóa
-  các thế từ 4 nửa nước trước tới 1 nửa nước sau một nước chưa luyện. Đăng nhập thì hỏi Pikafish
-  (`purpose` là `practice` hoặc `review`), chế độ khách dùng `lines()` trong `local-review.js`; bên này
-  không thay cho bên kia. Kết quả không được lưu, tải lại trang là mất. Mốc 50/200/500 điểm để đổi
-  chữ là do trang tự đặt, chưa kiểm chứng. Test cho cả hai: `tools/test_arrows_lines.cjs`.
+  các thế từ 4 nửa nước trước tới 1 nửa nước sau một nước chưa luyện. Ván mẫu có mục
+  này ở chỗ dừng đã trả lời. Đăng nhập thì hỏi Pikafish: `purpose` là `practice`, `review`, hoặc `lesson`
+  ở ván mẫu (không cần bài đang mở vì câu trả lời chỉ nằm trong tab; đang có ván thì vẫn bị từ chối). Chế
+  độ khách dùng `lines()` trong `local-review.js`; bên này không thay cho bên kia. Kết quả không được lưu,
+  tải lại trang là mất. Mốc 50/200/500 điểm để đổi chữ là do trang tự đặt, chưa kiểm chứng. Test cho cả hai: `tools/test_arrows_lines.cjs`.
 - Ván mẫu mỗi tuần (30/12/2026, `model-games.js`, `model-games-data.js`, trang `#model`): sáu ván Pikafish
   tự đấu trên máy của chủ dự án, mỗi bên một cấp bot; Claude (AI) chọn chỗ dừng và viết lời giảng, chưa
   có người chơi giỏi duyệt. Ván của tuần tính từ số tuần (thứ Hai, giờ Việt Nam) nên không có ngày mở, hết
@@ -109,6 +110,19 @@ hay mức sẵn sàng vận hành.
   do trang tự đặt. Nước khác thì trang không chấm, chỉ mời so bằng `engine-lines.js`. Không lưu gì: tải
   lại trang là mất chỗ đang xem. Trang bị khóa khi đang có ván. Test phát lại từng câu giảng nói về
   bàn cờ bằng bộ luật: `tools/test_model_games.cjs`.
+- Cây khai cuộc (30/12/2026, `opening-tree.js`, `opening-tree-data.js`, trang `#tree`): hai cây nhỏ, bốn nhánh
+  cầm Đỏ (Pháo đầu) và bốn nhánh cầm Đen (Bình phong mã), 30 câu hỏi. Claude (AI) chọn nhánh và viết lời
+  giảng, chưa có người chơi giỏi duyệt. Pikafish (500 nghìn nút mỗi nước, trên máy của chủ dự án) đã chấm
+  mọi nước hợp lệ ở mỗi câu hỏi, 1126 nước; kết quả nằm sẵn trong file dữ liệu, trang không gọi máy.
+  `near`: kém nước cao điểm nhất tối đa 40 điểm, không tính là lỗi. `weak`: kém từ 100 điểm, có kèm nước
+  đáp. Nước còn lại thì trang nói "đi được, nhưng Pikafish chấm thấp hơn". Hai mốc này do trang tự đặt.
+  Trang này không có mục "Các phương án của máy": điểm đã nằm sẵn, còn máy trên thiết bị thì hay nói
+  ngược lại (ở 30 câu hỏi này, 21 trong 90 dòng của nó là nước Pikafish chấm kém rõ).
+  Đi xong một nhánh thì `finishBranch()` ở `learning.js` ghi một bản ghi như bài tập, mã `opening:<nhánh>`.
+  Khác bài tập ở một chỗ: đi đúng lại trước ngày hẹn thì ngày hẹn và chuỗi giữ nguyên; luật này nằm
+  trong `sanitizeRecord()` nên mọi máy tính ra cùng một ngày. Nhánh đang đi dở chỉ ở trong tab: tải lại
+  trang là mất, nên trang không tự tải bản mới lúc đó (`occupied()` ở `v5-ui.js`). Trang bị khóa khi
+  đang có ván. Test kiểm từng câu giảng nói về bàn cờ bằng bộ luật: `tools/test_opening_tree.cjs`.
 - Bài đã được kiểm tới đâu (30/12/2026, `content-status.js`, trang `#checked`): đọc `proof`, `source` và
   `verification` có sẵn trong bài, không thêm khẳng định mới. Câu "đã thử mọi cách đỡ" chỉ dùng cho chuỗi toàn
   nước chiếu, và test chứng minh lại từng bài đó. `REVIEWS` đang trống; khi có người chơi giỏi duyệt thì
@@ -261,7 +275,7 @@ Trang chủ luôn đưa đúng một việc, lấy việc đầu tiên còn đú
 
 ```mermaid
 flowchart LR
-    A["Ván đang chơi"] --> B["Hình đến hẹn ôn"] --> C["Bài đang làm dở"] --> D["Chưa học hết bảy quân (người mới)"] --> E["Chưa có ván nào"] --> F["Ván gần nhất chưa xem lại"] --> G["Nước chưa luyện"] --> H["Chơi thêm một ván"]
+    A["Ván đang chơi"] --> B["Bài đến hẹn ôn"] --> C["Bài đang làm dở"] --> D["Chưa học hết bảy quân (người mới)"] --> E["Chưa có ván nào"] --> F["Ván gần nhất chưa xem lại"] --> G["Nước chưa luyện"] --> I["Nhánh khai cuộc đầu tiên (trừ người đã biết chơi)"] --> H["Chơi thêm một ván"]
 ```
 
 Khi người dùng vướng:

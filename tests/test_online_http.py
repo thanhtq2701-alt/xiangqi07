@@ -231,7 +231,7 @@ class OnlineHttpTests(unittest.TestCase):
         self.c.register('watcher')
         self.assertEqual(self.c.request(f'/api/rooms/{self.code}/watch', 'POST')[0], 200)
         for client in (self.a, self.b, self.c):
-            for purpose in ('bot', 'practice', 'review', 'review-scan'):
+            for purpose in ('bot', 'practice', 'lesson', 'review', 'review-scan'):
                 status, result, _ = client.request('/api/engine/analyze', 'POST', {'purpose': purpose, 'fen': START_FEN})
                 self.assertEqual(status, 409, result)
                 self.assertEqual(result['code'], 'live_online_no_coaching')

@@ -147,7 +147,7 @@ function page(hash = '#model/unguarded-pieces', {active = false} = {}) {
   Object.assign(box, {window:box, route:() => box.location.hash.slice(1).split('/'), activeGame:() => active ? {id:'g'} : null, render:() => { main.innerHTML = box.CCModel.page(box.route()[1]); }, go:to => box.calls.push(to), playSound:kind => box.sounds.push(kind), tapHint:() => box.calls.push('hint'), invalidMove:() => box.calls.push('invalid'),
     heading:(title, sub, back) => `<h1>${title}</h1><p>${sub}</p><a href="#${back}">back</a>`, empty:title => `<p>${title}</p>`, copyFen:() => '[copy]', playFrom:(pos, side) => `[play ${side}]`,
     boardHTML:(pos, options = {}) => `<board data-fen="${pos.fen()}" data-interactive="${!!options.interactive}" data-mark="${options.mark || ''}" data-last="${options.last || ''}"></board>`,
-    CCLines:{panel:place => `[lines ${place.labels.map(label => label.text).join('|')}]`, open:() => null}, CCPractice:{choose:(...args) => box.calls.push('choose ' + args.join(' '))}});
+    CCLines:{panel:place => { box.place = place; return `[lines ${place.labels.map(label => label.text).join('|')}]`; }, open:() => null}, CCPractice:{choose:(...args) => box.calls.push('choose ' + args.join(' '))}});
   const sandbox = vm.createContext(box); for (const file of ['model-games-data.js', 'model-games.js']) vm.runInContext(source(file), sandbox, {filename:file});
   const click = (kind, value) => { const target = {dataset:kind === 'square' ? {square:value} : {model:kind, value}, closest:selector => (selector === '[data-square]') === (kind === 'square') ? target : null}; for (const fn of handlers.click) fn({target}); };
   box.render(); return {box, html:() => main.innerHTML, press:(kind, value) => click(kind, value), square:name => click('square', name)};
@@ -160,6 +160,10 @@ test('the move of the game stays hidden until the learner chooses or asks, and a
   a.square('a9'); assert.deepEqual(a.box.calls, ['hint']); a.square('b8'); a.square('c7'); assert.deepEqual(a.box.calls, ['hint', 'invalid']);
   a.press('answer'); assert.ok(a.html().includes(why)); assert.match(a.html(), /Bạn chọn nước khác với ván\./); assert.match(a.html(), /\[lines Nước trong ván\|Nước bạn chọn\]/); assert.match(a.html(), /data-last="b8i8"/);
   a.press('back'); a.press('next'); assert.ok(a.html().includes(why), 'an answered question is not asked again');
+});
+test('signed in, the engine is asked in a way that needs no open exercise', () => {
+  const a = page(); a.press('jump'); a.press('answer'); const {purpose, fen} = a.box.place.request, server = fs.readFileSync(path.join(__dirname, '../co_chill_server.py'), 'utf8');
+  assert.equal(fen, at('unguarded-pieces', 12).fen()); assert.equal(purpose, 'lesson', 'the server answers "practice" only while that exercise is open'); assert.ok(server.match(/purpose not in \(([^)]*)\)/)[1].includes(`'${purpose}'`));
 });
 test('without an idea the learner may ask, and the page says so', () => {
   const a = page(); a.press('jump'); a.press('answer'); assert.match(a.html(), /Bạn chọn xem nước trong ván/); assert.doesNotMatch(a.html(), /Nước bạn chọn/);

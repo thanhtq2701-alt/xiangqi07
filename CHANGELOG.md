@@ -14,6 +14,13 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 ## Tháng 12/2026
 
+### 2026.12.2
+
+- **30/12:** Cây khai cuộc: tự đi từng nước của tám nhánh khai cuộc ngắn, bốn nhánh cầm Đỏ và bốn nhánh cầm Đen. Mỗi nhánh là một cách đáp khác của đối thủ. Nước kém thì trang cho thấy đối thủ sẽ đáp thế nào. Các nhánh do Claude (AI) soạn, Pikafish chấm điểm từng nước; chưa có người chơi giỏi duyệt.
+- **30/12:** Đi xong một nhánh thì nhánh đó có ngày hẹn ôn ở trang Ôn tập. Đi sai hoặc cần gợi ý thì gặp lại sớm hơn.
+- **30/12:** Các số đếm "đến hạn ôn" và "đã luyện" giờ gồm cả bài và nhánh khai cuộc. Mỗi nhánh cũng tính là một bài cho huy hiệu khai cuộc.
+- **30/12:** Sửa lỗi ở Ván mẫu: người đã đăng nhập bấm "Xem các phương án của máy" thì chỉ thấy lời nhắc "Hãy gửi suy nghĩ…". Nay Pikafish trả lời; tài khoản khách trước giờ vẫn xem được.
+
 ### 2026.12.1
 
 - **30/12:** Cuối trang Trợ giúp ghi số phiên bản đang mở. Số này được gửi kèm phản hồi để biết lỗi xảy ra ở bản nào.

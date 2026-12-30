@@ -55,7 +55,7 @@ test('language keys isolate guest and account identities',()=>{
 test('only declared shell strings translate, lesson prose remains unchanged',()=>{
   assert.equal(UI.t('Trang chủ','en'),'Home');
   assert.equal(UI.t('  Đăng nhập  ','en'),'  Sign in  ');
-  assert.equal(UI.t('3 hình cờ đã đến lúc ôn','en'),'3 positions are ready for review');
+  assert.equal(UI.t('27 hình cờ · 4 kỹ năng','en'),'27 positions · 4 skills');
   assert.equal(UI.t('Kiểm tra chân Mã trước khi chọn đường tiến.','en'),'Kiểm tra chân Mã trước khi chọn đường tiến.');
   assert.equal(UI.t('Trang chủ','vi'),'Trang chủ');
 });

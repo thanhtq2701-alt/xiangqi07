@@ -211,7 +211,7 @@
   function phaseHTML(games) {
     const {count, total, top} = byPhase(games); if (total < 2) return '';
     return `<h3 id="phase-title">Lỗi nằm ở đâu trong ván</h3><ul class="pattern-rows phase-rows">${Object.entries(PHASES).map(([key, name]) => `<li><b>${name}</b><span class="pattern-count">${`${count[key]} lỗi`}</span></li>`).join('')}</ul>
-      ${top ? `<p>${MOST[top][0]}</p>${act(MOST[top][1], 'find-phase', top, 'secondary')}` : '<p>Chưa có giai đoạn nào nhiều lỗi hơn hẳn.</p>'}
+      ${top ? `<p>${MOST[top][0]}</p>${act(MOST[top][1], 'find-phase', top, 'secondary')}${top === 'opening' ? ' <a class="quiet" href="#tree">Đi cây khai cuộc →</a>' : ''}` : '<p>Chưa có giai đoạn nào nhiều lỗi hơn hẳn.</p>'}
       <details class="more separation"><summary>Cách chia giai đoạn</summary><p class="subtle">Khai cuộc là 10 nước đầu của mỗi bên. Tàn cuộc là khi cả hai bên cộng lại còn nhiều nhất 4 quân Xe, Pháo, Mã. Phần còn lại là trung cuộc. Đây là cách đếm đơn giản của Cờ Chill.</p>${games.some(g => g.analysis?.fallback) ? '<p class="subtle">Với ván dài, máy trên thiết bị chỉ xem những nước gần nhất, nên lỗi đầu ván có thể bị thiếu.</p>' : ''}</details>`;
   }
   const share = (row, total) => `<b>${row.count}/${total}</b> <span>ván</span>`;
@@ -262,8 +262,8 @@
   // One badge for each chapter, and one for the moves of the learner's own games.
   function medals() {
     const chapters = list(root.CCCurriculum?.chapters), basics = puzzleBank().filter(p => !p.id.startsWith('custom-')), lines = list(root.CCCurriculum?.exercises);
-    // The same exercises that the page of the chapter shows (v6-learning-ui.js).
-    const ids = c => [...lines.filter(e => e.chapterId === c.id), ...basics.filter(p => [...list(c.fixtureSkills), c.id].includes(p.chapterId || p.skill))].map(item => item.id);
+    // The same exercises that the page of the chapter shows (v6-learning-ui.js), and the branches of the opening tree.
+    const ids = c => [...lines.filter(e => e.chapterId === c.id), ...basics.filter(p => [...list(c.fixtureSkills), c.id].includes(p.chapterId || p.skill))].map(item => item.id).concat(c.id === 'opening-foundation' && root.CCTree ? root.CCTree.BRANCHES.map(root.CCTree.idOf) : []);
     const shown = [...chapters.map(c => ({id:c.id, name:c.title, icon:c.icon, href:'chapter/' + c.id, ids:ids(c)})), {id:'own', name:'Nước trong ván của bạn', icon:'譜', href:'mistakes', ids:list(state.games).flatMap(g => list(g.moments).map(p => p.id))}];
     return badges(state, shown).map((row, i) => ({...shown[i], ...row}));
   }
@@ -272,7 +272,7 @@
     const said = ({id, count, level, left}) => { const unit = id === 'own' ? 'nước' : 'bài'; return !count ? `Tự làm ${left} ${unit} để nhận huy hiệu.` : !left ? `Tự làm được ${count} ${unit}. Đây là mức cao nhất.` : !level ? `Tự làm được ${count} ${unit}. Thêm ${left} ${unit} nữa để nhận huy hiệu.` : `Tự làm được ${count} ${unit}. Thêm ${left} ${unit} nữa để lên mức ${level + 1}.`; };
     return `<section class="panel badges" aria-labelledby="badges-title"><div class="week-head"><h2 id="badges-title">Huy hiệu kỹ năng</h2><p class="subtle">${`Đã nhận ${got}/${rows.length} huy hiệu`}</p></div>
       <ul class="badge-list">${rows.map(row => `<li class="level-${row.level}"><span class="mini-icon" aria-hidden="true">${html(row.icon)}</span><div><h3><a href="#${html(row.href)}">${html(row.name)}</a>${row.level ? ` <span class="tiny-badge">${`Mức ${row.level}/${STEPS.length}`}</span>` : ''}</h3><p>${said(row)}</p></div></li>`).join('')}</ul>
-      <details class="more"><summary>Huy hiệu được tính thế nào?</summary><p class="subtle">Mỗi huy hiệu đếm số bài khác nhau bạn tự làm được ít nhất một lần, không cần trợ giúp: 3 bài là mức 1, 8 bài là mức 2, 15 bài là mức 3. Huy hiệu cho biết bạn đã luyện gì, không phải chứng nhận trình độ. Xóa một ván thì các nước của ván đó không còn được đếm.</p></details></section>`;
+      <details class="more"><summary>Huy hiệu được tính thế nào?</summary><p class="subtle">Mỗi huy hiệu đếm số bài khác nhau bạn tự làm được ít nhất một lần, không cần trợ giúp: 3 bài là mức 1, 8 bài là mức 2, 15 bài là mức 3. Mỗi nhánh khai cuộc tính là một bài. Huy hiệu cho biết bạn đã luyện gì, không phải chứng nhận trình độ. Xóa một ván thì các nước của ván đó không còn được đếm.</p></details></section>`;
   }
   /* The picture at the top of the page: the piece of a badge that was earned, with a ring for its level. Only the choice is
    * saved. Without the badge (a deleted game, another account) it is the first letter of the name again. */
