@@ -147,9 +147,9 @@ test('finding: every choice narrows the list, what waits comes first, then the e
 });
 
 // The page "Tìm bài" with the real exercises, as app.js calls it.
-function finder(state = {}, curriculum = C) {
+function finder(state = {}, curriculum = C, activeGame = () => null) {
   const box = {console, CCCurriculum:curriculum, CC:require('../web/learning.js'), state:{records:{}, lineAttempts:[], games:[], session:null, lineSession:null, ...state}, puzzleBank:() => basics, findPuzzle:id => [...basics, ...(state.games || []).flatMap(g => g.moments || [])].find(p => p.id === id) || null,
-    SKILLS:{material:'Quân', cannon:'Pháo', horse:'Mã', safety:'Tướng'}, prefs:{level:'beginner'}, XQ, CCSteps:Steps, heading:title => `<h1>${title}</h1>`, activeGame:() => null}; box.window = box; box.globalThis = box; box.self = box;
+    SKILLS:{material:'Quân', cannon:'Pháo', horse:'Mã', safety:'Tướng'}, prefs:{level:'beginner'}, XQ, CCSteps:Steps, heading:title => `<h1>${title}</h1>`, activeGame, momentWeight:p => p.mateIn ? 9000 : 0}; box.window = box; box.globalThis = box; box.self = box;
   vm.createContext(box); vm.runInContext(fs.readFileSync(path.join(__dirname, '../web/next-practice.js'), 'utf8'), box);
   return {app:box.CCPractice, page:() => box.CCPractice.find(), choose:box.CCPractice.choose, more:box.CCPractice.more, count:() => Number(/find-count" role="status"><b>(\d+)</.exec(box.CCPractice.find())[1]), rows:() => (box.CCPractice.find().match(/find-row/g) || []).length};
 }
@@ -203,6 +203,8 @@ test('exercises of the same kind: same goal and piece, one basic first for newco
   }
   assert.ok(Practice.alike({kind:'lost', level:'intermediate', basics, lines}).every(x => x.type === 'line')); assert.deepEqual(Practice.alike({kind:'position', basics, lines}), []); assert.deepEqual(Practice.alike({kind:'nothing', basics, lines}), []);
   assert.equal(Practice.alike({kind:'missed', piece:'c', basics, lines})[0].item.skill, 'cannon');
+  // The basic one is a mate for a mate that was missed, and a way out of check for a mate that was allowed.
+  for (let i = 0; i < 40; i++) for (const [kind, start] of [['missed_mate', false], ['allowed_mate', true]]) { const {item} = Practice.alike({kind, seed:'s' + i, basics, lines})[0], before = XQ.Position.fromFen(item.fen); assert.deepEqual([before.inCheck(), !before.play(item.solution).legalMoves().length], [start, !start], kind + ' ' + item.id); }
 });
 test('the piece of a mistake is the one that could win, or the one of the opponent that did', () => {
   const fen = '4k4/9/9/9/4r4/9/9/9/4R4/3K5 w';   // two Chariots that look at each other
@@ -221,6 +223,66 @@ test('the exercises for a move of the learner stay closed until that move was wo
   const old = '2026-12-28T03:00:00.000Z', open = finder({games, records:{[lost.id]:{completedAt:old, attempts:[{completedAt:old, success:true}]}}}).app;
   assert.match(open.similarLink(lost), /href="#similar\/g1-p6"/); assert.equal((open.similar(lost.id).match(/find-row/g) || []).length, 4); assert.match(open.similar(lost.id), /<b>0\/4<\/b>/);
   const kind = finder().app.similar('allowed_mate'); assert.equal((kind.match(/find-row/g) || []).length, 4); assert.match(kind, /chưa có bài phòng thủ/); for (const id of ['position', 'gone', 'toString', undefined]) assert.match(finder().app.similar(id), /Chưa có bài nào cùng loại/, String(id));
+});
+
+test('finding by the number of pieces: every exercise is in one group, and its row tells the number', () => {
+  const all = [...basics, ...lines], own = e => e.fen.split(' ')[0].replace(/[^a-z]/gi, '').length, f = finder(), group = (from, to) => all.filter(e => own(e) >= from && own(e) <= to).length;
+  const counts = ['few', 'some', 'many'].map(size => { f.choose('size', size); return f.count(); });
+  assert.deepEqual(counts, [group(2, 10), group(11, 20), group(21, 32)]); assert.ok(Math.min(...counts) > 20); assert.equal(counts[0] + counts[1] + counts[2], all.length);
+  f.choose(); f.choose('size', 'few'); for (const [, n] of f.page().matchAll(/tiny-badge">(\d+) quân</g)) assert.ok(Number(n) <= 10); assert.match(f.page(), /value="few" selected/);
+  assert.deepEqual([10, 11, 20, 21].map(n => ['few', 'some', 'many'].filter(size => Practice.search([{pieces:n}], {size}).length)), [['few'], ['some'], ['some'], ['many']]);
+});
+
+test('a badge counts different exercises that were solved without help, once each', () => {
+  const ids = Array.from({length:20}, (_, i) => 'x' + i), day = tried('2026-12-29T09:00:00');
+  const badge = (records, lineAttempts = []) => { const {count, level, left} = Practice.badges({records, lineAttempts}, [{id:'g', ids}], now)[0]; return [count, level, left]; };
+  const solved = n => Object.fromEntries(ids.slice(0, n).map(id => [id, {attempts:[day]}]));
+  assert.deepEqual([0, 2, 3, 7, 8, 14, 15, 20].map(n => badge(solved(n))), [[0, 0, 3], [2, 0, 1], [3, 1, 5], [7, 1, 1], [8, 2, 7], [14, 2, 1], [15, 3, 0], [20, 3, 0]]);
+  assert.deepEqual(badge({x0:{attempts:[day, day, day]}, x1:{attempts:[{...day, assisted:true}]}, x2:{attempts:[{...day, success:false}]}, other:{attempts:[day]}}), [1, 0, 2]);
+  assert.deepEqual(badge({x0:{attempts:[day]}}, [{puzzleId:'x0', ...day}, {puzzleId:'x3', ...day}, {puzzleId:'x4', ...day, assisted:true}]), [2, 0, 1]);
+  assert.deepEqual(badge({x0:{attempts:[day, {...day, success:false}]}}), [1, 0, 2], 'a later miss does not take it back');
+});
+test('every chapter has enough open exercises for its highest badge, and the page names all nine', () => {
+  const page = finder().app.badgeHTML(); assert.equal((page.match(/class="level-0"/g) || []).length, C.chapters.length + 1); assert.match(page, /Đã nhận 0\/9 huy hiệu/);
+  for (const c of C.chapters) {
+    const inside = [...lines.filter(e => e.chapterId === c.id), ...basics.filter(p => [...c.fixtureSkills, c.id].includes(p.chapterId || p.skill))]; assert.ok(inside.length >= 15, c.id + ' ' + inside.length);
+    const records = {}, lineAttempts = []; for (const e of inside) if (e.nodes) lineAttempts.push({puzzleId:e.id, ...tried('2026-12-29T09:00:00')}); else records[e.id] = {attempts:[tried('2026-12-29T09:00:00')]};
+    assert.ok(finder({records, lineAttempts}).app.badgeHTML().includes(`Tự làm được ${inside.length} bài. Đây là mức cao nhất.`), c.id);
+  }
+});
+
+const planned = (saved, extra = {}) => Practice.plan({saved, now, theme:p => p.theme, basics, lines, weight:p => p.loss || 0, ...extra});
+const lostGame = (day, themes, extra) => game(day, [], {moments:themes.map((theme, i) => ({id:`g${day}-p${i}`, theme, loss:100 * day + i})), analysis:{at:at(`2026-12-${day}T21:00:00`)}, ...extra});
+const chosen = p => [p.key, p.tasks[0].next?.item.id, p.tasks.find(t => t.key === 'own')?.next.id];
+test('the plan follows the most frequent mistake before Monday, and holds all week whatever is done', () => {
+  const games = [lostGame(20, ['missed', 'position']), lostGame(22, ['missed', 'lost'])], first = planned({games});
+  assert.deepEqual([first.key, first.count, first.games, first.done, first.tasks.map(t => [t.key, t.done, t.total])], ['missed', 2, 2, 0, [['alike', 0, 4], ['own', 0, 1], ['game', 0, 1]]]); assert.equal(first.tasks[1].next.id, 'g22-p1', 'the most serious move');
+  // Other mistakes in games of this week do not change it, nor does the day.
+  const more = {games:[...games, ...[28, 29, 30].map(day => lostGame(day, ['allowed_mate']))]}; assert.deepEqual(chosen(planned(more)), chosen(first)); assert.equal(planned(more).tasks[2].done, 1);
+  for (const time of ['2026-12-28T00:00:00', '2027-01-03T23:59:00']) assert.deepEqual(chosen(planned({games}, {now:at(time)})), chosen(first));
+  // Work through it: each exercise ticks one off and the next one comes; the set itself stays the same.
+  const saved = {games:more.games, records:{}, lineAttempts:[]}, seen = [];
+  for (let p = planned(saved); p.tasks[0].next; p = planned(saved)) { const {type, item} = p.tasks[0].next; assert.equal(p.tasks[0].done, seen.length); assert.ok(!seen.includes(item.id)); seen.push(item.id); assert.ok(seen.length <= 4);
+    if (type === 'line') saved.lineAttempts.push({puzzleId:item.id, ...tried('2026-12-30T09:00:00', {assisted:true})}); else saved.records[item.id] = {attempts:[tried('2026-12-30T09:00:00', {success:false})]}; }
+  assert.equal(seen.length, 4); saved.records['g22-p1'] = {attempts:[tried('2026-12-31T09:00:00')]}; const end = planned(saved); assert.deepEqual([end.done, end.tasks.map(t => t.done), end.tasks[1].next.id], [3, [4, 1, 1], 'g22-p1']);
+  const next = planned(saved, {now:at('2027-01-05T09:00:00')}); assert.equal(next.key, 'allowed_mate'); assert.equal(next.done, 0); assert.ok(!seen.includes(next.tasks[0].next.item.id));
+});
+test('the plan: no mistake no plan, the first week uses its own games, and what was done before Monday is not asked again', () => {
+  for (const saved of [null, {}, {games:[lostGame(22, [])]}, {games:[lostGame(22, ['position'])]}, {games:[lostGame(22, ['lost'], {mode:'local'})]}, {games:[lostGame(22, ['lost'], {moments:null})]}]) assert.equal(planned(saved), null);
+  assert.equal(planned({games:[lostGame(29, ['lost'])]}).key, 'lost');
+  const games = [lostGame(20, ['lost', 'lost'])], id = planned({games}).tasks[0].next.item.id, old = {attempts:[tried('2026-12-24T09:00:00')]};
+  assert.notEqual(planned({games, records:{[id]:old}}).tasks[0].next.item.id, id);
+  assert.equal(planned({games, records:{'g20-p1':old}}).tasks[1].next.id, 'g20-p0'); assert.equal(planned({games, records:{'g20-p1':{pendingReview:true, attempts:[]}}}).tasks[1].next.id, 'g20-p0');
+  assert.deepEqual(planned({games, records:{'g20-p0':old, 'g20-p1':old}}).tasks.map(t => t.key), ['alike', 'game']);
+  const all = lines.map(e => ({puzzleId:e.id, ...tried('2026-12-24T09:00:00')})); assert.equal(planned({games, lineAttempts:all}).tasks[0].total, 4, 'who has done them all repeats some');
+  const waits = planned({games:[...games, lostGame(29, [], {moments:null}), lostGame(30, ['lost'], {mode:'import'})]}).tasks.at(-1); assert.deepEqual([waits.done, waits.next.id], [0, 'g29']);
+  assert.equal(planned({games:[...games, lostGame(30, ['lost'], {mode:'import'})]}).tasks.at(-1).done, 0, 'an imported game was not played this week');
+});
+test('the plan on the page: one button for each task, no word about what the own move is, and nothing during a game', () => {
+  const e = lines.find(e => e.id === 'mid-rook-02'), own = {id:'g1-p6', kind:'missed_mate', mateIn:3, ply:6, fen:e.fen, solution:e.nodes.n0.choices[0].move, title:'Nước 4 của bạn'}, games = [{id:'g1', mode:'bot', createdAt:Date.now() - 20 * 86400000, status:{over:true}, moments:[own]}];
+  const f = finder({games}), page = f.app.planHTML(); assert.equal((page.match(/<li/g) || []).length, 3); assert.equal((page.match(/data-action="start"|data-line-action="start"|href="#play"/g) || []).length, 3);
+  assert.match(page, /Bỏ lỡ chiếu hết/); assert.match(page, /data-action="start" data-value="g1-p6"/); assert.ok(!page.includes(own.solution)); assert.match(f.app.home(), /Kế hoạch theo lỗi hay gặp: xong 0\/3 việc\./);
+  const busy = finder({games}, C, () => ({id:'g2'})).app; assert.equal(busy.planHTML(), ''); assert.equal(finder().app.planHTML(), '');
 });
 
 let failed = 0;

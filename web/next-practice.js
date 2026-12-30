@@ -1,6 +1,6 @@
 /* What to practice next, from what is already saved: one exercise for today, the mistakes that come back from game to
  * game, exercises of the same kind as a mistake, the week in a few sentences, and the list of all exercises with how
- * far each one has come. It counts reviewed games and names a mistake the way its explanation does (lesson-steps.js);
+ * far each one has come, with badges and a plan for the week made from that. It counts reviewed games and names a mistake the way its explanation does (lesson-steps.js);
  * it does not grade the learner, and it saves nothing. */
 (function (root, factory) {
   'use strict';
@@ -100,12 +100,14 @@
       return kind === 'lost' ? '' : [...moves].reduce((a, b) => b[1] > a[1] ? b : a, ['', 0])[0];
     } catch { return ''; }
   }
+  // Escaping a check and giving mate are both "General safety"; only the second one is about a mate that was missed.
+  function mates(p) { try { const after = XQ.Position.fromFen(p.fen).play(p.solution); return after.inCheck() && !after.legalMoves().length; } catch { return false; } }
   /* A few exercises for one mistake, always the same ones, so the learner can finish the set: the same goal (mate or win
    * material), the same piece, about the same length, short ones first. Newcomers start with a basic one. */
   function alike({kind, piece = '', length = 3, seed = kind, level = 'beginner', basics = [], lines = []}) {
     const theme = THEMES[kind]; if (!theme?.skill) return [];
     const mate = kind.endsWith('mate'), skill = !mate && ({c:'cannon', h:'horse'})[piece] || theme.skill, lot = item => draw(seed + ':' + item.id);
-    const first = level === 'intermediate' ? [] : basics.filter(p => p.skill === skill).sort((a, b) => lot(b) - lot(a)).slice(0, 1);
+    const first = level === 'intermediate' ? [] : basics.filter(p => kind === 'missed_mate' ? mates(p) : p.skill === skill && !(mate && mates(p))).sort((a, b) => lot(b) - lot(a)).slice(0, 1);
     const far = e => (CHAPTER[piece] && e.chapterId === CHAPTER[piece] ? 0 : list(e.pieceTags).includes(TAG[piece]) ? 1 : 2);
     const rest = lines.filter(e => (e.objective !== 'material') === mate)
       .sort((a, b) => (a.difficulty === 'advanced') - (b.difficulty === 'advanced') || far(a) - far(b) || Math.abs(a.decisions - length) - Math.abs(b.decisions - length) || lot(b) - lot(a)).slice(0, ALIKE - first.length);
@@ -157,10 +159,43 @@
   }
   const LEVELS = {basic:'Cơ bản', intermediate:'Trung cấp', advanced:'Khó'}, URGENT = {due:0, learning:1};
   // What is waiting comes first, then the easier exercises; otherwise the order of the lessons.
-  function search(items, {skill = '', phase = '', level = '', status = ''} = {}) {
+  function search(items, {skill = '', phase = '', level = '', size = '', status = ''} = {}) {
     const rank = Object.keys(LEVELS), wait = item => URGENT[item.status] ?? 2;
-    return items.map((item, i) => ({item, i})).filter(({item}) => (!skill || item.skill === skill) && (!phase || item.phase === phase) && (!level || item.level === level) && (!status || (status === 'starred' ? item.starred : item.status === status)))
+    return items.map((item, i) => ({item, i})).filter(({item}) => (!skill || item.skill === skill) && (!phase || item.phase === phase) && (!level || item.level === level) && (!size || sizeOf(item.pieces) === size) && (!status || (status === 'starred' ? item.starred : item.status === status)))
       .sort((a, b) => wait(a.item) - wait(b.item) || rank.indexOf(a.item.level) - rank.indexOf(b.item.level) || a.i - b.i).map(({item}) => item);
+  }
+
+  // ---- How many pieces are on the board ----
+  const SIZES = {few:'Tới 10', some:'11 đến 20', many:'Từ 21'};
+  const pieces = fen => (String(fen).split(' ')[0].match(/[a-z]/gi) || []).length;
+  const sizeOf = count => count <= 10 ? 'few' : count <= 20 ? 'some' : 'many';
+
+  // ---- Badges ----
+  // Different exercises of one chapter that were solved without help at least once. A count of what was done, not a grade.
+  const STEPS = [3, 8, 15];
+  const levelOf = count => STEPS.filter(step => count >= step).length;
+  // groups: [{id, ids}]. Nothing is saved: a badge follows from the attempts, on every device of the account.
+  function badges(saved, groups, now = Date.now()) {
+    const alone = new Set(activity(saved, dayOf(now)).tries.filter(item => item.alone).map(item => item.id));
+    return groups.map(group => { const count = new Set(group.ids.filter(id => alone.has(id))).size, level = levelOf(count); return {id:group.id, count, level, left:level < STEPS.length ? STEPS[level] - count : 0}; });
+  }
+
+  // ---- The plan of the week ----
+  /* A few things to do until Sunday, from the most frequent mistake in the games reviewed before Monday. It is worked out
+   * again on every visit, so everything it chooses from is what was known on Monday: doing a task ticks it off and does
+   * not change the plan. Only who had no such mistake yet gets the plan from the games of this week. */
+  function plan({saved, now = Date.now(), theme = themeOf, level = 'beginner', basics = [], lines = [], weight = () => 0}) {
+    const today = dayOf(now), from = mondayOf(today), all = activity(saved, today), told = reviews => { const found = patterns(reviews.map(item => item.game), theme); return {found, row:found.rows.find(row => row.tip)}; };
+    let {found, row} = told(all.reviews.filter(item => item.day < from)); if (!row) ({found, row} = told(all.reviews)); if (!row) return null;
+    const before = new Set(all.tries.filter(item => item.day < from).map(item => item.id)), now7 = new Set(all.tries.filter(item => item.day >= from).map(item => item.id)), fresh = item => !before.has(item.id);
+    const choice = {kind:row.key, seed:'plan-' + from, level}; let set = alike({...choice, basics:basics.filter(fresh), lines:lines.filter(fresh)});
+    if (set.length < ALIKE) set = alike({...choice, basics, lines});
+    const own = found.games.flatMap(g => g.moments).filter(p => p?.id && theme(p) && fresh(p) && (now7.has(p.id) || !saved.records?.[p.id]?.pendingReview)).sort((a, b) => weight(b) - weight(a))[0];
+    const inWeek = item => item.day >= from, played = list(saved?.games).filter(g => g?.status?.over && g.mode !== 'import' && dayOf(when(g)) >= from && dayOf(when(g)) <= today), reviewed = new Set(all.reviews.filter(inWeek).map(item => item.game));
+    const tasks = [{key:'alike', done:set.filter(({item}) => now7.has(item.id)).length, total:set.length, next:set.find(({item}) => !now7.has(item.id)) || null}];
+    if (own) tasks.push({key:'own', done:now7.has(own.id) ? 1 : 0, total:1, next:own});
+    tasks.push({key:'game', done:played.some(g => reviewed.has(g)) ? 1 : 0, total:1, next:played.find(g => !Array.isArray(g.moments)) || null});
+    return {from, key:row.key, name:row.name, tip:row.tip, count:row.count, games:found.games.length, tasks, done:tasks.filter(task => task.done >= task.total).length};
   }
 
   // ---- On the pages ----
@@ -203,10 +238,44 @@
     const goal = `<div class="week-target"><h4>${w.goal.met ? '✓ Đã đạt mục tiêu tuần' : 'Mục tiêu tuần'}</h4><p class="subtle">Luyện 3 bài, hoặc xem lại 1 ván.</p>${goalHTML(w.goal)}</div>`;
     return `<div class="week-report"><ul class="plain-list">${said.map(line => `<li>${line}</li>`).join('')}</ul>${goal}</div>${back ? '' : streakHTML()}`;
   }
+  // The plan with the real exercises; not during a game, where nothing may point at what to look for.
+  function weekPlan(now = Date.now()) {
+    if (activeGame()) return null;
+    const C = root.CCCurriculum, monday = new Date(mondayOf(dayOf(now)) * DAY).toISOString().slice(0, 10);   // exercises that open later in the week would change the choice
+    return plan({saved:state, now, level:prefs.level, basics:puzzleBank().filter(p => !p.id.startsWith('custom-')), lines:list(C?.exercises).filter(e => C.isReleased(e, monday)), weight:p => momentWeight(p) % 1e6});   // without the bonus for a move that was not practiced yet
+  }
+  const TASKS = {alike:'Luyện các bài cùng loại với lỗi này', own:'Tự tìm lại một nước trong ván của bạn', game:'Chơi một ván mới rồi xem lại'};
+  function taskButton({key, next}) {
+    if (key === 'game') return next ? `<a class="secondary" href="#mistakes">Xem lại ván vừa chơi →</a>` : `<a class="secondary" href="#play">Chơi một ván →</a>`;
+    if (key === 'own') return act('Tự tìm nước tốt hơn →', 'start', next.id, 'secondary');
+    const item = entry(next.type, next.item); return exerciseButton(item, 'Luyện bài tiếp theo →');
+  }
+  // On the page "Tiến độ", right under the mistakes it comes from.
+  function planHTML() {
+    const p = weekPlan(); if (!p) return '';
+    const end = new Date((p.from + 6) * DAY).toISOString(), all = p.done === p.tasks.length;
+    return `<section class="panel week-plan" aria-labelledby="plan-title"><div class="week-head"><h2 id="plan-title">${all ? '✓ Bạn đã làm xong kế hoạch tuần này' : 'Kế hoạch tuần này'}</h2><p class="subtle">${`Xong ${p.done}/${p.tasks.length} việc · tới Chủ nhật ${end.slice(8, 10)}/${end.slice(5, 7)}`}</p></div>
+      <p><span>Lỗi hay gặp nhất:</span> <b>${p.name}</b> · <b>${p.count}/${p.games}</b> <span>ván đã xem lại</span></p>
+      <ol class="plan-tasks">${p.tasks.map(task => { const met = task.done >= task.total; return `<li${met ? ' class="met"' : ''}><span class="plan-mark" aria-hidden="true">${met ? '✓' : ''}</span><div><h3>${TASKS[task.key]}</h3><p>${met ? 'Đã xong' : task.total > 1 ? `Đã luyện ${task.done}/${task.total} bài` : 'Chưa làm'}</p></div>${met ? '' : taskButton(task)}</li>`; }).join('')}</ol>
+      <p class="subtle">Kế hoạch là gợi ý, không bắt buộc. Thứ Hai có kế hoạch mới. Bài đến hạn ôn vẫn ở trang Ôn tập.</p></section>`;
+  }
+  // The badges of the page "Tiến độ": one for each chapter, and one for the moves of the learner's own games.
+  function badgeHTML() {
+    const chapters = list(root.CCCurriculum?.chapters), basics = puzzleBank().filter(p => !p.id.startsWith('custom-')), lines = list(root.CCCurriculum?.exercises);
+    // The same exercises that the page of the chapter shows (v6-learning-ui.js).
+    const ids = c => [...lines.filter(e => e.chapterId === c.id), ...basics.filter(p => [...list(c.fixtureSkills), c.id].includes(p.chapterId || p.skill))].map(item => item.id);
+    const shown = [...chapters.map(c => ({id:c.id, name:c.title, icon:c.icon, href:'chapter/' + c.id, ids:ids(c)})), {id:'own', name:'Nước trong ván của bạn', icon:'譜', href:'mistakes', ids:list(state.games).flatMap(g => list(g.moments).map(p => p.id))}];
+    const rows = badges(state, shown), got = rows.filter(row => row.level).length;
+    const said = ({id, count, level, left}) => { const unit = id === 'own' ? 'nước' : 'bài'; return !count ? `Tự làm ${left} ${unit} để nhận huy hiệu.` : !left ? `Tự làm được ${count} ${unit}. Đây là mức cao nhất.` : !level ? `Tự làm được ${count} ${unit}. Thêm ${left} ${unit} nữa để nhận huy hiệu.` : `Tự làm được ${count} ${unit}. Thêm ${left} ${unit} nữa để lên mức ${level + 1}.`; };
+    return `<section class="panel badges" aria-labelledby="badges-title"><div class="week-head"><h2 id="badges-title">Huy hiệu kỹ năng</h2><p class="subtle">${`Đã nhận ${got}/${rows.length} huy hiệu`}</p></div>
+      <ul class="badge-list">${rows.map((row, i) => `<li class="level-${row.level}"><span class="mini-icon" aria-hidden="true">${html(shown[i].icon)}</span><div><h3><a href="#${html(shown[i].href)}">${html(shown[i].name)}</a>${row.level ? ` <span class="tiny-badge">${`Mức ${row.level}/${STEPS.length}`}</span>` : ''}</h3><p>${said(row)}</p></div></li>`).join('')}</ul>
+      <details class="more"><summary>Huy hiệu được tính thế nào?</summary><p class="subtle">Mỗi huy hiệu đếm số bài khác nhau bạn tự làm được ít nhất một lần, không cần trợ giúp: 3 bài là mức 1, 8 bài là mức 2, 15 bài là mức 3. Huy hiệu cho biết bạn đã luyện gì, không phải chứng nhận trình độ. Xóa một ván thì các nước của ván đó không còn được đếm.</p></details></section>`;
+  }
   // On the home page: only for someone who has started, and without a main button.
   function goalCard() {
     const w = week(state); if (!w.oldest && !w.practiced && !w.reviewed && !w.played) return '';
-    return `<section class="panel week-line" aria-labelledby="goal-title"><div><h2 id="goal-title">${w.goal.met ? '✓ Đã đạt mục tiêu tuần' : 'Mục tiêu tuần này'}</h2><p>${w.goal.met ? 'Học thêm hay nghỉ đều được.' : 'Luyện 3 bài, hoặc xem lại 1 ván.'}</p>${streakHTML()}</div>${goalHTML(w.goal)}<a class="secondary" href="#profile">Xem cả tuần →</a></section>`;
+    const planned = weekPlan();
+    return `<section class="panel week-line" aria-labelledby="goal-title"><div><h2 id="goal-title">${w.goal.met ? '✓ Đã đạt mục tiêu tuần' : 'Mục tiêu tuần này'}</h2><p>${w.goal.met ? 'Học thêm hay nghỉ đều được.' : 'Luyện 3 bài, hoặc xem lại 1 ván.'}</p>${planned ? `<p>${`Kế hoạch theo lỗi hay gặp: xong ${planned.done}/${planned.tasks.length} việc.`}</p>` : ''}${streakHTML()}</div>${goalHTML(w.goal)}<a class="secondary" href="#profile">Xem cả tuần →</a></section>`;
   }
   const picture = (fen, flip) => root.CCPieces?.diagram({fen, flip, note:'Thế cờ của bài hôm nay'}, prefs.pieces, root.CCV6UI?.language?.() === 'en') || '';
   function dailyCard() {
@@ -245,19 +314,20 @@
   const PAGE = 20; let chosen = {}, shown = PAGE;
   function choose(key, value) { chosen = key ? {...chosen, [key]:value} : {}; shown = PAGE; }
   function more() { shown += PAGE; }
-  const entry = (type, e) => { const known = history(e.id); return {id:e.id, title:e.title, skill:e.skill, phase:e.phase, level:type === 'line' ? e.difficulty : 'basic', line:type === 'line', mate:e.objective !== 'material', open:known.open, status:statusOf(known), starred:CC.isStarred(state, e.id)}; };
+  const entry = (type, e) => { const known = history(e.id); return {id:e.id, title:e.title, skill:e.skill, phase:e.phase, pieces:pieces(e.fen), level:type === 'line' ? e.difficulty : 'basic', line:type === 'line', mate:e.objective !== 'material', open:known.open, status:statusOf(known), starred:CC.isStarred(state, e.id)}; };
   const released = () => list(root.CCCurriculum?.exercises).filter(e => root.CCCurriculum.isReleased(e));
+  // An exercise that is still open goes on where it was; starting it again would throw its draft away.
+  const exerciseButton = (item, label) => item.open ? item.line ? `<a class="secondary" href="#line/${html(item.id)}">${label}</a>` : act(label, 'resume', item.id, 'secondary')
+    : item.line ? `<button type="button" class="secondary" data-line-action="start" data-value="${html(item.id)}">${label}</button>` : act(label, item.status === 'due' ? 'start-review' : 'start', item.id, 'secondary');
   function row(item) {
     const label = item.status === 'due' ? 'Ôn lại' : item.status === 'new' ? 'Luyện' : item.status === 'known' ? 'Luyện lại' : 'Luyện tiếp';
-    // An exercise that is still open goes on where it was; starting it again would throw its draft away.
-    const button = item.open ? item.line ? `<a class="secondary" href="#line/${html(item.id)}">${label}</a>` : act(label, 'resume', item.id, 'secondary')
-      : item.line ? `<button type="button" class="secondary" data-line-action="start" data-value="${html(item.id)}">${label}</button>` : act(label, item.status === 'due' ? 'start-review' : 'start', item.id, 'secondary');
-    return `<div class="list-row find-row"><div><h3>${html(item.title)}</h3><p>${item.own ? '<span class="tiny-badge">Từ ván của bạn</span>' : `<span class="tiny-badge">${LEVELS[item.level] || LEVELS.basic}</span> <span class="tiny-badge">${PHASES[item.phase] || PHASES.end}</span>`}${item.line ? ` <span class="tiny-badge">${item.mate ? 'Chiếu hết' : 'Ăn quân'}</span>` : ''}</p><p>${mark(item.id)}</p></div><div class="button-row">${star(item.id, true)}${button}</div></div>`;
+    const button = exerciseButton(item, label);
+    return `<div class="list-row find-row"><div><h3>${html(item.title)}</h3><p>${item.own ? '<span class="tiny-badge">Từ ván của bạn</span>' : `<span class="tiny-badge">${LEVELS[item.level] || LEVELS.basic}</span> <span class="tiny-badge">${PHASES[item.phase] || PHASES.end}</span> <span class="tiny-badge">${`${item.pieces} quân`}</span>`}${item.line ? ` <span class="tiny-badge">${item.mate ? 'Chiếu hết' : 'Ăn quân'}</span>` : ''}</p><p>${mark(item.id)}</p></div><div class="button-row">${star(item.id, true)}${button}</div></div>`;
   }
   function find() {
     const items = [...puzzleBank().map(p => entry('basic', p)), ...released().map(e => entry('line', e))];
     const found = search(items, chosen), select = (key, label, options) => `<label class="field"><span>${label}</span><select data-find="${key}"><option value="">Tất cả</option>${Object.entries(options).map(([value, name]) => `<option value="${value}"${chosen[key] === value ? ' selected' : ''}>${name}</option>`).join('')}</select></label>`;
-    return `${heading('Tìm bài', 'Chọn đúng thứ bạn muốn luyện.', 'lessons')}<section class="panel"><div class="find-filters">${select('skill', 'Kỹ năng', SKILLS)}${select('phase', 'Giai đoạn', PHASES)}${select('level', 'Độ khó', LEVELS)}${select('status', 'Trạng thái', {...STATES, starred:'Đã đánh dấu ★'})}</div>
+    return `${heading('Tìm bài', 'Chọn đúng thứ bạn muốn luyện.', 'lessons')}<section class="panel"><div class="find-filters">${select('skill', 'Kỹ năng', SKILLS)}${select('phase', 'Giai đoạn', PHASES)}${select('level', 'Độ khó', LEVELS)}${select('size', 'Số quân trên bàn', SIZES)}${select('status', 'Trạng thái', {...STATES, starred:'Đã đánh dấu ★'})}</div>
       <p class="find-count" role="status"><b>${found.length}</b> <span>bài phù hợp</span></p>
       ${found.length ? `<div class="list">${found.slice(0, shown).map(row).join('')}</div>` : '<p>Không có bài nào khớp. Thử bỏ bớt một lựa chọn.</p>'}
       <div class="button-row">${found.length > shown ? act('Xem thêm bài', 'find-more', '', 'secondary') : ''}${Object.values(chosen).some(Boolean) ? act('Bỏ hết lựa chọn', 'find-clear', '', 'quiet') : ''}</div></section>
@@ -283,5 +353,5 @@
   }
   // Home, under the next step. That one keeps the only main button of the page.
   function home() { if (activeGame()) return ''; const cards = goalCard() + dailyCard() + patternCard(); return cards ? `<div class="today">${cards}</div>` : ''; }
-  return Object.freeze({THEMES, daily, patterns, week, streak, statusOf, minutes, search, phaseOf, byPhase, pieceOf, alike, report, home, progress, mark, star, starred, find, choose, more, similar, similarLink});
+  return Object.freeze({THEMES, daily, patterns, week, streak, statusOf, minutes, search, phaseOf, byPhase, pieceOf, alike, pieces, badges, plan, report, home, progress, planHTML, badgeHTML, mark, star, starred, find, choose, more, similar, similarLink});
 });
