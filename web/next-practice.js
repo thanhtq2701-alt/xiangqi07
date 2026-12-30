@@ -259,17 +259,29 @@
       <ol class="plan-tasks">${p.tasks.map(task => { const met = task.done >= task.total; return `<li${met ? ' class="met"' : ''}><span class="plan-mark" aria-hidden="true">${met ? '✓' : ''}</span><div><h3>${TASKS[task.key]}</h3><p>${met ? 'Đã xong' : task.total > 1 ? `Đã luyện ${task.done}/${task.total} bài` : 'Chưa làm'}</p></div>${met ? '' : taskButton(task)}</li>`; }).join('')}</ol>
       <p class="subtle">Kế hoạch là gợi ý, không bắt buộc. Thứ Hai có kế hoạch mới. Bài đến hạn ôn vẫn ở trang Ôn tập.</p></section>`;
   }
-  // The badges of the page "Tiến độ": one for each chapter, and one for the moves of the learner's own games.
-  function badgeHTML() {
+  // One badge for each chapter, and one for the moves of the learner's own games.
+  function medals() {
     const chapters = list(root.CCCurriculum?.chapters), basics = puzzleBank().filter(p => !p.id.startsWith('custom-')), lines = list(root.CCCurriculum?.exercises);
     // The same exercises that the page of the chapter shows (v6-learning-ui.js).
     const ids = c => [...lines.filter(e => e.chapterId === c.id), ...basics.filter(p => [...list(c.fixtureSkills), c.id].includes(p.chapterId || p.skill))].map(item => item.id);
     const shown = [...chapters.map(c => ({id:c.id, name:c.title, icon:c.icon, href:'chapter/' + c.id, ids:ids(c)})), {id:'own', name:'Nước trong ván của bạn', icon:'譜', href:'mistakes', ids:list(state.games).flatMap(g => list(g.moments).map(p => p.id))}];
-    const rows = badges(state, shown), got = rows.filter(row => row.level).length;
+    return badges(state, shown).map((row, i) => ({...shown[i], ...row}));
+  }
+  function badgeHTML() {
+    const rows = medals(), got = rows.filter(row => row.level).length;
     const said = ({id, count, level, left}) => { const unit = id === 'own' ? 'nước' : 'bài'; return !count ? `Tự làm ${left} ${unit} để nhận huy hiệu.` : !left ? `Tự làm được ${count} ${unit}. Đây là mức cao nhất.` : !level ? `Tự làm được ${count} ${unit}. Thêm ${left} ${unit} nữa để nhận huy hiệu.` : `Tự làm được ${count} ${unit}. Thêm ${left} ${unit} nữa để lên mức ${level + 1}.`; };
     return `<section class="panel badges" aria-labelledby="badges-title"><div class="week-head"><h2 id="badges-title">Huy hiệu kỹ năng</h2><p class="subtle">${`Đã nhận ${got}/${rows.length} huy hiệu`}</p></div>
-      <ul class="badge-list">${rows.map((row, i) => `<li class="level-${row.level}"><span class="mini-icon" aria-hidden="true">${html(shown[i].icon)}</span><div><h3><a href="#${html(shown[i].href)}">${html(shown[i].name)}</a>${row.level ? ` <span class="tiny-badge">${`Mức ${row.level}/${STEPS.length}`}</span>` : ''}</h3><p>${said(row)}</p></div></li>`).join('')}</ul>
+      <ul class="badge-list">${rows.map(row => `<li class="level-${row.level}"><span class="mini-icon" aria-hidden="true">${html(row.icon)}</span><div><h3><a href="#${html(row.href)}">${html(row.name)}</a>${row.level ? ` <span class="tiny-badge">${`Mức ${row.level}/${STEPS.length}`}</span>` : ''}</h3><p>${said(row)}</p></div></li>`).join('')}</ul>
       <details class="more"><summary>Huy hiệu được tính thế nào?</summary><p class="subtle">Mỗi huy hiệu đếm số bài khác nhau bạn tự làm được ít nhất một lần, không cần trợ giúp: 3 bài là mức 1, 8 bài là mức 2, 15 bài là mức 3. Huy hiệu cho biết bạn đã luyện gì, không phải chứng nhận trình độ. Xóa một ván thì các nước của ván đó không còn được đếm.</p></details></section>`;
+  }
+  /* The picture at the top of the page: the piece of a badge that was earned, with a ring for its level. Only the choice is
+   * saved. Without the badge (a deleted game, another account) it is the first letter of the name again. */
+  function avatar() { return prefs.avatar === 'name' ? null : medals().find(row => row.id === prefs.avatar && row.level) || null; }
+  function avatarHTML() {
+    const rows = medals(), own = avatar(), letter = (state.profile.name || 'C').slice(0, 1).toUpperCase();
+    const button = (id, face, name, level, open) => `<button type="button" data-action="avatar" data-value="${html(id)}" aria-pressed="${id === (own?.id || 'name')}"${open ? '' : ' disabled'}><span class="avatar${level ? ' level-' + level : ''}" aria-hidden="true"${id === 'name' ? ' data-no-translate' : ''}>${html(face)}</span><span>${name}</span></button>`;
+    return `<h4 class="separation" id="avatar-title">Ảnh đại diện</h4><p class="subtle">${rows.some(row => row.level) ? 'Mỗi huy hiệu mở một ảnh. Viền đổi màu theo mức: đồng, bạc, vàng.' : 'Mỗi huy hiệu mở một ảnh. Tự làm được 3 bài trong một chương là có ảnh đầu tiên.'} Người chơi khác không thấy ảnh này.</p>
+      <div class="avatar-choice" role="group" aria-labelledby="avatar-title">${button('name', letter, 'Chữ đầu tên', 0, true)}${rows.map(row => button(row.id, row.icon, html(row.name), row.level, !!row.level)).join('')}</div>`;
   }
   // On the home page: only for someone who has started, and without a main button.
   function goalCard() {
@@ -353,5 +365,5 @@
   }
   // Home, under the next step. That one keeps the only main button of the page.
   function home() { if (activeGame()) return ''; const cards = goalCard() + dailyCard() + patternCard(); return cards ? `<div class="today">${cards}</div>` : ''; }
-  return Object.freeze({THEMES, daily, patterns, week, streak, statusOf, minutes, search, phaseOf, byPhase, pieceOf, alike, pieces, badges, plan, report, home, progress, planHTML, badgeHTML, mark, star, starred, find, choose, more, similar, similarLink});
+  return Object.freeze({THEMES, daily, patterns, week, streak, statusOf, minutes, search, phaseOf, byPhase, pieceOf, alike, pieces, badges, plan, report, home, progress, planHTML, badgeHTML, avatar, avatarHTML, mark, star, starred, find, choose, more, similar, similarLink});
 });

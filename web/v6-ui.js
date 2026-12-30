@@ -247,7 +247,7 @@
     originalTitle={source,displayed};
   }
   function decorationRoots() {
-    return ['#main','header','#sidebar','.mobile-nav','footer','.account-strip','#storage-warning','#toast','.skip-link']
+    return ['#main','#page-tabs','header','#sidebar','.mobile-nav','footer','.account-strip','#storage-warning','#toast','.skip-link']
       .map(selector=>document.querySelector(selector)).filter(Boolean);
   }
   function languageControls() {
@@ -357,10 +357,10 @@
       }
     });
     document.addEventListener('change',event=>{
-      if(event.target.name!=='theme'||!event.target.closest?.('#settings-form'))return;
+      if(!['theme','board','pieces'].includes(event.target.name)||!event.target.closest?.('#settings-form'))return;
       const form=event.target.closest('form'),data=new FormData(form);
       prefs=CC.preferences({...prefs,...Object.fromEntries(data.entries()),sound:data.has('sound'),autoFlip:data.has('autoFlip'),showTargets:data.has('showTargets')});
-      save();render();
+      const name=event.target.name;save();render();document.querySelector(`#settings-form [name="${name}"]`)?.focus();
     });
     root.addEventListener?.('storage',event=>{
       if(event.key===languageKey(currentUser()))refresh();
