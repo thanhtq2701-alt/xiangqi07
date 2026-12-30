@@ -248,6 +248,14 @@ test('the opening tab leads to the two lessons and has its own exercises, which 
   for(const phase of ['middle','end'])assert.deepEqual(tab(phase).started,ids(p=>p.phase!=='opening'));
 });
 
+test('the menu has the same five entries everywhere, and every other page of an entry is a tab',async()=>{
+  const page=fs.readFileSync(path.join(__dirname,'../web/index.html'),'utf8'),links=name=>[...page.match(new RegExp(`<nav class="${name}[\\s\\S]*?</nav>`))[0].matchAll(/href="#([^"]+)"/g)].map(m=>m[1]);
+  assert.deepEqual(links('desktop-nav'),['home','play','lessons','review','profile']);assert.deepEqual(links('mobile-nav'),links('desktop-nav'));
+  const app=harness({initialHash:'#lessons'});await settle();app.run(`FIXTURES.push(${JSON.stringify(new Function(fs.readFileSync(path.join(__dirname,'../web/fixtures.js'),'utf8')+';return FIXTURES;')()[0])});`);const tabs=()=>[...app.element('page-tabs').innerHTML.matchAll(/href="#([^"]+)"( aria-current="page")?/g)].map(m=>m[1]+(m[2]?'*':''));
+  for(const group of [['lessons','path','find','rules'],['profile','mistakes','settings','account']])for(const now of group){app.run(`location.hash='#${now}';render();`);assert.deepEqual(tabs(),group.map(key=>key===now?key+'*':key));assert.equal(app.element('page-tabs').hidden,false);assert.ok(app.run(`MENU['${now}']||'${now}'`)===group[0]);}
+  for(const now of ['home','play','review','learn','line/x','moments/x','about']){app.run(`location.hash='#${now}';render();`);assert.equal(app.element('page-tabs').hidden,true,now);assert.deepEqual(tabs(),[]);}
+});
+
 test('a basic exercise says which AI wrote it, and the link to the piece rules comes before the board',async()=>{
   // "Bài tự dựng" read as if the owner had made it, and the link stood below the board (found 23/12/2026).
   const app=harness({initialHash:'#home'});await settle();

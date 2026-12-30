@@ -113,6 +113,12 @@ hay mức sẵn sàng vận hành.
   người học được chọn theo mức nặng, không theo loại lỗi, để tên việc không lộ hướng giải. Đang có
   ván thì không hiện kế hoạch. `badges()` đếm số bài khác nhau đã tự làm được trong từng chương; mốc
   3, 8, 15 bài là quy tắc thử, không phải thước đo trình độ. Huy hiệu có thể giảm khi xóa ván.
+- Menu, mẫu bàn cờ và ảnh đại diện (30/12/2026): menu có năm mục; `MENU` trong `app.js` cho biết trang
+  nào thuộc mục nào, `TABS` là hàng nút ở đầu trang Bài học và Của tôi (trang bài tập không có hàng nút,
+  để bàn cờ không bị đẩy xuống). Trang "Cách học" mở từ Trang chủ và Trợ giúp, "Về Cờ Chill" từ chân trang.
+  Mẫu bàn cờ (`prefs.board`) chỉ đổi màu, ở cuối `style.css`. Ảnh đại diện (`prefs.avatar`) chỉ lưu lựa
+  chọn; ảnh và viền tính lại từ huy hiệu, nên mất huy hiệu thì hiện lại chữ đầu tên. Hai tùy chọn này
+  đồng bộ như các tùy chọn khác. Ảnh không có ở hồ sơ công khai hay phòng chơi.
 - Báo lời giải và chép thế cờ (29/12/2026): `reportForm()` trong `v5-ui.js` gửi lý do đã chọn,
   lời viết thêm và mã bài qua `/api/feedback` (loại `content`), xem ở trang Quản trị. Riêng nước
   từ ván của người học thì kèm FEN của nước đó, vì quản trị không tra được bằng mã; form ghi rõ
@@ -460,7 +466,7 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
 - Chưa xác minh độc lập VM Google Cloud, binary/NNUE Pikafish thật, HTTPS/DNS,
   tải thực hoặc backup/restore. Thông số VM, service và lịch backup là thông tin
   do chủ dự án cung cấp.
-- Chưa có email tự khôi phục mật khẩu, OAuth, avatar, chat tự do có quản trị.
+- Chưa có email tự khôi phục mật khẩu, OAuth, ảnh đại diện công khai, chat tự do có quản trị.
   Không dùng tài khoản pilot làm kho lưu duy nhất cho dữ liệu quan trọng.
 - Hồ sơ công khai chỉ có ván online do máy chủ ghi; không có tìm kiếm người
   chơi, theo dõi hay bình luận. Hồ sơ riêng tư, chưa chọn, bị khóa, quản trị hoặc

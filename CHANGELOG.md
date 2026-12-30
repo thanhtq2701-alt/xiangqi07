@@ -13,6 +13,9 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 ## Tháng 12/2026
 
+- **30/12:** Menu gọn còn năm mục: Trang chủ, Chơi, Bài học, Ôn tập, Của tôi. Các trang còn lại là hàng nút ở đầu trang, giống nhau trên điện thoại và máy tính.
+- **30/12:** Thêm ba mẫu bàn cờ trong Cài đặt: gỗ sẫm, giấy trắng và xanh ngọc. Mẫu gỗ sáng vẫn là mặc định.
+- **30/12:** Ảnh đại diện mở bằng việc học: mỗi huy hiệu mở một quân cờ, viền đồng, bạc hoặc vàng theo mức. Chỉ bạn thấy ảnh này.
 - **30/12:** Kế hoạch tuần ở trang Tiến độ: ba việc chọn theo lỗi bạn hay gặp nhất, làm xong việc nào thì việc đó được đánh dấu. Thứ Hai có kế hoạch mới.
 - **30/12:** Huy hiệu kỹ năng ở trang Tiến độ: mỗi chương một huy hiệu, thêm một huy hiệu cho các nước trong ván của bạn. Huy hiệu đếm số bài bạn tự làm được, không phải chứng nhận trình độ.
 - **30/12:** Bài cùng loại với lỗi "Bỏ lỡ chiếu hết" luôn bắt đầu bằng một bài chiếu hết. Trước đây có khi là bài thoát chiếu.

@@ -40,7 +40,9 @@ test('preferences accept only supported options and exact booleans', () => {
   assert.deepEqual(CC.preferences(null), CC.DEFAULT_PREFS);
   assert.deepEqual(CC.preferences({ theme: 'purple', pieces: 'secret', font: 44, level: 'master', sound: 'true', sidebar: 1, injected: true }), CC.DEFAULT_PREFS);
   const result = CC.preferences({ theme: 'dark', pieces: 'vi', font: 'large', sound: true, sidebar: true, level: 'beginner', tone: 'friendly' });
-  assert.deepEqual(result, { theme: 'dark', pieces: 'vi', font: 'large', sound: true, sidebar: true, autoFlip: true, showTargets: true, level: 'beginner', tone: 'friendly', botLevel: 2, botAutoLevel: true, botLevelSince: 0, onboarded: false, pieceStep: 0, volume: 'normal' });
+  assert.deepEqual(result, { theme: 'dark', board: 'wood', avatar: 'name', pieces: 'vi', font: 'large', sound: true, sidebar: true, autoFlip: true, showTargets: true, level: 'beginner', tone: 'friendly', botLevel: 2, botAutoLevel: true, botLevelSince: 0, onboarded: false, pieceStep: 0, volume: 'normal' });
+  for (const board of ['wood', 'dark', 'paper', 'jade']) assert.equal(CC.preferences({ board }).board, board); assert.equal(CC.preferences({ board: 'gold' }).board, 'wood');
+  for (const id of [...require('../web/curriculum.js').chapters.map(c => c.id), 'own']) assert.equal(CC.preferences({ avatar: id }).avatar, id); assert.equal(CC.preferences({ avatar: 'admin' }).avatar, 'name');
   for (const [given, kept] of [['low', 'low'], ['high', 'high'], ['loud', 'normal'], [9, 'normal']]) assert.equal(CC.preferences({ volume: given }).volume, kept);
   // Bot level: 1-7 integers only, new players start at 2, automatic change on unless exactly false.
   for (const bad of [0, 8, '3', 2.5, true, null]) assert.equal(CC.preferences({ botLevel: bad }).botLevel, 2);

@@ -151,7 +151,7 @@ function finder(state = {}, curriculum = C, activeGame = () => null) {
   const box = {console, CCCurriculum:curriculum, CC:require('../web/learning.js'), state:{records:{}, lineAttempts:[], games:[], session:null, lineSession:null, ...state}, puzzleBank:() => basics, findPuzzle:id => [...basics, ...(state.games || []).flatMap(g => g.moments || [])].find(p => p.id === id) || null,
     SKILLS:{material:'Quân', cannon:'Pháo', horse:'Mã', safety:'Tướng'}, prefs:{level:'beginner'}, XQ, CCSteps:Steps, heading:title => `<h1>${title}</h1>`, activeGame, momentWeight:p => p.mateIn ? 9000 : 0}; box.window = box; box.globalThis = box; box.self = box;
   vm.createContext(box); vm.runInContext(fs.readFileSync(path.join(__dirname, '../web/next-practice.js'), 'utf8'), box);
-  return {app:box.CCPractice, page:() => box.CCPractice.find(), choose:box.CCPractice.choose, more:box.CCPractice.more, count:() => Number(/find-count" role="status"><b>(\d+)</.exec(box.CCPractice.find())[1]), rows:() => (box.CCPractice.find().match(/find-row/g) || []).length};
+  return {app:box.CCPractice, prefs:box.prefs, page:() => box.CCPractice.find(), choose:box.CCPractice.choose, more:box.CCPractice.more, count:() => Number(/find-count" role="status"><b>(\d+)</.exec(box.CCPractice.find())[1]), rows:() => (box.CCPractice.find().match(/find-row/g) || []).length};
 }
 test('the page lists every open exercise twenty at a time, and a new choice starts from the top again', () => {
   const f = finder(); assert.equal(f.count(), basics.length + lines.length); assert.equal(f.rows(), 20); f.more(); assert.equal(f.rows(), 40);
@@ -249,6 +249,14 @@ test('every chapter has enough open exercises for its highest badge, and the pag
     const records = {}, lineAttempts = []; for (const e of inside) if (e.nodes) lineAttempts.push({puzzleId:e.id, ...tried('2026-12-29T09:00:00')}); else records[e.id] = {attempts:[tried('2026-12-29T09:00:00')]};
     assert.ok(finder({records, lineAttempts}).app.badgeHTML().includes(`Tự làm được ${inside.length} bài. Đây là mức cao nhất.`), c.id);
   }
+});
+
+test('the picture of the learner is the piece of an earned badge, and the letter again when the badge is gone', () => {
+  const rook = lines.filter(e => e.chapterId === 'rook').slice(0, 8), with_ = (n, avatar) => { const f = finder({profile:{name:'Lan'}, lineAttempts:rook.slice(0, n).map(e => ({puzzleId:e.id, ...tried('2026-12-29T09:00:00')}))}); f.prefs.avatar = avatar; return f.app; };
+  assert.equal(with_(8, 'name').avatar(), null); assert.equal(with_(2, 'rook').avatar(), null); assert.deepEqual([with_(3, 'rook').avatar().icon, with_(3, 'rook').avatar().level, with_(8, 'rook').avatar().level], ['俥', 1, 2]); assert.equal(with_(8, 'cannon').avatar(), null);
+  const buttons = app => [...app.avatarHTML().matchAll(/data-action="avatar" data-value="([^"]+)" aria-pressed="(true|false)"( disabled)?/g)].map(m => [m[1], m[2] === 'true', !m[3]]);
+  const all = buttons(with_(3, 'rook')); assert.equal(all.length, C.chapters.length + 2); assert.deepEqual(all.filter(([, on]) => on), [['rook', true, true]]); assert.deepEqual(all.filter(([, , open]) => open).map(([id]) => id), ['name', 'rook']);
+  assert.deepEqual(buttons(with_(2, 'rook')).filter(([, on]) => on), [['name', true, true]]); assert.match(with_(0, 'name').avatarHTML(), />L<\/span>/);
 });
 
 const planned = (saved, extra = {}) => Practice.plan({saved, now, theme:p => p.theme, basics, lines, weight:p => p.loss || 0, ...extra});
