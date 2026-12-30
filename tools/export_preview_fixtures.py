@@ -58,6 +58,8 @@ OPEN_HOW = 'Mỗi khi đối thủ vừa đi, xem nước đó để lại quân
 CHECKED = {
     'mate': 'Bộ luật xác nhận đây là nước chiếu hết duy nhất; bài chưa được chuyên gia thẩm định.',
     'engine': 'Pikafish 2026-09-06 (700 nghìn nút) thấy nước này hơn hẳn nước đứng thứ hai; bài chưa được chuyên gia thẩm định.',
+    # Checked on 30/12/2026, MultiPV 4: the solution comes first in all twelve.
+    'first': 'Pikafish 2026-09-06 (700 nghìn nút) xếp nước này ở đầu; bài chưa được chuyên gia thẩm định.',
     'guard': 'Pikafish 2026-09-06 (700 nghìn nút) xếp hai nước này ở đầu; bài chưa được chuyên gia thẩm định.',
     'ending': 'Đã xét hết mọi thế một Tốt bằng bộ luật: chỉ hai nước này còn thắng; bài chưa được chuyên gia thẩm định.',
 }
@@ -252,7 +254,7 @@ def make_fixtures():
             'what': what, 'why': why, 'how': how, 'focus': focus,
             'source': puzzle['source'], 'phase': 'end',
             'phaseNote': 'Bài tập ít quân được xếp vào mục tàn cuộc để tiện tìm; không phải giáo trình tàn cuộc đã thẩm định.',
-            'verification': 'Nước mẫu và toàn bộ nước hợp lệ được kiểm tra bằng bộ luật cục bộ; chưa được chuyên gia thẩm định, không khẳng định nước mẫu là đáp án tốt duy nhất.',
+            'verification': CHECKED['first'],
         })
     return fixtures
 

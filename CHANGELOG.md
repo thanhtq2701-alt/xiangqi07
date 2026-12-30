@@ -13,6 +13,9 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 ## Tháng 12/2026
 
+- **30/12:** Ván mẫu mỗi tuần: xem một ván trọn vẹn và tự chọn nước ở 4–5 chỗ dừng trước khi thấy nước trong ván. Có sáu ván, xem lúc nào cũng được; đây là ván máy đấu máy, lời giảng do Claude (AI) viết.
+- **30/12:** Mỗi bài ghi rõ đã được kiểm tới đâu: bộ luật, Pikafish, chủ dự án, người chơi giỏi (hiện chưa có ai). Trang "Các bài được kiểm thế nào?" đếm cho cả kho bài.
+- **30/12:** 12 bài cơ bản đầu tiên đã được Pikafish kiểm: nước trong lời giải đứng đầu ở cả 12 bài.
 - **30/12:** Trả lời câu hỏi bằng mũi tên: bấm "Vẽ mũi tên trên bàn cờ", bấm một quân rồi bấm nơi nó tới. Mũi tên được ghi thành một câu ngắn trong câu trả lời. Dùng được cả trong bài nhiều nước và bằng bàn phím.
 - **30/12:** Sau lời giải, bấm "Xem các phương án của máy" để xem tối đa ba nước máy chấm cao nhất, so với nước bạn đã chọn, và đi thử từng dòng trên bàn cờ. Trang xem lại toàn ván cũng có, ở những chỗ không làm lộ nước bạn chưa luyện.
 - **30/12:** Mỗi phương án ghi điểm bằng lời ("Bạn nhỉnh hơn · 120 điểm") và độ sâu máy đã nhìn, kèm giải thích hai con số đó nghĩa là gì.

@@ -101,6 +101,19 @@ hay mức sẵn sàng vận hành.
   (`purpose` là `practice` hoặc `review`), chế độ khách dùng `lines()` trong `local-review.js`; bên này
   không thay cho bên kia. Kết quả không được lưu, tải lại trang là mất. Mốc 50/200/500 điểm để đổi
   chữ là do trang tự đặt, chưa kiểm chứng. Test cho cả hai: `tools/test_arrows_lines.cjs`.
+- Ván mẫu mỗi tuần (30/12/2026, `model-games.js`, `model-games-data.js`, trang `#model`): sáu ván Pikafish
+  tự đấu trên máy của chủ dự án, mỗi bên một cấp bot; Claude (AI) chọn chỗ dừng và viết lời giảng, chưa
+  có người chơi giỏi duyệt. Ván của tuần tính từ số tuần (thứ Hai, giờ Việt Nam) nên không có ngày mở, hết
+  sáu ván thì quay lại ván đầu. Nước trong ván và lời giảng chỉ hiện sau khi người học chọn một nước hoặc
+  bấm xin xem. `near` là các nước Pikafish (800 nghìn nút) chấm kém nước tốt nhất tối đa 50 điểm; mốc này
+  do trang tự đặt. Nước khác thì trang không chấm, chỉ mời so bằng `engine-lines.js`. Không lưu gì: tải
+  lại trang là mất chỗ đang xem. Trang bị khóa khi đang có ván. Test phát lại từng câu giảng nói về
+  bàn cờ bằng bộ luật: `tools/test_model_games.cjs`.
+- Bài đã được kiểm tới đâu (30/12/2026, `content-status.js`, trang `#checked`): đọc `proof`, `source` và
+  `verification` có sẵn trong bài, không thêm khẳng định mới. Câu "đã thử mọi cách đỡ" chỉ dùng cho chuỗi toàn
+  nước chiếu, và test chứng minh lại từng bài đó. `REVIEWS` đang trống; khi có người chơi giỏi duyệt thì
+  thêm mã bài, phiên bản, tên (được người đó đồng ý) và ngày; bài đổi phiên bản thì phải duyệt lại.
+  Ở bài cơ bản, thẻ này chỉ hiện cạnh lời giải để không lộ hướng giải. Test: `tools/test_content_status.cjs`.
 - Tìm bài và nhãn từng bài (29/12/2026, `next-practice.js`, trang `#find`): nhãn tính lại từ
   dữ liệu đã lưu, không lưu riêng. "Đã thuộc" nghĩa là ba ngày luyện gần nhất đều tự làm được
   và bài chưa đến hạn; đây là quy tắc thử, không phải thước đo trình độ. Bài nhiều nước chỉ
@@ -502,7 +515,8 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
   có ít nhất 10 bài; khi mở hết, chương ít bài nhất là Tốt (20 bài). Các chương Xe, Pháo, Mã, An toàn Tướng và
   Đường thoát của Tướng gợi ý lại bài cơ bản theo kỹ năng; chương Tốt và
   Khai cuộc mỗi chương có 5 bài cơ bản riêng. Ở bài khai cuộc không phải chiếu hết, đáp án dựa vào
-  Pikafish chạy trên máy của chủ dự án, không chạy lại trong CI. Hình minh họa luật chỉ được bộ luật
+  Pikafish chạy trên máy của chủ dự án, không chạy lại trong CI; 12 bài cơ bản đầu tiên cũng được
+  Pikafish kiểm ngày 30/12/2026 (700 nghìn nút, nước trong lời giải đứng đầu ở cả 12 bài). Hình minh họa luật chỉ được bộ luật
   kiểm tra tính hợp lệ, không phải nội dung chiến thuật được chuyên gia thẩm
   định.
 - 70 bài của chủ dự án: nước đúng và nước đáp theo cây tác giả đã duyệt, có đối

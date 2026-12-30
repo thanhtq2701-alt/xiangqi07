@@ -1478,6 +1478,26 @@ form[data-cloud-form] .report-reasons .check-line input { width:18px; min-height
 .line-list .tiny-badge { margin-top:0; }
 .line-list .line-score { font-weight:600; }
 .line-list .quiet,.step-card .line-close { min-height:44px; }
+/* The model game of the week, and how far an exercise has been checked. */
+.week-game { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:14px 22px; align-items:center; margin:0; padding:18px 24px; }
+.filters + .week-game { margin:0 0 22px; }
+.week-game h2 { margin:2px 0 4px; font-size:22px; }
+.week-game p { margin:0; }
+.model-jump { width:100%; min-height:44px; margin-top:10px; }
+.model-reply { font-weight:700; }
+.check-list { margin:12px 0; padding:0; list-style:none; }
+.check-list li { position:relative; padding:6px 0 6px 30px; }
+.check-list li::before { position:absolute; left:2px; font-weight:700; }
+.check-list .yes::before { content:'✓' / ''; color:var(--green); }
+.check-list .no::before { content:'–' / ''; color:var(--muted); }
+.check-list .no { color:var(--muted); }
+.check-table { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:16px; margin-bottom:18px; }
+.check-kind { padding:16px 18px; border:1px solid var(--line); border-radius:16px; }
+.check-kind h2 { margin:0 0 6px; font-size:19px; }
+.check-kind dl { margin:0; }
+.check-kind dl > div { display:flex; justify-content:space-between; gap:12px; padding:6px 0; border-top:1px solid var(--line); }
+.check-kind dd { margin:0; font-weight:700; }
+@media(max-width:620px) { .week-game { grid-template-columns:minmax(0,1fr); padding:16px; } .week-game > .secondary { justify-self:start; } }
 /* Text enlarged to 400%: the header, the menu and a board that stays in view would cover the question, so all of them
  * scroll with the page. */
 @media(max-width:480px) and (max-height:400px) {

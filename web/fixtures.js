@@ -46,7 +46,7 @@ const FIXTURES = [
     "source": "synthetic-codex-v1",
     "phase": "end",
     "phaseNote": "Bài tập ít quân được xếp vào mục tàn cuộc để tiện tìm; không phải giáo trình tàn cuộc đã thẩm định.",
-    "verification": "Nước mẫu và toàn bộ nước hợp lệ được kiểm tra bằng bộ luật cục bộ; chưa được chuyên gia thẩm định, không khẳng định nước mẫu là đáp án tốt duy nhất."
+    "verification": "Pikafish 2026-09-06 (700 nghìn nút) xếp nước này ở đầu; bài chưa được chuyên gia thẩm định."
   },
   {
     "id": "loose-cannon",
@@ -95,7 +95,7 @@ const FIXTURES = [
     "source": "synthetic-codex-v1",
     "phase": "end",
     "phaseNote": "Bài tập ít quân được xếp vào mục tàn cuộc để tiện tìm; không phải giáo trình tàn cuộc đã thẩm định.",
-    "verification": "Nước mẫu và toàn bộ nước hợp lệ được kiểm tra bằng bộ luật cục bộ; chưa được chuyên gia thẩm định, không khẳng định nước mẫu là đáp án tốt duy nhất."
+    "verification": "Pikafish 2026-09-06 (700 nghìn nút) xếp nước này ở đầu; bài chưa được chuyên gia thẩm định."
   },
   {
     "id": "sideways-rook",
@@ -144,7 +144,7 @@ const FIXTURES = [
     "source": "synthetic-codex-v1",
     "phase": "end",
     "phaseNote": "Bài tập ít quân được xếp vào mục tàn cuộc để tiện tìm; không phải giáo trình tàn cuộc đã thẩm định.",
-    "verification": "Nước mẫu và toàn bộ nước hợp lệ được kiểm tra bằng bộ luật cục bộ; chưa được chuyên gia thẩm định, không khẳng định nước mẫu là đáp án tốt duy nhất."
+    "verification": "Pikafish 2026-09-06 (700 nghìn nút) xếp nước này ở đầu; bài chưa được chuyên gia thẩm định."
   },
   {
     "id": "cannon-file",
@@ -199,7 +199,7 @@ const FIXTURES = [
     "source": "synthetic-codex-v1",
     "phase": "end",
     "phaseNote": "Bài tập ít quân được xếp vào mục tàn cuộc để tiện tìm; không phải giáo trình tàn cuộc đã thẩm định.",
-    "verification": "Nước mẫu và toàn bộ nước hợp lệ được kiểm tra bằng bộ luật cục bộ; chưa được chuyên gia thẩm định, không khẳng định nước mẫu là đáp án tốt duy nhất."
+    "verification": "Pikafish 2026-09-06 (700 nghìn nút) xếp nước này ở đầu; bài chưa được chuyên gia thẩm định."
   },
   {
     "id": "cannon-rank",
@@ -250,7 +250,7 @@ const FIXTURES = [
     "source": "synthetic-codex-v1",
     "phase": "end",
     "phaseNote": "Bài tập ít quân được xếp vào mục tàn cuộc để tiện tìm; không phải giáo trình tàn cuộc đã thẩm định.",
-    "verification": "Nước mẫu và toàn bộ nước hợp lệ được kiểm tra bằng bộ luật cục bộ; chưa được chuyên gia thẩm định, không khẳng định nước mẫu là đáp án tốt duy nhất."
+    "verification": "Pikafish 2026-09-06 (700 nghìn nút) xếp nước này ở đầu; bài chưa được chuyên gia thẩm định."
   },
   {
     "id": "cannon-enemy-screen",
@@ -299,7 +299,7 @@ const FIXTURES = [
     "source": "synthetic-codex-v1",
     "phase": "end",
     "phaseNote": "Bài tập ít quân được xếp vào mục tàn cuộc để tiện tìm; không phải giáo trình tàn cuộc đã thẩm định.",
-    "verification": "Nước mẫu và toàn bộ nước hợp lệ được kiểm tra bằng bộ luật cục bộ; chưa được chuyên gia thẩm định, không khẳng định nước mẫu là đáp án tốt duy nhất."
+    "verification": "Pikafish 2026-09-06 (700 nghìn nút) xếp nước này ở đầu; bài chưa được chuyên gia thẩm định."
   },
   {
     "id": "horse-fork",
@@ -341,7 +341,7 @@ const FIXTURES = [
     "source": "synthetic-codex-v1",
     "phase": "end",
     "phaseNote": "Bài tập ít quân được xếp vào mục tàn cuộc để tiện tìm; không phải giáo trình tàn cuộc đã thẩm định.",
-    "verification": "Nước mẫu và toàn bộ nước hợp lệ được kiểm tra bằng bộ luật cục bộ; chưa được chuyên gia thẩm định, không khẳng định nước mẫu là đáp án tốt duy nhất."
+    "verification": "Pikafish 2026-09-06 (700 nghìn nút) xếp nước này ở đầu; bài chưa được chuyên gia thẩm định."
   },
   {
     "id": "horse-side",
@@ -385,7 +385,7 @@ const FIXTURES = [
     "source": "synthetic-codex-v1",
     "phase": "end",
     "phaseNote": "Bài tập ít quân được xếp vào mục tàn cuộc để tiện tìm; không phải giáo trình tàn cuộc đã thẩm định.",
-    "verification": "Nước mẫu và toàn bộ nước hợp lệ được kiểm tra bằng bộ luật cục bộ; chưa được chuyên gia thẩm định, không khẳng định nước mẫu là đáp án tốt duy nhất."
+    "verification": "Pikafish 2026-09-06 (700 nghìn nút) xếp nước này ở đầu; bài chưa được chuyên gia thẩm định."
   },
   {
     "id": "horse-back",
@@ -428,7 +428,7 @@ const FIXTURES = [
     "source": "synthetic-codex-v1",
     "phase": "end",
     "phaseNote": "Bài tập ít quân được xếp vào mục tàn cuộc để tiện tìm; không phải giáo trình tàn cuộc đã thẩm định.",
-    "verification": "Nước mẫu và toàn bộ nước hợp lệ được kiểm tra bằng bộ luật cục bộ; chưa được chuyên gia thẩm định, không khẳng định nước mẫu là đáp án tốt duy nhất."
+    "verification": "Pikafish 2026-09-06 (700 nghìn nút) xếp nước này ở đầu; bài chưa được chuyên gia thẩm định."
   },
   {
     "id": "check-capture",
@@ -460,7 +460,7 @@ const FIXTURES = [
     "source": "synthetic-codex-v1",
     "phase": "end",
     "phaseNote": "Bài tập ít quân được xếp vào mục tàn cuộc để tiện tìm; không phải giáo trình tàn cuộc đã thẩm định.",
-    "verification": "Nước mẫu và toàn bộ nước hợp lệ được kiểm tra bằng bộ luật cục bộ; chưa được chuyên gia thẩm định, không khẳng định nước mẫu là đáp án tốt duy nhất."
+    "verification": "Pikafish 2026-09-06 (700 nghìn nút) xếp nước này ở đầu; bài chưa được chuyên gia thẩm định."
   },
   {
     "id": "check-cannon",
@@ -492,7 +492,7 @@ const FIXTURES = [
     "source": "synthetic-codex-v1",
     "phase": "end",
     "phaseNote": "Bài tập ít quân được xếp vào mục tàn cuộc để tiện tìm; không phải giáo trình tàn cuộc đã thẩm định.",
-    "verification": "Nước mẫu và toàn bộ nước hợp lệ được kiểm tra bằng bộ luật cục bộ; chưa được chuyên gia thẩm định, không khẳng định nước mẫu là đáp án tốt duy nhất."
+    "verification": "Pikafish 2026-09-06 (700 nghìn nút) xếp nước này ở đầu; bài chưa được chuyên gia thẩm định."
   },
   {
     "id": "check-blocker",
@@ -525,7 +525,7 @@ const FIXTURES = [
     "source": "synthetic-codex-v1",
     "phase": "end",
     "phaseNote": "Bài tập ít quân được xếp vào mục tàn cuộc để tiện tìm; không phải giáo trình tàn cuộc đã thẩm định.",
-    "verification": "Nước mẫu và toàn bộ nước hợp lệ được kiểm tra bằng bộ luật cục bộ; chưa được chuyên gia thẩm định, không khẳng định nước mẫu là đáp án tốt duy nhất."
+    "verification": "Pikafish 2026-09-06 (700 nghìn nút) xếp nước này ở đầu; bài chưa được chuyên gia thẩm định."
   },
   {
     "id": "open-guard",
