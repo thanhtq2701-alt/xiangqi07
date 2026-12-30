@@ -10,6 +10,7 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 ## Đã lên lịch: đã gộp vào bản chính, mở đúng ngày ghi ở từng dòng
 
+- **25/01/2027:** Thêm 21 bài luyện nhiều nước, mở 3 bài mỗi ngày tới 31/01: 15 bài chiếu hết, 6 bài ăn quân, 6 bài khó (5 nước). Lô này có 5 bài khai cuộc, 3 bài Tốt và 3 bài An toàn Tướng. Kho bài lên đúng 300, tính cả 27 bài cơ bản.
 - **18/01/2027:** Thêm 35 bài luyện nhiều nước, mở 5 bài mỗi ngày tới 24/01: 25 bài chiếu hết, 10 bài ăn quân, 5 bài khó (5–7 nước). Lô này có thêm 7 bài tàn cuộc, 6 bài khai cuộc và 4 bài Tốt.
 
 ## Tháng 12/2026

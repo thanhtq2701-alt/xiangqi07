@@ -48,6 +48,13 @@ test('the author is named as the exercise says', () => {
   for (const p of FIXTURES) assert.equal(Status.of(p).author, p.source === 'synthetic-claude-v1' ? 'Claude (AI)' : 'Codex (AI)');
   assert.equal(Status.of({id:'custom-1', status:'published'}).author, 'Chủ website');
 });
+test('the owner is named only for the exercises that the owner has gone through', () => {
+  const pack = lines.filter(e => e.proof?.method === 'author-tree'), waiting = pack.filter(e => Status.OWNER_PENDING.some(prefix => e.id.startsWith(prefix)));
+  for (const prefix of Status.OWNER_PENDING) assert.ok(waiting.some(e => e.id.startsWith(prefix)), `no exercise starts with ${prefix}`);
+  for (const e of lines) assert.equal(check(e, 'owner').done, pack.includes(e) && !waiting.includes(e), e.id);
+  for (const e of waiting) assert.match(check(e, 'owner').text, /Chưa ghi nhận chủ dự án duyệt/, e.id);
+  assert.equal(Status.count(lines).owner, pack.length - waiting.length);
+});
 test('nobody is called a reviewer without a record for this very version', () => {
   assert.equal(Status.REVIEWS.length, 0, 'a new record needs a real review: check the name, the date and the consent, then change this number');
   const e = lines[2], records = [{id:e.id, version:e.version || 1, by:'A <b>', on:'2027-02-01'}];
