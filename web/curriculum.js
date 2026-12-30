@@ -19,7 +19,15 @@
  // The Central Cannon against the Screen Horses, as on the public pages. Every move was among the first four choices of
  // Pikafish 2026-09-06 (700,000 nodes, on the owner's computer, 29/12/2026).
  const openingLine=['h2e2','h9g7','h0g2','i9h9','i0h0','b9c7','c3c4','g6g5','h0h6','h7i7'];
- const afterOpening=count=>openingLine.slice(0,count).reduce((pos,move)=>pos.play(move),XQ.Position.fromFen(start)).fen();
+ // The positions after so many of those moves, written out: playing them here took a slow phone half a second at every
+ // start. tools/test_startup.cjs plays the moves and compares.
+ const afterOpening=count=>({
+  1:'rheakaehr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C2C4/9/RHEAKAEHR b',
+  2:'rheakae1r/9/1c4hc1/p1p1p1p1p/9/9/P1P1P1P1P/1C2C4/9/RHEAKAEHR w',
+  4:'rheakaer1/9/1c4hc1/p1p1p1p1p/9/9/P1P1P1P1P/1C2C1H2/9/RHEAKAE1R w',
+  6:'r1eakaer1/9/1ch3hc1/p1p1p1p1p/9/9/P1P1P1P1P/1C2C1H2/9/RHEAKAER1 w',
+  8:'r1eakaer1/9/1ch3hc1/p1p1p3p/6p2/2P6/P3P1P1P/1C2C1H2/9/RHEAKAER1 w'
+ })[count];
  const inFirstChoices='Pikafish xếp mỗi nước này trong bốn lựa chọn đầu của nó. Đó không phải cách chơi duy nhất.';
  const courses=[
   {id:'opening',title:'Khai cuộc',description:'Phát triển quân và đọc phản ứng đầu ván.',chapterIds:['opening-foundation']},
@@ -690,6 +698,6 @@
  function chapterProgress(chapterId,records){const chapter=findChapter(chapterId);if(!chapter)return null;const attempts=Array.isArray(records)?records:Object.values(records||{}).flatMap(r=>Array.isArray(r?.attempts)?r.attempts:r?[r]:[]);const completed=new Set(attempts.filter(a=>a&&a.success===true&&a.completedAt&&chapter.exerciseIds.includes(a.puzzleId||a.exerciseId)).map(a=>a.puzzleId||a.exerciseId));return {completed:completed.size,total:chapter.exerciseIds.length,required:10,level:completed.size>=10?2:1,thresholdMet:completed.size>=10,needsMoreContent:chapter.exerciseIds.length<10};}
  function validate(){for(const chapter of chapters)if(!Array.isArray(chapter.fixtureSkills)||chapter.fixtureSkills.some(skill=>!['material','cannon','horse','safety'].includes(skill)))throw new Error('Unknown chapter practice skill');for(const lesson of lessons){if(!findChapter(lesson.chapterId))throw new Error('Unknown lesson chapter');for(const diagram of lesson.sections){if(diagram.focus!==undefined&&(!Array.isArray(diagram.focus)||diagram.focus.some(square=>typeof square!=='string'||!/^[a-i][0-9]$/.test(square))))throw new Error('Invalid lesson focus square');let pos=XQ.Position.fromFen(diagram.fen);for(const move of diagram.moves)pos=pos.play(move);}for(const id of lesson.exerciseIds)if(!findExercise(id))throw new Error('Unknown practice');}return true;}
  function freeze(value){if(value&&typeof value==='object'&&!Object.isFrozen(value)){Object.freeze(value);for(const child of Object.values(value))freeze(child);}return value;}
- validate();
+ // validate() plays every move of every lesson. tools/test_v6_learning.cjs runs it, the reader's device does not have to.
  return freeze({courses,chapters,lessons,exercises,findLesson,findExercise,findChapter,chapterProgress,isReleased,validate,hasTexts,textsReady,exerciseTexts,loadTexts,textPairs});
 });

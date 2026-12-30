@@ -280,7 +280,7 @@
   function avatarHTML() {
     const rows = medals(), own = avatar(), letter = (state.profile.name || 'C').slice(0, 1).toUpperCase();
     const button = (id, face, name, level, open) => `<button type="button" data-action="avatar" data-value="${html(id)}" aria-pressed="${id === (own?.id || 'name')}"${open ? '' : ' disabled'}><span class="avatar${level ? ' level-' + level : ''}" aria-hidden="true"${id === 'name' ? ' data-no-translate' : ''}>${html(face)}</span><span>${name}</span></button>`;
-    return `<h4 class="separation" id="avatar-title">Ảnh đại diện</h4><p class="subtle">${rows.some(row => row.level) ? 'Mỗi huy hiệu mở một ảnh. Viền đổi màu theo mức: đồng, bạc, vàng.' : 'Mỗi huy hiệu mở một ảnh. Tự làm được 3 bài trong một chương là có ảnh đầu tiên.'} Người chơi khác không thấy ảnh này.</p>
+    return `<h4 class="separation" id="avatar-title">Ảnh đại diện</h4><p class="subtle"><span>${rows.some(row => row.level) ? 'Mỗi huy hiệu mở một ảnh. Viền đổi màu theo mức: đồng, bạc, vàng.' : 'Mỗi huy hiệu mở một ảnh. Tự làm được 3 bài trong một chương là có ảnh đầu tiên.'}</span> <span>Người chơi khác không thấy ảnh này.</span></p>
       <div class="avatar-choice" role="group" aria-labelledby="avatar-title">${button('name', letter, 'Chữ đầu tên', 0, true)}${rows.map(row => button(row.id, row.icon, html(row.name), row.level, !!row.level)).join('')}</div>`;
   }
   // On the home page: only for someone who has started, and without a main button.

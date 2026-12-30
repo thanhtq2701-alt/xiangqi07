@@ -138,6 +138,12 @@ hay mức sẵn sàng vận hành.
   đăng nhập, nên nó dùng lựa chọn của khách, không có thì chỉ mở bằng tiếng Anh khi mọi tài khoản từng chọn
   ngôn ngữ trên máy đều chọn tiếng Anh. Không lưu thêm khóa nào. Máy có cả hai ngôn ngữ thì vẫn có thể
   thấy tiếng Việt trong lúc kiểm tra phiên đăng nhập.
+  Bản tiếng Anh (`content-en.js`, `i18n-en-ui.js`, khoảng 93 KB khi nén) chỉ tải khi có người chọn tiếng Anh:
+  `index.html` ghi tên và phiên bản của chúng trong thẻ `data-english` mà trình duyệt không chạy, `v6-ui.js`
+  tải và áp dụng, `language-start.js` xin sớm nếu trang mở bằng tiếng Anh. Trong lúc chờ, trang giữ tiếng
+  Việt; tải hỏng thì trang báo bằng tiếng Anh và bấm EN lại được.
+  Lúc mở trang không script nào được tính nước cờ: bài học được kiểm trong test, không kiểm lại trên máy
+  người học. `tools/test_startup.cjs` giữ điều này và giữ phần tải lúc mở dưới 330 KB khi nén (không tính phông, ảnh).
   Màu: `--primary` là màu nền của nút, `--primary-text` là màu chữ. Test: `tools/test_keyboard.cjs`.
 - Kế hoạch tuần, huy hiệu và số quân (30/12/2026, `next-practice.js`): cả ba tính lại từ dữ liệu
   đã lưu, không lưu thêm gì. `plan()` lấy lỗi hay gặp nhất trong các ván đã xem lại trước thứ Hai
@@ -583,7 +589,8 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
   hồ của thiết bị. Pack được tách từ ngày 10/12/2026: với 180 bài, phần tải cùng
   trang (`web/curriculum-pack.js`) 400 KB (nén gzip khoảng 30 KB), 8 file lời giải
   theo chương tổng 535 KB, mỗi file 50–83 KB, chỉ tải khi mở bài. Phần tải cùng trang
-  vẫn lớn dần theo số bài (khoảng 2 KB mỗi bài), trong đó nhãn kiểm chứng và nguồn
+  vẫn lớn dần theo số bài (khoảng 2 KB mỗi bài; ngày 30/12/2026 với 252 bài là 588 KB, nén còn 43 KB,
+  khoảng một nửa là cây nước đi mà nháp đã lưu cần để phát lại), trong đó nhãn kiểm chứng và nguồn
   (cả tiếng Anh) lặp lại ở từng bài. Mạng chậm thì phần giải thích chờ file chương,
   có nút tải lại; việc chấm nước không phụ thuộc file này.
 - Xem lại ván của khách (`web/local-review.js`) chỉ nhìn trước vài nước, nên không thấy kế
@@ -669,8 +676,9 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
   trong phòng còn chứa mã tài khoản nội bộ, giao diện không hiện mã này.
 - Khung trang viết sẵn bằng tiếng Việt và chỉ được dịch khi script tải xong, nên mở bản
   tiếng Anh trên mạng chậm vẫn thấy tiếng Việt trước. Giả lập 4G chậm trên máy tính của
-  chủ dự án ngày 22/12/2026: màn đầu hiện sau khoảng 3 giây với CPU bình thường, 3–9 giây
-  khi CPU chậm đi 4 lần (số đo dao động). Chưa đo trên điện thoại thật.
+  chủ dự án ngày 30/12/2026 (CPU chậm đi 4 lần, mỗi loại đo 4–6 lần, số đo dao động): bấm được sau
+  khoảng 4,1 giây ở bản tiếng Việt (trước đó 4,5) và 4,7 giây ở bản tiếng Anh (trước đó 4,9). Mở lại khi tệp đã có trong
+  máy, CPU chậm đi 6 lần: 1,0 giây (trước đó 1,6). Chưa đo trên điện thoại thật.
 - Cookie phòng khách 24 giờ. Giữ phòng và biên bản có khách 30 ngày (chủ dự án
   chốt 19/11/2026) bằng lệnh `prune-rooms`: xem trước, chỉ xóa khi có
   `--confirm`; trên production, cron chạy hằng ngày lúc 20:45 UTC sau backup 20:15

@@ -116,7 +116,8 @@ window.CCCloudUI = (() => {
     } catch { updateStatus('offline'); }
   }
   // Every script and style is named with its content version, so the list a page was opened with tells which Cờ Chill it runs.
-  const fileList=html=>[...html.matchAll(/(?:src|href)="([\w-]+\.(?:js|css)\?v=[0-9a-f]{8})"/g)].map(([,file])=>file);
+  // A file can be named twice: language-start.js asks for the English texts early.
+  const fileList=html=>[...new Set([...html.matchAll(/(?:src|href)="([\w-]+\.(?:js|css)\?v=[0-9a-f]{8})"/g)].map(([,file])=>file))];
   const opened=fileList(document.head?.innerHTML||'').join();
   let updated=false;
   // A page can stay open for weeks and miss what was deployed since: newer exercises, corrected faults.

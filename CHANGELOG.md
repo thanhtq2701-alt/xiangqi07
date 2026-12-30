@@ -13,6 +13,7 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 ## Tháng 12/2026
 
+- **30/12:** Mở Cờ Chill nhanh hơn trên điện thoại yếu và mạng chậm. Bản tiếng Anh chỉ được tải khi bạn chọn EN.
 - **30/12:** Ván mẫu mỗi tuần: xem một ván trọn vẹn và tự chọn nước ở 4–5 chỗ dừng trước khi thấy nước trong ván. Có sáu ván, xem lúc nào cũng được; đây là ván máy đấu máy, lời giảng do Claude (AI) viết.
 - **30/12:** Mỗi bài ghi rõ đã được kiểm tới đâu: bộ luật, Pikafish, chủ dự án, người chơi giỏi (hiện chưa có ai). Trang "Các bài được kiểm thế nào?" đếm cho cả kho bài.
 - **30/12:** 12 bài cơ bản đầu tiên đã được Pikafish kiểm: nước trong lời giải đứng đầu ở cả 12 bài.
