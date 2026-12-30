@@ -13,6 +13,10 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 ## Tháng 12/2026
 
+- **30/12:** Kế hoạch tuần ở trang Tiến độ: ba việc chọn theo lỗi bạn hay gặp nhất, làm xong việc nào thì việc đó được đánh dấu. Thứ Hai có kế hoạch mới.
+- **30/12:** Huy hiệu kỹ năng ở trang Tiến độ: mỗi chương một huy hiệu, thêm một huy hiệu cho các nước trong ván của bạn. Huy hiệu đếm số bài bạn tự làm được, không phải chứng nhận trình độ.
+- **30/12:** Bài cùng loại với lỗi "Bỏ lỡ chiếu hết" luôn bắt đầu bằng một bài chiếu hết. Trước đây có khi là bài thoát chiếu.
+- **30/12:** Trang Tìm bài lọc được theo số quân trên bàn: tới 10, 11 đến 20, hoặc từ 21. Mỗi bài ghi rõ có bao nhiêu quân.
 - **29/12:** Hai bài học khai cuộc, đi từng nước trên bàn: "Năm nước đầu của Pháo đầu" và "Bình phong mã: đỡ Pháo đầu". Xem xong bấm "Chơi tiếp từ thế này" để tự chơi với máy.
 - **29/12:** Thêm 15 bài cơ bản một nước: 5 bài khai cuộc, 5 bài Tốt và 5 bài chiếu hết. Mục Khai cuộc trong trang Bài học giờ có bài tập riêng.
 - **29/12:** Thêm sáu trang nữa đọc không cần mở ứng dụng, có cả bản tiếng Anh: [học cờ tướng từ đầu](https://cochill.vn/hoc-co-tuong.html), [cách xếp bàn cờ](https://cochill.vn/cach-xep-ban-co-tuong.html), [khai cuộc Pháo đầu](https://cochill.vn/khai-cuoc-phao-dau.html), [Bình phong mã](https://cochill.vn/binh-phong-ma.html), [tàn cuộc cơ bản](https://cochill.vn/tan-cuoc-co-ban.html) và [cờ thế cho bảy ngày](https://cochill.vn/co-the-hom-nay.html). Trang học từ đầu có liên kết ở chân ứng dụng.

@@ -101,9 +101,18 @@ hay mức sẵn sàng vận hành.
   cố định, không phải mô hình học. Trang `#similar/<mã nước>` chỉ mở sau khi người học đã luyện
   nước đó, vì loại lỗi và quân cờ làm lộ hướng giải. Chưa có bài phòng thủ, nên lỗi mất quân và
   để bị chiếu hết dùng bài từ phía người tấn công, trang nói rõ điều này. Bộ 4 bài có thể đổi
-  khi có bài mới mở. Giai đoạn: tàn cuộc khi hai bên còn tối đa 4 quân Xe, Pháo, Mã; khai cuộc
+  khi có bài mới mở. Bài cơ bản đứng đầu bộ là bài chiếu hết khi lỗi là bỏ lỡ chiếu hết, và là bài
+  thoát chiếu khi lỗi là để bị chiếu hết (30/12/2026). Giai đoạn: tàn cuộc khi hai bên còn tối đa 4 quân Xe, Pháo, Mã; khai cuộc
   là 10 nước đầu mỗi bên của ván bắt đầu từ thế chuẩn; còn lại là trung cuộc. Ván dài của khách
   chỉ được xem phần cuối, nên lỗi khai cuộc có thể bị thiếu.
+- Kế hoạch tuần, huy hiệu và số quân (30/12/2026, `next-practice.js`): cả ba tính lại từ dữ liệu
+  đã lưu, không lưu thêm gì. `plan()` lấy lỗi hay gặp nhất trong các ván đã xem lại trước thứ Hai
+  (chưa có thì lấy ván trong tuần), rồi chọn 4 bài cùng loại chưa làm trước thứ Hai, một nước của
+  người học và một ván mới. Mọi lựa chọn dựa vào những gì đã có lúc thứ Hai, nên làm xong một việc
+  không đổi kế hoạch; đổi mức tự chọn, xóa hoặc phân tích lại ván thì kế hoạch có thể đổi. Nước của
+  người học được chọn theo mức nặng, không theo loại lỗi, để tên việc không lộ hướng giải. Đang có
+  ván thì không hiện kế hoạch. `badges()` đếm số bài khác nhau đã tự làm được trong từng chương; mốc
+  3, 8, 15 bài là quy tắc thử, không phải thước đo trình độ. Huy hiệu có thể giảm khi xóa ván.
 - Báo lời giải và chép thế cờ (29/12/2026): `reportForm()` trong `v5-ui.js` gửi lý do đã chọn,
   lời viết thêm và mã bài qua `/api/feedback` (loại `content`), xem ở trang Quản trị. Riêng nước
   từ ván của người học thì kèm FEN của nước đó, vì quản trị không tra được bằng mã; form ghi rõ
