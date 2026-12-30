@@ -91,6 +91,16 @@ hay mức sẵn sàng vận hành.
   hai người một máy. Tên lỗi lấy từ `theme()` trong `lesson-steps.js`, cùng chỗ với lời giải.
   Đây là số đếm từ lỗi máy tìm được, không phải điểm trình độ; máy trên thiết bị và Pikafish
   thấy số lỗi khác nhau nên trang nhắc không so hai loại ván. Test: `tools/test_next_practice.cjs`.
+- Mũi tên trong câu trả lời (30/12/2026, `answer-arrows.js`): hai lần bấm vẽ một mũi tên và ghi một
+  câu ngắn vào câu trả lời đang mở, ví dụ "Xe Đen ăn Mã (X1.5)". Chỉ câu chữ được lưu, mũi tên được
+  đọc lại từ câu đó, nên dạng dữ liệu không đổi. Bộ luật quyết định quân tới được đâu; trang không
+  nói mũi tên đúng hay sai. `CC.notateReach` chỉ đặt tên cho điểm quân nhắm tới, kể cả Tướng.
+- Các phương án của máy (30/12/2026, `engine-lines.js`): tối đa ba nước, kèm điểm và độ sâu, chỉ ở bước
+  lời giải của bài một nước và ở ván đã kết thúc, đã xem lại. Trong ván, `gameLines()` ở `app.js` khóa
+  các thế từ 4 nửa nước trước tới 1 nửa nước sau một nước chưa luyện. Đăng nhập thì hỏi Pikafish
+  (`purpose` là `practice` hoặc `review`), chế độ khách dùng `lines()` trong `local-review.js`; bên này
+  không thay cho bên kia. Kết quả không được lưu, tải lại trang là mất. Mốc 50/200/500 điểm để đổi
+  chữ là do trang tự đặt, chưa kiểm chứng. Test cho cả hai: `tools/test_arrows_lines.cjs`.
 - Tìm bài và nhãn từng bài (29/12/2026, `next-practice.js`, trang `#find`): nhãn tính lại từ
   dữ liệu đã lưu, không lưu riêng. "Đã thuộc" nghĩa là ba ngày luyện gần nhất đều tự làm được
   và bài chưa đến hạn; đây là quy tắc thử, không phải thước đo trình độ. Bài nhiều nước chỉ
@@ -608,7 +618,9 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
   án) nhận một file một lần: chạy lại thay toàn bộ `web/curriculum-pack.js` và các
   file lời giải theo chương;
   đợt bài sau cần gộp vào cùng file Excel hoặc mở rộng công cụ.
-- Câu trả lời bằng mũi tên và dashboard đúng thiết kế cuối chưa đầy đủ. Lịch tuần chỉ đếm
+- Mũi tên trong câu trả lời là ý của người học, chưa được chấm. Các phương án của máy chưa có ở bài
+  nhiều nước (bài đó có lời giải từng lượt) và ở nhánh tự đi thử khi xem lại ván.
+- Dashboard đúng thiết kế cuối chưa đầy đủ. Lịch tuần chỉ đếm
   dữ liệu trên thiết bị hoặc tài khoản đang dùng. Mục tiêu tuần (3 bài hoặc 1 ván xem lại), số
   ngày học liền và vài câu kể lại tuần (29/12/2026, `web/next-practice.js`) được tính lại từ lịch
   sử đã lưu, không lưu thêm gì; mức 3 bài/1 ván là quy tắc thử, chưa kiểm chứng. Ván phân tích lại
@@ -818,7 +830,7 @@ Trước hết: cho vài người mới thử bản 28/12/2026 theo
    lại: ván thử của người thật cho cấp 1–3; đo thời gian mỗi nước trên chính VM;
    không gán Elo. Sau deploy
    21/11/2026, RAM trống trên VM giảm khoảng 210 MB khi Pikafish chạy thường trực.
-8. Câu trả lời bằng mũi tên, avatar, luật
+8. Câu trả lời bằng mũi tên: đã làm (30/12/2026). Còn lại: luật
    lặp/đuổi, chat có quản trị; thử tải nhỏ
    và chốt luật trước bất kỳ ranked nào.
 9. PvP: đã giảm tải polling (21/11/2026, §4). Còn lại: đo trên một VM thử

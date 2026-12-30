@@ -52,6 +52,13 @@
     return p.head + p.direction + p.end;
   }
 
+  // The same notation for a point a piece attacks, also when going there is no move of the game: the General is never
+  // captured. It names what was drawn (answer-arrows.js) and proves nothing about the rules.
+  function notateReach(value, move) {
+    const p = parts(position(value), move);
+    return p.head + p.direction + p.end;
+  }
+
   function parseNotation(value, text) {
     const pos = position(value), input = String(text || '').trim().toLowerCase();
     let unclear = false;
@@ -265,5 +272,5 @@
     return board.replace(/[he]/gi, letter => letters[letter]) + ' ' + turn + ' - - 0 1';
   }
 
-  return Object.freeze({ shareFen, notateMove, parseNotation, notateSavedText, parseGameNotation, pairMoveHistory, illegalMoveReason, repetitionStatus });
+  return Object.freeze({ shareFen, notateMove, notateReach, parseNotation, notateSavedText, parseGameNotation, pairMoveHistory, illegalMoveReason, repetitionStatus });
 });

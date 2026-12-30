@@ -230,5 +230,28 @@
     return { bestMove: answers[0].move, ranked: [...answers.map(line => asLine(line, true)), ...others.map(line => asLine(line, false))], depth: answers[0] === played ? DEPTH : DEPTH + 1, nodes: search.nodes, complete: true };
   }
 
-  return Object.freeze({ analyze, chance, BETTER, SAME });
+  /* The best `count` moves of a position with their exact scores, for a reader who asks for them after answering.
+   * One half-move deeper each time, until DEPTH + 1 or the end of the time; the last finished depth is the answer.
+   * options.selected is judged at the same depth, also when it is not among the best. */
+  function lines(position, options = {}) {
+    const pos = typeof position === 'string' ? XQ.Position.fromFen(position) : position, count = options.count || 3, selected = options.selected || null;
+    const search = new Search(pos, now() + (Number.isFinite(options.maxMs) ? Math.max(0, options.maxMs) : 2500));
+    let names = pos.legalMoves(), done = null;
+    if (selected && !names.includes(selected)) throw new Error('Nước đi không hợp lệ.');
+    try {
+      for (let depth = 1; names.length && depth <= DEPTH + 1; depth++) {
+        let best = [];
+        for (const name of names) {
+          const floor = best.length < count ? -ILLEGAL : best[count - 1].score, line = search.look(name, depth, floor);
+          if (line.score > floor) best = [...best, line].sort(byScore).slice(0, count);
+        }
+        const own = !selected ? null : best.find(line => line.move === selected) || search.look(selected, depth);
+        done = { best, own, depth };
+        names = [...best.map(line => line.move), ...names.filter(name => !best.some(line => line.move === name))];
+      }
+    } catch (error) { if (error !== TIMEOUT) throw error; }
+    return { lines: done ? done.best.map(line => asLine(line, true)) : [], selected: done?.own ? asLine(done.own, false) : null, depth: done?.depth || 0, nodes: search.nodes, complete: !!done };
+  }
+
+  return Object.freeze({ analyze, lines, chance, BETTER, SAME });
 });

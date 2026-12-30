@@ -46,6 +46,13 @@
       best_move:raw.bestMove,candidates:lines.filter(x=>x.answer),selected:lines.find(x=>x.move===selectedMove)||null,search:{depth:raw.depth,exhaustive_root:raw.complete},
       warnings:['Nhìn trước vài nước của cả hai bên; chưa chứng minh nước tối ưu.']});
   }
+  // Several moves of one position from the search on the device, asked for by a guest after answering (engine-lines.js).
+  function lines(position, selectedMove, search) {
+    const raw=search(position,{selected:selectedMove}),line=x=>({...x,depth:raw.depth,perspective:position.turn});
+    return validate(position,{engine:'browser-review',engine_name:'Máy trên thiết bị',fallback:true,status:raw.complete?'fallback':'incomplete',confidence:'limited',
+      best_move:raw.lines[0]?.move??null,candidates:raw.lines.map(line),selected:raw.selected?line(raw.selected):null,search:{depth:raw.depth,exhaustive_root:raw.complete},
+      warnings:['Nhìn trước vài nước của cả hai bên; chưa chứng minh nước tối ưu.']});
+  }
   // What one move of a game can teach: a mate missed, a mate allowed, or material lost. Null when the move was fine,
   // when nothing better was left, or when the game was already decided by `decided` points for either side.
   // A mate counts only as an exact engine fact of at most three moves, so the learner can follow it on the board.
@@ -64,5 +71,5 @@
     }
     return result;
   }
-  return {validate,difference,local,device,mistake,requireStrong};
+  return {validate,difference,local,device,lines,mistake,requireStrong};
 });

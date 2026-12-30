@@ -6,7 +6,7 @@ const tests=[],test=(name,fn)=>tests.push({name,fn});
 // A copy of the curriculum where some chapters have no multi-move exercise yet, so the honest
 // "waiting" notes stay tested now that every real chapter has imported exercises.
 function withoutExercises(ids){const chapters=C.chapters.map(c=>ids.includes(c.id)?{...c,exerciseIds:[]}:c),find=id=>chapters.find(c=>c.id===id)||null;return {...C,chapters,findChapter:find,chapterProgress:(id,records)=>{const p=C.chapterProgress(id,records);return p&&ids.includes(id)?{...p,completed:0,total:0,needsMoreContent:true}:p;}};}
-function harness({basic=false,curriculum=C,cloud=null,english=null}={}){
+function harness({basic=false,curriculum=C,cloud=null,english=null,arrows=null}={}){
  const listeners={},main={innerHTML:''},store=[];let live=false,local=false,basicStarted=null;
  const document={head:{appendChild(){}},createElement:()=>({}),querySelector:()=>null,addEventListener:(type,fn)=>(listeners[type]??=[]).push(fn)};
  const sandbox={CCCurriculum:curriculum,CCLine:L,CCSteps:require('../web/lesson-steps.js'),XQ,document,console,Date,confirm:()=>true,
@@ -18,6 +18,7 @@ function harness({basic=false,curriculum=C,cloud=null,english=null}={}){
  if(cloud)Object.assign(sandbox,{CCCloudUI:{snapshot:()=>({client:cloud})},CoChillEngine:require('../web/engine-client.js')});
  // The English dictionary of the page: entries added when a chapter's explanation texts load.
  if(english)sandbox.CCI18nEN={addEntries:pairs=>english.push(...pairs)};
+ if(arrows)sandbox.CCArrows=arrows;
  vm.createContext(sandbox);
  vm.runInContext(`let state=CC.fresh(),booting=false,boardFlipped=false;let hash='#home';const $=()=>main;function route(){return hash.slice(1).split('/');}function go(value){hash='#'+value;render();}function save(){store.push(JSON.parse(JSON.stringify(state)));}function home(){return 'BASE HOME';}function render(){main.innerHTML=route()[0]==='home'?home():'BASE '+route()[0];}function activeGame(){return localGame()?{id:'game-test'}:null;}function heading(t,s='',back=''){return '<h1>'+t+'</h1><p>'+s+'</p>';}function empty(t,s,link){return '<h3>'+t+'</h3><p>'+s+'</p>';}function date(t){return String(t);}function toast(){}function boardHTML(p){return '<div data-fen="'+p.fen()+'" data-flipped="'+boardFlipped+'">BOARD</div>';}`,sandbox);
  vm.runInContext(fs.readFileSync(require.resolve('../web/v6-learning-ui.js'),'utf8'),sandbox);
@@ -179,5 +180,13 @@ test('the explanation waits for its chapter texts, adds their English, and a fai
  assert.match(a.html(),/Chưa tải được lời giải của bài này\./);assert.match(a.html(),/data-line-action="load-texts" data-value="rook"/);assert.equal(a.html().includes(UI.html(r.idea)),false);
  a.action('load-texts','rook');assert.equal(b.scripts.length,3,'tried again');assert.match(a.html(),/Đang tải lời giải…/);
  b.deliver(2,'rook');await settled();assert.ok(a.html().includes(UI.html(r.idea)));assert.equal(a.run('state.lineSession.stage'),'explain','the session is untouched');});
+test('an arrow drawn on the board answers the open question of a multi-move exercise; the move is chosen as before',()=>{
+ const Arrows=require('../web/answer-arrows.js'),a=harness({arrows:Arrows}),e=C.exercises[0],pos=XQ.Position.fromFen(e.fen),[first,second]=pos.legalMoves();a.run(`go('line/${e.id}')`);a.action('start',e.id);
+ assert.equal((a.html().match(/data-line-action="draw"/g)||[]).length,1,'only at the open question');a.action('draw');choose(a,first);
+ assert.equal(a.run('state.lineSession.answers[0]'),Arrows.words(pos,first)+'.');assert.equal(a.run('state.lineSession.candidate'),null);assert.match(a.html(),new RegExp(`data-line-action="erase" data-value="${first}"`));
+ a.action('question','1');choose(a,second);assert.equal(a.run('state.lineSession.candidate'),second);assert.equal(a.run('state.lineSession.answers[1]'),'');
+ a.action('question','0');a.action('erase',first);assert.equal(a.run('state.lineSession.answers[0]'),'');
+ answer(a);choose(a,e.nodes.n0.choices[0].move);a.action('submit');const kept=a.run('state.lineSession.answers.join()');a.action('draw');a.action('erase',first);assert.equal(a.run('state.lineSession.answers.join()'),kept,'sent answers do not change');assert.doesNotMatch(a.html(),/data-line-action="draw"/);
+});
 (async()=>{let failed=0;for(const {name,fn} of tests){try{await fn();console.log('PASS '+name);}catch(e){failed++;console.error('FAIL '+name+'\n'+e.stack);}}
 console.log(`${tests.length-failed}/${tests.length} V6 learning UI tests passed`);if(failed)process.exitCode=1;})();

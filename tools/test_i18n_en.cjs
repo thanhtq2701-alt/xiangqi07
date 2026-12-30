@@ -107,10 +107,16 @@ const KEEP = new Set(['bạn', 'đối thủ', '. Chọn Vào chơi để tham g
   'Chỉ đếm lỗi máy tìm được trong', 'ván gần nhất đã xem lại, không phải điểm trình độ.',
   // The number of notes in a game, and the limit of ★; the full texts are in RUNTIME.
   'ghi chú', 'Bạn đã đánh dấu', 'bài. Hãy bỏ bớt trước khi đánh dấu thêm.',
+  // An arrow drawn as an answer and a score in words (answer-arrows.js, engine-lines.js); the full texts are in RUNTIME.
+  'tới ô trống', 'chiếu Tướng', 'ít nhất', 'nhiều nhất', 'hoặc nhanh hơn', 'chiếu hết trong', 'hơn rất ít', 'nhỉnh hơn', 'có lợi rõ', 'thắng thế', 'độ sâu', 'Đã vẽ', 'mũi tên',
+  'Máy còn tính tiếp, trang chỉ hiện', 'nước đầu của dòng này.', 'Trang gọi là "nhỉnh hơn" từ', 'điểm, "có lợi rõ" từ', 'điểm và "thắng thế" từ', 'điểm. Các mốc này do trang tự đặt.',
   // Thanh's City building name: kept in Vietnamese in English mode (the city has no English yet); data-no-translate in the footer sign.
   'Quảng trường']);
 // Full runtime text built from the KEEP pieces above (and similar), as the user sees it.
-const RUNTIME = ['3 hình đến hạn', 'Nước bạn chọn: P2-5', 'Phòng 0123456789', 'Bạn cầm Đỏ', 'Bạn cầm Đen · Đỏ đến lượt', 'Bạn đang xem ván · Đen đến lượt',
+const RUNTIME = ['Xe Đen ăn Mã (X1.5)', 'Mã Đỏ tới ô trống (M2.3)', 'Pháo Đen chiếu Tướng (P5.7)', 'Tướng Đỏ ăn Tốt (Tg5.1)', 'Bạn nhỉnh hơn · 120 điểm', 'Đối thủ có lợi rõ · ít nhất 300 điểm', 'Đỏ thắng thế · nhiều nhất 900 điểm', 'Đen hơn rất ít · 1 điểm',
+  'Bạn chiếu hết trong 2 nước', 'Đối thủ chiếu hết trong 3 nước hoặc nhanh hơn', 'độ sâu 14', 'Đã vẽ 2 mũi tên', 'Máy còn tính tiếp, trang chỉ hiện 5 nước đầu của dòng này.',
+  'Trang gọi là "nhỉnh hơn" từ 50 điểm, "có lợi rõ" từ 200 điểm và "thắng thế" từ 500 điểm. Các mốc này do trang tự đặt.',
+  '3 hình đến hạn', 'Nước bạn chọn: P2-5', 'Phòng 0123456789', 'Bạn cầm Đỏ', 'Bạn cầm Đen · Đỏ đến lượt', 'Bạn đang xem ván · Đen đến lượt',
   'Bạn đề nghị hòa · hiệu lực 15 giây.', 'Đối thủ đề nghị hòa · hiệu lực 15 giây.', 'Bạn đề nghị đi lại.', 'Đối thủ đề nghị đi lại.',
   'Tạm khóa 24 giờ @user_1?', 'Mở khóa @user_1?', 'Cần học tiếp · chưa hoàn thành · Đến hạn', 'Cần học tiếp · chưa hoàn thành · Hẹn 14:30 02/11',
   'Ôn hình đã học · Đến hạn', 'Lịch ôn tính từ 14:30 01/11. Hẹn ôn 14:30 02/11.', 'Bài do chủ website biên tập và duyệt · WXF',
