@@ -15,6 +15,14 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 ## Tháng 12/2026
 
+### 2026.12.3
+
+- **31/12:** Chép link một thế cờ để gửi cho bạn: cạnh nút "Chép thế cờ (FEN)" có thêm "Chép link thế cờ". Người nhận mở link là thấy bàn cờ và chơi tiếp được từ đó, không cần tài khoản. Link chỉ chứa thế cờ, không có tên người gửi.
+- **31/12:** Tải lịch ôn ở trang Ôn tập rồi mở bằng ứng dụng lịch, máy của bạn sẽ nhắc lúc 19:00 vào ngày có bài đến hạn. Không cần email.
+- **31/12:** Học và chơi liền 45 phút thì trang nhắc nghỉ một chút. Lời nhắc chỉ hiện giữa các ván và các bài; đổi giờ hoặc tắt trong Cài đặt.
+- **31/12:** Có trang Điều khoản sử dụng viết bằng lời thường, mở từ cuối trang và từ chỗ tạo tài khoản.
+- **31/12:** Chỉnh hiển thị: các trang chữ thẳng lề với tiêu đề, biểu tượng "Chơi" và nút "Âm thanh" rõ hơn ở giao diện tối, nút "Quay lại" dễ bấm hơn trên điện thoại.
+
 ### 2026.12.2
 
 - **30/12:** Cây khai cuộc: tự đi từng nước của tám nhánh khai cuộc ngắn, bốn nhánh cầm Đỏ và bốn nhánh cầm Đen. Mỗi nhánh là một cách đáp khác của đối thủ. Nước kém thì trang cho thấy đối thủ sẽ đáp thế nào. Các nhánh do Claude (AI) soạn, Pikafish chấm điểm từng nước; chưa có người chơi giỏi duyệt.

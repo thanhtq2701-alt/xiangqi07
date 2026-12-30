@@ -135,7 +135,7 @@
   let originalTitle = null, decorating = false, shownPage = null;
   const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const languageKey = user => LANGUAGE_PREFIX + (user?.id ? 'account:'+encodeURIComponent(String(user.id)) : 'guest');
-  const shouldShowEntry = ({booting=false,user=null,guest=false,page='home'}={}) => !booting && !user && !guest && !['account','privacy','help'].includes(page);
+  const shouldShowEntry = ({booting=false,user=null,guest=false,page='home'}={}) => !booting && !user && !guest && !['account','privacy','terms','position','help'].includes(page);
   function icon(name) { return `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${icons[name] || icons.question}</svg>`; }
   function legacyTranslate(text) {
     const raw = String(text), trimmed = raw.trim();
@@ -256,8 +256,8 @@
     const user=currentUser();
     if(user?.username)markUserText(document.getElementById('account-link'),user.username,'Tài khoản · ');
     if (page==='account') {
-      markUserText(main.querySelector?.('.next-up > div > strong'),user?.displayName||user?.username||'');
-      markUserText(main.querySelector?.('.next-up > div > p'),user?.username||'','@');
+      markUserText(main.querySelector?.('div.next-up > div > strong'),user?.displayName||user?.username||'');
+      markUserText(main.querySelector?.('div.next-up > div > p'),user?.username||'','@');
     }
     if (page==='admin') {
       main.querySelectorAll?.('.table-scroll tbody td:first-child b, .table-scroll tbody td:first-child small')
