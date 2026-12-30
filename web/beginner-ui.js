@@ -69,8 +69,8 @@
     boardFlipped = false;
     const view = boardHTML(board, {interactive:!won, chosen, last, points:!won && chosen ? options(board, chosen).map(move => move.slice(2)) : []})
       .replace(`data-square="${star}"`, `data-star data-square="${star}"`).replace(btn('⇅ Lật bàn', 'flip-board', '', 'quiet'), '');
-    const now = won ? `<div class="step-card remember" role="status"><p class="step-count"><span>Quân</span> ${step + 1}/${LAST}</p><h3>${count <= best ? 'Đúng rồi!' : 'Đến nơi rồi!'}</h3><p>${done}</p><div class="step-nav">${act('Đi lại', 'again', '', 'secondary')}${act(step === LAST - 1 ? 'Xong bảy quân →' : 'Quân tiếp theo →', 'piece', step + 1)}</div></div>`
-      : `<div class="step-card"><p class="step-count"><span>Quân</span> ${step + 1}/${LAST}</p><h3>${say}</h3><p class="subtle">Chấm xanh là chỗ đi được. Vòng đỏ là quân ăn được.</p>${count ? `<div class="step-nav">${act('Đi lại từ đầu', 'again', '', 'secondary')}</div>` : ''}</div>`;
+    const now = won ? `<div class="step-card remember" role="status"><p class="step-count"><span>Quân</span> ${step + 1}/${LAST}</p><h3 aria-level="2">${count <= best ? 'Đúng rồi!' : 'Đến nơi rồi!'}</h3><p>${done}</p><div class="step-nav">${act('Đi lại', 'again', '', 'secondary')}${act(step === LAST - 1 ? 'Xong bảy quân →' : 'Quân tiếp theo →', 'piece', step + 1)}</div></div>`
+      : `<div class="step-card"><p class="step-count"><span>Quân</span> ${step + 1}/${LAST}</p><h3 aria-level="2">${say}</h3><p class="subtle">Chấm xanh là chỗ đi được. Vòng đỏ là quân ăn được.</p>${count ? `<div class="step-nav">${act('Đi lại từ đầu', 'again', '', 'secondary')}</div>` : ''}</div>`;
     return `${top}<div class="learn-grid trainer"><div class="board-panel">${view}<p id="move-feedback" class="feedback" role="status"></p></div><section class="panel trainer-card">${now}<div class="meet">${faces(kind)}<h2>${info.name}</h2></div><p class="lead">${info.move}</p><p>${info.han}</p><details><summary>Khi nào quân này bị cản?</summary><p>${info.block}</p>${examples(kind)}</details><div class="button-row">${act('Bỏ qua, chơi luôn', 'play', '', 'quiet')}</div></section></div>${MADE}`;
   }
   function finishedHTML() {
@@ -152,7 +152,7 @@
     const item = DEMO_STEPS[demoStep], saved = prefs, flipped = boardFlipped; let view;
     prefs = {...prefs, pieces:'han'}; boardFlipped = false;
     try { view = boardHTML(XQ.Position.fromFen(item.fen), {last:item.last || null}); } finally { prefs = saved; boardFlipped = flipped; }
-    return `<div class="demo-board" aria-hidden="true">${view}</div><div class="demo-text"><ol class="step-dots" aria-hidden="true">${DEMO_STEPS.map((_, i) => `<li class="${i < demoStep ? 'done' : i === demoStep ? 'now' : ''}"></li>`).join('')}</ol><p class="step-count">Ví dụ</p><h3>${item.title}</h3><p>${item.text}</p><div class="demo-nav">${act(calm() ? 'Tự chạy' : 'Tạm dừng', 'demo-pause', '', 'quiet')}${act('Tiếp →', 'demo', '', 'quiet')}</div></div>`;
+    return `<div class="demo-board" aria-hidden="true">${view}</div><div class="demo-text"><ol class="step-dots" aria-hidden="true">${DEMO_STEPS.map((_, i) => `<li class="${i < demoStep ? 'done' : i === demoStep ? 'now' : ''}"></li>`).join('')}</ol><p class="step-count">Ví dụ</p><h3 aria-level="2">${item.title}</h3><p>${item.text}</p><div class="demo-nav">${act(calm() ? 'Tự chạy' : 'Tạm dừng', 'demo-pause', '', 'quiet')}${act('Tiếp →', 'demo', '', 'quiet')}</div></div>`;
   }
   // Fills the place a page left for it ([data-demo]) and moves on by itself until the reader takes over.
   function demo() {

@@ -115,7 +115,7 @@
     'Khách · lưu trên thiết bị':'Guest · saved on this device',
     'Đang mở Cờ Chill và kiểm tra phiên đăng nhập…':'Opening Cờ Chill and checking your session…',
     'Đến nội dung chính':'Skip to content', 'Bật / tắt âm thanh':'Toggle sound',
-    'Hồ sơ và tiến độ cá nhân':'Profile and progress', 'Điều hướng chính':'Main navigation',
+    'Điều hướng chính':'Main navigation',
     'Điều hướng điện thoại':'Mobile navigation', 'Bốn khu vực chính':'Four main areas'
   };
   const icons = {
@@ -169,7 +169,9 @@
   }
   function readLanguage() {
     const nextScope = languageKey(currentUser());
-    const stored = linked || memoryLanguages.get(nextScope) || storageRead(nextScope);
+    // While the account is still being checked the page keeps the language it was opened in (language-start.js).
+    const checking = typeof booting !== 'undefined' && booting && document.documentElement?.lang === 'en';
+    const stored = linked || memoryLanguages.get(nextScope) || (checking ? 'en' : storageRead(nextScope));
     scope = nextScope; language = stored === 'en' ? 'en' : 'vi';
     if (document.documentElement) document.documentElement.lang=language;
     return language;
@@ -247,11 +249,11 @@
     originalTitle={source,displayed};
   }
   function decorationRoots() {
-    return ['#main','#page-tabs','header','#sidebar','.mobile-nav','footer','.account-strip','#storage-warning','#toast','.skip-link']
+    return ['#main','#page-tabs','header','#sidebar','.mobile-nav','footer','.account-strip','#storage-warning','#toast','.skip-link','#board-help']
       .map(selector=>document.querySelector(selector)).filter(Boolean);
   }
   function languageControls() {
-    return `<span class="v6-language-control" role="group" aria-label="Ngôn ngữ giao diện">${icon('language')}<button type="button" data-v6-action="language" data-value="vi" lang="vi" aria-pressed="${language==='vi'}" aria-label="Tiếng Việt">VI</button><button type="button" data-v6-action="language" data-value="en" lang="en" aria-pressed="${language==='en'}" aria-label="English">EN</button></span>`;
+    return `<span class="v6-language-control" role="group" aria-label="Ngôn ngữ giao diện">${icon('language')}<button type="button" data-v6-action="language" data-value="vi" lang="vi" aria-pressed="${language==='vi'}" aria-label="VI · Tiếng Việt">VI</button><button type="button" data-v6-action="language" data-value="en" lang="en" aria-pressed="${language==='en'}" aria-label="EN · English">EN</button></span>`;
   }
   function cover() {
     return '<div class="v6-cover"><img src="cover-co-chill.webp?v=d64c4ead" width="1200" height="800" alt="Cờ Chill · bàn cờ tướng và quân cờ" fetchpriority="high"></div>';
@@ -385,6 +387,7 @@
     }
     if(root.CCI18nEN&&root.CCContentEN)root.CCI18nEN.addEntries(Object.values(root.CCContentEN).map(entry=>[entry.vi,entry.en]));
     render();
+    document.documentElement?.classList?.remove?.('opening-en');   // language-start.js: the page is in English now
   }
   return {install,refresh,setLanguage,language:()=>language,t:translate,icon,mascot,languageKey,shouldShowEntry,entryHTML,themePicker,ENTRY_KEY};
 });

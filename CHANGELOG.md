@@ -13,6 +13,13 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 ## Tháng 12/2026
 
+- **30/12:** Chơi và học được bằng bàn phím: Tab để vào bàn cờ, phím mũi tên để đi từng ô, Enter để chọn. Con trỏ giữ nguyên chỗ sau mỗi nước đi. Cách dùng có ở trang Trợ giúp.
+- **30/12:** Phần mềm đọc màn hình đọc nước vừa đi, lượt đi, quân đang chọn và Tướng đang bị chiếu, cả khi chơi với máy lẫn trong phòng trực tuyến.
+- **30/12:** Nước vừa đi hiện bằng chữ dưới bàn cờ cả lúc máy đang tính, sau khi ván kết thúc và trong phòng trực tuyến.
+- **30/12:** Chữ rõ hơn: nút đỏ và khung bàn cờ ở chủ đề tối đậm hơn, nhãn trên thẻ ở trang chủ và ngày đã qua trong tuần dễ đọc hơn.
+- **30/12:** Phóng to trang tới 400% thì đầu trang, menu dưới và bàn cờ cuộn theo trang, không che mất câu hỏi.
+- **30/12:** Trên điện thoại màn hình thấp, chữ trên quân cờ trong bài tập nằm gọn trong quân, không bị cắt mép.
+- **30/12:** Mở trang bằng tiếng Anh thì chữ tiếng Việt không còn hiện ra trong lúc trang đang tải.
 - **30/12:** Menu gọn còn năm mục: Trang chủ, Chơi, Bài học, Ôn tập, Của tôi. Các trang còn lại là hàng nút ở đầu trang, giống nhau trên điện thoại và máy tính.
 - **30/12:** Thêm ba mẫu bàn cờ trong Cài đặt: gỗ sẫm, giấy trắng và xanh ngọc. Mẫu gỗ sáng vẫn là mặc định.
 - **30/12:** Ảnh đại diện mở bằng việc học: mỗi huy hiệu mở một quân cờ, viền đồng, bạc hoặc vàng theo mức. Chỉ bạn thấy ảnh này.

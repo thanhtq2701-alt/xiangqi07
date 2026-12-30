@@ -142,4 +142,18 @@ test('confirming the deletion sends JSON, which the server requires, then asks f
   assert.equal(guest,false,'the server accepted the request');
   assert.doesNotMatch(html,/role="alert"/);assert.match(html,/Chọn tên để vào phòng/);
 });
+test('the last move in a room is told in words, from the position this page showed before',async()=>{
+  const start=XQ.Position.fromFen(XQ.START_FEN),after=moves=>({moves,fen:moves.reduce((p,m)=>p.play(m),start).fen(),revision:moves.length}),told=[];
+  let room=initialRoom({status:'playing',...after(['h2e2'])});
+  const app=harness({hash:'#online/'+code,memberRoom:room,responder:async url=>url==='/api/rooms/'+code?response(room):null});
+  app.sandbox.CCSteps=require('../web/lesson-steps.js');app.sandbox.boardHTML=(p,options)=>{told.push(options.said);return '<div data-square="a3">board</div>';};
+  const see=async next=>{room=initialRoom({status:'playing',...next});for(const tick of app.timers)tick();await settle();return told.at(-1);};
+  await settle();app.sandbox.render();await settle();
+  assert.equal(told.at(-1),'','a page that has just opened does not know the position before');
+  assert.equal(await see(after(['h2e2','h9g7'])),'Đen đi Mã.');
+  app.sandbox.render();assert.equal(told.at(-1),'Đen đi Mã.','the words stay while the position stays');
+  assert.equal(await see(after(['h2e2','h9g7','e2e6','g7e6'])),'Đen dùng Mã ăn Pháo.','two moves in one answer: the last one');
+  assert.equal(await see(after(['h2e2','h9g7'])),'','a move taken back is not a move');
+  assert.equal(await see({...after(['h2e2','h9g7','b2b3']),fen:XQ.START_FEN}),'','words that do not lead to the position of the server are not shown');
+});
 (async()=>{let failed=0;for(const {name,fn} of tests){try{await fn();console.log('PASS '+name);}catch(e){failed++;console.error('FAIL '+name,e);}}console.log(`${tests.length-failed}/${tests.length} V6 online UI checks passed`);process.exitCode=failed?1:0;})();

@@ -19,7 +19,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Cờ Chill","url":"https://cochill.vn/","description":"Chơi cờ tướng miễn phí với máy hoặc bạn bè. Sau ván, tìm lại nước đáng học nhất. Không cần tài khoản.","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["vi","en"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"VND"}}</script>
   <link rel="icon" href="favicon.svg?v=3047a887" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=9e792c5d">
+  <link rel="stylesheet" href="style.css?v=933dfbe2">
+  <script src="language-start.js?v=c91f0fea"></script>
   <script src="xiangqi.js?v=ad0d7b92" defer></script>
   <script src="game-tools.js?v=e60b21c6" defer></script>
   <script src="piece-guide.js?v=ae16420e" defer></script>
@@ -34,28 +35,29 @@
   <script src="local-review.js?v=5e6b5a89" defer></script>
   <script src="progress-import.js?v=c0a9148c" defer></script>
   <script src="lesson-steps.js?v=d64768b9" defer></script>
-  <script src="next-practice.js?v=37e69c2c" defer></script>
-  <script src="app.js?v=3a491a63" defer></script>
+  <script src="next-practice.js?v=6ce86be8" defer></script>
+  <script src="app.js?v=2b923cf3" defer></script>
   <script src="board-motion.js?v=18e87ea1" defer></script>
-  <script src="v5-ui.js?v=0f5c8d5a" defer></script>
-  <script src="online-play.js?v=4ad091cb" defer></script>
-  <script src="v6-learning-ui.js?v=c414b8de" defer></script>
-  <script src="beginner-ui.js?v=a18759bd" defer></script>
+  <script src="v5-ui.js?v=a2bc7bf2" defer></script>
+  <script src="online-play.js?v=39734fc5" defer></script>
+  <script src="v6-learning-ui.js?v=6b596698" defer></script>
+  <script src="beginner-ui.js?v=bbab2ffc" defer></script>
   <script src="content-en.js?v=e0e3ecde" defer></script>
-  <script src="i18n-en-ui.js?v=b10af78d" defer></script>
-  <script src="v6-ui.js?v=15beeb30" defer></script>
+  <script src="i18n-en-ui.js?v=9cdf49b3" defer></script>
+  <script src="v6-ui.js?v=87339ffd" defer></script>
   <script src="public-profile.js?v=3a191697" defer></script>
+  <script src="keyboard.js?v=cb76c944" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Đến nội dung chính</a>
   <header class="site-header">
     <div class="header-start">
       <button id="sidebar-toggle" class="icon-button" type="button" data-action="toggle-sidebar" aria-label="Thu gọn hoặc mở rộng thanh điều hướng" aria-controls="sidebar" aria-expanded="true" title="Thu gọn / mở rộng menu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M14 9h3M14 13h3"/></svg></button>
-      <a class="brand" href="#home" aria-label="Cờ Chill · Trang chủ"><img class="brand-logo" src="logo-co-chill.webp?v=5fd59a29" alt="" width="60" height="60"><span>Cờ Chill<small>CHƠI · SUY NGHĨ · TIẾN BỘ</small></span></a>
+      <a class="brand" href="#home"><img class="brand-logo" src="logo-co-chill.webp?v=5fd59a29" alt="" width="60" height="60"><span>Cờ Chill<small>CHƠI · SUY NGHĨ · TIẾN BỘ</small><span class="sr-only">Trang chủ</span></span></a>
     </div>
     <div class="header-actions">
       <button id="sound-toggle" type="button" class="sound-button" data-action="toggle-sound" aria-pressed="false" title="Bật / tắt âm thanh">♪ Âm thanh tắt</button>
-      <a href="#profile" class="profile-link" aria-label="Hồ sơ và tiến độ cá nhân"><span id="avatar" class="avatar">C</span><span class="profile-label">Góc của bạn<small>Tiến độ & hồ sơ</small></span></a>
+      <a href="#profile" class="profile-link"><span id="avatar" class="avatar" aria-hidden="true">C</span><span class="profile-label">Góc của bạn <small>Tiến độ & hồ sơ</small></span></a>
     </div>
   </header>
   <aside id="sidebar" class="sidebar" aria-label="Menu Cờ Chill">
@@ -69,7 +71,7 @@
     <div class="sidebar-note"><span class="sidebar-note-dot" aria-hidden="true"></span><span>Mỗi lần hiểu thêm một chút.</span></div>
   </aside>
   <div class="workspace">
-    <div class="account-strip"><a id="account-link" href="#account">Đăng nhập / đăng ký</a><span id="sync-status" role="status">Khách · lưu trên máy</span><button id="page-update" class="secondary" type="button" data-action="cloud-reload" hidden>Cờ Chill vừa cập nhật · Tải lại trang</button><a id="admin-link" href="#admin" hidden>Quản trị</a><a href="#help">Trợ giúp</a></div>
+    <div class="account-strip" role="region" aria-label="Tài khoản và trợ giúp"><a id="account-link" href="#account">Đăng nhập / đăng ký</a><span id="sync-status" role="status">Khách · lưu trên máy</span><button id="page-update" class="secondary" type="button" data-action="cloud-reload" hidden>Cờ Chill vừa cập nhật · Tải lại trang</button><a id="admin-link" href="#admin" hidden>Quản trị</a><a href="#help">Trợ giúp</a></div>
     <div id="storage-warning" class="storage-warning" role="status" hidden></div>
     <nav id="page-tabs" class="page-tabs" aria-label="Các trang cùng mục" hidden></nav>
     <main id="main" tabindex="-1"></main>
@@ -82,6 +84,8 @@
     <a href="#review"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/></svg><span>Ôn tập</span></a>
     <a href="#profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>Của tôi</span></a>
   </nav>
+  <p id="board-help" hidden>Bấm Tab để vào bàn cờ, bốn phím mũi tên để đi từng ô, Enter để chọn quân rồi chọn nơi đến, Esc để bỏ chọn.</p>
+  <div id="said" class="sr-only" aria-live="polite"></div>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   <noscript>Cờ Chill cần JavaScript để hiển thị bàn cờ và lưu phiên học.</noscript>
 </body>

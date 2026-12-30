@@ -184,6 +184,12 @@ test('choosing a piece shows every point it may legally reach, and nothing else'
   assert.match(board({interactive:true, chosen:'h2'}), /<b>Pháo<\/b> <span>đi như Xe; ăn quân phải nhảy qua đúng một quân<\/span>/);
   assert.deepEqual(marks(app({prefs:{showTargets:false}}).run(`boardHTML(XQ.Position.fromFen(XQ.START_FEN),{interactive:true,chosen:'h2'})`)), [], 'the setting turns the points off');
 });
+test('a square says in words what its colours show, and the last move stays on the page while the engine thinks', () => {
+  const page = app(), board = (fen, options) => page.run(`boardHTML(XQ.Position.fromFen(${JSON.stringify(fen)}),${JSON.stringify(options)})`), label = (html, square) => html.match(new RegExp(`data-square="${square}" aria-label="([^"]*)"`))[1];
+  const chosen = board(start.fen(), {interactive:true, chosen:'h2'}); assert.deepEqual(['h2', 'h3', 'h9', 'a0'].map(square => label(chosen, square)), ['h2 · Pháo Đỏ · đang chọn', 'h3 · Ô trống · đi được', 'h9 · Mã Đen · ăn được', 'a0 · Xe Đỏ']);
+  const check = '4k4/9/9/9/9/9/9/9/4R4/3K5 b'; assert.equal(label(board(check, {interactive:true}), 'e9'), 'e9 · Tướng Đen · đang bị chiếu'); assert.equal(label(board(check, {interactive:true}), 'd0'), 'd0 · Tướng Đỏ');
+  assert.match(board(start.fen(), {said:'Bạn đi Pháo.'}), /board-caption"><span>[^<]*<\/span><span>Bạn đi Pháo\.<\/span>/); assert.doesNotMatch(board(start.fen(), {}), /Bấm một quân/);
+});
 test('pieces carry Chinese characters, with their names on request; the choice is one tap away and is kept', async () => {
   const page = app({hash:'#game/g1', games:[saved()]});
   for (const [style, sign] of [['vi', /炮<span class="piece-name"[^>]*>Pháo</], ['han', /炮<\/span>/]]) {
