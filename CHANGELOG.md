@@ -15,6 +15,17 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 ## Tháng 12/2026
 
+### 2026.12.4
+
+- **31/12:** Báo cáo người chơi: trong phòng và trên hồ sơ công khai có nút "Báo cáo hoặc chặn" cạnh tên người kia. Chọn một lý do có sẵn rồi gửi. Báo cáo tới người vận hành; người bị báo không biết ai đã báo.
+- **31/12:** Chặn người chơi: hai bên không bị ghép với nhau và không vào được phòng của nhau; ván đang chơi vẫn tiếp tục. Bỏ chặn ở trang Chơi trực tuyến hoặc trong Tài khoản.
+- **31/12:** Người vận hành ẩn được một tên hoặc một hồ sơ không phù hợp mà không khóa tài khoản. Chủ hồ sơ đọc được lý do trong Tài khoản; trong phòng mới, tên hiện là "Người chơi".
+- **31/12:** Trang Dữ liệu và quyền riêng tư có thêm phần "Báo cáo và chặn", trang Điều khoản sử dụng thêm một câu và sửa một câu; cả hai trang ghi ngày 01/01/2027. File xuất dữ liệu tài khoản có thêm danh sách bạn chặn và báo cáo bạn đã gửi.
+- **31/12:** Sửa phần tiếng Anh: dòng tên tài khoản ở trang Chơi trực tuyến còn nửa tiếng Việt, và trình đọc màn hình còn giữ câu tiếng Việt cũ sau khi đổi ngôn ngữ.
+- **31/12:** Sửa trên điện thoại nhỏ: danh sách ván ở hồ sơ công khai bị ép thành một cột hẹp.
+- **31/12:** Giao diện Trắng lạnh: mặt bàn "Gỗ sáng" giờ đúng màu gỗ, không còn nửa vàng nửa xanh.
+- **31/12:** Mở trang nhẹ hơn một chút: nội dung các ván mẫu chỉ tải khi bạn mở trang Ván mẫu.
+
 ### 2026.12.3
 
 - **31/12:** Chép link một thế cờ để gửi cho bạn: cạnh nút "Chép thế cờ (FEN)" có thêm "Chép link thế cờ". Người nhận mở link là thấy bàn cờ và chơi tiếp được từ đó, không cần tài khoản. Link chỉ chứa thế cờ, không có tên người gửi.

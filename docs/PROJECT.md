@@ -78,7 +78,8 @@ hay mức sẵn sàng vận hành.
   `beginner-ui.js` (làm quen quân cờ, luật và hướng dẫn bằng hình, việc tiếp theo),
   `next-practice.js` (bài hôm nay, lỗi hay lặp lại, mục tiêu và báo cáo tuần, trang Tìm bài, bài cùng loại với một lỗi và nhãn từng bài; chỉ đọc dữ liệu đã lưu, không lưu gì thêm),
   `v6-ui.js` (trình bày), `public-profile.js` (hồ sơ công khai, nạp sau để thêm vào
-  trang đã dựng), `keyboard.js` (bàn phím và trình đọc màn hình, nạp cuối để bọc ngoài mọi lớp). Khi đổi render, giữ các
+  trang đã dựng), `player-safety.js` (báo cáo và chặn người chơi), `keyboard.js` (bàn phím và trình đọc màn hình, nạp cuối
+  để bọc ngoài mọi lớp). Khi đổi render, giữ các
   lớp bảo vệ; phần học phải tôn trọng `activeGame` và guard `CCOnline`.
 - Hình và lời kể (28/12/2026): `piece-guide.js` vẽ quân cờ chữ Hán và các bàn cờ minh họa,
   `lesson-steps.js` biến lời giải thành từng bước trên bàn cờ. Cả hai lấy mọi ô đi được
@@ -107,7 +108,8 @@ hay mức sẵn sàng vận hành.
   có người chơi giỏi duyệt. Ván của tuần tính từ số tuần (thứ Hai, giờ Việt Nam) nên không có ngày mở, hết
   sáu ván thì quay lại ván đầu. Nước trong ván và lời giảng chỉ hiện sau khi người học chọn một nước hoặc
   bấm xin xem. `near` là các nước Pikafish (800 nghìn nút) chấm kém nước tốt nhất tối đa 50 điểm; mốc này
-  do trang tự đặt. Nước khác thì trang không chấm, chỉ mời so bằng `engine-lines.js`. Không lưu gì: tải
+  do trang tự đặt. Nước khác thì trang không chấm, chỉ mời so bằng `engine-lines.js`. Từ 31/12/2026 nội dung ván chỉ
+  tải khi mở trang `#model`; tên ván và số chỗ dừng ghi thêm trong `LIST` ở `model-games.js`, test so hai nơi. Không lưu gì: tải
   lại trang là mất chỗ đang xem. Trang bị khóa khi đang có ván. Test phát lại từng câu giảng nói về
   bàn cờ bằng bộ luật: `tools/test_model_games.cjs`.
 - Cây khai cuộc (30/12/2026, `opening-tree.js`, `opening-tree-data.js`, trang `#tree`): hai cây nhỏ, bốn nhánh
@@ -174,9 +176,9 @@ hay mức sẵn sàng vận hành.
   người học. `tools/test_startup.cjs` giữ điều này và giữ phần tải lúc mở dưới 330 KB khi nén (không tính phông, ảnh).
   Trang mở lâu: ngày mở bài được tính lại mỗi khi sang ngày mới (`curriculum.js`), không cần tải lại trang.
   Phòng cờ tự cập nhật mỗi 2 giây; khi chuột đang được giữ, việc vẽ lại chờ đến lúc nhả (`redraw()` trong `online-play.js`).
-  `tools/test_browser.cjs` (30/12/2026) đi trọn 10 hành trình trong trình duyệt thật bằng chuột và bàn phím giả lập:
-  ván đầu của khách và lời giải, bài nhiều nước, tài khoản trên hai máy, phòng hai người, cây khai cuộc, link thế cờ và nhắc nghỉ, tiếng Anh,
-  mất mạng, để nền, mở lâu. `tools/browser.cjs` điều khiển trình duyệt qua cổng gỡ lỗi của nó, không cần npm package. Chỉ thử với
+  `tools/test_browser.cjs` (30/12/2026) đi trọn 12 hành trình trong trình duyệt thật bằng chuột và bàn phím giả lập:
+  ván đầu của khách và lời giải, bài nhiều nước, tài khoản trên hai máy, phòng hai người, báo cáo và chặn, cây khai cuộc,
+  link thế cờ và nhắc nghỉ, tiếng Anh, mất mạng, để nền, mở lâu. `tools/browser.cjs` điều khiển trình duyệt qua cổng gỡ lỗi của nó, không cần npm package. Chỉ thử với
   Chrome và Edge trên máy tính; chưa thử Safari, Firefox hay điện thoại thật, và không chạy Pikafish.
   Màu: `--primary` là màu nền của nút, `--primary-text` là màu chữ. Test: `tools/test_keyboard.cjs`.
 - Kế hoạch tuần, huy hiệu và số quân (30/12/2026, `next-practice.js`): cả ba tính lại từ dữ liệu
@@ -232,6 +234,14 @@ hay mức sẵn sàng vận hành.
 - PvP: server giữ phòng, ván, revision/nonce và đồng hồ; không lấy JSON của
   client làm ván chính thức. Review phải khớp `online-<gameId>` đã kết thúc trên
   server.
+- Báo cáo, chặn và ẩn hồ sơ (31/12/2026, `app/player_safety.py`, `web/player-safety.js`): hai bảng `player_blocks` và
+  `player_reports`; mọi hàm chạy trong giao dịch của nơi gọi. Người bị báo hay bị chặn có thể là khách của phòng, nên hai
+  bảng không có khóa ngoại: `forget()` dọn khi một người bị xóa, `prune()` dọn phần đã hết hạn (chạy cùng `prune-rooms`).
+  `online_rooms.py` hỏi `apart()` và `blocked_by()` ở danh sách phòng, ghép người, vào phòng và tái đấu; `separate()` áp dụng
+  một lượt chặn mới cho các phòng đang có cả hai người. Ván đang chơi vẫn tiếp tục và `revision` giữ nguyên, để nước đang
+  gửi không bị từ chối. Mã lý do được lưu, câu chữ của lý do nằm ở `player-safety.js`. Hộp thoại là một `<dialog>` nằm
+  ngoài `#main`, vì phòng được vẽ lại vài giây một lần. Test: `tests/test_player_safety.py`, `tools/test_player_safety.cjs`
+  và một hành trình trong `tools/test_browser.cjs`.
 - Một instance, một worker: tiến trình Pikafish sống lâu và hàng đợi engine
   (ưu tiên bot > phân tích > quét ván, hạn 10 giây, từ chối sớm khi không kịp),
   trạng thái online của phòng và vòng đời phòng đều gắn với process.
@@ -423,7 +433,7 @@ Khi người dùng vướng:
 | Đồng bộ chơi/học, không lẫn danh tính | Có revision/conflict và phạm vi local từng người |
 | Xuất/xóa dữ liệu của mình | Có; backup phải xử lý xóa riêng |
 | Nhập file tiến độ cũ tự động | Có nhập file xuất của Cờ Chill trong Cài đặt: xem trước, chọn gộp hoặc thay thế, xác nhận dữ liệu của mình; vẫn có chuyển guest trong cùng origin và nhập ký phổ |
-| Công khai display name/avatar; lịch sử public/private | Có hồ sơ công khai `#u/<mã ngẫu nhiên>`: tên hiển thị, tháng tham gia, thắng/thua/hòa và 20 ván online đã kết thúc (xem biên bản). Tài khoản mới riêng tư mặc định (chủ dự án đổi ngày 18/12/2026; từ 19/11/2026 tới đó là công khai mặc định), tài khoản đã chọn giữ lựa chọn, tài khoản chưa từng chọn riêng tư tới khi tự chọn; tên đối thủ theo cài đặt của đối thủ (chủ dự án chốt 19/11/2026). Chưa có avatar |
+| Công khai display name/avatar; lịch sử public/private | Có hồ sơ công khai `#u/<mã ngẫu nhiên>`: tên hiển thị, tháng tham gia, thắng/thua/hòa và 20 ván online đã kết thúc (xem biên bản). Tài khoản mới riêng tư mặc định (chủ dự án đổi ngày 18/12/2026; từ 19/11/2026 tới đó là công khai mặc định), tài khoản đã chọn giữ lựa chọn, tài khoản chưa từng chọn riêng tư tới khi tự chọn; tên đối thủ theo cài đặt của đối thủ (chủ dự án chốt 19/11/2026). Người vận hành ẩn được một hồ sơ mà không khóa tài khoản: phải ghi lý do, chủ hồ sơ đọc được lý do (31/12/2026). Chưa có avatar |
 | Phản hồi/report lưu và xuất riêng | Có quản trị phản hồi |
 | Gom ván người chơi làm dữ liệu học | Không tự bật; cần đồng ý rõ ràng; không gửi dữ liệu huấn luyện |
 
@@ -446,6 +456,19 @@ Khi người dùng vướng:
   `app/cloud_store.py`); tài khoản cũ có tên như vậy hiện là "Người chơi" trong phòng.
 - Danh sách phòng công khai không gửi tên hay mã tài khoản. Danh sách và nút Tìm người
   chơi bỏ qua phòng chờ mà người ngồi trong đó không còn hoạt động quá 90 giây.
+- Báo cáo (31/12/2026): người đang ở trong phòng báo được người khác trong phòng đó, kể cả khách; từ hồ sơ công khai thì
+  cần đăng nhập. Chọn một trong sáu lý do có sẵn (trên hồ sơ chỉ có ba lý do về tên), không có ô viết tự do. Người bị báo
+  không được biết. Báo cáo không tự phạt ai: người vận hành đọc ở trang Quản trị rồi quyết định. Báo lại cùng lý do ở cùng
+  ván khi báo cáo cũ còn mở thì chỉ tính một. Tối đa 10 báo cáo mỗi giờ mỗi người, 60 mỗi giờ mỗi địa chỉ mạng; hai mốc
+  này do trang tự đặt.
+- Chặn (31/12/2026): hai bên không thấy phòng cộng đồng của nhau, không bị ghép với nhau, không vào chơi hay vào xem phòng
+  có người kia đang ngồi, và không tái đấu. Ván đang chơi vẫn tiếp tục; phòng còn đang chờ thì người không phải chủ phòng
+  rời ghế. Người chặn không thấy lời nhắn mẫu và lời mời tái đấu của người bị chặn. Người bị chặn không được báo; khi vào
+  phòng của người kia thì chỉ thấy "Không vào được phòng này". Bỏ chặn ở trang Chơi trực tuyến hoặc trong Tài khoản. Tối
+  đa 200 người.
+- Ẩn hồ sơ (31/12/2026): hồ sơ công khai trả về 404, và trong phòng mới tên hiện là "Người chơi". Cùng với
+  tên cũ không hợp lệ (đã nói ở trên), đây là ngoại lệ của quy tắc hai người chơi luôn thấy tên nhau. Phòng đang mở giữ tên
+  cũ. Chủ hồ sơ thấy lý do trong Tài khoản, vẫn chơi và học bình thường, nhưng không tự chuyển lại công khai được.
 
 ### Thanh's City
 
@@ -545,9 +568,9 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
 - Chưa có email tự khôi phục mật khẩu, OAuth, ảnh đại diện công khai, chat tự do có quản trị.
   Không dùng tài khoản pilot làm kho lưu duy nhất cho dữ liệu quan trọng.
 - Hồ sơ công khai chỉ có ván online do máy chủ ghi; không có tìm kiếm người
-  chơi, theo dõi hay bình luận. Hồ sơ riêng tư, chưa chọn, bị khóa, quản trị hoặc
+  chơi, theo dõi hay bình luận. Hồ sơ riêng tư, chưa chọn, bị khóa, bị ẩn, quản trị hoặc
   không tồn tại đều trả cùng một lỗi 404. Ai có link đều xem được hồ sơ công
-  khai; người vận hành chưa có công cụ ẩn một hồ sơ ngoài khóa tài khoản.
+  khai, kể cả người đã bị chủ hồ sơ chặn.
 - Chưa có LLM chấm tư duy/cá nhân hóa, bảy cấp bot đã hiệu chỉnh bằng số đo,
   hay số đo thời gian chờ thật của hàng đợi bot (hạn 10 giây mới kiểm bằng engine giả).
 - Kho bài: 27 cơ bản, 11 hướng dẫn, 273 bài nhiều lượt (2 thí điểm + 70 bài của
@@ -715,7 +738,9 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
 - Quy tắc tên hiển thị chỉ là rào cản, không hiểu nghĩa: tên vẫn có thể là một câu ngắn,
   số viết bằng chữ hoặc chữ viết lách. Mỗi người chỉ hiện một tên trong một phòng, nhưng
   người lạ vẫn có thể tạo phiên khách mới (tối đa 20 phiên mỗi giờ từ một mạng) để vào
-  bằng tên khác. Chưa có nút báo cáo hay người kiểm duyệt. Dữ liệu phòng gửi cho người
+  bằng tên khác; khách bị chặn cũng quay lại được theo cách đó. Có báo cáo mới thì trang không báo cho người vận hành: phải
+  tự mở trang Quản trị. Ngoài người vận hành, chưa có người kiểm duyệt nào khác. Báo cáo là ý kiến của người báo; riêng
+  "Nghi dùng máy tính cờ" thì hiện chưa có cách kiểm chứng. Dữ liệu phòng gửi cho người
   trong phòng còn chứa mã tài khoản nội bộ, giao diện không hiện mã này.
 - Khung trang viết sẵn bằng tiếng Việt và chỉ được dịch khi script tải xong, nên mở bản
   tiếng Anh trên mạng chậm vẫn thấy tiếng Việt trước. Giả lập 4G chậm trên máy tính của
@@ -725,7 +750,7 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
 - Cookie phòng khách 24 giờ. Giữ phòng và biên bản có khách 30 ngày (chủ dự án
   chốt 19/11/2026) bằng lệnh `prune-rooms`: xem trước, chỉ xóa khi có
   `--confirm`; trên production, cron chạy hằng ngày lúc 20:45 UTC sau backup 20:15
-  (người vận hành cài 21/11/2026). Backup database
+  (người vận hành cài 21/11/2026). Từ 31/12/2026 lệnh này xóa luôn báo cáo quá 90 ngày và lượt chặn với khách đã hết phiên. Backup database
   chạy hằng ngày, giữ 14 ngày (theo chủ dự án), nên bản cũ còn trong backup tới
   khi xoay vòng.
 - Xóa tài khoản hoặc khách: ván đã kết thúc chung với người khác được ẩn danh
@@ -746,7 +771,7 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
   bỏ lượt làm bài mới khi lưu. Deploy chỉ đổi `index.html` thì trang đang mở không nhận ra.
 - Nhập tiến độ chỉ nhận file xuất của Cờ Chill (`co-chill-personal-export` v1,
   `co-chill-account-export-v1`), tối đa 5 MB. Không nhập bài đang làm dở, ván
-  chưa kết thúc, ván online, phản hồi, tên hồ sơ, đáp án hay quyền. File xuất cá
+  chưa kết thúc, ván online, phản hồi, danh sách chặn, báo cáo đã gửi, tên hồ sơ, đáp án hay quyền. File xuất cá
   nhân không có mã lượt làm bài nên mã được dựng lại; lượt trùng thời điểm bắt
   đầu và kết thúc được coi là một. Ván được bộ luật chơi lại; kết quả luật không
   tự xác định (xin thua, hết giờ, hòa thỏa thuận) lấy theo file. Ghi chú ở ván online thì vào
@@ -786,8 +811,8 @@ xóa các file đó. Chưa có kênh liên hệ dùng được mà không cần 
 | Cách dùng | Dữ liệu |
 |---|---|
 | Học/chơi local với khách | localStorage: ván, nháp, lượt học, lịch ôn, bài đánh dấu, ghi chú, sở thích |
-| Khách tham gia phòng online | Server: danh tính khách, tên hiển thị, phòng, biên bản, lời nhắn mẫu; cookie phòng 24 giờ; sau 30 ngày `prune-rooms` ẩn danh hoặc xóa |
-| Đăng nhập | SQLite: username, tên hiển thị, hash mật khẩu, phiên, tiến độ đồng bộ, phản hồi, nhật ký vận hành, mã hồ sơ công khai và lựa chọn công khai/riêng tư |
+| Khách tham gia phòng online | Server: danh tính khách, tên hiển thị, phòng, biên bản, lời nhắn mẫu, người đã chặn, báo cáo đã gửi; cookie phòng 24 giờ, lượt chặn có khách cũng hết sau 24 giờ; sau 30 ngày `prune-rooms` ẩn danh hoặc xóa |
+| Đăng nhập | SQLite: username, tên hiển thị, hash mật khẩu, phiên, tiến độ đồng bộ, phản hồi, nhật ký vận hành, mã hồ sơ công khai và lựa chọn công khai/riêng tư, người đã chặn, báo cáo đã gửi (giữ 90 ngày), lý do nếu hồ sơ bị ẩn |
 | Bản nháp tài khoản trên thiết bị | Cache riêng theo tài khoản; không mã hóa; đăng xuất thì xóa, hết phiên thì còn giữ |
 
 - Đăng ký không hỏi email, ngày sinh hay số điện thoại. Không tracker, không
@@ -800,12 +825,15 @@ xóa các file đó. Chưa có kênh liên hệ dùng được mà không cần 
   sẵn ở tài khoản mới từ 18/12/2026; nếu bật) cho mọi người có link thấy tên hiển thị, tháng tham gia và ván online đã
   kết thúc; không có tên đăng nhập, mã tài khoản, tiến độ học hay câu trả lời.
 - Owner/report thấy thống kê và danh sách/biên bản đã lọc, không thấy mật khẩu,
-  token, câu trả lời phản ánh riêng hay ghi chú riêng; report không có quyền quản trị. Người có
+  token, câu trả lời phản ánh riêng hay ghi chú riêng; report không có quyền quản trị. Báo cáo về người chơi, kể cả ai
+  đã báo, chỉ tài khoản quản trị đọc được. Người có
   quyền hệ điều hành vẫn đọc được database và backup.
 - Có xuất JSON cá nhân, xóa dữ liệu học (khách: trên thiết bị; đang đăng nhập: trong tài
   khoản, trên mọi máy, câu hỏi xóa nói rõ điều đó; dấu ★ mất theo, ván và ghi chú trong ván được
   giữ), xóa từng ván cùng ghi chú và dấu ★ của ván đó, xóa tài khoản (xác nhận mật khẩu), xóa
-  khách phòng. File xuất không chứa khóa đáp án; có thể nhập lại vào tài khoản hoặc trình duyệt đang dùng sau khi xem trước và xác nhận. Có
+  khách phòng. File xuất của tài khoản có danh sách chặn và báo cáo đã gửi, không có báo cáo người khác gửi về mình. Xóa tài
+  khoản hoặc khách thì mọi lượt chặn có người đó và báo cáo về người đó bị xóa; báo cáo người đó đã gửi được giữ, không còn
+  ghi ai gửi. File xuất không chứa khóa đáp án; có thể nhập lại vào tài khoản hoặc trình duyệt đang dùng sau khi xem trước và xác nhận. Có
   lệnh xem trước/xóa tài khoản không hoạt động 365 ngày, lệnh xem trước/xóa một tài
   khoản theo yêu cầu khi người dùng không tự xóa được, ví dụ quên mật khẩu
   (`delete-account`, cách dùng trong `deploy/DEPLOY_GCP_VI.md`), và lệnh dọn phòng/khách

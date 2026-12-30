@@ -117,6 +117,8 @@ const KEEP = new Set(['bạn', 'đối thủ', '. Chọn Vào chơi để tham g
   'chỗ dừng để bạn tự nghĩ, khoảng 5 phút.', 'chỗ dừng', 'nước', 'Nước', 'Đỏ: máy cấp', '. Đen: máy cấp', '. Ván máy đấu máy, lời giảng do Claude (AI) viết.',
   // Numbers of the opening tree (opening-tree.js); the full texts are in RUNTIME.
   'nhánh.', 'Bạn đã đi', 'Bạn tự tìm được', 'nước ngay lần đầu.', 'Gợi ý: quân', 'đang được khoanh tròn.',
+  // Numbers in the list of reports (player-safety.js); the full texts are in RUNTIME.
+  'báo cáo mới ·', 'người đã báo trong 90 ngày', 'Hiện lại hồ sơ @',
   // Thanh's City building name: kept in Vietnamese in English mode (the city has no English yet); data-no-translate in the footer sign.
   'Quảng trường']);
 // Full runtime text built from the KEEP pieces above (and similar), as the user sees it.
@@ -128,7 +130,7 @@ const RUNTIME = ['5 chỗ dừng để bạn tự nghĩ, khoảng 5 phút.', '4 
   'Trang gọi là "nhỉnh hơn" từ 50 điểm, "có lợi rõ" từ 200 điểm và "thắng thế" từ 500 điểm. Các mốc này do trang tự đặt.',
   '3 bài đến hạn', '1 bài đã đến lúc ôn', 'Nước bạn chọn: P2-5', 'Phòng 0123456789', 'Bạn cầm Đỏ', 'Bạn cầm Đen · Đỏ đến lượt', 'Bạn đang xem ván · Đen đến lượt',
   'Bạn đề nghị hòa · hiệu lực 15 giây.', 'Đối thủ đề nghị hòa · hiệu lực 15 giây.', 'Bạn đề nghị đi lại.', 'Đối thủ đề nghị đi lại.',
-  'Tạm khóa 24 giờ @user_1?', 'Mở khóa @user_1?', 'Cần học tiếp · chưa hoàn thành · Đến hạn', 'Cần học tiếp · chưa hoàn thành · Hẹn 14:30 02/11',
+  'Tạm khóa 24 giờ @user_1?', 'Mở khóa @user_1?', 'Hiện lại hồ sơ @user_1?', '1 báo cáo mới · 1 người đã báo trong 90 ngày', '3 báo cáo mới · 2 người đã báo trong 90 ngày', 'Khách · tự hết sau 24 giờ', 'Tài khoản · Chưa xếp hạng sức cờ', 'Cần học tiếp · chưa hoàn thành · Đến hạn', 'Cần học tiếp · chưa hoàn thành · Hẹn 14:30 02/11',
   'Ôn hình đã học · Đến hạn', 'Lịch ôn tính từ 14:30 01/11. Hẹn ôn 14:30 02/11.', 'Bài do chủ website biên tập và duyệt · WXF',
   'Lượt có hỗ trợ hoặc đã xem lời giải. Chưa chấm chất lượng lập luận.', 'Lượt tự thực hiện chuỗi nước. Chưa chấm chất lượng lập luận.',
   'Lời giải theo mẫu hoặc nội dung đã duyệt, dựa trên nước hợp lệ. Pikafish · độ sâu ghi nhận 12 nửa nước. Chưa có AI chấm lập luận. Không dùng điểm này làm xếp hạng.',
@@ -221,7 +223,7 @@ test('no machine coordinates appear in any text a user can read', () => {
   }
   for (const [vi, en] of Object.entries(english.dictionary)) { check('dictionary key', vi); check('dictionary value', en); }
   for (const [key, entry] of Object.entries(content)) { check(key, entry.vi); check(key, entry.en); }
-  for (const file of ['co_chill_server.py', 'app/online_rooms.py', 'app/content_store.py', 'app/cloud_store.py', 'app/rules.py']) {
+  for (const file of ['co_chill_server.py', 'app/online_rooms.py', 'app/content_store.py', 'app/cloud_store.py', 'app/player_safety.py', 'app/rules.py']) {
     for (const m of fs.readFileSync(path.join(ROOT, file), 'utf8').matchAll(/'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"/g)) {
       const text = m[1] ?? m[2];
       if (text && VI.test(text)) check(file, text);

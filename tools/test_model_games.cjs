@@ -128,7 +128,7 @@ test('every text has its own English', () => {
 });
 test('in the browser the English is added too, whatever the order in which the files load', () => {
   // The scripts of index.html in their order; the English texts come last, when a reader asks for them.
-  const order = [...source('index.html').matchAll(/<script (?:type="text\/plain" data-english )?src="([\w-]+\.js)/g)].map(m => m[1]), box = {}; box.window = box; box.globalThis = box; const sandbox = vm.createContext(box);
+  const order = [...source('index.html').matchAll(/<script (?:type="text\/plain" data-(?:english|model-games) )?src="([\w-]+\.js)/g)].map(m => m[1]), box = {}; box.window = box; box.globalThis = box; const sandbox = vm.createContext(box);
   for (const file of order.filter(name => ['xiangqi.js', 'lesson-steps.js', 'model-games-data.js', 'model-games.js', 'content-en.js', 'i18n-en-ui.js'].includes(name))) vm.runInContext(source(file), sandbox, {filename:file});
   const added = source('v6-ui.js').match(/^\s*if\(root\.CCI18nEN&&root\.CCContentEN\)root.*$/m)[0]; vm.runInContext('(root => {' + added + '})(window)', sandbox);
   for (const [vi, en] of Model.pairs()) assert.equal(box.CCI18nEN.translate(vi, text => text), en);
@@ -140,17 +140,18 @@ test('the answer to a choice says what is known and no more', () => {
 });
 
 // ---- The page in the app ----
-function page(hash = '#model/unguarded-pieces', {active = false} = {}) {
+function page(hash = '#model/unguarded-pieces', {active = false, away = false} = {}) {
   const main = {innerHTML:''}, handlers = {}, said = {textContent:''};
-  const doc = {addEventListener:(type, fn) => (handlers[type] ||= []).push(fn), documentElement:{lang:'vi'}, getElementById:() => null, querySelector:() => null, querySelectorAll:() => []};
+  const doc = {addEventListener:(type, fn) => (handlers[type] ||= []).push(fn), documentElement:{lang:'vi'}, getElementById:() => null, querySelectorAll:() => [],
+    querySelector:selector => selector === 'script[data-model-games]' ? {getAttribute:() => 'model-games-data.js?v=1'} : null, createElement:() => ({}), head:{append:script => asked.push(script)}}, asked = [];
   const box = {console, document:doc, location:{hash}, setTimeout, Date, XQ, CCSteps:Steps, selected:null, boardFlipped:false, sounds:[], calls:[], prefs:{pieces:'han'}, CC:require('../web/game-tools.js')};
   Object.assign(box, {window:box, route:() => box.location.hash.slice(1).split('/'), activeGame:() => active ? {id:'g'} : null, render:() => { main.innerHTML = box.CCModel.page(box.route()[1]); }, go:to => box.calls.push(to), playSound:kind => box.sounds.push(kind), tapHint:() => box.calls.push('hint'), invalidMove:() => box.calls.push('invalid'),
     heading:(title, sub, back) => `<h1>${title}</h1><p>${sub}</p><a href="#${back}">back</a>`, empty:title => `<p>${title}</p>`, copyFen:() => '[copy]', playFrom:(pos, side) => `[play ${side}]`,
     boardHTML:(pos, options = {}) => `<board data-fen="${pos.fen()}" data-interactive="${!!options.interactive}" data-mark="${options.mark || ''}" data-last="${options.last || ''}"></board>`,
     CCLines:{panel:place => { box.place = place; return `[lines ${place.labels.map(label => label.text).join('|')}]`; }, open:() => null}, CCPractice:{choose:(...args) => box.calls.push('choose ' + args.join(' '))}});
-  const sandbox = vm.createContext(box); for (const file of ['model-games-data.js', 'model-games.js']) vm.runInContext(source(file), sandbox, {filename:file});
+  const sandbox = vm.createContext(box), run = file => vm.runInContext(source(file), sandbox, {filename:file}); if (!away) run('model-games-data.js'); run('model-games.js');
   const click = (kind, value) => { const target = {dataset:kind === 'square' ? {square:value} : {model:kind, value}, closest:selector => (selector === '[data-square]') === (kind === 'square') ? target : null}; for (const fn of handlers.click) fn({target}); };
-  box.render(); return {box, html:() => main.innerHTML, press:(kind, value) => click(kind, value), square:name => click('square', name)};
+  box.render(); return {box, asked, arrive:() => { run('model-games-data.js'); asked.at(-1).onload(); }, html:() => main.innerHTML, press:(kind, value) => click(kind, value), square:name => click('square', name)};
 }
 test('the move of the game stays hidden until the learner chooses or asks, and a question cannot be skipped', () => {
   const a = page(), g = game('unguarded-pieces'), why = g.stops[12].why[0], fen = at(g.id, 12).fen();
@@ -179,6 +180,15 @@ test('the whole game can be read to its end, from the learner\'s own side', () =
 test('the list and the card say where the games come from, and nothing opens for an unknown name', () => {
   const list = page('#model').html(); for (const g of Model.GAMES) assert.ok(list.includes('#model/' + g.id)); assert.match(list, /không phải ván của kỳ thủ/); assert.match(list, /Chưa có người chơi giỏi duyệt/); assert.equal((list.match(/Tuần này/g) || []).length, 1);
   assert.match(page('#model/nope').html(), /Không có ván mẫu này/); assert.match(page().box.CCModel.card(), /Ván mẫu tuần này/);
+});
+test('the games are downloaded when somebody opens the page, not with every visit', () => {
+  assert.doesNotMatch(source('index.html'), /<script src="model-games-data\.js/); assert.match(source('index.html'), /<script type="text\/plain" data-model-games src="model-games-data\.js\?v=[0-9a-f]{8}">/);
+  // What the home page says about the game of the week is the same before and after.
+  const monday = Date.parse('2026-12-28T00:00:00+07:00'), now = Date.now; try { for (let week = 0; week < Model.GAMES.length; week++) { Date.now = () => monday + week * 7 * 86400000; const a = page('#model/nope', {away:true}); assert.equal(a.box.CCModel.card(), Model.card()); assert.deepEqual([...a.box.CCModel.pairs()].map(pair => [...pair]), Model.GAMES.map(g => g.title)); } } finally { Date.now = now; }
+  const a = page('#model/unguarded-pieces', {away:true}); assert.match(a.html(), /Đang tải ván mẫu/); a.box.render(); assert.equal(a.asked.length, 1, 'asked for once'); assert.equal(a.asked[0].src, 'model-games-data.js?v=1');
+  const added = []; a.box.CCI18nEN = {addEntries:pairs => added.push(...pairs)}; a.arrive(); assert.match(a.html(), /Bạn cầm Đỏ/); assert.equal(added.length, Model.pairs().length, 'with its English');
+  // Without a connection the page says so, and one tap tries again.
+  const b = page('#model', {away:true}); b.asked[0].onerror(); assert.match(b.html(), /Chưa tải được ván mẫu/); b.box.render(); assert.equal(b.asked.length, 1, 'not again by itself'); b.press('load'); assert.equal(b.asked.length, 2); b.arrive(); assert.match(b.html(), /Tuần này/);
 });
 test('the page is closed while a game is going on, also an online one', () => {
   const app = source('app.js'); assert.match(app, /activeGame\(\)&&\[[^\]]*'model'[^\]]*\]\.includes\(page\)/); assert.match(source('online-play.js'), /PROTECTED=new Set\(\[[^\]]*'model'/);

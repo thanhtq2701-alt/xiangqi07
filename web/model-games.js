@@ -1,5 +1,5 @@
 /* A model game each week: a finished game with a few stops where the reader chooses a move first. The games are in
- * model-games-data.js. The move of the game and the words about it appear only after a choice, or when the reader asks
+ * model-games-data.js, which comes when somebody opens the page. The move of the game and the words about it appear only after a choice, or when the reader asks
  * to see it. Nothing is saved and nothing is graded: a choice stays in this tab. */
 (function (root, factory) {
   'use strict';
@@ -12,14 +12,37 @@
   const DAY = 86400000, SIDE = {w:'Đỏ', b:'Đen'};
   const html = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fours = text => text.match(/.{4}/g) || [];
-  const GAMES = DATA.map(game => Object.freeze({...game, moves:Object.freeze(fours(game.moves))}));
+  // Every visit needs the names and the numbers of stops: [id, [Vietnamese, English], stops]. The games themselves follow.
+  const LIST = [
+    ['unguarded-pieces', ['Quân nào không có ai giữ?', 'Which piece has no defender?'], 5],
+    ['soldier-across-the-river', ['Con Tốt qua sông', 'A Soldier across the river'], 5],
+    ['both-sides-attack', ['Hai bên cùng tấn công', 'Both sides attack'], 5],
+    ['winning-as-black', ['Cầm Đen mà thắng', 'Winning as Black'], 5],
+    ['coming-back', ['Thua thế rồi gỡ lại', 'Coming back from behind'], 4],
+    ['keep-a-small-lead', ['Lấy lợi nhỏ, giữ tới cuối', 'Win a little, keep it to the end'], 4]
+  ];
+  const GAMES = [];
+  function store(data) { DATA = data; GAMES.push(...data.map(game => Object.freeze({...game, moves:Object.freeze(fours(game.moves))}))); }
+  if (DATA) store(DATA);
+  // index.html names the file with its version, in a script element that a browser does not run.
+  let asked = '';
+  function load() {
+    const src = document.querySelector('script[data-model-games]')?.getAttribute('src'), script = document.createElement('script'), shown = () => { if (route()[0] === 'model') render(); };
+    asked = 'yes'; script.src = src; script.onerror = () => { asked = 'failed'; shown(); };
+    script.onload = () => { if (!root.CCModelGames) return script.onerror(); store(root.CCModelGames); root.CCI18nEN?.addEntries(pairs()); shown(); };
+    document.head.append(script);
+  }
+  function waitHTML() {
+    if (!asked) load();
+    return `${heading('Ván mẫu', 'Xem một ván trọn vẹn và tự chọn nước ở những chỗ đáng nghĩ.', 'lessons')}<section class="panel">${asked === 'failed' ? `<p>Chưa tải được ván mẫu. Kiểm tra mạng rồi thử lại.</p>${act('Tải lại', 'load')}` : '<p class="notice"><span class="spinner"></span> <span>Đang tải ván mẫu…</span></p>'}</section>`;
+  }
   const find = id => GAMES.find(game => game.id === id) || null;
   // The weeks run from Monday to Sunday in Vietnam time, like the week calendar; the games come back in the same order.
   const weekOf = (now = Date.now()) => Math.floor((Math.floor((now + 7 * 3600000) / DAY) + 3) / 7);
-  const ofWeek = (now = Date.now()) => GAMES[weekOf(now) % GAMES.length];
+  const ofWeek = (now = Date.now()) => GAMES[weekOf(now) % LIST.length];
   // Vietnamese and English of every text; v6-ui.js gives them to the English interface once every file has loaded.
   function pairs() {
-    return DATA.flatMap(game => [game.title, game.intro, ...Object.values(game.notes), ...Object.values(game.stops).flatMap(stop => [stop.ask, stop.why]), ...game.keep]);
+    return !DATA ? LIST.map(item => item[1]) : DATA.flatMap(game => [game.title, game.intro, ...Object.values(game.notes), ...Object.values(game.stops).flatMap(stop => [stop.ask, stop.why]), ...game.keep]);
   }
   // Every position of a game, played out once: the page asks for them again with every step.
   const played = new Map();
@@ -44,8 +67,8 @@
   const waiting = () => now && find(now.id).stops[now.ply] && !(now.ply in now.picks);
   function start(id) { now = {id, ply:0, picks:{}, pick:null}; selected = null; }
   function card(level = 2) {
-    const game = ofWeek();
-    return `<section class="panel week-game" aria-labelledby="week-game-title"><div><p class="eyebrow">Ván mẫu tuần này</p><h${level} id="week-game-title">${html(game.title[0])}</h${level}><p>${`${stopsOf(game).length} chỗ dừng để bạn tự nghĩ, khoảng 5 phút.`}</p></div><a class="secondary" href="#model/${game.id}">Xem ván mẫu →</a></section>`;
+    const [id, title, stops] = LIST[weekOf() % LIST.length];
+    return `<section class="panel week-game" aria-labelledby="week-game-title"><div><p class="eyebrow">Ván mẫu tuần này</p><h${level} id="week-game-title">${html(title[0])}</h${level}><p>${`${stops} chỗ dừng để bạn tự nghĩ, khoảng 5 phút.`}</p></div><a class="secondary" href="#model/${id}">Xem ván mẫu →</a></section>`;
   }
   const origin = () => `<details class="separation"><summary>Các ván này từ đâu ra?</summary><p>Đây là ván máy đấu máy, không phải ván của kỳ thủ. Pikafish cầm cả hai bên, mỗi bên ở một cấp máy của Cờ Chill.</p><p>Claude (AI) chọn chỗ dừng và viết lời giảng. Bộ luật chạy lại mọi nước; Pikafish chấm điểm các chỗ dừng. Chưa có người chơi giỏi duyệt.</p></details>`;
   function listHTML() {
@@ -74,6 +97,7 @@
     return `<div class="step-card${end ? ' remember' : ''}" aria-live="polite">${dots(game)}${count(game)}<h3 aria-level="2">${S.say(SIDE[pos.turn], S.half(pos, move))}</h3><p class="step-notation"><span>Ghi trong biên bản:</span> <b>${html(CC.notateMove(pos, move))}</b></p>${stop ? `<p class="model-reply">${reply(game, at, now.picks[at])}</p><p>${html(stop.why[0])}</p>` : note ? `<p>${html(note[0])}</p>` : ''}${kept}${nav(game)}</div>`;
   }
   function page(id) {
+    if (!DATA) return waitHTML();
     if (!id) return listHTML();
     const game = find(id); if (!game) return empty('Không có ván mẫu này', 'Chọn lại từ danh sách ván mẫu.', 'model', 'Xem các ván mẫu');
     if (now?.id !== id) start(id);
@@ -94,6 +118,7 @@
     selected = null; now.pick = move; playSound('move'); render();
   }
   function press(kind, value) {
+    if (kind === 'load') { asked = ''; return render(); }
     if (!now) return;
     const game = find(now.id), from = now.ply; selected = null;
     if (kind === 'practice') { root.CCPractice?.choose(); root.CCPractice?.choose('skill', value); return go('find'); }

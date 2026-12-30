@@ -24,7 +24,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from wsgiref.simple_server import make_server, WSGIRequestHandler, WSGIServer
 
 from app.cloud_store import APIError, CloudStore, MAX_STATE_BYTES, SESSION_SECONDS, display_name, metrics, personal_export, sha, utc, verify_password
-from app import content_store
+from app import content_store, player_safety
 from app.rules import Position
 from app.online_rooms import DELETED_PREFIX, GUEST_PREFIX, GUEST_RETENTION_DAYS, OnlineRooms
 from app.static_version import content_version
@@ -239,6 +239,11 @@ class CloudApplication:
                     raise APIError(409, 'Hãy hoàn tất ván khách hoặc rời phần xem trước khi đổi tài khoản.', 'guest_game_live')
             if path.startswith('/api/public/'):
                 self.store.throttle('public-read', ip, 120, 60)
+                if write and path.endswith('/report'):
+                    with self.store.connect() as db:
+                        actor = self.store.session(db, token)
+                    if actor:
+                        self.limit_reports(actor['id'], ip)
             # Rate-limit before transaction: failure counters survive rollback.
             if path in ('/api/account', '/api/account/visibility', '/api/engine/analyze', '/api/feedback') and write:
                 self.store.throttle('action-' + path, sha(token) if token else ip, 30 if path == '/api/engine/analyze' else 20, 60)
@@ -286,6 +291,11 @@ class CloudApplication:
                 'capabilities': {'onlineRooms': True, 'guestRooms': True, 'ranked': False,
                                  'freeTextChat': False, 'transport': 'polling'},
                 'notice': 'Khách có phiên phòng 24 giờ; tiến độ học khách vẫn ở trình duyệt.' if guest else None}
+
+    def limit_reports(self, person, ip):
+        """In rooms and on profiles together, counted before the transaction like the other limits."""
+        self.store.throttle('report', person, 10, 3600)
+        self.store.throttle('report-ip', ip, 60, 3600)
 
     def dispatch_rooms(self, token, path, method, data, environ):
         """Authenticate in a short read connection, then let rooms transact.
@@ -350,9 +360,19 @@ class CloudApplication:
             return 200, self.rooms.match(actor, data), headers
         if path == '/api/rooms/history' and method == 'GET':
             return 200, self.rooms.history(actor), headers
+        if path == '/api/rooms/blocks' and method == 'GET':
+            return 200, self.rooms.blocks(actor), headers
+        match = re.fullmatch(r'/api/rooms/blocks/([0-9a-f]{32})', path)
+        if match and method == 'DELETE':
+            return 200, self.rooms.unblock(actor, match[1]), headers
         match = re.fullmatch(r'/api/rooms/([0-9a-fA-F]{10})(?:/([a-z-]+))?', path)
         if match:
             code, action = match.groups()
+            if method == 'POST' and action == 'report':
+                self.limit_reports(actor['id'], ip)
+                return 200, self.rooms.report(actor, code, data), headers
+            if method == 'POST' and action == 'block':
+                return 200, self.rooms.block(actor, code, data), headers
             if action is None and method == 'GET':
                 return 200, self.rooms.snapshot(actor, code), headers
             if method == 'POST' and action in ('join', 'watch'):
@@ -364,7 +384,7 @@ class CloudApplication:
     def public_profile(self, db, public_id):
         """Owner decisions 19/11/2026: only online games; opponents follow their own setting.
 
-        Private, unset, locked, operator and unknown profiles all answer the same 404.
+        Private, unset, locked, hidden, operator and unknown profiles all answer the same 404.
         """
         row = self.store.public_user(db, public_id)
         if not row:
@@ -378,11 +398,11 @@ class CloudApplication:
             if pid.startswith(DELETED_PREFIX):
                 return {'name': 'Người chơi đã xóa', 'kind': 'deleted', 'publicId': None}
             if pid not in people:
-                people[pid] = db.execute('SELECT display_name,public_id,profile_visibility,role,locked_until FROM users WHERE id=?', (pid,)).fetchone()
+                people[pid] = db.execute('SELECT * FROM users WHERE id=?', (pid,)).fetchone()
             other = people[pid]
             if not other:
                 return {'name': 'Người chơi đã xóa', 'kind': 'deleted', 'publicId': None}
-            if other['profile_visibility'] == 'public' and other['role'] == 'user' and not (other['locked_until'] and other['locked_until'] > time.time()):
+            if self.store.profile_visible(other):
                 return {'name': other['display_name'], 'kind': 'public', 'publicId': other['public_id']}
             return {'name': 'Người chơi ẩn', 'kind': 'private', 'publicId': None}
 
@@ -425,6 +445,19 @@ class CloudApplication:
         if not user:
             raise APIError(401, 'Hãy đăng nhập để dùng tính năng này.', 'authentication_required')
         uid = user['id']
+        match = re.fullmatch(r'/api/public/([^/]+)/(report|block)', path)
+        if match and method == 'POST':
+            target = self.store.public_user(db, match[1])
+            if not target:
+                raise APIError(404, 'Không tìm thấy hồ sơ công khai.', 'profile_not_found')
+            if target['id'] == uid:
+                raise APIError(409, 'Đây là hồ sơ của bạn.', 'own_profile')
+            if match[2] == 'report':
+                player_safety.report(db, uid, target['id'], target['display_name'], data.get('reason'), 'profile')
+                return 200, {'sent': True}, headers
+            player_safety.block(db, uid, target['id'], target['display_name'])
+            self.rooms.separate(db, uid, target['id'])
+            return 200, {'blocked': True}, headers
         if path == '/api/auth/logout' and method == 'POST':
             db.execute('DELETE FROM sessions WHERE token_hash=?', (sha(token),))
             headers.append(('Set-Cookie', self.cookie(clear=True)))
@@ -457,6 +490,7 @@ class CloudApplication:
             feedback = [self.feedback_view(row) for row in db.execute('SELECT id,category,message,context,status,created_at,updated_at FROM feedback WHERE user_id=? ORDER BY created_at', (uid,))]
             return 200, {'format': 'co-chill-account-export-v1', 'exportedAt': utc(), 'account': self.store.user_view(user), **state, 'feedback': feedback,
                          'onlineGames': self.rooms.history(user, db=db)['games'],
+                         'blockedPlayers': player_safety.blocks(db, uid), 'playerReports': player_safety.sent(db, uid),
                          'answerKeysIncluded': False, 'notice': 'Bản sao dữ liệu cá nhân để đọc; không bao gồm khóa đáp án hoặc dùng như bản sao lưu toàn database.'}, headers
         if path == '/api/feedback' and method == 'POST':
             category, message = data.get('category', 'other'), data.get('message')
@@ -549,7 +583,7 @@ class CloudApplication:
             except ValueError:
                 raise APIError(400, 'Phân trang không hợp lệ.')
             return 200, self.store.admin_users(db, query.get('q', [''])[0][:100], limit, offset), headers
-        match = re.fullmatch(r'/api/admin/users/([0-9a-f]{32})(/lock)?', path)
+        match = re.fullmatch(r'/api/admin/users/([0-9a-f]{32})(/lock|/profile)?', path)
         if match:
             target = db.execute('SELECT * FROM users WHERE id=?', (match[1],)).fetchone()
             if not target:
@@ -567,8 +601,12 @@ class CloudApplication:
                     public_games.append({'id': str(g.get('id', ''))[:100], 'title': str(g.get('title', 'Ván đã đồng bộ'))[:120], 'fen': str(g.get('fen', ''))[:200], 'initialFen': str(g.get('initialFen', g.get('startFen', '')))[:200],
                                          'moves': [m for m in moves if isinstance(m, str) and re.fullmatch('[a-i][0-9][a-i][0-9]', m)],
                                          'over': bool(isinstance(g.get('status'), dict) and g['status'].get('over'))})
-                return 200, {'user': self.store.user_view(target), 'metrics': metrics(state), 'games': public_games, 'privateAnswersIncluded': False}, headers
-            if match[2] and method == 'POST':
+                return 200, {'user': self.store.staff_view(target), 'metrics': metrics(state), 'games': public_games, 'privateAnswersIncluded': False}, headers
+            if match[2] == '/profile' and method == 'POST':
+                hidden = self.store.hide_profile(db, target, data)
+                db.execute('INSERT INTO audit(actor_id,subject_id,action,created_at) VALUES (?,?,?,?)', (uid, target['id'], 'profile-hide' if hidden else 'profile-show', time.time()))
+                return 200, {'ok': True, 'hidden': hidden}, headers
+            if match[2] == '/lock' and method == 'POST':
                 if target['role'] == 'admin' or target['id'] == uid:
                     raise APIError(409, 'Không khóa tài khoản quản trị bằng chức năng này.')
                 if not isinstance(data.get('locked'), bool):
@@ -593,6 +631,11 @@ class CloudApplication:
                 db.execute('DELETE FROM sessions WHERE user_id=?', (target['id'],))
                 db.execute('INSERT INTO audit(actor_id,subject_id,action,created_at) VALUES (?,?,?,?)', (uid, target['id'], 'lock' if locked else 'unlock', time.time()))
                 return 200, {'ok': True, 'locked': locked, 'until': utc(until) if until else None}, headers
+        if path == '/api/admin/player-reports' and method in ('GET', 'PATCH'):
+            if method == 'PATCH':
+                player_safety.close(db, data)
+                db.execute('INSERT INTO audit(actor_id,action,created_at) VALUES (?,?,?)', (uid, 'player-reports', time.time()))
+            return 200, player_safety.for_operator(db), headers
         if path == '/api/admin/feedback' and method == 'GET':
             return 200, {'feedback': [self.feedback_view(row) for row in db.execute('SELECT id,user_id,category,message,context,status,created_at,updated_at FROM feedback ORDER BY created_at DESC LIMIT 200')]}, headers
         if path == '/api/admin/content' and method == 'GET':
@@ -834,7 +877,8 @@ def main():
         print(f"Rooms idle over {args.days} days: {counts['rooms']}")
         print(f"Finished games with a guest older than {args.days} days: {counts['guestGamesAnonymized']} keep the account player's copy "
               f"(guest anonymized), {counts['guestGamesDeleted']} have no account and are deleted")
-        print(f"Expired guest room sessions: {counts['expiredGuestSessions']}")
+        print(f"Expired guest room sessions: {counts['expiredGuestSessions']} | blocks with an ended guest: {counts['endedGuestBlocks']}")
+        print(f"Reports about players older than {player_safety.REPORT_DAYS} days: {counts['oldReports']}")
         print('Done. Backups still hold old copies until they rotate.' if args.confirm else 'Preview only; nothing changed. Run again with --confirm to apply.')
 
 

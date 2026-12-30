@@ -185,8 +185,9 @@ cd /var/www/html
 ```
 
 Lệnh in số phòng không hoạt động quá 30 ngày, số ván có khách quá 30 ngày (ẩn
-danh khách nếu đối thủ là tài khoản, xóa nếu không còn tài khoản nào) và số
-phiên khách đã hết hạn. Đồng ý với con số thì chạy lại với `--confirm`.
+danh khách nếu đối thủ là tài khoản, xóa nếu không còn tài khoản nào), số
+phiên khách đã hết hạn, số lượt chặn với khách đã hết phiên và số báo cáo về
+người chơi quá 90 ngày. Đồng ý với con số thì chạy lại với `--confirm`.
 Backup cũ vẫn giữ bản trước khi dọn cho tới khi tự xoá sau 14 ngày.
 
 Nếu muốn chạy tự động mỗi ngày, chủ dự án tự thêm bằng `crontab -e` (sau dòng
@@ -241,7 +242,9 @@ lại đúng lệnh đó, thêm `--confirm` ở cuối.
 
 Lệnh xóa đúng những gì người dùng tự xóa tài khoản sẽ xóa: tài khoản, phiên đăng
 nhập, tiến độ đồng bộ và phản hồi; phòng đang mở có người đó bị đóng; ván đã kết
-thúc với người khác được giữ cho họ dưới tên "Người chơi đã xóa". Lệnh từ chối
+thúc với người khác được giữ cho họ dưới tên "Người chơi đã xóa"; mọi lượt chặn
+có người đó và báo cáo về người đó cũng bị xóa, còn báo cáo người đó đã gửi thì
+giữ lại mà không ghi ai gửi. Lệnh từ chối
 owner admin. Tên đăng nhập không tồn tại thì báo lỗi và không đổi gì.
 
 Backup cũ vẫn giữ bản trước khi xóa cho tới khi tự xoá sau 14 ngày; file

@@ -410,7 +410,8 @@ class OnlineRoomTests(unittest.TestCase):
         before = self.result_rows()
         with self.rooms.connect() as db:
             preview = OnlineRooms.prune_in_db(db, now=self.now)
-        self.assertEqual(preview, {'rooms': 5, 'guestGamesAnonymized': 1, 'guestGamesDeleted': 1, 'expiredGuestSessions': 0})
+        self.assertEqual(preview, {'rooms': 5, 'guestGamesAnonymized': 1, 'guestGamesDeleted': 1, 'expiredGuestSessions': 0,
+                                   'endedGuestBlocks': 0, 'oldReports': 0})
         self.assertEqual(self.result_rows(), before, 'preview changes nothing')
         with self.rooms.connect() as db:
             OnlineRooms.prune_in_db(db, now=self.now, confirm=True)
@@ -428,7 +429,8 @@ class OnlineRoomTests(unittest.TestCase):
         self.assertEqual(self.rooms.snapshot(self.b, recent)['status'], 'finished')
         with self.rooms.connect() as db:
             again = OnlineRooms.prune_in_db(db, now=self.now)
-        self.assertEqual(again, {'rooms': 0, 'guestGamesAnonymized': 0, 'guestGamesDeleted': 0, 'expiredGuestSessions': 0})
+        self.assertEqual(again, {'rooms': 0, 'guestGamesAnonymized': 0, 'guestGamesDeleted': 0, 'expiredGuestSessions': 0,
+                                 'endedGuestBlocks': 0, 'oldReports': 0})
 
     def test_prune_removes_expired_guest_sessions(self):
         with self.rooms.connect() as db:

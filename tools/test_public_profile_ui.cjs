@@ -66,6 +66,15 @@ test('account panel: public shows a random-id link; private explains how others 
   assert.equal(P.accountPanelHTML(null, ''), '');
 });
 
+test('a profile hidden by the operator: its owner reads why, and nothing there or in the one-time question makes it public', () => {
+  const user = { username: 'alice', displayName: 'Alice', role: 'user', publicId: '0123456789ab', profileVisibility: 'public', profileHidden: { since: '2026-12-30T10:00:00Z', reason: '<b>Tên</b> không phù hợp' } };
+  const html = P.accountPanelHTML(user, 'https://example.test');
+  assert.match(html, /Người vận hành đang ẩn hồ sơ của bạn/); assert.match(html, /&lt;b&gt;Tên&lt;\/b&gt; không phù hợp/); assert.match(html, /href="#help"/);
+  assert.doesNotMatch(html, /#u\/|data-value="public"/); assert.match(html, /data-value="private"/, 'private stays possible');
+  assert.doesNotMatch(P.accountPanelHTML({ ...user, profileVisibility: 'private' }, ''), /<button/);
+  assert.equal(P.promptHTML({ ...user, profileVisibility: 'unset' }), '');
+});
+
 test('the one-time question appears only for members who have not chosen', () => {
   const base = { role: 'user', publicId: '0123456789ab' };
   assert.match(P.promptHTML({ ...base, profileVisibility: 'unset' }), /Giữ riêng tư/);

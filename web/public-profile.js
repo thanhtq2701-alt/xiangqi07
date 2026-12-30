@@ -45,7 +45,7 @@
   function profileHTML(profile, options = {}) {
     const t = profile.totals || {};
     const games = profile.games || [];
-    return `<section class="public-profile"><p class="eyebrow">Hồ sơ công khai</p><h1>${html(profile.displayName)}</h1><p class="subtle"><span>Tham gia từ</span> ${monthText(profile.joined)}</p>`
+    return `<section class="public-profile"><p class="eyebrow">Hồ sơ công khai</p><h1 data-no-translate>${html(profile.displayName)}</h1><p class="subtle"><span>Tham gia từ</span> ${monthText(profile.joined)}</p>`
       + `<div class="stat-grid public-stats"><div class="stat"><b>${t.games || 0}</b><span>ván online</span></div><div class="stat"><b>${t.wins || 0}</b><span>thắng</span></div><div class="stat"><b>${t.losses || 0}</b><span>thua</span></div><div class="stat"><b>${t.draws || 0}</b><span>ván hòa</span></div></div>`
       + `<section class="panel"><h2>Ván gần đây</h2>${games.length ? `<ol class="public-games">${games.map(g => gameHTML(g, g.gameId === options.open, options.tools)).join('')}</ol>` : '<p>Chưa có ván online nào kết thúc.</p>'}`
       + `<p class="subtle separation">Chỉ gồm ván online giao hữu đã kết thúc do máy chủ ghi. Không xếp hạng, không phải Elo; phần học và suy nghĩ của người chơi không hiển thị ở đây.</p></section></section>`;
@@ -55,6 +55,10 @@
     if (!user || !isPublicId(user.publicId)) return '';
     if (user.role !== 'user') return `<section class="panel separation public-account"><h2>Hồ sơ công khai</h2><p>Tài khoản quản trị không có hồ sơ công khai.</p></section>`;
     const visible = user.profileVisibility === 'public';
+    // Hidden by the operator (player-safety.js): the reason comes first, and nothing here can make the profile public.
+    if (user.profileHidden) return `<section class="panel separation public-account" id="public-profile-settings"><h2>Hồ sơ công khai</h2><p class="notice"><b>Người vận hành đang ẩn hồ sơ của bạn.</b> <span>Lý do:</span> <span>${html(user.profileHidden.reason)}</span></p>`
+      + '<p>Không ai xem được hồ sơ này, và trong phòng mới bạn hiện là "Người chơi". Hãy sửa tên hiển thị nếu cần, rồi gửi phản hồi trong mục Trợ giúp để được xem lại.</p>'
+      + `<div class="button-row"><a class="secondary" href="#help">Gửi phản hồi</a>${visible ? '<button type="button" class="quiet" data-public-action="visibility" data-value="private">Chuyển sang riêng tư</button>' : ''}</div></section>`;
     const link = origin + '/#u/' + user.publicId;
     return `<section class="panel separation public-account" id="public-profile-settings"><h2>Hồ sơ công khai</h2>`
       + `<p>${visible ? 'Đang công khai: ai có link đều xem được tên hiển thị và các ván online đã kết thúc của bạn.' : 'Đang riêng tư: không ai xem được hồ sơ của bạn. Trên hồ sơ công khai của người khác, bạn hiện là "Người chơi ẩn"; người đã chơi với bạn vẫn thấy tên hiển thị của bạn.'}</p>`
@@ -64,7 +68,7 @@
   }
 
   function promptHTML(user) {
-    if (!user || user.role !== 'user' || user.profileVisibility !== 'unset') return '';
+    if (!user || user.role !== 'user' || user.profileVisibility !== 'unset' || user.profileHidden) return '';
     return `<section class="panel public-prompt" role="region" aria-labelledby="public-prompt-title"><h2 id="public-prompt-title">Bạn muốn công khai hồ sơ không?</h2>`
       + `<p>Cờ Chill có thêm hồ sơ công khai: tên hiển thị và các ván online đã kết thúc, xem được qua một link ngẫu nhiên. Tài khoản của bạn đang riêng tư cho tới khi bạn chọn.</p>`
       + `<div class="button-row"><button type="button" class="primary" data-public-action="visibility" data-value="public">Công khai</button><button type="button" class="secondary" data-public-action="visibility" data-value="private">Giữ riêng tư</button></div><p class="subtle">Đổi lại bất cứ lúc nào trong Tài khoản.</p></section>`;
@@ -101,7 +105,7 @@
         if (!isPublicId(id)) main.innerHTML = empty('Không tìm thấy hồ sơ công khai', 'Link hồ sơ có thể đã sai hoặc người chơi đã chuyển sang riêng tư.', 'home', 'Về trang chủ');
         else {
           if (current.id !== id && !current.loading) load(id);
-          main.innerHTML = current.id === id && current.data ? profileHTML(current.data, { open, tools: root.CC })
+          main.innerHTML = current.id === id && current.data ? profileHTML(current.data, { open, tools: root.CC }) + (root.CCSafety?.profileLine(current.data, user()) || '')
             : current.id === id && current.error ? empty('Không tìm thấy hồ sơ công khai', current.error, 'home', 'Về trang chủ')
             : '<section class="panel empty"><p>Đang tải hồ sơ công khai…</p></section>';
           document.title = 'Hồ sơ công khai · Cờ Chill';

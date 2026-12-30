@@ -143,7 +143,7 @@
     if (!result) {
       let m;
       if ((m=trimmed.match(/^(\d+) hình cờ · (\d+) kỹ năng$/))) result=`${m[1]} positions · ${m[2]} skills`;
-      else if (trimmed.startsWith('Tài khoản · ')) result='Account · '+legacyTranslate(trimmed.slice(12));
+      else if (trimmed.startsWith('Tài khoản · ')) result='Account · '+translate(trimmed.slice(12),'en');
     }
     return result ? raw.replace(trimmed,result) : raw;
   }
@@ -205,6 +205,7 @@
     forgetLink();
     scope=languageKey(currentUser()); memoryLanguages.set(scope,value); storageWrite(scope,value); language=available(value,true);
     refresh(false);
+    const said=document.getElementById('said'); if(said)said.textContent='';   // spoken in the other language
     showLetters();
     return true;
   }
@@ -273,7 +274,7 @@
     originalTitle={source,displayed};
   }
   function decorationRoots() {
-    return ['#main','#page-tabs','header','#sidebar','.mobile-nav','footer','.account-strip','#storage-warning','#toast','.skip-link','#board-help']
+    return ['#main','#page-tabs','header','#sidebar','.mobile-nav','footer','.account-strip','#storage-warning','#toast','.skip-link','#board-help','#safety-dialog']
       .map(selector=>document.querySelector(selector)).filter(Boolean);
   }
   function languageControls() {
@@ -367,6 +368,10 @@
     if(root.alert){
       const alertDialog=root.alert.bind(root);
       root.alert=message=>alertDialog(translate(message));
+    }
+    if(root.prompt){
+      const promptDialog=root.prompt.bind(root);
+      root.prompt=(message,value)=>promptDialog(translate(message),value);
     }
     const header=document.querySelector('.header-actions');
     if(header&&!document.getElementById('v6-header-language')){

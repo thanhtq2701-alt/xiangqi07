@@ -69,7 +69,7 @@ class Page {
   hear(method, params) {
     if (method === 'Runtime.exceptionThrown') this.errors.push(params.exceptionDetails.exception?.description || params.exceptionDetails.text);
     if (method === 'Log.entryAdded' && params.entry.level === 'error' && !this.expected?.test(params.entry.text + ' ' + params.entry.url)) this.errors.push(params.entry.text + ' ' + (params.entry.url || ''));
-    if (method === 'Page.javascriptDialogOpening') { this.dialogs.push(params.message); this.send('Page.handleJavaScriptDialog', {accept:true}).catch(() => {}); }
+    if (method === 'Page.javascriptDialogOpening') { this.dialogs.push(params.message); this.send('Page.handleJavaScriptDialog', {accept:true, promptText:params.defaultPrompt}).catch(() => {}); }
   }
   async open(url) { await this.send('Page.navigate', {url}); await this.until("document.readyState === 'complete' && !document.querySelector('main')?.textContent.includes('Đang mở Cờ Chill')", 'the page to open'); }
   async reload() { await this.run('window.__old = true'); await this.send('Page.reload'); await this.until("!window.__old && document.readyState === 'complete' && !document.querySelector('main')?.textContent.includes('Đang mở Cờ Chill')", 'the page to open again'); }
