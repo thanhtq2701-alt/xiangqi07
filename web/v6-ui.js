@@ -385,7 +385,7 @@
       const title=document.querySelector('head title');
       if(title)observer.observe(title,{childList:true,characterData:true,subtree:true});
     }
-    if(root.CCI18nEN&&root.CCContentEN)root.CCI18nEN.addEntries(Object.values(root.CCContentEN).map(entry=>[entry.vi,entry.en]));
+    if(root.CCI18nEN&&root.CCContentEN)root.CCI18nEN.addEntries([...Object.values(root.CCContentEN).map(entry=>[entry.vi,entry.en]),...(root.CCModel?.pairs()||[])]);
     render();
     document.documentElement?.classList?.remove?.('opening-en');   // language-start.js: the page is in English now
   }

@@ -14,6 +14,8 @@ const content = require(WEB('content-en.js'));
 const english = require(WEB('i18n-en-ui.js'));
 const legacy = require(WEB('v6-ui.js'));
 english.addEntries(Object.values(content).map(e => [e.vi, e.en]));
+const model = require(WEB('model-games.js')).pairs();   // the texts of the model games, added by that module in the browser
+english.addEntries(model);
 const translate = text => english.translate(text, s => legacy.t(s, 'en'));
 let passed = 0;
 function test(name, fn) { fn(); passed++; console.log('PASS ' + name); }
@@ -110,10 +112,13 @@ const KEEP = new Set(['bạn', 'đối thủ', '. Chọn Vào chơi để tham g
   // An arrow drawn as an answer and a score in words (answer-arrows.js, engine-lines.js); the full texts are in RUNTIME.
   'tới ô trống', 'chiếu Tướng', 'ít nhất', 'nhiều nhất', 'hoặc nhanh hơn', 'chiếu hết trong', 'hơn rất ít', 'nhỉnh hơn', 'có lợi rõ', 'thắng thế', 'độ sâu', 'Đã vẽ', 'mũi tên',
   'Máy còn tính tiếp, trang chỉ hiện', 'nước đầu của dòng này.', 'Trang gọi là "nhỉnh hơn" từ', 'điểm, "có lợi rõ" từ', 'điểm và "thắng thế" từ', 'điểm. Các mốc này do trang tự đặt.',
+  // Numbers of a model game (model-games.js); the full texts are in RUNTIME.
+  'chỗ dừng để bạn tự nghĩ, khoảng 5 phút.', 'chỗ dừng', 'nước', 'Nước', 'Đỏ: máy cấp', '. Đen: máy cấp', '. Ván máy đấu máy, lời giảng do Claude (AI) viết.',
   // Thanh's City building name: kept in Vietnamese in English mode (the city has no English yet); data-no-translate in the footer sign.
   'Quảng trường']);
 // Full runtime text built from the KEEP pieces above (and similar), as the user sees it.
-const RUNTIME = ['Xe Đen ăn Mã (X1.5)', 'Mã Đỏ tới ô trống (M2.3)', 'Pháo Đen chiếu Tướng (P5.7)', 'Tướng Đỏ ăn Tốt (Tg5.1)', 'Bạn nhỉnh hơn · 120 điểm', 'Đối thủ có lợi rõ · ít nhất 300 điểm', 'Đỏ thắng thế · nhiều nhất 900 điểm', 'Đen hơn rất ít · 1 điểm',
+const RUNTIME = ['5 chỗ dừng để bạn tự nghĩ, khoảng 5 phút.', '4 chỗ dừng', '30 nước', 'Nước 12/59', 'Đỏ: máy cấp 6. Đen: máy cấp 2. Ván máy đấu máy, lời giảng do Claude (AI) viết.',
+  'Xe Đen ăn Mã (X1.5)', 'Mã Đỏ tới ô trống (M2.3)', 'Pháo Đen chiếu Tướng (P5.7)', 'Tướng Đỏ ăn Tốt (Tg5.1)', 'Bạn nhỉnh hơn · 120 điểm', 'Đối thủ có lợi rõ · ít nhất 300 điểm', 'Đỏ thắng thế · nhiều nhất 900 điểm', 'Đen hơn rất ít · 1 điểm',
   'Bạn chiếu hết trong 2 nước', 'Đối thủ chiếu hết trong 3 nước hoặc nhanh hơn', 'độ sâu 14', 'Đã vẽ 2 mũi tên', 'Máy còn tính tiếp, trang chỉ hiện 5 nước đầu của dòng này.',
   'Trang gọi là "nhỉnh hơn" từ 50 điểm, "có lợi rõ" từ 200 điểm và "thắng thế" từ 500 điểm. Các mốc này do trang tự đặt.',
   '3 hình đến hạn', 'Nước bạn chọn: P2-5', 'Phòng 0123456789', 'Bạn cầm Đỏ', 'Bạn cầm Đen · Đỏ đến lượt', 'Bạn đang xem ván · Đen đến lượt',
@@ -223,7 +228,7 @@ test('no machine coordinates appear in any text a user can read', () => {
 
 test('English follows the glossary', () => {
   const banned = /\b(squares?|Rook|Knight|King|Bishop|practis\w*|centre|colour)\b/;
-  const values = [...Object.values(english.dictionary), ...Object.values(content).map(e => e.en)];
+  const values = [...Object.values(english.dictionary), ...Object.values(content).map(e => e.en), ...model.map(([, en]) => en)];
   const bad = values.filter(v => banned.test(v));
   assert.deepStrictEqual(bad, [], 'Glossary violations: ' + bad.join(' | '));
 });

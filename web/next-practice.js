@@ -364,6 +364,6 @@
       <p class="subtle separation">Bài được chọn theo loại lỗi, quân cờ và số nước, xếp từ ngắn đến dài.</p></section>`;
   }
   // Home, under the next step. That one keeps the only main button of the page.
-  function home() { if (activeGame()) return ''; const cards = goalCard() + dailyCard() + patternCard(); return cards ? `<div class="today">${cards}</div>` : ''; }
+  function home() { if (activeGame()) return ''; const daily = dailyCard(), cards = goalCard() + daily + patternCard() + (daily ? root.CCModel?.card() || '' : ''); return cards ? `<div class="today">${cards}</div>` : ''; }
   return Object.freeze({THEMES, daily, patterns, week, streak, statusOf, minutes, search, phaseOf, byPhase, pieceOf, alike, pieces, badges, plan, report, home, progress, planHTML, badgeHTML, avatar, avatarHTML, mark, star, starred, find, choose, more, similar, similarLink});
 });
