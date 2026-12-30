@@ -402,6 +402,17 @@ class CloudTests(unittest.TestCase):
         self.client.request('/api/state', 'PUT', {'revision': 1, 'state': {'session': session}})
         self.assertEqual(self.client.request('/api/engine/analyze', 'POST', request)[0], 200)
 
+    def test_engine_compares_the_moves_of_a_model_game_without_an_open_exercise(self):
+        self.client.register()
+        request = {'fen': START_FEN, 'purpose': 'lesson', 'selectedMove': 'a0a1'}
+        status, result, _ = self.client.request('/api/engine/analyze', 'POST', request)
+        self.assertEqual(status, 200, result)
+        self.assertEqual(self.client.request('/api/engine/analyze', 'POST', {**request, 'moves': ['a0a1']})[0], 400)
+        self.assertEqual(self.client.request('/api/engine/analyze', 'POST', {**request, 'fen': 'test-fen'})[0], 400)
+        game = {'id': 'live', 'mode': 'bot', 'player': 'b', 'status': {'over': False}, 'initialFen': START_FEN, 'fen': START_FEN, 'moves': []}
+        self.client.request('/api/state', 'PUT', {'revision': 0, 'state': {'games': [game]}})
+        self.assertEqual(self.client.request('/api/engine/analyze', 'POST', request)[0], 409, 'no coaching during a live game')
+
     def test_engine_line_check_only_judges_the_waiting_move(self):
         self.client.register()
         request = {'fen': START_FEN, 'purpose': 'line-check', 'selectedMove': 'a0a1', 'mode': 'deep'}

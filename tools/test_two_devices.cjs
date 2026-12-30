@@ -35,6 +35,10 @@ const OLD = { index: INDEX.replace(/curriculum-pack\.js\?v=[0-9a-f]{8}/, 'curric
 // The page as it was before exercises could be marked with ★: it writes the progress without that part.
 const NO_STARS = { index: INDEX.replace(/"learning\.js\?v=[0-9a-f]{8}/, '"learning.js?v=00000000'), scripts: compile((file, source) => file !== 'learning.js' ? source :
   [', starred: []', '    result.starred = sanitizeStars(raw.starred);\n'].reduce((text, part) => { assert.ok(text.includes(part), part); return text.replace(part, ''); }, source)) };
+// The page as it was before the opening tree: it keeps the record of a branch, but counts its days like those of an exercise.
+const NO_TREE = { index: INDEX.replace(/.*"opening-tree[^\n]*\n/g, ''), scripts: compile((file, source) => {
+  if (file.startsWith('opening-tree')) return '';
+  const rule = /const early = [^;]+;/; assert.ok(file !== 'learning.js' || rule.test(source)); return file === 'learning.js' ? source.replace(rule, 'const early = false;') : source; }) };
 
 let base = '', open = 0, machines = 0;
 // Until no request is open and the replies have been handled.
@@ -187,6 +191,11 @@ class Tab {
   solveNewest() { this.run(`(()=>{const e=CCCurriculum.findExercise('${newest}'),answers=['Quân bị bắt.','Giành quân.','Đối thủ che.'];let now=Date.now()-600000,s=CCLine.create(e,{now});
     while(!s.solved){s=CCLine.submit(e,s,{move:e.nodes[s.nodeId].choices[0].move,answers,now}).session;now+=1000;}
     const done=CCLine.finish(e,s,{now,previous:state.lineAttempts});state.lineSession=done.session;state.lineAttempts.push(done.attempt);save();})()`); return this; }
+  // A branch of the opening tree walked to its end, `ago` days before today at `hour` o'clock in Vietnam.
+  walk(branch, ago, hour, how = 'own') { const today = Math.floor((Date.now() + 25200000) / 86400000), now = (today - ago) * 86400000 + (hour - 7) * 3600000;
+    this.run(`state=CC.finishBranch(state,'opening:${branch}',{startedAt:${now - 60000},now:${now},success:true,assisted:${how !== 'own'}});save()`); return this; }
+  // Every branch with its attempts and the day of its next review, counted from today.
+  get branches() { return this.run("Object.entries(state.records).filter(([id])=>id.startsWith('opening:')).map(([id,r])=>`${id.slice(8)} ${r.attempts.length} ${Math.floor((Date.parse(r.dueAt)+25200000)/86400000)-Math.floor((Date.now()+25200000)/86400000)}`).sort().join()"); }
   get exercises() { return this.run("state.lineAttempts.map(a=>a.puzzleId).join(',')"); }
   get notice() { return !this.document.getElementById('page-update').hidden; }
   get games() { return this.run("state.games.map(g=>g.id).join(',')"); }
@@ -753,6 +762,50 @@ test('a page from before the stars, open beside a new one, erases neither stars 
   assert.deepEqual([page.status, page.games, page.added], ['saved', 'game,phone', 'kept / ']);
 });
 
+test('branches of the opening tree walked on two machines become one history with one day', async () => {
+  const pc = new Machine('PC'), phone = new Machine('phone');
+  let page = await pc.open('#account');
+  await page.register('two_trees');
+  await page.walk('cannon-main', 3, 9).wait();
+  const other = await phone.open('#account');
+  await other.login('two_trees');
+  assert.equal(other.branches, 'cannon-main 1 -2');
+  // On the day of the review both machines walk it, the PC without a connection; each also walks a branch of its own.
+  pc.online = false;
+  await page.walk('cannon-main', 2, 20).walk('cannon-free', 2, 21).wait();
+  await other.walk('cannon-main', 2, 8).walk('screen-main', 1, 8, 'helped').wait();
+  assert.deepEqual([page.branches, other.branches], ['cannon-free 1 -1,cannon-main 2 0', 'cannon-main 2 0,screen-main 1 1']);
+  pc.online = true;
+  await page.sessionCheck();
+  await page.login('two_trees');
+  assert.equal(page.status, 'conflict');
+  await page.click('cloud-merge');
+  // The second walk of that day came before the new day of the first: it counts as practice and moves nothing.
+  const both = 'cannon-free 1 -1,cannon-main 3 0,screen-main 1 1';
+  assert.deepEqual([page.status, page.branches], ['saved', both]);
+  await page.close();
+  page = await phone.open('#account');
+  await page.login('two_trees');
+  assert.deepEqual([page.status, page.branches], ['saved', both]);
+});
+
+test('a page from before the opening tree keeps the branches, and their days are right again on a new page', async () => {
+  for (const name of ['before_tree', null]) {
+    const machine = new Machine('PC'), old = await machine.open('#account', NO_TREE);
+    if (name) await old.register(name);
+    const fresh = await machine.open();
+    // Walked twice on one day: the old page would move the day after the second time.
+    await fresh.walk('cannon-main', 1, 9).walk('cannon-main', 1, 10).wait();
+    assert.equal(fresh.branches, 'cannon-main 2 0');
+    await old.play('game').wait();
+    assert.equal(old.branches, 'cannon-main 2 1');
+    assert.deepEqual([fresh.games, fresh.branches], ['game', 'cannon-main 2 0']);
+    await old.close(); await fresh.close();
+    const page = await machine.open();
+    assert.deepEqual([page.status, page.games, page.branches], [name ? 'saved' : 'guest', 'game', 'cannon-main 2 0']);
+  }
+});
+
 test('an old page reloads when the user comes back, after fetching everything; a current page never does', async () => {
   for (const name of [null, 'comes_back']) for (const version of [OLD, CURRENT]) {
     const pc = new Machine('PC'), page = await pc.open('#account', version), request = pc.request.bind(pc), asked = [];
@@ -772,7 +825,7 @@ test('an old page never reloads in the middle of something, and then offers a bu
   const live = "state.games.push({id:'live',title:'live',createdAt:Date.now(),mode:'local',player:'w',initialFen:XQ.START_FEN,fen:XQ.START_FEN,moves:[],status:{over:false},clock:{enabled:false}});save();";
   for (const [what, begin, end] of [['a game', live, 'state.games=[];save()'], ['an online game', 'window.CCOnline={...CCOnline,isLive:()=>true}', 'window.CCOnline={...CCOnline,isLive:()=>false}'],
     ['an analysis', 'analysisTask={route:location.hash,controller:new AbortController()}', 'analysisTask=null'], ['the bot thinking', 'busy=true', 'busy=false'],
-    ['a file to import', 'importDraft={}', 'importDraft=null'], ['typed text']]) {
+    ['a file to import', 'importDraft={}', 'importDraft=null'], ['an opening branch', "location.hash='#tree/cannon-main';CCTree.page('cannon-main');CCTree.press('hint')", "CCTree.press('again')"], ['typed text']]) {
     const page = await new Machine('PC').open('#home', OLD);
     if (begin) page.run(begin); else page.fields = [{ value: 'typed', defaultValue: '' }];
     await page.comeBack();

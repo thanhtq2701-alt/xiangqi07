@@ -245,6 +245,9 @@ test('home names the next useful step for every situation', async () => {
   const mate = {...moment('g1-p2'), kind:'missed_mate', mateIn:1, loss:null};
   assert.match((await step({games:[game({moments:[moment(), mate]})]})).cta, /data-value="g1-p2"/);
   assert.match((await step({games:[game({moments:[moment()]}), game({id:'g2', createdAt:2000})]})).cta, /data-value="g2"/);
+  // With the opening tree: its first branch comes before one more game, except for those who can play already.
+  const opening = async (level, tree) => { const page = await open({prefs:{onboarded:true, level, pieceStep:7}, games:[game({moments:[]})]}); page.run(`window.CCTree = {firstStep:() => ${tree}}`); return page.run('CCBeginner.nextStep().title'); };
+  assert.equal(await opening('beginner', "({title:'tree'})"), 'tree'); assert.equal(await opening('new', "({title:'tree'})"), 'tree'); assert.equal(await opening('beginner', 'null'), 'Chơi thêm một ván'); assert.equal(await opening('intermediate', "({title:'tree'})"), 'Chơi thêm một ván');
 });
 test('a move counts as repaired only when the latest try was right and without help', async () => {
   const loop = async attempts => (await open({prefs:{onboarded:true}, games:[game({moments:[moment()]})], records:record(moment(), attempts)})).run('CCBeginner.loop()+CCBeginner.repaired()');

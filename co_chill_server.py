@@ -478,7 +478,7 @@ class CloudApplication:
             return 200, self.engine.status(), headers
         if path == '/api/engine/analyze' and method == 'POST':
             purpose = data.get('purpose', 'review-scan')
-            if purpose not in ('review', 'review-scan', 'practice', 'line-check', 'bot'):
+            if purpose not in ('review', 'review-scan', 'practice', 'lesson', 'line-check', 'bot'):
                 raise APIError(400, 'Mục đích phân tích không hợp lệ.')
             if 'requireStrong' in data and type(data['requireStrong']) is not bool:
                 raise APIError(400, 'requireStrong phải là true hoặc false.', 'invalid_engine_policy')
@@ -651,6 +651,12 @@ class CloudApplication:
             responded = responded and (session.get('unknown') is True or (expected is not None and candidate in expected.legal_moves()))
             if session.get('stage') not in ('explain', 'retry', 'complete', 'summary') or not responded or not expected or expected.fen() != requested.fen() or moves:
                 raise APIError(409, 'Hãy gửi suy nghĩ hoặc xin trợ giúp trong bài trước khi mở phân tích.', 'reflection_required')
+            return
+        if purpose == 'lesson':
+            # A stop of a model game (web/model-games.js). The learner's answer stays in the tab, so there is
+            # nothing here to check it against; the page asks only after it has shown the move of the game.
+            if moves:
+                raise APIError(400, 'Lịch sử nước đi không hợp lệ.', 'invalid_history')
             return
         if purpose == 'line-check':
             # A multi-move exercise move outside the reviewed tree (docs/PROJECT.md §2): only the

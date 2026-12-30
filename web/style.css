@@ -1485,6 +1485,23 @@ form[data-cloud-form] .report-reasons .check-line input { width:18px; min-height
 .week-game p { margin:0; }
 .model-jump { width:100%; min-height:44px; margin-top:10px; }
 .model-reply { font-weight:700; }
+/* The opening tree: a trunk with one branch for each answer of the opponent. */
+.week-game.tree-card { margin-top:28px; }
+.tree > h2 { margin:0 0 6px; font-size:22px; }
+.tree > p { margin:0; font-size:16px; }
+.tree-branches { margin:12px 0 0; padding:0; list-style:none; }
+.tree-branches li { position:relative; display:grid; grid-template-columns:clamp(96px,28vw,132px) minmax(0,1fr); gap:16px; align-items:center; padding:12px 0 12px 26px; }
+.tree-branches li::before { content:''; position:absolute; inset:0 auto 0 6px; border-left:2px solid var(--line); }
+.tree-branches li:last-child::before { bottom:50%; }
+.tree-branches li::after { content:''; position:absolute; top:50%; left:6px; width:14px; border-top:2px solid var(--line); }
+.tree-branches h3 { margin:0 0 6px; font-size:18px; line-height:1.35; }
+.tree-branches p { margin:0 0 8px; }
+.tree-branches .tiny-badge { margin-top:0; }
+.tree-board svg { display:block; width:100%; height:auto; border-radius:8px; }
+.tree-step p { margin-bottom:6px; }
+.tree-step .tree-ask { margin-bottom:8px; font-size:clamp(17px,4.7vw,20px); line-height:1.35; }
+.tree-step .tiny-badge { margin-top:0; }
+@media(max-width:620px) and (max-height:800px) { .learning-panel .tree-step.step-card > .step-nav { padding-block:8px; } .tree-step > .step-nav > * { min-height:44px; padding-block:6px; } }
 .check-list { margin:12px 0; padding:0; list-style:none; }
 .check-list li { position:relative; padding:6px 0 6px 30px; }
 .check-list li::before { position:absolute; left:2px; font-weight:700; }

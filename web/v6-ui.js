@@ -142,9 +142,7 @@
     let result = dictionary[trimmed];
     if (!result) {
       let m;
-      if ((m=trimmed.match(/^(\d+) hình cờ đã đến lúc ôn$/))) result=`${m[1]} positions are ready for review`;
-      else if ((m=trimmed.match(/^(\d+) hình đến hạn$/))) result=`${m[1]} positions due`;
-      else if ((m=trimmed.match(/^(\d+) hình cờ · (\d+) kỹ năng$/))) result=`${m[1]} positions · ${m[2]} skills`;
+      if ((m=trimmed.match(/^(\d+) hình cờ · (\d+) kỹ năng$/))) result=`${m[1]} positions · ${m[2]} skills`;
       else if (trimmed.startsWith('Tài khoản · ')) result='Account · '+legacyTranslate(trimmed.slice(12));
     }
     return result ? raw.replace(trimmed,result) : raw;
@@ -176,7 +174,7 @@
   const englishFiles=()=>[...(root.document?.querySelectorAll?.('script[data-english]')||[])].map(tag=>tag.getAttribute('src'));
   const englishMissing=()=>!(root.CCI18nEN&&root.CCContentEN)&&englishFiles().length>0;
   function addEnglish() {
-    if(root.CCI18nEN&&root.CCContentEN)root.CCI18nEN.addEntries([...Object.values(root.CCContentEN).map(entry=>[entry.vi,entry.en]),...(root.CCModel?.pairs()||[]),...(root.CCCurriculum?.chapters||[]).flatMap(chapter=>root.CCCurriculum.textPairs?.(chapter.id)||[])]);
+    if(root.CCI18nEN&&root.CCContentEN)root.CCI18nEN.addEntries([...Object.values(root.CCContentEN).map(entry=>[entry.vi,entry.en]),...(root.CCModel?.pairs()||[]),...(root.CCTree?.pairs()||[]),...(root.CCCurriculum?.chapters||[]).flatMap(chapter=>root.CCCurriculum.textPairs?.(chapter.id)||[])]);
   }
   function loadEnglish(pressed=false) {
     if(englishTask||(!pressed&&Date.now()-englishFailedAt<60000))return;

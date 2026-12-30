@@ -104,7 +104,7 @@
   }
   function guide() {
     const uses = [['P', 'pieces', 'Chưa biết quân nào đi thế nào', 'Làm quen bảy quân cờ'], ['E', 'rules', 'Quên một luật', 'Luật bằng hình'], ['R', 'play', 'Có mười phút để chơi', 'Chơi với máy hoặc hai người một máy'],
-      ['C', 'online', 'Muốn chơi với bạn ở xa', 'Phòng mời bạn qua mạng'], ['H', 'mistakes', 'Vừa thua mà không hiểu vì sao', 'Xem lại ván của bạn'], ['A', 'lessons', 'Muốn luyện theo chủ đề', 'Bài học có bàn cờ'], ['K', 'review', 'Sợ quên điều đã học', 'Lịch ôn của bạn']];
+      ['C', 'online', 'Muốn chơi với bạn ở xa', 'Phòng mời bạn qua mạng'], ['H', 'mistakes', 'Vừa thua mà không hiểu vì sao', 'Xem lại ván của bạn'], ['A', 'lessons', 'Muốn luyện theo chủ đề', 'Bài học có bàn cờ'], ['K', 'review', 'Sợ quên điều đã học', 'Lịch ôn của bạn'], ['c', 'tree', 'Không biết mở đầu ván thế nào', 'Cây khai cuộc']];
     return `${heading('Cờ Chill giúp bạn thế nào?', 'Học cờ tướng từ chính những nước bạn đã đi.')}<section class="panel tour"><div><h2>Một vòng học, khoảng 15 phút</h2><ol class="tour-steps"><li><b>Chơi một ván</b><span>Với máy, với bạn cùng máy, hoặc qua mạng.</span></li><li><b>Gặp lại nước đáng học nhất</b><span>Sau ván, máy xem lại các nước của bạn và chọn ra một nước.</span></li><li><b>Tự tìm nước tốt hơn</b><span>Trả lời ba câu ngắn, rồi đi thử. Lời giải chỉ mở sau khi bạn đã nghĩ.</span></li><li><b>Ôn lại đúng lúc</b><span>Nước đó quay lại sau một, hai ngày, rồi thưa dần, để bạn nhớ lâu.</span></li></ol></div><div class="demo" data-demo></div></section>`
       + `<h2 class="separation">Bạn đang ở đâu?</h2><p class="subtle">Đây là thông tin tự khai để chỉnh mức gợi mở, chưa phải bài kiểm tra xếp hạng.</p>${choices()}<h2 class="separation">Khi nào dùng phần nào?</h2><ul class="use-list">${uses.map(([piece, page, need, name]) => `<li><a href="#${page}">${picture(piece, 'han')}<span><small>${need}</small><b>${name}</b></span></a></li>`).join('')}</ul>`
       + `<section class="panel separation"><h3>Cách thao tác</h3><ol><li>Bấm một quân để thấy chỗ nó đi được, rồi bấm điểm muốn đến. Bấm lại quân đó để bỏ chọn.</li><li>Chưa quen chữ Hán? Bấm “Kèm tên quân” ngay dưới bàn cờ.</li><li>Nếu chưa tìm ra nước đi trong bài luyện, bấm “Tôi chưa biết” để nhận câu hỏi quan sát nhỏ hơn.</li></ol><div class="button-row">${btn('Thử một bài mẫu →', 'start', puzzleBank()[0]?.id, 'secondary')}</div><p class="subtle">Bài mẫu do AI (Codex) soạn, không phải ván của người dùng thật. Không cần nhập tuổi hoặc thông tin liên hệ để thử.</p></section>`;
@@ -122,6 +122,7 @@
     if (!games[0].moments) return {title:'Nhìn lại ván vừa rồi', copy:'Máy xem lại các nước của bạn, rồi để bạn tự tìm nước tốt hơn.', cta:btn('Tìm nước đáng học nhất →', 'review-game', games[0].id)};
     const waiting = games.flatMap(g => (g.moments || []).filter(p => !record(p)?.completedAt && !record(p)?.pendingReview).sort((a, b) => momentWeight(b) - momentWeight(a)))[0];
     if (waiting) return {title:'Tự tìm nước tốt hơn', copy:'Trong ván của bạn còn một nước chưa luyện.', cta:btn('Thử ngay →', 'start', waiting.id)};
+    const opening = prefs.level !== 'intermediate' && root.CCTree?.firstStep(); if (opening) return opening;
     return {title:'Chơi thêm một ván', copy:'Ván mới thường cho bạn thêm một nước để học.', cta:act('Chơi ngay →', 'play')};
   }
   // Moves the learner once got wrong in a game and later found a better one for, alone: the latest try counts.
@@ -129,7 +130,7 @@
   const ownMoments = () => finished().flatMap(g => (g.moments || []).map(p => ({p, g})));
   function loop() {
     const games = finished(), all = ownMoments().map(item => item.p), tried = all.filter(p => record(p)?.attempts?.length).length;
-    const steps = [['play', 'R', 'Chơi', games.length, 'ván đã chơi'], ['mistakes', 'H', 'Nhìn lại', games.filter(g => g.moments).length, 'ván đã xem lại'], ['mistakes', 'C', 'Tự tìm', tried, 'nước đã luyện'], ['review', 'E', 'Ôn', dueRecords().length, 'hình đến hẹn']];
+    const steps = [['play', 'R', 'Chơi', games.length, 'ván đã chơi'], ['mistakes', 'H', 'Nhìn lại', games.filter(g => g.moments).length, 'ván đã xem lại'], ['mistakes', 'C', 'Tự tìm', tried, 'nước đã luyện'], ['review', 'E', 'Ôn', dueRecords().length, 'bài đến hẹn']];
     return `<section class="panel loop" aria-labelledby="loop-title"><h2 id="loop-title">Vòng học của bạn</h2><ol>${steps.map(([page, piece, title, value, unit]) => `<li><a href="#${page}">${picture(piece, 'han')}<strong>${title}</strong><small><b>${value}</b> <span>${unit}</span></small></a></li>`).join('')}</ol><p>${all.length ? `<span>${`Trong ${all.length} nước từng đi chưa tốt, bạn đã tự tìm ra nước tốt hơn ở ${all.filter(found).length} nước.`}</span>${all.some(found) ? ' <a href="#profile">Xem những nước đó →</a>' : ''}` : '<span>Chơi một ván để có nước đầu tiên của riêng bạn.</span>'}</p></section>`;
   }
   // Before and after, from the learner's own games: the move played then, and the better move found since.

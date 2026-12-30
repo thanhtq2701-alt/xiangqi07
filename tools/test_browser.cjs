@@ -102,11 +102,27 @@ test('an exercise of several moves works without a connection, and its explanati
   await page.until("CCCurriculum.textsReady(CCCurriculum.findExercise('mid-rook-01')) && document.querySelector('.learning-panel .step-card')", 'the explanation');
   assert.equal(await page.run("!!state.lineSession.solved"), true);
 });
+test('a learner walks an opening branch, hears why a move is weak, and meets the branch again on its day', async journey => {
+  const page = await journey.visitor(); await go(page, '#lessons'); await page.click('[data-action="phase"][data-value="opening"]'); await page.click('text=Mở cây khai cuộc'); await page.click('.next-up a.primary');
+  const branch = await page.run("(b => ({id:b.id, asks:b.asks, steps:b.steps}))(CCTree.find(location.hash.slice(6)))"), said = () => page.run("document.querySelector('.learning-panel').innerText"), play = async text => { for (const point of [text.slice(0, 2), text.slice(2)]) await page.click(`[data-square="${point}"]`); };
+  for (const [i, step] of branch.steps.entries()) {
+    await page.until(`document.querySelector('.tree-ask')?.textContent === ${JSON.stringify(step.ask[0])}`, `question ${i + 1}`); assert.ok(!(await said()).includes(step.why[0]), 'the reason waits for the answer');
+    // The second question gets a move that loses something, the third one a hint.
+    if (i === 1) { await play(step.weak.slice(0, 4)); assert.match(await said(), /kém rõ/); await page.click('text=Thử lại'); }
+    if (i === 2) { await page.click('text=Gợi ý'); await page.until("document.querySelector('.board-square.focus')", 'the circled piece'); }
+    await play(step.move); await page.until(`document.querySelector('.learning-panel').innerText.includes(${JSON.stringify(step.why[0])})`, 'the reason'); await page.click('.step-nav .primary');
+  }
+  assert.match(await said(), new RegExp(`Bạn tự tìm được ${branch.steps.length - 2}/${branch.steps.length} nước ngay lần đầu`)); const id = 'opening:' + branch.id;
+  await page.reload(); assert.equal(await page.run(`state.records[${JSON.stringify(id)}].attempts.length`), 1, 'it is saved');
+  // Two days later the home page asks for it, and the review page leads back to the first question.
+  await page.run("(real => { Date.now = () => real() + 2 * 86400000; })(Date.now)"); await go(page, '#home'); await page.until("/1 bài đã đến lúc ôn/.test(document.querySelector('.next-up').innerText)", 'the reminder');
+  await page.click('text=Ôn hôm nay'); await page.click('a[href="#tree/' + branch.id + '"]'); await page.until(`document.querySelector('.tree-ask')?.textContent === ${JSON.stringify(branch.steps[0].ask[0])}`, 'the first question');
+});
 test('English comes when it is asked for, on every page', async journey => {
   const page = await journey.visitor(); await page.click('#v6-header-language [data-value="en"]'); await page.until("document.documentElement.lang === 'en'", 'English');
   const left = `(() => { const left = [], walk = document.createTreeWalker(document.body, 4); while (walk.nextNode()) { const node = walk.currentNode, box = node.parentElement;
     if (/[ăâđêôơưàáạảãằắặẳẵầấậẩẫèéẹẻẽềếệểễìíịỉĩòóọỏõồốộổỗờớợởỡùúụủũừứựửữỳýỵỷỹ]/i.test(node.nodeValue.replace(/Cờ Chill/gi, '')) && !box.closest('[data-no-translate],script,noscript') && box.getClientRects().length) left.push(node.nodeValue.trim().slice(0, 80)); } return left; })()`;
-  for (const name of ['home', 'play', 'lessons', 'find', 'model', 'checked', 'review', 'profile', 'mistakes', 'settings', 'rules', 'pieces', 'howto', 'help', 'about', 'online', 'account']) { await go(page, '#' + name); await sleep(120); assert.deepEqual(await page.run(left), [], '#' + name); }
+  for (const name of ['home', 'play', 'lessons', 'find', 'model', 'checked', 'tree', 'tree/screen-trade', 'review', 'profile', 'mistakes', 'settings', 'rules', 'pieces', 'howto', 'help', 'about', 'online', 'account']) { await go(page, '#' + name); await sleep(120); assert.deepEqual(await page.run(left), [], '#' + name); }
   await page.reload(); assert.equal(await page.run('document.documentElement.lang'), 'en'); assert.deepEqual(await page.run(left), []);
 });
 
@@ -125,7 +141,7 @@ test('a clock runs on while the page sleeps in the background, and a lost game i
   await page.run('state.games[0].clock.w = 600; save()'); await sleepFor(1200); await page.until("state.games[0].status.over && /Hết thời gian/.test(document.querySelector('main').innerText)", 'the end on time'); assert.equal(await page.run('state.games[0].status.winner'), 'b');
 });
 test('a page that stays open for hours does not grow', async journey => {
-  const page = await journey.visitor(); const pages = ['home', 'play', 'lessons', 'find', 'line/mid-rook-01', 'model/coming-back', 'review', 'profile', 'settings', 'rules', 'pieces', 'chapter/rook'];
+  const page = await journey.visitor(); const pages = ['home', 'play', 'lessons', 'find', 'line/mid-rook-01', 'model/coming-back', 'tree', 'tree/screen-main', 'review', 'profile', 'settings', 'rules', 'pieces', 'chapter/rook'];
   const round = async times => { for (let i = 0; i < times; i++) for (const name of pages) await page.run(`location.hash = '#${name}'; new Promise(resolve => setTimeout(resolve, 15))`);
     await page.send('HeapProfiler.collectGarbage'); const {metrics} = await page.send('Performance.getMetrics'), value = name => metrics.find(m => m.name === name).value; return {nodes:value('Nodes'), listeners:value('JSEventListeners'), heap:value('JSHeapUsedSize') / 1e6}; };
   await page.send('Performance.enable'); await page.send('HeapProfiler.enable'); const early = await round(4), late = await round(16); if (process.env.SHOW) console.log(early, late);

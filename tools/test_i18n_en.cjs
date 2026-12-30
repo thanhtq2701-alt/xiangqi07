@@ -16,6 +16,7 @@ const legacy = require(WEB('v6-ui.js'));
 english.addEntries(Object.values(content).map(e => [e.vi, e.en]));
 const model = require(WEB('model-games.js')).pairs();   // the texts of the model games, added by that module in the browser
 english.addEntries(model);
+english.addEntries(require(WEB('opening-tree.js')).pairs());   // the same for the opening tree
 const translate = text => english.translate(text, s => legacy.t(s, 'en'));
 let passed = 0;
 function test(name, fn) { fn(); passed++; console.log('PASS ' + name); }
@@ -95,9 +96,9 @@ const CODE = /\$\{|=>|\?'|':|btn\(|^:|^'|\.map\(|\+'/;
 // Fragments of template strings whose full runtime text is covered by a dictionary entry or pattern.
 const KEEP = new Set(['bạn', 'đối thủ', '. Chọn Vào chơi để tham gia hoặc Xem ván để theo dõi.',
   // Pieces joined with numbers, names or moves at runtime; the full text is checked in RUNTIME below.
-  'hình đến hạn', 'Nước bạn chọn:', '· độ sâu ghi nhận', 'nửa nước.', 'Tìm kiếm cơ bản gợi ý', 'Kết quả tìm kiếm đề xuất',
+  'bài đến hạn', 'Nước bạn chọn:', '· độ sâu ghi nhận', 'nửa nước.', 'Tìm kiếm cơ bản gợi ý', 'Kết quả tìm kiếm đề xuất',
   'quy ước tìm kiếm nông', 'centipawn của engine', 'Đối thủ', '· hiệu lực 15 giây', 'Phòng', 'Bạn cầm', 'Tạm khóa 24 giờ',
-  'hình cờ đã đến lúc ôn', 'LƯỢT', 'TỰ QUAN SÁT ·', 'Suy nghĩ ban đầu', 'đề nghị hòa. Bên còn lại xác nhận trong 15 giây; đồng hồ vẫn chạy.',
+  'bài đã đến lúc ôn', 'LƯỢT', 'TỰ QUAN SÁT ·', 'Suy nghĩ ban đầu', 'đề nghị hòa. Bên còn lại xác nhận trong 15 giây; đồng hồ vẫn chạy.',
   '· đã kiểm tra', 'vị trí ·', 'nước đầu phù hợp mẫu, không hỗ trợ ·', 'bài', 'mục)', 'Đến lượt', 'ván ·', '· phiên bản', 'Chương', 'chương',
   'hình minh họa ·', 'Biến mẫu đã kiểm chứng:', 'Cấp', '· chưa hiệu chỉnh; không phải Elo.', '· chưa hiệu chỉnh',
   'Đã đổi sang cấp', 'sau 10 ván gần nhất ở cấp', 'thắng,', 'thua.',
@@ -114,14 +115,18 @@ const KEEP = new Set(['bạn', 'đối thủ', '. Chọn Vào chơi để tham g
   'Máy còn tính tiếp, trang chỉ hiện', 'nước đầu của dòng này.', 'Trang gọi là "nhỉnh hơn" từ', 'điểm, "có lợi rõ" từ', 'điểm và "thắng thế" từ', 'điểm. Các mốc này do trang tự đặt.',
   // Numbers of a model game (model-games.js); the full texts are in RUNTIME.
   'chỗ dừng để bạn tự nghĩ, khoảng 5 phút.', 'chỗ dừng', 'nước', 'Nước', 'Đỏ: máy cấp', '. Đen: máy cấp', '. Ván máy đấu máy, lời giảng do Claude (AI) viết.',
+  // Numbers of the opening tree (opening-tree.js); the full texts are in RUNTIME.
+  'nhánh.', 'Bạn đã đi', 'Bạn tự tìm được', 'nước ngay lần đầu.', 'Gợi ý: quân', 'đang được khoanh tròn.',
   // Thanh's City building name: kept in Vietnamese in English mode (the city has no English yet); data-no-translate in the footer sign.
   'Quảng trường']);
 // Full runtime text built from the KEEP pieces above (and similar), as the user sees it.
 const RUNTIME = ['5 chỗ dừng để bạn tự nghĩ, khoảng 5 phút.', '4 chỗ dừng', '30 nước', 'Nước 12/59', 'Đỏ: máy cấp 6. Đen: máy cấp 2. Ván máy đấu máy, lời giảng do Claude (AI) viết.',
+  'Nước 2/5 của bạn', 'Bạn đã đi 1/8 nhánh.', 'Bạn tự tìm được 4/5 nước ngay lần đầu.', 'Gợi ý: quân Mã đang được khoanh tròn.', 'Ôn nhánh khai cuộc · Đến hạn', 'Ôn nhánh khai cuộc · Hẹn 14:30 02/11', 'Mở cây khai cuộc →', 'Ôn lại →', 'Luyện lại →',
+  'Dữ liệu khách trên máy này có 1 ván và 5 bài đã luyện, 2 lượt nhiều bước. Xác nhận đây là dữ liệu của bạn và chuyển vào tài khoản?',
   'Xe Đen ăn Mã (X1.5)', 'Mã Đỏ tới ô trống (M2.3)', 'Pháo Đen chiếu Tướng (P5.7)', 'Tướng Đỏ ăn Tốt (Tg5.1)', 'Bạn nhỉnh hơn · 120 điểm', 'Đối thủ có lợi rõ · ít nhất 300 điểm', 'Đỏ thắng thế · nhiều nhất 900 điểm', 'Đen hơn rất ít · 1 điểm',
   'Bạn chiếu hết trong 2 nước', 'Đối thủ chiếu hết trong 3 nước hoặc nhanh hơn', 'độ sâu 14', 'Đã vẽ 2 mũi tên', 'Máy còn tính tiếp, trang chỉ hiện 5 nước đầu của dòng này.',
   'Trang gọi là "nhỉnh hơn" từ 50 điểm, "có lợi rõ" từ 200 điểm và "thắng thế" từ 500 điểm. Các mốc này do trang tự đặt.',
-  '3 hình đến hạn', 'Nước bạn chọn: P2-5', 'Phòng 0123456789', 'Bạn cầm Đỏ', 'Bạn cầm Đen · Đỏ đến lượt', 'Bạn đang xem ván · Đen đến lượt',
+  '3 bài đến hạn', '1 bài đã đến lúc ôn', 'Nước bạn chọn: P2-5', 'Phòng 0123456789', 'Bạn cầm Đỏ', 'Bạn cầm Đen · Đỏ đến lượt', 'Bạn đang xem ván · Đen đến lượt',
   'Bạn đề nghị hòa · hiệu lực 15 giây.', 'Đối thủ đề nghị hòa · hiệu lực 15 giây.', 'Bạn đề nghị đi lại.', 'Đối thủ đề nghị đi lại.',
   'Tạm khóa 24 giờ @user_1?', 'Mở khóa @user_1?', 'Cần học tiếp · chưa hoàn thành · Đến hạn', 'Cần học tiếp · chưa hoàn thành · Hẹn 14:30 02/11',
   'Ôn hình đã học · Đến hạn', 'Lịch ôn tính từ 14:30 01/11. Hẹn ôn 14:30 02/11.', 'Bài do chủ website biên tập và duyệt · WXF',
@@ -134,7 +139,7 @@ const RUNTIME = ['5 chỗ dừng để bạn tự nghĩ, khoảng 5 phút.', '4 
   'Biến hợp lệ được tính: X9.9. Chênh lệch -4 điểm quy ước tìm kiếm nông từ cùng thế và cùng bên đi.',
   'Không đọc được biên bản ở nửa nước 3. Chỉ nhận ký pháp chuẩn, ví dụ P2-5, M8.7, Xt.1; Tượng ghi là V. Chưa hỗ trợ chú thích xen trong ván.',
   'Vị trí ở nửa nước 12', 'Số liệu do thiết bị đồng bộ, chưa được xác minh độc lập. Không dùng tài khoản thử để tuyên bố tác động sản phẩm.',
-  'Thống kê ghi nhận từ tài khoản đã đồng bộ · UTC+7', '3 hình cờ đã đến lúc ôn', 'TỰ QUAN SÁT · LƯỢT 2/3', 'TỰ QUAN SÁT · TRƯỚC LỜI GIẢI',
+  'Thống kê ghi nhận từ tài khoản đã đồng bộ · UTC+7', '3 bài đã đến lúc ôn', 'TỰ QUAN SÁT · LƯỢT 2/3', 'TỰ QUAN SÁT · TRƯỚC LỜI GIẢI',
   'Suy nghĩ ban đầu 1:', 'Đỏ đề nghị hòa. Bên còn lại xác nhận trong 15 giây; đồng hồ vẫn chạy.', 'Đen đề nghị hòa. Bên còn lại xác nhận trong 15 giây; đồng hồ vẫn chạy.',
   'Máy gặp sự cố. Đồng hồ tạm dừng; ván chưa bị tính thua. Đang dùng máy cơ bản; gợi ý cần được đối chiếu.',
   'Pikafish · đã kiểm tra 40 vị trí · lượt phân tích nhanh.', 'máy cơ bản · đã kiểm tra 1 vị trí · lượt phân tích kỹ hơn. Đang dùng máy cơ bản; gợi ý cần được đối chiếu.',
