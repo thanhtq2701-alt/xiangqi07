@@ -10,7 +10,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 PYTHON_TESTS = ['test_rules', 'test_cloud', 'test_pikafish', 'test_online_rooms', 'test_online_http',
                 'test_import_positions', 'test_import_curriculum_xlsx', 'test_public_profile', 'test_load_rooms',
-                'test_calibrate_bot_levels', 'test_mine_exercises']
+                'test_calibrate_bot_levels', 'test_mine_exercises', 'test_check_secrets']
 JS_TESTS = ['test_preview_learning', 'test_preview_experience', 'test_preview_game_tools',
             'test_cloud_client', 'test_engine_client', 'test_v5_ui', 'test_v6_ui',
             'test_v6_learning', 'test_v6_online_ui', 'test_v6_learning_ui', 'test_i18n_en',
@@ -31,6 +31,7 @@ def main():
     for source in sources:
         compile(source.read_bytes(), str(source), 'exec')
     commands = [[sys.executable, 'tools/stamp_static_versions.py', '--check'],
+                [sys.executable, 'tools/check_secrets.py'],
                 [sys.executable, '-m', 'unittest', '-v', *('tests.' + x for x in PYTHON_TESTS)],
                 [sys.executable, 'tools/check_online_preview.py'],
                 [sys.executable, 'tools/check_browser_rules.py', '--node', args.node]]

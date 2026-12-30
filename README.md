@@ -33,9 +33,12 @@ No account needed.
 <br>
 
 <p align="center">
-  <img src="docs/images/exercise.webp" alt="A multi-move exercise: one question at a time, with answers to tap, next to the board" width="860">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/exercise.webp">
+    <img src="docs/images/loop.webp" alt="35 seconds of the app: a Chariot is lost in a game, the app finds that move, asks three questions, lets the learner try a better move, and then plays the explanation on the board" width="860">
+  </picture>
   <br>
-  <sub><b>Think first.</b> Every exercise asks what you see, what you want and how your opponent will reply, before any explanation appears.</sub>
+  <sub><b>From a lost piece to a better move, in 35 seconds.</b> Recorded in the app with a sample game. The explanation opens only after your own answers and your own move.</sub>
 </p>
 
 ## 🧧 Why Cờ Chill

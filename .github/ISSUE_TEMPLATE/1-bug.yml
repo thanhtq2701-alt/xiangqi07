@@ -1,0 +1,37 @@
+name: Báo lỗi / Report a bug
+description: Có gì đó chạy sai hoặc khó dùng. / Something does not work, or is hard to use.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Viết tiếng Việt hoặc tiếng Anh đều được. Trang này ai cũng đọc được: đừng gửi mật khẩu, số điện thoại hay tên thật của trẻ em.
+
+        Vietnamese or English is fine. Everyone can read this page: please leave out passwords, phone numbers and real names of children.
+  - type: textarea
+    id: what
+    attributes:
+      label: Điều gì đã xảy ra? / What happened?
+      description: Bạn mong thấy điều gì? Thêm ảnh chụp màn hình nếu có. / What did you expect? Add a screenshot if you have one.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Làm sao để gặp lại? / How can it be seen again?
+      placeholder: |
+        1. Mở ... / Open ...
+        2. Bấm ... / Tap ...
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Máy và trình duyệt / Device and browser
+      placeholder: iPhone 13, Safari
+  - type: input
+    id: version
+    attributes:
+      label: Phiên bản / Version
+      description: Ghi ở cuối trang Trợ giúp. / Shown at the end of the Help page.
+      placeholder: 2026.12.1

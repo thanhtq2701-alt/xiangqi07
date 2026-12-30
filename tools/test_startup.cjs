@@ -12,6 +12,10 @@ test('the English texts are named in the page with their versions, and a Vietnam
   assert.deepEqual(LATER.map(file => file.split('?')[0]).sort(), ENGLISH); for (const file of ENGLISH) assert.ok(!LOADED.includes(file), file);
   assert.ok(INDEX.indexOf('data-english') < INDEX.indexOf('language-start.js'), 'language-start.js looks for them'); assert.ok(LOADED.length > 25);
 });
+test('the page names the newest release of the changelog', () => {
+  const version = INDEX.match(/<meta name="version" content="([^"]+)">/)[1], log = fs.readFileSync(path.join(WEB, '../CHANGELOG.md'), 'utf8');
+  assert.match(version, /^20\d\d\.([1-9]|1[0-2])\.[1-9]\d*$/); assert.equal(log.match(/^### (20\d\d\.\S+)/m)[1], version);
+});
 test('what every visit downloads stays small', () => {
   const size = LOADED.reduce((sum, name) => sum + zlib.gzipSync(read(name).replace(/\r\n/g, '\n'), {level:5}).length, 0);
   assert.ok(size < 330000, `${size} bytes compressed. Load what is new only when it is needed, or raise this limit knowingly.`);

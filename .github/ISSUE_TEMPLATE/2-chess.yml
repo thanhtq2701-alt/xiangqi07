@@ -1,0 +1,28 @@
+name: Nước đi, luật hoặc lời giải sai / Wrong move, rule or explanation
+description: Bài tập, lời giải hoặc luật có chỗ chưa đúng. / An exercise, an explanation or a rule is not right.
+labels: [bug]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Bài nào hoặc ván nào? / Which exercise or game?
+      placeholder: "Xe · Chiếu hết 1"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Chỗ nào chưa đúng? / What is not right?
+      description: Nếu bạn có nước hay hơn, hãy ghi ra cùng nước đối thủ sẽ đáp lại. / If you know a better move, write it with your opponent's reply.
+    validations:
+      required: true
+  - type: input
+    id: fen
+    attributes:
+      label: Mã thế cờ FEN (nếu có) / FEN of the position (if you have it)
+  - type: input
+    id: version
+    attributes:
+      label: Phiên bản / Version
+      description: Ghi ở cuối trang Trợ giúp. / Shown at the end of the Help page.
+      placeholder: 2026.12.1
