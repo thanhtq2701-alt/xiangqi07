@@ -177,4 +177,23 @@ test('the last move in a room is told in words, from the position this page show
   assert.equal(await see(after(['h2e2','h9g7'])),'','a move taken back is not a move');
   assert.equal(await see({...after(['h2e2','h9g7','b2b3']),fen:XQ.START_FEN}),'','words that do not lead to the position of the server are not shown');
 });
+test('everybody else in the room can be reported or blocked, and only after a block no rematch is offered',async()=>{
+  const finished=(extra={})=>initialRoom({status:'finished',result:{over:true,winner:'b',reason:'resigned'},spectators:[{id:'guest_c',displayName:'Người xem 1'},{id:'guest_a',displayName:'A'}],blocked:[],...extra});
+  const app=harness({hash:'#online/'+code,memberRoom:finished()}),html=()=>app.element('main').innerHTML;app.sandbox.CCSafety={entry:(person,blocked)=>`[safety ${person.id}${blocked.includes(person.id)?' blocked':''}]`};await settle();app.sandbox.render();
+  assert.deepEqual(html().match(/\[safety [^\]]*\]/g),['[safety guest_b]','[safety guest_c]'],'not the reader');assert.match(html(),/data-online-action="rematch"/);
+  const after=harness({hash:'#online/'+code,memberRoom:finished({blocked:['guest_b']})});after.sandbox.CCSafety=app.sandbox.CCSafety;await settle();after.sandbox.render();
+  assert.match(after.element('main').innerHTML,/\[safety guest_b blocked\]/);assert.doesNotMatch(after.element('main').innerHTML,/data-online-action="rematch"/);assert.match(after.element('main').innerHTML,/Bạn đã chặn người này\./);
+});
+test('a report and a block name the person and carry the CSRF token; whoever leaves the room by a block is back in the lobby',async()=>{
+  let answer={blocked:true,room:initialRoom({revision:4,players:{w:{id:'guest_a',displayName:'A'},b:null},blocked:[]})};
+  const app=harness({hash:'#online/'+code,memberRoom:initialRoom({blocked:[]}),responder:async url=>/\/(report|block)$/.test(url)?response(url.endsWith('/block')?answer:{sent:true}):url.includes('/blocks')?response({blocks:[]}):null});await settle();
+  await app.api.report(code,'guest_b','name');await app.api.block(code,'guest_b');const sent=app.requests.filter(r=>r.options.method==='POST');
+  assert.deepEqual(sent.map(r=>[r.url,JSON.parse(r.options.body),r.options.headers['X-CSRF-Token']]),[['/api/rooms/'+code+'/report',{userId:'guest_b',reason:'name'},'test-csrf'],['/api/rooms/'+code+'/block',{userId:'guest_b'},'test-csrf']]);
+  assert.equal(app.api.snapshot().room.revision,4,'the room without that person');assert.equal(app.sandbox.location.hash,'#online/'+code);
+  answer={blocked:true,room:null};await app.api.block(code,'guest_b');assert.equal(app.api.snapshot().room,null);assert.equal(app.sandbox.location.hash,'#online');assert.equal(app.storage.get('co-chill-room:guest_a'),'');
+});
+test('unblocking from the account page asks for the room session first, because it needs its CSRF token',async()=>{
+  const app=harness({hash:'#account',booting:true,responder:async url=>url.includes('/blocks/')?response({blocks:[]}):null});await settle();assert.equal(app.requests.length,0);
+  assert.deepEqual(JSON.parse(JSON.stringify(await app.api.unblock('b1'))),{blocks:[]});const last=app.requests.at(-1);assert.deepEqual([last.url,last.options.method,last.options.body,last.options.headers['X-CSRF-Token']],['/api/rooms/blocks/b1','DELETE','{}','test-csrf']);
+});
 (async()=>{let failed=0;for(const {name,fn} of tests){try{await fn();console.log('PASS '+name);}catch(e){failed++;console.error('FAIL '+name,e);}}console.log(`${tests.length-failed}/${tests.length} V6 online UI checks passed`);process.exitCode=failed?1:0;})();

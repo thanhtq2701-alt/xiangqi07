@@ -602,7 +602,7 @@ main:has(.learning-panel) .learning-panel > .feedback:not(:empty) {padding:12px 
 .public-game .notation-table { margin-top:10px; }
 .public-link code { display:block; overflow-wrap:anywhere; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--soft); font-size:14px; }
 .public-prompt { margin-bottom:22px; border-color:var(--green); }
-@media(max-width:540px){ .public-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } .public-game-row { flex-wrap:wrap; gap:8px 12px; } }
+@media(max-width:540px){ .public-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } .public-game-row { flex-wrap:wrap; gap:8px 12px; } .public-game-row > div { flex-basis:60%; } .public-game-row > .quiet { margin-left:70px; } }
 
 /* ---- V7 design: lacquer red, jade, gold and board wood (approved 21/11/2026) ---- */
 /* Fonts are subsets of OFL fonts served from web/ (docs/licenses); nothing is loaded from another site. */
@@ -625,7 +625,7 @@ main:has(.learning-panel) .learning-panel > .feedback:not(:empty) {padding:12px 
   --shadow:0 6px 18px rgba(92,60,24,.07);
   font-family:var(--font-ui);
 }
-:root[data-theme="cool"] { --primary:#315d82;--primary-hover:#234967;--primary-edge:#1b3a55;--on-primary:#fff;--primary-soft:#e1ebf5;--gold:#a7834a;--gold-soft:#efe6d3; }
+:root[data-theme="cool"] { --primary:#315d82;--primary-hover:#234967;--primary-edge:#1b3a55;--on-primary:#fff;--primary-soft:#e1ebf5;--gold:#a7834a;--gold-soft:#efe6d3;--board-light:#efd3a0;--board-dark:#deb675;--board-line:#7a5230; }
 :root[data-theme="dark"] {
   --bg:#1c1511;--paper:#2a201a;--soft:#342820;--ink:#f5ebdd;--muted:#c4b3a1;--line:#43352b;--input:#231a15;
   --green:#8fd1a8;--green-hover:#a9dfbd;--on-green:#10261a;--success-soft:#21372b;
@@ -1541,3 +1541,20 @@ form[data-cloud-form] + .subtle { margin-top:20px; }
 /* More room for a finger; the text stays where it was. */
 .crumb::after { content:""; position:absolute; inset:-12px -14px; }
 :root[data-theme="dark"] :is(.sidebar-nav a:nth-of-type(2):not(.active) svg,.sound-button[aria-pressed="true"]) { color:var(--primary-text); }
+/* ---- Report or block another player (player-safety.js) ---- */
+.panel hr { margin:22px 0; border:0; border-top:1px solid var(--line); }
+.button-row + .stat-grid { margin-top:22px; }
+.person-line { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; }
+.person-line > :is(.quiet,.pill) { flex:none; }
+.person-line > .quiet { min-height:44px; padding-block:8px; }
+.person-line > .subtle { margin:0; }
+.safety-dialog { width:min(500px,100vw - 24px); max-height:calc(100dvh - 24px); padding:0; overflow:auto; overscroll-behavior:contain; border:1px solid var(--line); border-radius:22px; background:var(--paper); color:var(--ink); box-shadow:0 24px 60px rgba(20,14,8,.35); }
+.safety-dialog::backdrop { background:rgba(20,14,8,.55); }
+.safety-dialog form { padding:24px 26px; }
+.safety-dialog h2 { margin:0 0 6px; font-size:24px; }
+.safety-dialog p { margin:0 0 10px; overflow-wrap:anywhere; }
+.safety-dialog .check-line { margin:0; padding:10px 0; line-height:24px; }
+.safety-dialog .check-line input { margin-top:3px; }
+.safety-dialog .advice { display:none; padding:10px 14px; border-radius:12px; background:var(--soft); }
+.safety-dialog form:has([value="contact"]:checked) .advice { display:block; }
+@media(max-width:620px) { .safety-dialog form { padding:20px 18px; } }

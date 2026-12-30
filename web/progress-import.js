@@ -120,6 +120,7 @@
       if (open(source.session, ['complete', 'summary']) || open(source.lineSession, ['finished'])) ignored.push('drafts');
       if (list(data.onlineGames).length) ignored.push('onlineGames');
       if (list(data.feedback).length) ignored.push('feedback');
+      if (list(data.blockedPlayers).length || list(data.playerReports).length) ignored.push('safety');
     } else fail('Không nhận ra file. Chỉ nhập file do Cờ Chill xuất (dữ liệu cá nhân hoặc tài khoản).');
     if (str(source.profile && source.profile.name, 80)) ignored.push('profile');
     const games = [], noted = [], rejected = { games: 0, unfinished: 0, lineAttempts: 0 };

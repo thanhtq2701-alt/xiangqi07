@@ -140,6 +140,10 @@ Mọi chỗ người dùng nhìn thấy không hiện tọa độ máy kiểu `a
 | Vòng học của bạn (Chơi / Nhìn lại / Tự tìm / Ôn) | Your learning loop (Play / Look back / Find better / Review) |
 | chấm xanh, vòng đỏ, dấu chéo (trên bàn cờ) | green dots, red rings, crosses |
 | đề nghị hòa / xin đi lại | offer a draw / request a takeback |
+| báo cáo (một người chơi) | report |
+| chặn / bỏ chặn | block / unblock |
+| ẩn hồ sơ / hiện lại hồ sơ | hide profile / show profile again |
+| người vận hành | operator |
 
 ## Nguồn tham khảo
 

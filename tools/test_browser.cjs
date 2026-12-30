@@ -8,14 +8,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { spawn } = require('node:child_process');
+const { execFileSync, spawn } = require('node:child_process');
 const { Browser, findBrowser, sleep } = require('./browser.cjs');
 
-const ROOT = path.resolve(__dirname, '..'), PASSWORD = 'browser-test-password';
+const ROOT = path.resolve(__dirname, '..'), PASSWORD = 'browser-test-password', TEST_TOTP = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';   // test-only, as in tests/test_cloud.py
 const PYTHON = process.argv.includes('--python') ? process.argv[process.argv.indexOf('--python') + 1] : process.env.PYTHON || 'python';
 const ONLY = process.argv.slice(2).find((word, i, all) => word !== '--python' && all[i - 1] !== '--python');
 const tests = [], test = (name, fn) => tests.push({name, fn});
-let base = '', browser = null, names = 0;
+let base = '', database = '', browser = null, names = 0;
 
 /** One journey: the pages it opened, each on a phone or computer of its own. */
 class Journey {
@@ -41,6 +41,16 @@ async function register(page) {
   // The account starts with a page of its own, which asks the first question again.
   await page.until("CCCloudUI.sessionUser() && location.hash !== '#account'", 'the new account'); await skipQuestion(page); return username;
 }
+/** Makes the operator's account in the test database and signs in with the one-time code of this moment. */
+async function operator(page) {
+  const script = 'import sys, time\nfrom app.cloud_store import CloudStore, totp\nstore = CloudStore(sys.argv[1], sys.argv[2])\nwith store.connect(True) as db:\n    store.create_user(db, {"username": "browser_operator", "password": sys.argv[3]}, "admin")\nprint(totp(sys.argv[2], int(time.time() / 30)))';
+  const code = execFileSync(PYTHON, ['-c', script, database, TEST_TOTP, PASSWORD], {cwd:ROOT, encoding:'utf8', env:{...process.env, PYTHONDONTWRITEBYTECODE:'1'}}).trim(), form = 'form[data-cloud-form="login"]';
+  await go(page, '#account'); await page.type(`${form} [name="username"]`, 'browser_operator'); await page.type(`${form} [name="password"]`, PASSWORD); await page.click('text=Tôi là quản trị viên'); await page.type(`${form} [name="totpCode"]`, code);
+  await page.click(`${form} button.primary`); await page.until("CCCloudUI.sessionUser()?.role === 'admin' && location.hash !== '#account'", 'the operator');
+}
+// Vietnamese that an English reader would see: every text on the page except names and other words of people.
+const VIETNAMESE = `(() => { const left = [], walk = document.createTreeWalker(document.body, 4); while (walk.nextNode()) { const node = walk.currentNode, box = node.parentElement;
+  if (/[ăâđêôơưàáạảãằắặẳẵầấậẩẫèéẹẻẽềếệểễìíịỉĩòóọỏõồốộổỗờớợởỡùúụủũừứựửữỳýỵỷỹ]/i.test(node.nodeValue.replace(/Cờ Chill/gi, '')) && !box.closest('[data-no-translate],script,noscript') && box.getClientRects().length) left.push(node.nodeValue.trim().slice(0, 80)); } return left; })()`;
 const saved = (page, seconds) => page.until("(c => !c.pending && !c.sending && !c.conflict)(CCCloudUI.snapshot().client)", 'everything to be saved in the account', seconds);
 
 test('a guest plays, finds the move most worth learning, thinks first, and only then sees the explanation', async journey => {
@@ -86,6 +96,29 @@ test('two friends meet in a private room, see each other\'s names, play and fini
   await black.click('text=Đầu hàng');
   await red.until("/Bạn thắng ván này/.test(document.querySelector('main').innerText)", 'the result'); await black.until("/Bạn thua ván này/.test(document.querySelector('main').innerText)", 'the result');
 });
+test('a player reports and blocks another one, the two no longer meet, and the operator hides the name', async journey => {
+  const lan = await journey.visitor(), minh = await journey.visitor({width:1280, height:800}); await register(lan); const name = (await register(minh)).replace('browser_', 'Lan ');
+  const open = async page => { await go(page, '#online'); await page.until("document.querySelector('[data-online-form=\"create\"]')", 'the lobby'); await page.click('text=Tạo phòng', () => page.run("document.querySelector('[data-online-form=\"create\"] [name=\"visibility\"]').value = 'public'")); return page.until("location.hash.match(/^#online\\/([0-9A-F]{10})$/)?.[1]", 'a room'); };
+  const first = await open(lan), seat = code => `main [data-online-action="join"][data-value="${code}"]`; await go(minh, '#online'); await minh.click(seat(first)); await lan.until(`document.querySelector('main').innerText.includes(${JSON.stringify(name)})`, 'the other player');
+  for (const page of [lan, minh]) await page.click('main [data-online-action="ready"]'); await lan.click('text=Đầu hàng'); for (const page of [lan, minh]) await page.until("document.querySelector('[data-online-action=\"rematch\"]')", 'the end of the game');
+  // The room is drawn again every few seconds: what has been chosen in the dialog stays.
+  const button = '.person-line [data-safety="open"]', dialog = '.safety-dialog'; await lan.click(button); await lan.click(`${dialog} .primary`); assert.match(await lan.text(dialog), /Chọn một lý do trước khi gửi/);
+  await lan.click(`${dialog} [value="name"]`); await lan.click(`${dialog} [name="block"]`); await lan.run("document.querySelector('main').firstElementChild.old = true"); await lan.until("!document.querySelector('main').firstElementChild.old", 'the room to be drawn again');
+  assert.deepEqual(await lan.run(`[...document.querySelectorAll('${dialog} input:checked')].map(item => item.value)`), ['name', 'on']); await lan.click(`${dialog} .primary`);
+  await lan.until("!document.querySelector('dialog[open]') && document.querySelector('.person-line .pill')", 'the block'); assert.equal(await lan.run(`document.activeElement === document.querySelector('${button}')`), true, 'the keyboard is back where it was');
+  await minh.click('main [data-online-action="rematch"]'); await minh.until("/Đã mời tái đấu; chờ đối thủ/.test(document.querySelector('main').innerText)", 'the invitation'); assert.match(await lan.text(), /Bạn đã chặn người này/); assert.equal(await lan.run("!!document.querySelector('[data-online-action=\"rematch\"]')"), false);
+  // The next room of the one is not there for the other, and closed to them, until the block is taken back.
+  await lan.click('text=Rời phòng'); await lan.until("document.getElementById('blocked-people')", 'the list of blocked people'); const second = await open(lan); await minh.click('text=Rời phòng'); await minh.click('text=Làm mới'); await sleep(300); assert.equal(await minh.run(`!!document.querySelector('${seat(second)}')`), false);
+  minh.expected = / 403 .*\/api\/rooms\//; await go(minh, '#online/' + second); await minh.click('text=Vào chơi'); await minh.until("/Không vào được phòng này\\. Hãy chọn phòng khác\\./.test(document.querySelector('main').innerText)", 'the refusal');
+  await go(lan, '#online'); await lan.click('#blocked-people button'); await lan.until("!document.getElementById('blocked-people')", 'the empty list'); await minh.click('text=Vào chơi'); await minh.until("/Bạn cầm (Đỏ|Đen)/.test(document.querySelector('main').innerText)", 'the seat');
+  // The operator reads the report and hides the name. Its owner reads why.
+  const boss = await journey.visitor({width:1280, height:800}); await operator(boss); await go(boss, '#admin'); await boss.until("document.querySelector('#player-reports article')", 'the report'); assert.ok((await boss.text('#player-reports')).includes(name)); await boss.click('#player-reports [data-action="admin-profile"]');
+  await boss.until("/Hồ sơ đang ẩn/.test(document.querySelector('#player-reports').innerText)", 'the hidden profile'); assert.deepEqual(boss.dialogs, ['Lý do ẩn hồ sơ (người chơi đọc được trong Tài khoản):']); await boss.click('#player-reports [data-action="admin-reports-resolved"]'); await boss.until("/Không có báo cáo mới/.test(document.querySelector('#player-reports').innerText)", 'no new report');
+  await minh.reload(); await go(minh, '#account'); await minh.until("/Người vận hành đang ẩn hồ sơ của bạn\\. Lý do: Tên không phù hợp hoặc xúc phạm/.test(document.querySelector('#public-profile-settings')?.innerText)", 'the reason');
+  // All of it in English.
+  for (const page of [boss, minh, lan]) { await page.click('#v6-header-language [data-value="en"]'); await page.until("document.documentElement.lang === 'en'", 'English'); }
+  await boss.run("for (const item of document.querySelectorAll('#player-reports details')) item.open = true"); await go(lan, '#online/' + second); await lan.click(button); await sleep(150); for (const page of [boss, minh, lan]) assert.deepEqual(await page.run(VIETNAMESE), []);
+});
 test('an exercise of several moves works without a connection, and its explanation comes when the connection is back', async journey => {
   const page = await journey.visitor(); page.expected = /ERR_INTERNET_DISCONNECTED/; await page.offline(true); await go(page, '#line/mid-rook-01'); await page.click('text=Bắt đầu hình này');
   const {line, first} = await page.run("(e => ({line:e.exampleLine, first:CC.notateMove(XQ.Position.fromFen(e.fen), e.exampleLine[0])}))(CCCurriculum.findExercise('mid-rook-01'))");
@@ -129,12 +162,15 @@ test('a link to a position opens at once for a new visitor, and the reminder to 
   await page.until("document.querySelector('.break-note strong').textContent === 'Time for a short break'", 'the reminder in English');
   await page.click('[data-action="break-done"]'); assert.equal(await page.run("!!document.querySelector('.break-note')"), false); await go(page, '#home'); await sleep(150); assert.equal(await page.run("!!document.querySelector('.break-note')"), false);
 });
+test('the model games come when they are opened, also after a try without a connection', async journey => {
+  const page = await journey.visitor(); page.expected = /ERR_INTERNET_DISCONNECTED/; await page.until("document.querySelector('.week-game')", 'the game of the week on the home page'); assert.equal(await page.run('!!window.CCModelGames'), false, 'not with the home page');
+  await page.offline(true); await page.click('text=Xem ván mẫu'); await page.until("document.querySelector('[data-model=\"load\"]')", 'the page to say that the games are missing'); await page.offline(false); await page.click('[data-model="load"]');
+  await page.until("/Bạn cầm (Đỏ|Đen)/.test(document.querySelector('.step-card')?.innerText)", 'the game'); await page.click('[data-model="next"]'); await page.until("document.querySelector('.step-notation')", 'its first move');
+});
 test('English comes when it is asked for, on every page', async journey => {
   const page = await journey.visitor(); await page.click('#v6-header-language [data-value="en"]'); await page.until("document.documentElement.lang === 'en'", 'English');
-  const left = `(() => { const left = [], walk = document.createTreeWalker(document.body, 4); while (walk.nextNode()) { const node = walk.currentNode, box = node.parentElement;
-    if (/[ăâđêôơưàáạảãằắặẳẵầấậẩẫèéẹẻẽềếệểễìíịỉĩòóọỏõồốộổỗờớợởỡùúụủũừứựửữỳýỵỷỹ]/i.test(node.nodeValue.replace(/Cờ Chill/gi, '')) && !box.closest('[data-no-translate],script,noscript') && box.getClientRects().length) left.push(node.nodeValue.trim().slice(0, 80)); } return left; })()`;
-  for (const name of ['home', 'play', 'lessons', 'find', 'model', 'checked', 'tree', 'tree/screen-trade', 'review', 'profile', 'mistakes', 'settings', 'rules', 'pieces', 'howto', 'help', 'about', 'terms', 'position/4k4-9-9-9-9-9-9-9-9-3K5-b', 'position/x', 'online', 'account']) { await go(page, '#' + name); await sleep(120); assert.deepEqual(await page.run(left), [], '#' + name); }
-  await page.reload(); assert.equal(await page.run('document.documentElement.lang'), 'en'); assert.deepEqual(await page.run(left), []);
+  for (const name of ['home', 'play', 'lessons', 'find', 'model', 'checked', 'tree', 'tree/screen-trade', 'review', 'profile', 'mistakes', 'settings', 'rules', 'pieces', 'howto', 'help', 'about', 'terms', 'position/4k4-9-9-9-9-9-9-9-9-3K5-b', 'position/x', 'online', 'account']) { await go(page, '#' + name); await sleep(120); assert.deepEqual(await page.run(VIETNAMESE), [], '#' + name); }
+  await page.reload(); assert.equal(await page.run('document.documentElement.lang'), 'en'); assert.deepEqual(await page.run(VIETNAMESE), []);
 });
 
 // ---- Open for long, in the background, without a connection ----
@@ -160,10 +196,10 @@ test('a page that stays open for hours does not grow', async journey => {
 });
 
 async function startServer() {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'co-chill-browser-test-'));
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'co-chill-browser-test-')); database = path.join(folder, 'test.sqlite3');
   // The owner's own settings (public address, database, engine) must not reach this server.
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(CO_CHILL_|PIKAFISH_)/.test(key)));
-  const child = spawn(PYTHON, ['co_chill_server.py', 'serve', '--port', '0', '--db', path.join(folder, 'test.sqlite3')], {cwd:ROOT, env:{...env, PYTHONIOENCODING:'utf-8', PYTHONDONTWRITEBYTECODE:'1'}, stdio:['ignore', 'pipe', 'pipe']});
+  const child = spawn(PYTHON, ['co_chill_server.py', 'serve', '--port', '0', '--db', database], {cwd:ROOT, env:{...env, CO_CHILL_ADMIN_TOTP_SECRET:TEST_TOTP, PYTHONIOENCODING:'utf-8', PYTHONDONTWRITEBYTECODE:'1'}, stdio:['ignore', 'pipe', 'pipe']});
   const stopped = new Promise(resolve => child.once('close', resolve)); process.once('exit', () => child.kill());
   let said = '';
   const address = await new Promise((resolve, reject) => {

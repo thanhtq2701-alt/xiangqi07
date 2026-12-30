@@ -35,7 +35,8 @@ function learner() {
 }
 const exported = state => JSON.stringify(E.safeExport(state));
 const accountFile = state => JSON.stringify({ format: 'co-chill-account-export-v1', account: { username: 'lan', role: 'admin', id: 'u1' },
-  revision: 7, state: clone(state), feedback: [{ id: 'f1', message: 'x' }], onlineGames: [{ id: 'room1' }], answerKeysIncluded: false });
+  revision: 7, state: clone(state), feedback: [{ id: 'f1', message: 'x' }], onlineGames: [{ id: 'room1' }],
+  blockedPlayers: [{ id: 'b1', name: 'Quấy Rối' }], playerReports: [{ reason: 'name', shownName: 'Quấy Rối' }], answerKeysIncluded: false });
 const sum = state => Object.values(state.records).reduce((n, r) => n + r.attempts.length, 0);
 
 test('personal export round-trips into an empty learner without answer keys', () => {
@@ -107,15 +108,15 @@ test('merging attempts of the same position replays the schedule in time order',
   assert(Date.parse(merged.records['loose-rook'].dueAt) > Date.parse(current.records['loose-rook'].dueAt));
 });
 
-test('account export: only learning data, account/role/feedback/online games ignored', () => {
+test('account export: only learning data, account/role/feedback/online games/blocks and reports ignored', () => {
   const source = learner();
   const imported = I.parse(accountFile(source), { now: NOW });
   assert.equal(imported.kind, 'account');
   assert.equal(imported.account, 'lan');
-  assert.deepEqual(imported.ignored.sort(), ['feedback', 'onlineGames', 'profile']);
+  assert.deepEqual(imported.ignored.sort(), ['feedback', 'onlineGames', 'profile', 'safety']);
   const result = I.apply(CC.fresh(), imported, 'merge', { now: NOW });
   assert.equal(sum(result), 1); assert.equal(result.lineAttempts.length, 1);
-  for (const field of ['"role"', '"username"', '"feedback"', '"room1"', '"revision"']) assert.equal(JSON.stringify(result).includes(field), false, field);
+  for (const field of ['"role"', '"username"', '"feedback"', '"room1"', '"revision"', 'Quấy Rối']) assert.equal(JSON.stringify(result).includes(field), false, field);
 });
 
 test('games are replayed by the rules: illegal, forged, unfinished and server games are refused', () => {

@@ -15,13 +15,14 @@ const response=data=>({ok:true,status:200,headers:{get:()=> 'application/json'},
 const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject};};
 async function settle(){for(let i=0;i<30;i++)await Promise.resolve();}
 
-function harness({guest=CC.fresh(),session={authenticated:false},remote=CC.fresh(),stateRead=null,initialHash='#account',initialStorage={}}={}){
+function harness({guest=CC.fresh(),session={authenticated:false},remote=CC.fresh(),stateRead=null,initialHash='#account',initialStorage={},answer=null}={}){
   const listeners={},elements=new Map(),storage=new Map(),writes=[],intervals=[];
   storage.set('co-chill-v4-browser',JSON.stringify(guest));
   for(const [key,value] of Object.entries(initialStorage))storage.set(key,JSON.stringify(value));
   function element(id){if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',hidden:false,dataset:{},classList:{toggle(){}},setAttribute(){},focus(){}});return elements.get(id);}
   let revision=0;
   const fetcher=async(url,options={})=>{
+    const own=answer?.(url,options);if(own)return response(own);
     if(url==='/api/session')return response(session);
     if(url==='/api/content')return response({puzzles:[]});
     if(url==='/api/state'&&options.method==='GET')return stateRead?stateRead.promise:response({revision,state:remote});
@@ -277,6 +278,39 @@ test('the privacy page says whose copy of a finished game keeps a deleted name',
   const app=harness({initialHash:'#privacy'});await settle();const html=app.element('main').innerHTML;
   assert.match(html,/Ván online đã kết thúc với người có tài khoản được giữ cho họ dưới tên "Người chơi đã xóa"/);
   assert.match(html,/Nếu đối thủ là khách, ván bị xóa khỏi máy chủ, nhưng bản trong trình duyệt của họ vẫn giữ tên bạn\./);
+});
+
+test('the privacy page and the terms say what a report and a block keep, for how long, and who reads it',async()=>{
+  const app=harness({initialHash:'#privacy'});await settle();const html=app.element('main').innerHTML,limit=fs.readFileSync(path.join(__dirname,'../app/player_safety.py'),'utf8').match(/^REPORT_DAYS = (\d+)$/m)[1];
+  assert.match(html,new RegExp(`Báo cáo được xóa sau ${limit} ngày\\.`));assert.match(html,/Chỉ người vận hành đọc được\. Người bị báo cáo không biết ai đã báo\./);assert.match(html,/Báo cáo người khác gửi về bạn không có trong đó/);
+  assert.match(html,/Người vận hành có thể ẩn một tên hoặc một hồ sơ không phù hợp/);assert.match(app.run('CCCloudUI.terms()'),/bạn có thể báo cáo hoặc chặn họ ngay trong phòng hay trên hồ sơ công khai/);
+});
+
+const Safety=require('../web/player-safety.js'),reportOf=(id,status)=>({id,reason:'name',place:'room',status,createdAt:'2026-12-30T10:00:00Z',shownName:'Tên xấu',by:{kind:'account',username:'binh',name:'Bình'}});
+/** The administration page with one account in its list, and a reported person who is not in it. */
+async function adminPage(role='admin'){
+  const sent=[],asked=[],reports={new:1,people:[{id:'old',kind:'account',name:'Tên xấu',username:'ten_xau',role:'user',locked:false,profileHidden:null,new:1,reporters:1,reports:[reportOf('r1','new'),reportOf('r2','declined')]}]};
+  const app=harness({session:{authenticated:true,csrf:'x',user:{id:'boss',username:'boss',displayName:'Chủ',role}},initialHash:'#admin',answer:(url,{method,body})=>{
+    if(!url.startsWith('/api/admin/'))return null;if(method!=='GET'){sent.push([url,method,JSON.parse(body)]);return url.endsWith('player-reports')?{new:0,people:[{...reports.people[0],new:0,reports:[reportOf('r1','resolved')]}]}:{ok:true};}
+    asked.push(url);return url.endsWith('stats')?{accounts:2,totals:{}}:url.endsWith('users')?{users:[{id:'u1',username:'an',displayName:'An',role:'user',createdAt:'2026-12-30T10:00:00Z',locked:false,profileHidden:true}]}:url.endsWith('feedback')?{feedback:[]}:reports;}});
+  await settle();const box=app.run('window');box.CCSafety=Safety;box.asks=[];box.prompt=(text,value)=>{box.asks.push([text,value]);return box.reply;};box.confirm=text=>{box.asks.push([text]);return box.reply;};
+  await app.run('CCCloudUI.loadAdmin()');await settle();const html=()=>app.element('main').innerHTML;
+  return {app,box,sent,asked,html,press:async(action,value)=>{const target={dataset:{action,value},disabled:false,closest:()=>target};await app.dispatch('click',{target});await settle();}};
+}
+test('the operator sees the reports above the accounts, and the read-only role never asks for them',async()=>{
+  const a=await adminPage();assert.ok(a.html().indexOf('id="player-reports"')>0&&a.html().indexOf('id="player-reports"')<a.html().indexOf('<h2>Tài khoản</h2>'));assert.match(a.html(),/data-action="admin-profile" data-value="u1">Hiện lại hồ sơ</);assert.match(a.html(),/Hồ sơ đang ẩn/);
+  const b=await adminPage('report');assert.ok(b.asked.length);assert.equal(b.asked.some(url=>url.includes('player-reports')),false);assert.doesNotMatch(b.html(),/player-reports|admin-profile|admin-lock/);
+});
+test('hiding a profile needs a reason, also for somebody who is not in the list of accounts; showing it again needs a yes',async()=>{
+  const a=await adminPage();a.box.reply=null;await a.press('admin-profile','old');assert.deepEqual([...a.box.asks[0]],['Lý do ẩn hồ sơ (người chơi đọc được trong Tài khoản):','Tên không phù hợp hoặc xúc phạm']);assert.deepEqual(a.sent,[],'cancelled');
+  a.box.reply='Tên xúc phạm';await a.press('admin-profile','old');assert.deepEqual(a.sent,[['/api/admin/users/old/profile','POST',{hidden:true,reason:'Tên xúc phạm'}]]);assert.match(a.html(),/player-reports/);
+  a.box.reply=false;await a.press('admin-profile','u1');assert.deepEqual([...a.box.asks.at(-1)],['Hiện lại hồ sơ @an?']);assert.equal(a.sent.length,1);a.box.reply=true;await a.press('admin-profile','u1');assert.deepEqual(a.sent.at(-1),['/api/admin/users/u1/profile','POST',{hidden:false,reason:''}]);
+  a.box.reply='Phá ván';a.box.confirm=()=>true;await a.press('admin-lock','old');assert.equal(a.sent.at(-1)[0],'/api/admin/users/old/lock');assert.equal(a.sent.at(-1)[2].reason,'Phá ván');
+});
+test('closing reports sends only the new ones that were on the screen, and the page stays where it is',async()=>{
+  const a=await adminPage(),asked=a.asked.length;await a.press('admin-reports-resolved','old');assert.deepEqual(a.sent,[['/api/admin/player-reports','PATCH',{reports:['r1'],status:'resolved'}]]);
+  assert.match(a.html(),/Không có báo cáo mới/);assert.match(a.html(),/Người đã xem xét/);assert.equal(a.asked.length,asked,'the answer has the new list');
+  const b=await adminPage();await b.press('admin-reports-declined','old');assert.equal(b.sent[0][2].status,'declined');
 });
 
 test('a withdrawn custom lesson keeps its draft but removes grading controls',async()=>{

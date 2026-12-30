@@ -245,13 +245,18 @@ class CloudStore:
                 db.execute('ALTER TABLE users ADD COLUMN public_id TEXT')
             if 'profile_visibility' not in columns:
                 db.execute("ALTER TABLE users ADD COLUMN profile_visibility TEXT NOT NULL DEFAULT 'unset'")
+            # A profile that the operator hid (app/player_safety.py): the time and the reason, which its owner can read.
+            if 'profile_hidden_at' not in columns:
+                db.execute('ALTER TABLE users ADD COLUMN profile_hidden_at REAL')
+                db.execute("ALTER TABLE users ADD COLUMN profile_hidden_reason TEXT NOT NULL DEFAULT ''")
             db.execute('CREATE UNIQUE INDEX IF NOT EXISTS users_public_id ON users(public_id)')
             for (uid,) in db.execute('SELECT id FROM users WHERE public_id IS NULL').fetchall():
                 db.execute('UPDATE users SET public_id=? WHERE id=?', (new_public_id(), uid))
             db.execute('INSERT OR IGNORE INTO settings VALUES (?,?)', ('rate_key', secrets.token_hex(32)))
             self.rate_key = db.execute("SELECT value FROM settings WHERE key='rate_key'").fetchone()[0]
-            from app.content_store import install
-            install(db)
+            from app import content_store, player_safety
+            content_store.install(db)
+            player_safety.install(db)
 
     @contextmanager
     def connect(self, transaction=False):
@@ -287,7 +292,13 @@ class CloudStore:
     @staticmethod
     def user_view(row):
         return {'id': row['id'], 'username': row['username'], 'displayName': row['display_name'], 'role': row['role'], 'createdAt': utc(row['created_at']), 'emailVerified': False, 'authMethod': 'password', 'mfaRequired': row['role'] == 'admin', 'testAccount': bool(row['test_account']),
-                'publicId': row['public_id'], 'profileVisibility': row['profile_visibility']}
+                'publicId': row['public_id'], 'profileVisibility': row['profile_visibility'],
+                'profileHidden': {'since': utc(row['profile_hidden_at']), 'reason': row['profile_hidden_reason']} if row['profile_hidden_at'] else None}
+
+    @staticmethod
+    def staff_view(row):
+        """For the lists of the administration page: that a profile is hidden, not the words written to its owner."""
+        return {**CloudStore.user_view(row), 'profileHidden': bool(row['profile_hidden_at'])}
 
     def create_user(self, db, data, role='user'):
         name = username(data.get('username'))
@@ -388,18 +399,37 @@ class CloudStore:
             raise APIError(400, 'Chọn công khai hoặc riêng tư.', 'invalid_visibility')
         if user['role'] != 'user' and data['visibility'] == 'public':
             raise APIError(409, 'Tài khoản quản trị không có hồ sơ công khai.', 'operator_profile_private')
+        if user['profile_hidden_at'] and data['visibility'] == 'public':
+            raise APIError(409, 'Người vận hành đang ẩn hồ sơ này. Hãy sửa theo lý do trong Tài khoản rồi gửi phản hồi.', 'profile_hidden')
         db.execute('UPDATE users SET profile_visibility=? WHERE id=?', (data['visibility'], user['id']))
         return db.execute('SELECT * FROM users WHERE id=?', (user['id'],)).fetchone()
 
+    def hide_profile(self, db, target, data):
+        """The operator hides a profile, and the name in new rooms, or shows them again. The account stays open."""
+        hidden, reason = data.get('hidden'), data.get('reason', '')
+        if not isinstance(hidden, bool):
+            raise APIError(400, 'Cần chọn ẩn hoặc hiện hồ sơ.')
+        if target['role'] != 'user':
+            raise APIError(409, 'Tài khoản quản trị không có hồ sơ công khai.', 'operator_profile_private')
+        if hidden and (not isinstance(reason, str) or not 3 <= len(reason.strip()) <= 500):
+            raise APIError(400, 'Cần nêu lý do ẩn từ 3 đến 500 ký tự.')
+        db.execute('UPDATE users SET profile_hidden_at=?,profile_hidden_reason=? WHERE id=?',
+                   (time.time() if hidden else None, reason.strip() if hidden else '', target['id']))
+        return hidden
+
+    @staticmethod
+    def profile_visible(row):
+        """A member who chose public, is not locked and is not hidden by the operator."""
+        return (row['role'] == 'user' and row['profile_visibility'] == 'public' and not row['profile_hidden_at']
+                and not (row['locked_until'] and row['locked_until'] > time.time()))
+
     @staticmethod
     def public_user(db, public_id):
-        """A member who chose public and is not locked; None otherwise (same answer for all)."""
+        """None when the profile is not visible, whatever the reason (same answer for all)."""
         if not isinstance(public_id, str) or not re.fullmatch(r'[0-9a-f]{12}', public_id):
             return None
-        row = db.execute("SELECT * FROM users WHERE public_id=? AND role='user' AND profile_visibility='public'", (public_id,)).fetchone()
-        if not row or (row['locked_until'] and row['locked_until'] > time.time()):
-            return None
-        return row
+        row = db.execute('SELECT * FROM users WHERE public_id=?', (public_id,)).fetchone()
+        return row if row and CloudStore.profile_visible(row) else None
 
     def admin_users(self, db, query, limit=50, offset=0):
         # Search uses bound literals; no reflected free-text learner content.
@@ -407,7 +437,7 @@ class CloudStore:
         matching = [row for row in rows if query.lower() in row['username'].lower() or query.lower() in row['display_name'].lower()]
         items = []
         for row in matching[offset:offset + limit]:
-            item = self.user_view(row)
+            item = self.staff_view(row)
             item.update(lastLogin=utc(row['last_login']) if row['last_login'] else None, lastActivity=utc(row['last_activity']) if row['last_activity'] else None,
                         locked=bool(row['locked_until'] and row['locked_until'] > time.time()), lockedUntil=utc(row['locked_until']) if row['locked_until'] else None,
                         metrics=metrics(json.loads(row['data'] or '{}')))
