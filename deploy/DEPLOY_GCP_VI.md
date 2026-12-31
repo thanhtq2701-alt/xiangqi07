@@ -201,6 +201,21 @@ Mọi file khớp `cochill-*.sqlite3` đều bị dọn sau 14 ngày. Kiểm tra
 mục, dung lượng, kết quả chạy và thử khôi phục định kỳ trên bản sao/thư mục thử
 riêng.
 
+### Thử một bản backup mà không đụng tới dữ liệu đang chạy
+
+Lệnh này chép backup vào một thư mục tạm riêng, kiểm tra file có hỏng không, mở bản chép bằng đúng
+phiên bản server đang cài, đọc thử tiến độ của mọi tài khoản rồi xóa bản chép. Nó không mở database
+đang chạy, không cần dừng service và không in tên ai. Nên chạy mỗi tháng một lần với bản mới nhất:
+
+```bash
+cd /var/www/html
+.venv/bin/python co_chill_server.py check-backup --file "$(ls -t /home/thanhtq2701/backups/*.sqlite3 | head -1)"
+```
+
+Dòng cuối là `USABLE` thì bản đó mở được; so số tài khoản với trang Quản trị xem có hợp lý không.
+`NOT USABLE` thì kèm lý do, và cần tạo backup mới ngay. Lệnh không thay cho việc thử các bước khôi phục
+bên dưới trên một máy thử.
+
 Khôi phục **ghi đè dữ liệu hiện tại**. Trước khi làm, xác nhận đúng file backup
 và lịch bảo trì:
 

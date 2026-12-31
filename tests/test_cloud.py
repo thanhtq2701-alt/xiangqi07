@@ -3,6 +3,9 @@ import io
 import hashlib
 import json
 from pathlib import Path
+import sqlite3
+import subprocess
+import sys
 import tempfile
 import time
 import unittest
@@ -10,13 +13,14 @@ from unittest.mock import patch
 from urllib.parse import urlsplit
 
 from app.cloud_store import CloudStore, totp, verify_password, metrics, SCRYPT_PREFIX
-from co_chill_server import CloudApplication, delete_account_by_username
+from co_chill_server import CloudApplication, check_backup, delete_account_by_username
 from app.rules import START_FEN
 from app.static_version import content_version
 
 # Test-only RFC-style secret. No production credentials are embedded here.
 TEST_TOTP = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'
 PASSWORD = 'test-password-strong'
+ROOT = Path(__file__).resolve().parents[1]
 
 
 PLACED_FEN = '3k5/9/9/9/9/9/9/9/9/R3K4 w'
@@ -507,6 +511,60 @@ class CloudTests(unittest.TestCase):
         self.assertEqual(status, 201)
         self.assertIn('; Secure', headers['Set-Cookie'])
         self.assertIn('Strict-Transport-Security', headers)
+
+    def test_a_backup_can_be_tried_without_touching_it_or_the_live_database(self):
+        self.client.register()
+        self.client.request('/api/state', 'PUT', {'revision': 0, 'state': {'version': 3}})
+        Client(self.app, '127.0.0.3').register('player2')
+        folder = Path(self.temp.name)
+        path, live = folder / 'daily.sqlite3', Path(self.app.store.path)
+        self.app.store.backup(path)
+        before, names = (path.read_bytes(), live.read_bytes()), sorted(item.name for item in folder.iterdir())
+        found = check_backup(path)
+        self.assertEqual((found['accounts'], found['progress'], found['onlineGames']), (2, 1, 0))
+        self.assertTrue(found['lastActivity'])
+        self.assertEqual((path.read_bytes(), live.read_bytes()), before)
+        self.assertEqual(sorted(item.name for item in folder.iterdir()), names, 'nothing is left next to it')
+
+        def broken(name, change):
+            copy = folder / name
+            copy.write_bytes(before[0])
+            db = sqlite3.connect(copy)
+            db.execute('PRAGMA ignore_check_constraints=ON')
+            db.execute(change)
+            db.commit()
+            db.close()
+            return copy
+        older = broken('older.sqlite3', 'DROP TABLE daily_counts')   # from before a table was added: the copy gets it, the file does not
+        saved = older.read_bytes()
+        self.assertEqual(check_backup(older)['accounts'], 2)
+        self.assertEqual(older.read_bytes(), saved)
+        cut = folder / 'cut.sqlite3'
+        cut.write_bytes(before[0][:len(before[0]) // 2])
+        text = folder / 'text.sqlite3'
+        text.write_text('not a database, only some words that are long enough to be read as a header' * 9, encoding='utf-8')
+        empty = folder / 'empty.sqlite3'
+        empty.write_bytes(b'')
+        for bad in (cut, text, empty, folder / 'missing.sqlite3', broken('json.sqlite3', "UPDATE states SET data='{\"version\":'"),
+                    broken('rows.sqlite3', 'DELETE FROM states'), broken('role.sqlite3', "UPDATE users SET role='king'"), broken('owner.sqlite3', "INSERT INTO states(user_id,data) VALUES ('nobody','{}')")):
+            with self.subTest(bad.name), self.assertRaises((ValueError, sqlite3.Error)):
+                check_backup(bad)
+
+    def test_the_backup_command_never_opens_the_live_database(self):
+        self.client.register()
+        path, elsewhere = Path(self.temp.name) / 'daily.sqlite3', Path(self.temp.name) / 'live' / 'accounts.sqlite3'
+        self.app.store.backup(path)
+
+        def run(file):
+            return subprocess.run([sys.executable, '-X', 'utf8', str(ROOT / 'co_chill_server.py'), 'check-backup', '--db', str(elsewhere), '--file', str(file)],
+                                  capture_output=True, text=True, encoding='utf-8', timeout=60)
+        good, bad = run(path), run(path.with_name('missing.sqlite3'))
+        self.assertEqual(good.returncode, 0, good.stderr)
+        self.assertIn('Accounts: 1 | with synced progress: 0 | finished online games: 0', good.stdout)
+        self.assertIn('\nUSABLE.', good.stdout)
+        self.assertNotIn('player1', good.stdout)
+        self.assertEqual((bad.returncode, bad.stdout), (1, 'NOT USABLE: There is no such file.\n'))
+        self.assertFalse(elsewhere.parent.exists())
 
     def test_operator_delete_account_previews_then_deletes_like_self_deletion(self):
         self.client.register('Kid1')

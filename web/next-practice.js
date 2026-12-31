@@ -69,6 +69,22 @@
     return {games:seen, rows, top:rows.find(row => row.count > 1 && row.tip) || null, mixed:engines.size > 1};
   }
 
+  // ---- Does a mistake come less often than it did? ----
+  /* The first reviewed games of the learner against the latest ones, as many on both sides and never the same game twice.
+   * Only games that one engine reviewed: Pikafish finds more than the engine on the device. A difference of a single game
+   * says nothing. practiced: how many own moves with this mistake the learner has found a better move for since. */
+  const SIDE = 5, LEAST = 3;
+  function change(saved, theme = themeOf) {
+    const all = patterns(saved?.games, theme, Infinity).games, kind = g => !!g.analysis?.fallback, same = all.filter(g => kind(g) === kind(all.at(-1)));
+    const size = Math.min(SIDE, Math.floor(same.length / 2)); if (size < LEAST) return {size:0, missing:LEAST * 2 - same.length, rows:[]};
+    const kinds = same.map(g => new Set(g.moments.map(theme))), had = (sets, key) => sets.filter(set => set.has(key)).length;
+    const solved = p => list(saved.records?.[p.id]?.attempts).some(a => a?.success === true && dayOf(a.completedAt) !== null);
+    return {size, missing:0, rows:ORDER.filter(key => THEMES[key].tip).map(key => {
+      const first = had(kinds.slice(0, size), key), latest = had(kinds.slice(-size), key);
+      return {key, name:THEMES[key].name, first, latest, trend:first - latest > 1 ? 'less' : latest - first > 1 ? 'more' : 'same', practiced:same.flatMap(g => g.moments).filter(p => theme(p) === key && solved(p)).length};
+    }).filter(row => row.first || row.latest)};
+  }
+
   // ---- Where in the game the mistakes are ----
   const PHASES = {opening:'Khai cuộc', middle:'Trung cuộc', end:'Tàn cuộc'}, OPENING = 20, FEW = 4;
   const place = fen => String(fen || XQ.START_FEN).split(' ').slice(0, 2).join(' ');
@@ -214,6 +230,15 @@
       ${top ? `<p>${MOST[top][0]}</p>${act(MOST[top][1], 'find-phase', top, 'secondary')}${top === 'opening' ? ' <a class="quiet" href="#tree">Đi cây khai cuộc →</a>' : ''}` : '<p>Chưa có giai đoạn nào nhiều lỗi hơn hẳn.</p>'}
       <details class="more separation"><summary>Cách chia giai đoạn</summary><p class="subtle">Khai cuộc là 10 nước đầu của mỗi bên. Tàn cuộc là khi cả hai bên cộng lại còn nhiều nhất 4 quân Xe, Pháo, Mã. Phần còn lại là trung cuộc. Đây là cách đếm đơn giản của Cờ Chill.</p>${games.some(g => g.analysis?.fallback) ? '<p class="subtle">Với ván dài, máy trên thiết bị chỉ xem những nước gần nhất, nên lỗi đầu ván có thể bị thiếu.</p>' : ''}</details>`;
   }
+  const TREND = {less:'↓ Ít gặp hơn', more:'↑ Gặp nhiều hơn', same:'Chưa đổi rõ'};
+  function changeHTML() {
+    const {size, missing, rows} = change(state), title = '<h3 id="change-title">Lỗi có bớt đi không?</h3>';
+    if (!size) return `${title}<p class="subtle">${`Xem lại thêm ${missing} ván nữa để so những ván đầu với những ván gần đây.`}</p>`;
+    if (!rows.length) return '';
+    return `${title}<p class="subtle">${`Số ván có lỗi này: ${size} ván đầu tiên so với ${size} ván gần nhất bạn đã xem lại.`}</p>
+      <ul class="pattern-rows change-rows">${rows.map(row => `<li><div><b>${row.name}</b>${row.practiced ? `<p class="subtle">${`Bạn đã tự tìm lại ${row.practiced} nước loại này.`}</p>` : ''}</div><span>${`Trước ${row.first}/${size}, nay ${row.latest}/${size}`}</span><b class="trend ${row.trend}">${TREND[row.trend]}</b></li>`).join('')}</ul>
+      <details class="more separation"><summary>So sánh này nói được gì?</summary><p class="subtle">Chỉ so những ván do cùng một máy xem lại. Lệch một ván thì coi như chưa đổi. Số ván còn ít và đối thủ mỗi ván một khác, nên đây là dấu hiệu để bạn tự theo dõi, chưa chứng minh được là nhờ luyện.</p></details>`;
+  }
   const share = (row, total) => `<b>${row.count}/${total}</b> <span>ván</span>`;
   // The page "Tiến độ": every game is a column, so the learner sees whether a mistake still comes back.
   function progress() {
@@ -224,7 +249,7 @@
     const table = found.rows.length ? `<p class="subtle">Mỗi chấm là một ván đã xem lại, ván mới nhất ở bên phải. Chấm đỏ: ván đó có lỗi này.</p><ul class="pattern-rows">${found.rows.map(row => `<li><b>${row.name}</b><span class="pattern-dots" aria-hidden="true">${row.games.map(had => `<i${had ? ' class="had"' : ''}></i>`).join('')}</span><span class="pattern-count">${share(row, total)}</span></li>`).join('')}</ul>`
       : '<p>Máy chưa thấy lỗi rõ nào trong những ván bạn đã xem lại. Điều đó chưa chứng minh các ván hoàn hảo.</p>';
     const next = found.top ? `<div class="step-card remember"><p class="step-count">Nên luyện trước</p><h3>${found.top.name}</h3><p>${found.top.tip}</p><div class="button-row">${practice(found)}<a class="secondary" href="#similar/${found.top.key}">Các bài cùng loại →</a></div></div>` : found.rows.some(row => row.count > 1) || !found.rows.length ? '' : '<p>Chưa có lỗi nào xuất hiện ở hai ván trở lên.</p>';
-    return `${head}${table}${next}${phaseHTML(found.games)}<p class="subtle">Chỉ đếm lỗi máy tìm được trong ${total} ván gần nhất đã xem lại, không phải điểm trình độ.${found.mixed ? ' Pikafish thấy nhiều lỗi hơn máy trên thiết bị, nên đừng so hai loại ván với nhau.' : ''}</p></section>`;
+    return `${head}${table}${next}${changeHTML()}${phaseHTML(found.games)}<p class="subtle">Chỉ đếm lỗi máy tìm được trong ${total} ván gần nhất đã xem lại, không phải điểm trình độ.${found.mixed ? ' Pikafish thấy nhiều lỗi hơn máy trên thiết bị, nên đừng so hai loại ván với nhau.' : ''}</p></section>`;
   }
   const goalHTML = goal => `<ul class="week-goal">${[['practice', 'bài đã luyện'], ['review', 'ván đã xem lại']].map(([key, unit]) => `<li${goal[key] >= GOAL[key] ? ' class="met"' : ''}><b>${Math.min(goal[key], GOAL[key])}/${GOAL[key]}</b> <span>${unit}</span></li>`).join('')}</ul>`;
   const streakHTML = () => { const days = streak(state); return days > 1 ? `<p class="week-streak">${`Bạn đã học ${days} ngày liền.`}</p>` : ''; };
@@ -365,5 +390,5 @@
   }
   // Home, under the next step. That one keeps the only main button of the page.
   function home() { if (activeGame()) return ''; const daily = dailyCard(), cards = goalCard() + daily + patternCard() + (daily ? root.CCModel?.card() || '' : ''); return cards ? `<div class="today">${cards}</div>` : ''; }
-  return Object.freeze({THEMES, daily, patterns, week, streak, statusOf, minutes, search, phaseOf, byPhase, pieceOf, alike, pieces, badges, plan, report, home, progress, planHTML, badgeHTML, avatar, avatarHTML, mark, star, starred, find, choose, more, similar, similarLink});
+  return Object.freeze({THEMES, daily, patterns, change, week, streak, statusOf, minutes, search, phaseOf, byPhase, pieceOf, alike, pieces, badges, plan, report, home, progress, planHTML, badgeHTML, avatar, avatarHTML, mark, star, starred, find, choose, more, similar, similarLink});
 });

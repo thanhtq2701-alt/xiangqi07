@@ -1651,3 +1651,11 @@ body:has(.game-panel) .toast { width:max-content; max-width:min(600px,100vw - va
   main:has(.game-panel) .learn-grid { grid-template-columns:minmax(0,1fr); }
   main:has(.game-panel) .board-panel { position:static; justify-self:center; width:100%; max-width:calc((100svh - var(--header) - 20px - var(--around)) * .9 + var(--sides)); }
 }
+/* Progress: the first games against the latest ones (next-practice.js). */
+.change-rows li { grid-template-columns:minmax(150px,1fr) auto 132px; }
+.change-rows p { margin:2px 0 0; }
+.trend { color:var(--muted); font-size:14px; text-align:right; }
+.trend.less { color:var(--green); }
+.trend.more { color:var(--error); }
+@media(max-width:900px) { .change-rows li { grid-template-columns:minmax(0,1fr) auto; } .change-rows li > div { grid-column:1/-1; } }
+@media(max-width:620px) { .change-rows li > span { font-size:15px; } }

@@ -87,6 +87,29 @@ test('left out: running games, games without a review, two people on one device,
   assert.doesNotThrow(() => Practice.patterns([game(1, []), {...game(2, []), moments:[{kind:'loss', fen:'broken'}, {}]}]));
 });
 
+const changed = (games, records = {}) => Practice.change({games, records}, p => p.theme);
+const run = (...days) => days.map((themes, i) => game(i + 1, themes));   // one reviewed game a day
+test('the first games against the latest ones: as many on both sides, never one game on both', () => {
+  assert.deepEqual([0, 1, 5].map(n => { const {size, missing, rows} = changed(run(...Array(n).fill(['lost']))); return [size, missing, rows.length]; }), [[0, 6, 0], [0, 5, 0], [0, 1, 0]]);
+  const row = found => found.rows.map(r => [r.key, r.first, r.latest, r.trend]);
+  const six = changed(run(['lost'], ['lost'], ['lost'], [], [], ['missed'])); assert.equal(six.size, 3); assert.deepEqual(row(six), [['lost', 3, 0, 'less'], ['missed', 0, 1, 'same']]);
+  assert.deepEqual(row(changed(run(['lost'], [], [], [], [], []))), [['lost', 1, 0, 'same']], 'one game is not a change');
+  const seven = changed(run(['lost'], [], [], ['lost', 'lost'], [], ['lost'], ['lost'])); assert.equal(seven.size, 3); assert.deepEqual(row(seven), [['lost', 1, 2, 'same']], 'the game in the middle is on neither side');
+  const many = changed(run([], [], [], [], [], ['lost'], ['lost'], ['lost'], ['lost'], [], [], [], ['lost'], ['lost'])); assert.equal(many.size, 5); assert.deepEqual(row(many), [['lost', 0, 2, 'more']]);
+  assert.deepEqual(row(changed(run(['position'], ['position'], ['position'], [], [], []))), [], 'a vague mistake has no habit to watch');
+});
+test('only games of one engine are compared, the one of the latest game', () => {
+  const server = {analysis:{fallback:false}}, mixed = [...run(['lost'], ['lost'], ['lost'], [], [], []), ...[7, 8, 9].map(day => game(day, ['lost'], server))];
+  assert.deepEqual([changed(mixed).size, changed(mixed).missing], [0, 3]); assert.equal(changed(mixed.slice(0, 6)).size, 3);
+  const running = [...run(['lost'], ['lost'], ['lost'], [], []), game(6, [], {status:{over:false}}), game(7, [], {mode:'local'}), game(8, [], {moments:null})]; assert.equal(changed(running).size, 0);
+});
+test('the own moves that were solved are counted, each of them once', () => {
+  const games = run(['lost'], ['lost'], ['lost'], ['missed'], [], []); games.forEach((g, i) => g.moments.forEach(p => { p.id = 'p' + i; }));
+  const done = {success:true, completedAt:'2026-12-20T03:00:00.000Z'}, count = records => changed(games, records).rows.find(r => r.key === 'lost').practiced;
+  assert.equal(count({}), 0); assert.equal(count({p0:{attempts:[done, done]}, p3:{attempts:[done]}}), 1); assert.equal(count({p0:{attempts:[{...done, success:false}]}, p1:{attempts:[{success:true}]}, p2:{attempts:[done]}}), 1);
+  assert.doesNotThrow(() => Practice.change({})); assert.doesNotThrow(() => Practice.change(null));
+});
+
 test('games on this device save their date as a number and online games as a text: both are put in order', () => {
   const number = (day, themes) => game(day, themes, {createdAt:Date.parse(game(day, []).createdAt)});
   assert.deepEqual(count([game(4, ['lost'], {mode:'online'}), number(6, []), number(5, ['lost']), game(3, [])]).games.map(g => g.id), ['g3', 'g4', 'g5', 'g6']);
@@ -246,6 +269,15 @@ test('the badges and pictures have English, sentence by sentence as the page sho
   const english = require('../web/i18n-en-ui.js'), {app} = finder({profile:{name:'Lan'}}), legacy = text => require('../web/v6-ui.js').t(text, 'en');
   const left = (app.badgeHTML() + app.avatarHTML()).split(/<[^>]*>/).map(text => text.trim()).filter(text => /[ăâđêôơưạảấầẩậắằặẻẽếềểệỉịọỏốồổộớờởợụủứừửựỳỷỹ]/i.test(text) && english.translate(text, legacy) === text);
   assert.deepEqual(left.filter(text => !C.chapters.some(chapter => chapter.title === text)), []);
+});
+test('the comparison on the page: how many games are missing, then both numbers, a word for the change and what it cannot tell', () => {
+  const english = require('../web/i18n-en-ui.js'), real = moment(Beginner.DEMO.fen, Beginner.DEMO.played[0]), kind = Steps.theme(real), games = n => Array.from({length:n}, (_, i) => game(i + 1, [], {moments:i < 3 ? [{...real, id:'p' + i}] : []}));
+  const page = (n, records = {}) => finder({games:games(n), records}).app.progress(), name = Practice.THEMES[kind].name;
+  assert.match(page(4), /Lỗi có bớt đi không\?<\/h3><p class="subtle">Xem lại thêm 2 ván nữa để so/); assert.doesNotMatch(page(1), /change-title/);
+  const text = page(6, {p1:{attempts:[tried('2026-12-20T09:00:00')]}}), part = text.slice(text.indexOf('change-title'), text.indexOf('</details>'));
+  assert.match(part, /Số ván có lỗi này: 3 ván đầu tiên so với 3 ván gần nhất/); assert.ok(part.includes(`<b>${name}</b><p class="subtle">Bạn đã tự tìm lại 1 nước loại này.</p>`)); assert.match(part, /Trước 3\/3, nay 0\/3<\/span><b class="trend less">↓ Ít gặp hơn</); assert.match(part, /chưa chứng minh được là nhờ luyện/);
+  const legacy = value => require('../web/v6-ui.js').t(value, 'en'), left = (page(4) + text).split(/<[^>]*>/).map(value => value.trim()).filter(value => /[ăâđêôơưạảấầẩậắằặẻẽếềểệỉịọỏốồổộớờởợụủứừửựỳỷỹ]/i.test(value) && english.translate(value, legacy) === value);
+  assert.deepEqual(left, []);
 });
 test('every chapter has enough open exercises for its highest badge, and the page names all nine', () => {
   const page = finder().app.badgeHTML(); assert.equal((page.match(/class="level-0"/g) || []).length, C.chapters.length + 1); assert.match(page, /Đã nhận 0\/9 huy hiệu/);

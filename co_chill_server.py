@@ -15,6 +15,9 @@ import os
 from pathlib import Path
 import re
 import secrets
+import shutil
+import sqlite3
+import tempfile
 import time
 from socketserver import ThreadingMixIn
 from threading import Lock
@@ -844,6 +847,42 @@ class LocalThreadedServer(ThreadingMixIn, WSGIServer):
     request_queue_size = 128
 
 
+def check_backup(path):
+    """Try a restore without touching anything: copy the backup to a private temporary folder and open the copy.
+
+    Raises ValueError (or sqlite3.Error) when the copy could not take the place of the live database. The copy holds
+    private user data, so it is deleted before this returns.
+    """
+    source = Path(path)
+    if not source.is_file():
+        raise ValueError('There is no such file.')
+    with tempfile.TemporaryDirectory(prefix='co-chill-restore-') as folder:
+        copy = Path(folder) / 'restored.sqlite3'
+        shutil.copyfile(source, copy)
+        db = sqlite3.connect(copy)
+        try:
+            # Before the store opens it: the store would add the tables that are missing.
+            tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            if not {'users', 'states', 'online_results'} <= tables:
+                raise ValueError('This is not a Cờ Chill database.')
+            damage = [row[0] for row in db.execute('PRAGMA integrity_check')]
+            if damage != ['ok']:
+                raise ValueError('SQLite found damage: ' + damage[0])
+            if db.execute('PRAGMA foreign_key_check').fetchone():
+                raise ValueError('Some rows belong to an account that is not in the file.')
+        finally:
+            db.close()
+        store = CloudApplication(db_path=copy, public_origin='', admin_totp_secret='', engine=False, trusted_proxies='').store
+        with store.connect() as db:
+            users = db.execute('SELECT id,last_activity FROM users').fetchall()
+            if db.execute('SELECT 1 FROM users WHERE id NOT IN (SELECT user_id FROM states)').fetchone():
+                raise ValueError('An account has no place for its progress.')
+            progress = sum(bool(store.state(db, user['id'])['state']) for user in users)
+            games = db.execute('SELECT COUNT(*) FROM online_results').fetchone()[0]
+        latest = max((user['last_activity'] or 0 for user in users), default=0)
+        return {'accounts': len(users), 'progress': progress, 'onlineGames': games, 'lastActivity': utc(latest) if latest else None}
+
+
 def delete_account_by_username(store, username, confirm=False):
     """Operator deletion on request, e.g. from a parent when the learner forgot the password.
 
@@ -892,12 +931,13 @@ def recovery_code_by_username(store, username, confirm=False):
 
 def main():
     parser = argparse.ArgumentParser(description='Cờ Chill accounts, sync and website (single-instance SQLite pilot)')
-    parser.add_argument('command', nargs='?', choices=('serve', 'create-admin', 'create-report', 'backup', 'prune-inactive', 'prune-rooms', 'delete-account', 'recovery-code', 'generate-admin-totp'), default='serve')
+    parser.add_argument('command', nargs='?', choices=('serve', 'create-admin', 'create-report', 'backup', 'prune-inactive', 'prune-rooms', 'check-backup', 'delete-account', 'recovery-code', 'generate-admin-totp'), default='serve')
     parser.add_argument('--host', default='127.0.0.1')
     parser.add_argument('--port', type=int, default=int(os.environ.get('PORT', '8769')))
     parser.add_argument('--db', default=os.environ.get('CO_CHILL_DB_PATH', str(ROOT / 'var/co_chill_accounts.sqlite3')))
     parser.add_argument('--username')
     parser.add_argument('--output')
+    parser.add_argument('--file', help='check-backup: the backup file to try')
     parser.add_argument('--confirm', action='store_true')
     parser.add_argument('--days', type=int, default=GUEST_RETENTION_DAYS, help='prune-rooms: keep this many days (default %(default)s)')
     args = parser.parse_args()
@@ -910,6 +950,18 @@ def main():
         with make_server(args.host, args.port, app, server_class=LocalThreadedServer, handler_class=QuietHandler) as server:
             print(f'Co Chill: http://{args.host}:{server.server_port} (Ctrl+C to stop)', flush=True)
             server.serve_forever()
+        return
+    if args.command == 'check-backup':  # before the store: this command never opens the live database
+        if not args.file:
+            parser.error('--file is required (a backup file)')
+        try:
+            found = check_backup(args.file)
+        except (ValueError, OSError, sqlite3.Error) as exc:
+            print(f'NOT USABLE: {exc}')
+            raise SystemExit(1)
+        print(f"Accounts: {found['accounts']} | with synced progress: {found['progress']} | finished online games: {found['onlineGames']}")
+        print(f"Latest activity in it: {found['lastActivity'] or 'none'}")
+        print('USABLE. A copy opened with this version of the server and every saved progress could be read. The backup and the live database were not changed.')
         return
     store = CloudStore(args.db, os.environ.get('CO_CHILL_ADMIN_TOTP_SECRET', ''))
     if args.command in ('create-admin', 'create-report'):

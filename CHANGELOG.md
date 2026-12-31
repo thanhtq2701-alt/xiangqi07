@@ -15,6 +15,10 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 ## Tháng 12/2026
 
+### 2026.12.9
+
+- **31/12:** Trang Tiến độ trả lời câu "Lỗi có bớt đi không?": với mỗi loại lỗi, trang so những ván đầu tiên bạn xem lại với những ván gần nhất, và ghi bạn đã tự tìm lại được mấy nước loại đó. Cần ít nhất 6 ván đã xem lại. Trang cũng nói rõ con số này chưa chứng minh được điều gì.
+
 ### 2026.12.8
 
 - **31/12:** Cờ Chill bắt đầu đếm lượt dùng: mỗi ngày có bao nhiêu trình duyệt mở trang, chơi, xem lại ván, tự nghĩ, luyện bài và quay lại hôm khác. Máy chủ chỉ giữ tổng của từng ngày, không ghi ai đã làm. Bạn tắt được trong Cài đặt; trình duyệt đã bật "Không theo dõi" thì không được đếm. Trang Dữ liệu và quyền riêng tư giải thích đầy đủ.
