@@ -1,3 +1,4 @@
+import random
 import unittest
 from app.rules import Position, START_FEN, index, square, parse_move
 
@@ -24,6 +25,25 @@ class RulesTests(unittest.TestCase):
 
     def test_initial_legal_count(self):
         self.assertEqual(len(Position.from_fen(START_FEN).legal_moves()), 44)
+
+    def test_one_move_is_judged_like_the_list_of_all_moves(self):
+        chance, checks, faced = random.Random(20261230), 0, 0
+        every = [square(a) + square(b) for a in range(90) for b in range(90)]
+        for _ in range(8):
+            pos = Position.from_fen(START_FEN)
+            while len(legal := pos.legal_moves()) and chance.random() > .012:
+                if pos.in_check() or chance.random() < .04:   # every pair of points, also from an empty one or onto the own pieces
+                    self.assertEqual({move for move in every if pos.allows(move)}, set(legal), pos.fen())
+                    checks += 1
+                    faced += pos.in_check()
+                pos = pos.play(chance.choice(legal))
+        self.assertGreater(checks, 20)
+        self.assertGreater(faced, 5, 'also with a General in check')
+        attacked = Position(Position.from_fen('3k5/9/9/9/9/9/9/9/9/3RK4 b').board, 'w')   # no game comes to this, and no move takes a General
+        self.assertEqual((attacked.allows('d0d9'), 'd0d9' in attacked.legal_moves()), (False, False))
+        for move in ('', 'a0', 'a0a10', 'j0a0', None, ['a0a1'], 5):
+            with self.assertRaises(ValueError):
+                Position.from_fen(START_FEN).allows(move)
 
     def test_initial_perft_two(self):
         pos = Position.from_fen(START_FEN)

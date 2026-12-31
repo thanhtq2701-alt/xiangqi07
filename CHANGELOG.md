@@ -15,6 +15,16 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 ## Tháng 12/2026
 
+### 2026.12.6
+
+- **31/12:** Chia sẻ một ván đã chơi: khi xem lại ván có thêm nút "Chia sẻ ván này". Bạn tạo một link rồi gửi cho ai cũng được. Người nhận xem lại từng nước, cho ván tự chạy, chơi tiếp với máy từ một thế cờ trong ván, hoặc lưu ván về; họ không cần tài khoản. Người tạo link thì cần tài khoản.
+- **31/12:** Link chia sẻ ván chỉ để xem và tắt được bất cứ lúc nào, từng link hoặc tất cả. Xóa ván hoặc xóa tài khoản thì link cũng tắt. Tên của mỗi người chỉ hiện khi người đó đang để hồ sơ công khai; ghi chú và phần học không bao giờ hiện.
+- **31/12:** Gửi link chia sẻ ván vào tin nhắn thì thẻ xem trước ghi kết quả và số nước, không ghi tên ai.
+- **31/12:** Khi xem lại ván, nước đang ở trên bàn cờ được tô sáng trong biên bản, và biên bản tự cuộn theo.
+- **31/12:** Sửa lỗi từ ngày 30/12: nút "Thỏa thuận hòa" trong ván hai người trên một máy bấm không có tác dụng.
+- **31/12:** Mở link hồ sơ công khai của người khác lần đầu thì thấy ngay hồ sơ, không phải qua màn chào.
+- **31/12:** Trang Dữ liệu và quyền riêng tư có thêm phần "Chia sẻ ván", vẫn ghi ngày 01/01/2027. File xuất dữ liệu tài khoản có thêm danh sách link bạn đang bật.
+
 ### 2026.12.5
 
 - **31/12:** Quên mật khẩu vẫn vào lại được: tạo tài khoản xong, bạn nhận một mã khôi phục để cất ở nơi an toàn. Khi cần, bấm "Quên mật khẩu?" ở trang đăng nhập, nhập mã rồi đặt mật khẩu mới. Không cần email.

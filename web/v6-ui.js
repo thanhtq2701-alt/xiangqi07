@@ -26,7 +26,7 @@
   let originalTitle = null, decorating = false, shownPage = null;
   const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const languageKey = user => LANGUAGE_PREFIX + (user?.id ? 'account:'+encodeURIComponent(String(user.id)) : 'guest');
-  const shouldShowEntry = ({booting=false,user=null,guest=false,page='home'}={}) => !booting && !user && !guest && !['account','privacy','terms','position','help'].includes(page);
+  const shouldShowEntry = ({booting=false,user=null,guest=false,page='home'}={}) => !booting && !user && !guest && !['account','privacy','terms','position','van','u','help'].includes(page);
   function icon(name) { return `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${icons[name] || icons.question}</svg>`; }
   function translate(text, lang = language) {
     return lang === 'en' && root.CCI18nEN ? root.CCI18nEN.translate(text) : text;

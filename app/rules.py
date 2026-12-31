@@ -190,9 +190,15 @@ class Position:
                     moves.append(move)
         return moves
 
+    def allows(self, move):
+        """Whether this one move is legal: the answer of legal_moves(), without working out every other move."""
+        src, dst = parse_move(move)
+        piece = self.board[src]
+        return (piece != '.' and side(piece) == self.turn and dst in self.targets(src) and self.board[dst].lower() != 'k'
+                and not self.after_unchecked(move).in_check(self.turn))
+
     def play(self, move):
-        parse_move(move)
-        if move not in self.legal_moves():
+        if not self.allows(move):
             raise ValueError('Nước đi không hợp lệ. Hãy kiểm tra luật và an toàn của Tướng.')
         return self.after_unchecked(move)
 

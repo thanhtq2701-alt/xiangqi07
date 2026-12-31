@@ -29,7 +29,7 @@ test('the reminder never covers a question or a running game, and one tap ends i
   assert.doesNotMatch(app('#home').page(), /break-note/);
   const again = app('#home', {since:Date.now() - 46 * MINUTE, last:Date.now()});   // the page was loaded again: the stretch goes on
   assert.match(again.page(), /break-note/); assert.match(again.page(), /Nghỉ một chút nhé/);
-  for (const page of ['learn', 'line', 'opening', 'model', 'tree', 'setup', 'position']) assert.equal(again.run(`CCReminders.note('${page}')`), '', page);
+  for (const page of ['learn', 'line', 'opening', 'model', 'tree', 'setup', 'position', 'van']) assert.equal(again.run(`CCReminders.note('${page}')`), '', page);
   assert.notEqual(again.run("CCReminders.note('game')"), '', 'after a game'); again.run("newGame({color:'w'})"); assert.ok(again.run('!!activeGame()')); assert.equal(again.run("CCReminders.note('game')"), '', 'during a game');
   again.run('window.CCOnline={isLive:()=>true}'); assert.equal(again.run("CCReminders.note('online')"), ''); again.run('window.CCOnline={isLive:()=>false}'); assert.notEqual(again.run("CCReminders.note('online')"), '');
   again.run("prefs=CC.preferences({breakAfter:'off'})"); assert.equal(again.run("CCReminders.note('home')"), ''); again.run('prefs=CC.preferences({})');

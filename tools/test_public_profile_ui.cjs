@@ -57,7 +57,7 @@ test('account panel: public shows a random-id link; private explains how others 
   const pub = P.accountPanelHTML(user, 'https://example.test');
   assert.match(pub, /https:\/\/example\.test\/#u\/0123456789ab/);
   assert.doesNotMatch(pub, /alice/);
-  assert.match(pub, /data-public-action="visibility" data-value="private"/);
+  assert.match(pub, /data-public-action="visibility" data-value="private"/); assert.match(pub, /<a class="quiet" href="#share">Ván bạn đang chia sẻ bằng link →<\/a>/);
   const priv = P.accountPanelHTML({ ...user, profileVisibility: 'private' }, 'https://example.test');
   assert.match(priv, /Trên hồ sơ công khai của người khác, bạn hiện là "Người chơi ẩn"; người đã chơi với bạn vẫn thấy tên hiển thị của bạn/);
   assert.doesNotMatch(priv, /#u\//);

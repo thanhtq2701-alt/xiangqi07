@@ -22,7 +22,8 @@ hay mức sẵn sàng vận hành.
   trong `web/index.html`. Không mở `index.html` bằng `file://` khi thử tài
   khoản, đồng bộ hoặc PvP.
 - Luật: `app/rules.py` và `web/xiangqi.js`, có kiểm tra đối chiếu bằng
-  `tools/check_browser_rules.py`.
+  `tools/check_browser_rules.py`. Ở Python, `Position.allows()` trả lời cho một nước mà không liệt kê mọi nước của thế cờ
+  (31/12/2026); `play()` dùng nó, và test so nó với `legal_moves()` ở mọi cặp điểm.
 - Bằng chứng phân tích: `app/pikafish.py` và `web/engine-client.js`. Kiểm tra
   mọi PV hợp lệ, góc nhìn điểm, mate/cp và bound; không để LLM tự chế nước hay
   điểm. Ván của khách được xem lại ngay trên thiết bị bằng `web/local-review.js`
@@ -128,13 +129,25 @@ hay mức sẵn sàng vận hành.
 - Nhắc nghỉ và lịch ôn (31/12/2026, `reminders.js`): thời gian dùng liền đếm trong từng tab bằng khóa
   `co-chill-stretch` của sessionStorage, không vào tiến độ và không gửi đi; 10 phút không bấm gì thì coi như đã nghỉ.
   Mặc định nhắc sau 45 phút (`breakAfter` trong sở thích: 30, 45, 60 hoặc tắt); mốc này do trang tự đặt. Lời nhắc không
-  hiện khi đang có ván, đang mở bài, ván mẫu, cây khai cuộc, trang xếp quân hay thế cờ được chia sẻ. Lịch ôn là file
+  hiện khi đang có ván, đang mở bài, ván mẫu, cây khai cuộc, trang xếp quân, hay thế cờ và ván được chia sẻ. Lịch ôn là file
   iCalendar tạo ngay trên thiết bị, đọc số bài từ `weekCalendar()` nên không có quy tắc lịch riêng: mỗi ngày có bài đến
   hạn là một lịch nhắc lúc 19:00 giờ Việt Nam. Test: `tools/test_reminders.cjs`.
 - Link thế cờ (31/12/2026, `positionCode()` và `positionFrom()` ở `game-tools.js`, trang `#position/<mã>`): mã là FEN
   thay dấu `/` và dấu cách bằng `-`. Bộ luật kiểm tra lại thế cờ khi mở; mã sai thì trang nói link bị thiếu hoặc sai.
   Link không có tên người gửi, và phần sau dấu `#` không được trình duyệt gửi lên máy chủ. Trang không chấm điểm thế cờ
   và bị khóa khi đang có ván với máy hoặc hai người một máy.
+- Chia sẻ ván đã xong (31/12/2026, `app/shared_games.py`, `web/share-game.js`): bảng `shared_games` giữ mã link (64 bit ngẫu nhiên),
+  chủ link và mã ván. Ván online được đọc lại từ biên bản của máy chủ mỗi lần có người mở, và chỉ hai người đã chơi mới tạo được
+  link. Ván với máy, ván hai người một máy và biên bản nhập vào chỉ có ở phía người dùng, nên trang gửi lên một bản chép: nước đi,
+  kết quả, bên cầm, cấp máy, không có chữ tự do nào. Bộ luật đi lại mọi nước trước khi nhận; chiếu hết trên bàn thắng lời khai.
+  Tên do `shown()` trong `co_chill_server.py` quyết định, cùng một chỗ với đối thủ ở hồ sơ công khai. Link tắt khi chủ link tắt,
+  xóa tài khoản, hoặc khi một lần lưu tiến độ không còn ván đó mà bản trước vẫn còn (`follow()`); ván chưa kịp đồng bộ thì không
+  bị coi là đã xóa. Địa chỉ gửi đi là `/?van=<mã>` chứ không phải `#van/<mã>`, vì ứng dụng nhắn tin chỉ gửi phần trước dấu `#`
+  lên máy chủ khi xin thẻ xem trước: máy chủ trả `index.html` với thẻ riêng cho ván (kết quả, số nước, không tên) và
+  `noindex`, rồi `app.js` đổi thành trang `#van/<mã>`. `share-game.js` chỉ tải khi mở một trong các trang này. Trang không chấm
+  điểm nước nào và bị khóa khi đang có ván. Hai tên, bàn cờ và hàng nút nằm trọn trong một màn hình, kể cả trên điện thoại thấp.
+  Test: `tests/test_shared_games.py`, `tools/test_share_game.cjs`, `tools/test_two_devices.cjs` và một hành trình trong
+  `tools/test_browser.cjs` (đo trang người xem ở sáu khổ cửa sổ).
 - Điều khoản sử dụng (31/12/2026, trang `#terms` trong `v5-ui.js`): chưa có luật sư xem. Đổi nội dung thì đổi ngày ở
   đầu trang. Test so câu về độ tuổi với trang quyền riêng tư.
 - Bài đã được kiểm tới đâu (30/12/2026, `content-status.js`, trang `#checked`): đọc `proof`, `source` và
@@ -176,8 +189,8 @@ hay mức sẵn sàng vận hành.
   người học. `tools/test_startup.cjs` giữ điều này và giữ phần tải lúc mở dưới 330 KB khi nén (không tính phông, ảnh).
   Trang mở lâu: ngày mở bài được tính lại mỗi khi sang ngày mới (`curriculum.js`), không cần tải lại trang.
   Phòng cờ tự cập nhật mỗi 2 giây; khi chuột đang được giữ, việc vẽ lại chờ đến lúc nhả (`redraw()` trong `online-play.js`).
-  `tools/test_browser.cjs` (30/12/2026) đi trọn 13 hành trình trong trình duyệt thật bằng chuột và bàn phím giả lập:
-  ván đầu của khách và lời giải, bài nhiều nước, tài khoản trên hai máy, quên mật khẩu, phòng hai người, báo cáo và chặn, cây khai cuộc,
+  `tools/test_browser.cjs` (30/12/2026) đi trọn 14 hành trình trong trình duyệt thật bằng chuột và bàn phím giả lập:
+  ván đầu của khách và lời giải, bài nhiều nước, tài khoản trên hai máy, quên mật khẩu, phòng hai người, báo cáo và chặn, chia sẻ ván, cây khai cuộc,
   link thế cờ và nhắc nghỉ, tiếng Anh, mất mạng, để nền, mở lâu. `tools/browser.cjs` điều khiển trình duyệt qua cổng gỡ lỗi của nó, không cần npm package. Chỉ thử với
   Chrome và Edge trên máy tính; chưa thử Safari, Firefox hay điện thoại thật, và không chạy Pikafish.
   Màu: `--primary` là màu nền của nút, `--primary-text` là màu chữ. Test: `tools/test_keyboard.cjs`.
@@ -329,6 +342,7 @@ Khi người dùng vướng:
 | Muốn biết "nếu đi nước khác thì sao" | Khi xem lại ván, đi thử ngay trên bàn, hoặc chơi tiếp với máy từ đúng thế đó; trang không chấm nhánh thử |
 | Có một thế cờ trong sách muốn chơi thử | Tự xếp quân trên bàn; trang nói ngay thế đó chơi được chưa, và vì sao chưa |
 | Muốn hỏi bạn bè về một thế cờ | Chép link thế cờ rồi gửi; người nhận thấy bàn cờ ngay và chơi tiếp được từ đó, không cần tài khoản |
+| Muốn cho bạn bè xem cả ván vừa chơi | "Chia sẻ ván này" khi xem lại ván: tạo link, gửi đi, tắt lúc nào cũng được; người nhận xem từng nước, không cần tài khoản |
 | Quên ngày ôn | Tải lịch ôn ở trang Ôn tập; ứng dụng lịch của máy nhắc lúc 19:00 |
 | Biên bản nhập vào có một nước sai | Chỉ ra nửa nước bị sai, và mời mở phần đúng ở trước |
 | Bỏ dở giữa chừng | Ván, câu trả lời và bước đang làm được giữ; trang chủ đưa về đúng chỗ |
@@ -444,6 +458,7 @@ Khi người dùng vướng:
 | Nhập file tiến độ cũ tự động | Có nhập file xuất của Cờ Chill trong Cài đặt: xem trước, chọn gộp hoặc thay thế, xác nhận dữ liệu của mình; vẫn có chuyển guest trong cùng origin và nhập ký phổ |
 | Công khai display name/avatar; lịch sử public/private | Có hồ sơ công khai `#u/<mã ngẫu nhiên>`: tên hiển thị, tháng tham gia, thắng/thua/hòa và 20 ván online đã kết thúc (xem biên bản). Tài khoản mới riêng tư mặc định (chủ dự án đổi ngày 18/12/2026; từ 19/11/2026 tới đó là công khai mặc định), tài khoản đã chọn giữ lựa chọn, tài khoản chưa từng chọn riêng tư tới khi tự chọn; tên đối thủ theo cài đặt của đối thủ (chủ dự án chốt 19/11/2026). Người vận hành ẩn được một hồ sơ mà không khóa tài khoản: phải ghi lý do, chủ hồ sơ đọc được lý do (31/12/2026). Chưa có avatar |
 | Phản hồi/report lưu và xuất riêng | Có quản trị phản hồi |
+| Chia sẻ một ván đã xong | Có link chỉ để xem, người tạo tắt được (31/12/2026). Tên mỗi người theo cài đặt riêng tư của chính họ: chủ link không công khai thì hiện "Người chia sẻ", đối thủ không công khai thì hiện "Người chơi ẩn". Tối đa 100 link mỗi tài khoản (mốc do trang tự đặt) |
 | Gom ván người chơi làm dữ liệu học | Không tự bật; cần đồng ý rõ ràng; không gửi dữ liệu huấn luyện |
 
 ### PvP
@@ -589,6 +604,12 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
   chơi, theo dõi hay bình luận. Hồ sơ riêng tư, chưa chọn, bị khóa, bị ẩn, quản trị hoặc
   không tồn tại đều trả cùng một lỗi 404. Ai có link đều xem được hồ sơ công
   khai, kể cả người đã bị chủ hồ sơ chặn.
+- Link chia sẻ ván: ván online là biên bản của máy chủ; các ván khác là lời của người chia sẻ, máy chủ chỉ biết mọi nước đều
+  đúng luật, không biết ván có thật sự được chơi như vậy hay với máy cấp nào, và trang nói rõ điều đó. Máy cấp mấy, ai xin thua
+  hay hết giờ ở các ván này không kiểm chứng được. Ai có link đều xem được, kể cả người đã bị chặn. Đối thủ online không được
+  báo khi ván chung được chia sẻ và không tự tắt được link của người kia; họ chỉ quyết định tên mình có hiện hay không. Tắt link
+  không thu lại được ván người khác đã lưu, và ứng dụng nhắn tin có thể giữ thẻ xem trước cũ. Khách không tạo được link. Link
+  không có ngày hết hạn. Chưa thử thẻ xem trước trên ứng dụng nhắn tin nào.
 - Chưa có LLM chấm tư duy/cá nhân hóa, bảy cấp bot đã hiệu chỉnh bằng số đo,
   hay số đo thời gian chờ thật của hàng đợi bot (hạn 10 giây mới kiểm bằng engine giả).
 - Kho bài: 27 cơ bản, 11 hướng dẫn, 273 bài nhiều lượt (2 thí điểm + 70 bài của
@@ -830,11 +851,11 @@ xóa các file đó. Chưa có kênh liên hệ dùng được mà không cần 
 |---|---|
 | Học/chơi local với khách | localStorage: ván, nháp, lượt học, lịch ôn, bài đánh dấu, ghi chú, sở thích |
 | Khách tham gia phòng online | Server: danh tính khách, tên hiển thị, phòng, biên bản, lời nhắn mẫu, người đã chặn, báo cáo đã gửi; cookie phòng 24 giờ, lượt chặn có khách cũng hết sau 24 giờ; sau 30 ngày `prune-rooms` ẩn danh hoặc xóa |
-| Đăng nhập | SQLite: username, tên hiển thị, hash mật khẩu, hash mã khôi phục và ngày lưu mã, phiên, tiến độ đồng bộ, phản hồi, nhật ký vận hành, mã hồ sơ công khai và lựa chọn công khai/riêng tư, người đã chặn, báo cáo đã gửi (giữ 90 ngày), lý do nếu hồ sơ bị ẩn |
+| Đăng nhập | SQLite: username, tên hiển thị, hash mật khẩu, hash mã khôi phục và ngày lưu mã, phiên, tiến độ đồng bộ, phản hồi, nhật ký vận hành, mã hồ sơ công khai và lựa chọn công khai/riêng tư, người đã chặn, báo cáo đã gửi (giữ 90 ngày), lý do nếu hồ sơ bị ẩn, link chia sẻ ván đang bật (kèm nước đi và kết quả nếu không phải ván online) |
 | Bản nháp tài khoản trên thiết bị | Cache riêng theo tài khoản; không mã hóa; đăng xuất thì xóa, hết phiên thì còn giữ |
 
 - Đăng ký không hỏi email, ngày sinh hay số điện thoại. Không tracker, không
-  gửi dữ liệu người học cho AI hay để huấn luyện. Gửi phản hồi là thao tác chủ
+  gửi dữ liệu người học cho AI hay để huấn luyện. Gửi phản hồi và chia sẻ ván là thao tác chủ
   động.
 - Mật khẩu và mã khôi phục băm scrypt có salt; token ngẫu nhiên lưu bản băm. Cookie HttpOnly,
   SameSite, Secure khi có HTTPS; một phiên mỗi tài khoản; server kiểm tra
@@ -849,7 +870,7 @@ xóa các file đó. Chưa có kênh liên hệ dùng được mà không cần 
 - Có xuất JSON cá nhân, xóa dữ liệu học (khách: trên thiết bị; đang đăng nhập: trong tài
   khoản, trên mọi máy, câu hỏi xóa nói rõ điều đó; dấu ★ mất theo, ván và ghi chú trong ván được
   giữ), xóa từng ván cùng ghi chú và dấu ★ của ván đó, xóa tài khoản (xác nhận mật khẩu), xóa
-  khách phòng. File xuất của tài khoản có danh sách chặn và báo cáo đã gửi, không có báo cáo người khác gửi về mình. Xóa tài
+  khách phòng. File xuất của tài khoản có danh sách chặn, báo cáo đã gửi và link chia sẻ ván đang bật, không có báo cáo người khác gửi về mình. Xóa một ván, xóa toàn bộ tiến độ trong tài khoản hoặc xóa tài khoản thì link của các ván đó tắt. Xóa tài
   khoản hoặc khách thì mọi lượt chặn có người đó và báo cáo về người đó bị xóa; báo cáo người đó đã gửi được giữ, không còn
   ghi ai gửi. File xuất không chứa khóa đáp án; có thể nhập lại vào tài khoản hoặc trình duyệt đang dùng sau khi xem trước và xác nhận. Có
   lệnh xem trước/xóa tài khoản không hoạt động 365 ngày, lệnh xem trước/xóa một tài
