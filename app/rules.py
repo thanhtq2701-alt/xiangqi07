@@ -1,7 +1,7 @@
 """Deterministic Xiangqi movement. Coordinates: a0 = red's bottom left.
 
 Board indexing is top-down (black at y=0); red moves toward smaller y.
-Tournament perpetual-check/chase adjudication is deliberately not implemented.
+One position at a time: what a position that keeps coming back decides is in app/repetition.py.
 """
 from dataclasses import dataclass
 

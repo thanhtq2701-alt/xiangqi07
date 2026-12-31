@@ -95,9 +95,23 @@ test('a learner forgets the password and comes back with the code that was shown
 });
 test('two friends meet in a private room, see each other\'s names, play and finish', async journey => {
   const host = await journey.visitor(), guest = await journey.visitor({width:844, height:390});
-  await go(host, '#online'); await host.type('main input[name="displayName"]', 'Bạn Lan'); await host.click('text=Vào bằng tên khách'); await host.click('text=Tạo phòng');
+  // A very slow connection: whatever the page asks from now on is answered when the test says so. The page has been drawn again by then.
+  const hold = page => page.run("(() => { const ask = fetch, held = []; window.fetch = (...asked) => new Promise(done => held.push(done)).then(() => ask(...asked)); window.asked = () => held.length; window.answer = () => { window.fetch = ask; held.forEach(done => done()); }; })()");
+  const answer = async page => { await page.until('asked()', 'the page to ask', 5); await page.run("document.querySelector('main').firstElementChild.old = true; answer()"); await page.until("!document.querySelector('main').firstElementChild.old", 'the page to be drawn again', 5); };
+  const top = (page, what) => page.run(`document.querySelector(${JSON.stringify(what)}).getBoundingClientRect().top + scrollY`);
+  const boardTop = async page => await top(page, '.learn-grid') + await top(page, '[data-square="a9"]') - await top(page, '.board-panel');   // the panel itself follows the screen where it stands beside the record
+  // The page has been open for a while, so it asks again who is there, and the answer comes while a name is being typed. The name stays.
+  await host.until('CCOnline.snapshot().session', 'the first answer'); await host.run("(() => { const now = Date.now; Date.now = () => now() + 11000; window.today = () => { Date.now = now; }; })()"); await hold(host);
+  await go(host, '#online'); await host.type('main input[name="displayName"]', 'Bạn '); await answer(host); await host.run('today()'); await host.send('Input.insertText', {text:'Lan'});
+  assert.equal(await host.run("document.activeElement.name + ' ' + document.activeElement.value"), 'displayName Bạn Lan'); await host.click('text=Vào bằng tên khách');
+  host.expected = / 404 .*\/api\/rooms\//; await host.type('main input[name="code"]', '0123456789'); await host.click('text=Tự chọn đồng hồ'); await host.type('main input[name="minutes"]', '7'); await host.click('text=Vào chơi'); await host.until("document.querySelector('main [role=\"alert\"]') && !document.getElementById('toast').hidden", 'the refusal');
+  assert.deepEqual(await host.run("[document.querySelector('main input[name=\"code\"]').value, document.querySelector('main input[name=\"minutes\"]').value, document.querySelector('main form details').open]"), ['0123456789', '7', true], 'a wrong code is there to be corrected');
+  await host.click('text=Tạo phòng');
   const link = await host.until("location.hash.match(/^#online\\/[0-9A-F]{10}$/)?.[0]", 'a room'); guest.expected = / 403 .*\/api\/rooms\//; await go(guest, link);   // a private room is closed to those who have not joined
-  await guest.type('main input[name="displayName"]', 'Bạn Minh'); await guest.click('text=Vào bằng tên khách'); await guest.click('text=Vào chơi');
+  await guest.type('main input[name="displayName"]', 'Bạn Minh'); await guest.click('text=Vào bằng tên khách');
+  // Somebody who opens a link presses at once: the answer that comes then leaves the button under the finger.
+  const button = 'main [data-online-form="join"] .primary'; await guest.until(`document.querySelector('${button}')`, 'the invitation'); await go(guest, '#online'); await guest.until("document.querySelector('[data-online-form=\"create\"]')", 'the lobby');
+  await hold(guest); await go(guest, link); const place = await top(guest, button); await answer(guest); assert.equal(await top(guest, button), place); await guest.click('text=Vào chơi');
   await host.until("document.querySelector('main').innerText.includes('Bạn Minh')", 'the name of the friend'); await guest.until("document.querySelector('main').innerText.includes('Bạn Lan')", 'the name of the host');
   // The room is drawn again every few seconds. A click under way at that moment must still count.
   const upper = () => host.run("document.querySelector('main .board-meta').innerText"), before = await upper();
@@ -105,12 +119,44 @@ test('two friends meet in a private room, see each other\'s names, play and fini
   for (const page of [host, guest]) await page.click('main [data-online-action="ready"]');
   // Whoever holds Red moves first. The other one sees it without doing anything.
   const red = await host.run("document.querySelector('main').innerText.includes('Bạn cầm Đỏ')") ? host : guest, black = red === host ? guest : host;
-  await move(red, 'h2e2'); await black.until("/P2-5/.test(document.querySelector('main').innerText)", 'the move of the other one'); await move(black, 'h9g7'); await red.until("/M8\\.7/.test(document.querySelector('main').innerText)", 'the answer');
+  await red.until("CCOnline.snapshot().room.status === 'playing'", 'the game'); const board = await boardTop(red); await hold(red);
+  await move(red, 'h2e2'); await red.until("document.querySelector('.sending')", 'the move to be on its way'); assert.ok(Math.abs(await boardTop(red) - board) < 1, 'the board stays where it is'); await answer(red);
+  await black.until("/P2-5/.test(document.querySelector('main').innerText)", 'the move of the other one'); await move(black, 'h9g7'); await red.until("/M8\\.7/.test(document.querySelector('main').innerText)", 'the answer');
   // One of them loses the connection for a moment: the move made meanwhile is there when it comes back.
   black.expected = new RegExp(black.expected ? `${black.expected.source}|ERR_INTERNET_DISCONNECTED` : 'ERR_INTERNET_DISCONNECTED'); await black.offline(true); await move(red, 'h0g2'); await red.until("/M2\\.3/.test(document.querySelector('main').innerText)", 'the move'); await sleep(2500);
   assert.doesNotMatch(await black.text(), /M2\.3/); await black.offline(false); await black.until("/M2\\.3/.test(document.querySelector('main').innerText)", 'the move that was missed');
   await black.click('text=Đầu hàng');
   await red.until("/Bạn thắng ván này/.test(document.querySelector('main').innerText)", 'the result'); await black.until("/Bạn thua ván này/.test(document.querySelector('main').innerText)", 'the result');
+});
+test('a position that keeps coming back in a room: a warning first, then a draw, or a loss for the side that only gives check', async journey => {
+  const lan = await journey.visitor({width:360, height:560}), minh = await journey.visitor({width:1280, height:800}), both = [lan, minh], says = (page, words) => page.until(`document.querySelector('main').innerText.includes(${JSON.stringify(words)})`, words);
+  await minh.click('#v6-header-language [data-value="en"]'); await minh.until("document.documentElement.lang === 'en'", 'English');
+  for (const page of both) { await go(page, '#online'); await page.type('main input[name="displayName"]', page === lan ? 'Lan' : 'Minh'); await page.click('[data-online-form="guest"] button.primary'); await page.until("document.querySelector('[data-online-form=\"create\"]')", 'the lobby'); }
+  await lan.click('text=Tạo phòng'); const link = await lan.until("location.hash.match(/^#online\\/[0-9A-F]{10}$/)?.[0]", 'a room'); minh.expected = / 403 .*\/api\/rooms\//; await go(minh, link); await minh.click('text=Join game'); await says(lan, 'Minh');
+  // The usual moves go straight to the server, each from the player whose turn it is. The last ones are made on the board.
+  const sides = {}, start = async () => {
+    for (const page of both) await page.click('main [data-online-action="ready"]');
+    for (const page of both) sides[await page.until("(room => room.status === 'playing' && room.side)(CCOnline.snapshot().room)", 'the game')] = page;
+    // The button was below the board. Now all of the board is there.
+    assert.equal(await lan.until("['a9', 'i0'].every(name => { const {top, bottom} = document.querySelector(`[data-square=\"${name}\"]`).getBoundingClientRect(); return top >= document.querySelector('.site-header').getBoundingClientRect().bottom && bottom <= innerHeight - document.querySelector('.mobile-nav').offsetHeight; })", 'the board', 3), true);
+  };
+  let count = 0; const play = async (moves, last) => {
+    for (const text of moves.split(' ')) {
+      const page = sides[count++ % 2 ? 'b' : 'w'];
+      if (last) { await page.until(`CCOnline.refresh({quiet:true}).then(() => CCOnline.snapshot().room.moves.length === ${count - 1} && !CCOnline.snapshot().working)`, 'the move before'); await move(page, text); await page.until(`CCOnline.snapshot().room.moves.length === ${count}`, text); }
+      else assert.equal(await page.run(`(async () => { const {session, room} = CCOnline.snapshot(), url = '/api/rooms/' + room.code, {revision} = await (await fetch(url)).json(); return (await fetch(url + '/move', {method:'POST', headers:{'Content-Type':'application/json', 'X-CSRF-Token':session.csrf}, body:JSON.stringify({move:'${text}', expectedRevision:revision, nonce:'journey_${text}_${count}'})})).status; })()`), 200, text);
+    }
+  };
+  const told = (page, words) => page.until(`document.querySelector('.game-panel .notice')?.innerText === ${JSON.stringify(words)} && !document.getElementById('toast').hidden && document.getElementById('toast').innerText === ${JSON.stringify(words)}`, words, 8);
+  await start(); await play('b0a2 b9a7 a2b0 a7b9 b0a2 b9a7'); await play('a2b0 a7b9', true);
+  await told(lan, 'Thế cờ này đã xuất hiện 3 lần. Thêm một lần như vậy nữa là hòa.'); await told(minh, 'This position has occurred 3 times. Once more like this and the game is a draw.'); assert.deepEqual(await minh.run(VIETNAMESE), []);
+  await play('b0a2 b9a7'); await play('a2b0 a7b9', true); await says(lan, 'Hòa: thế cờ xuất hiện 4 lần'); await says(minh, 'Draw: the position occurred 4 times'); assert.deepEqual(await minh.run(VIETNAMESE), []);
+  for (const page of both) await page.click('main [data-online-action="rematch"]'); await lan.until("CCOnline.refresh({quiet:true}).then(() => CCOnline.snapshot().room.status === 'waiting')", 'the next game'); count = 0;
+  await start(); const check = 'f5e5 e1f1 e5f5 f1e1'; await play(`h2f2 b7b5 e0e1 b5f5 a0a1 ${check} f5e5 e1f1`); await play('e5f5 f1e1', true);
+  await told(lan, 'Đen đang chiếu ở mọi nước và thế cờ này đã xuất hiện 3 lần. Thêm một lần như vậy nữa là thua.'); await told(minh, 'Black is giving check with every move, and this position has occurred 3 times. Once more like this and Black loses.');
+  assert.equal(await lan.run("(() => { const last = [...document.querySelectorAll('.notation-table tr')].at(-1).getBoundingClientRect(), box = document.querySelector('.notation-scroll').getBoundingClientRect(); return last.top >= box.top && last.bottom <= box.bottom + 1; })()"), true, 'the newest move is in view in the record');
+  await play('f5e5 e1f1'); await play('e5f5 f1e1', true); await says(lan, 'Bên thua chiếu liên tục, thế cờ xuất hiện 4 lần'); await says(minh, 'The losing side kept giving check, and the position occurred 4 times');
+  for (const page of both) assert.match(await page.text(), (page === sides.w) === (page === lan) ? page === lan ? /Bạn thắng ván này/ : /You lost this game/ : page === lan ? /Bạn thua ván này/ : /You won this game/); assert.deepEqual(await minh.run(VIETNAMESE), []);
 });
 test('a player reports and blocks another one, the two no longer meet, and the operator hides the name', async journey => {
   const lan = await journey.visitor(), minh = await journey.visitor({width:1280, height:800}); await register(lan); const name = (await register(minh)).replace('browser_', 'Lan ');
@@ -217,7 +263,9 @@ test('without a connection a guest plays on, and an account catches up as soon a
 });
 test('a clock runs on while the page sleeps in the background, and a lost game is over when the player returns', async journey => {
   const page = await journey.visitor(); await go(page, '#play'); await page.run("document.querySelector('[name=time]').value = '180+2'"); await page.click('text=Bắt đầu chơi'); await move(page, 'h2e2', 2);
-  const left = () => page.run("(g => g.clock.w - (Date.now() - g.clock.last))(state.games[0])"), sleepFor = async ms => { await page.send('Page.setWebLifecycleState', {state:'frozen'}); await sleep(ms); await page.send('Page.setWebLifecycleState', {state:'active'}); };
+  const left = () => page.run("(g => g.clock.w - (Date.now() - g.clock.last))(state.games[0])"), focus = enabled => page.send('Emulation.setFocusEmulationEnabled', {enabled});
+  // The browser hides a page that it puts to sleep. It is on the screen again when the player returns; a hidden page may never answer a click.
+  const sleepFor = async ms => { await focus(false); await page.send('Page.setWebLifecycleState', {state:'frozen'}); await sleep(ms); await page.send('Page.setWebLifecycleState', {state:'active'}); await focus(true); };
   const before = await left(); await sleepFor(1500); assert.ok(before - await left() >= 1450, 'time passed'); await move(page, 'h0g2', 4);
   await page.run('state.games[0].clock.w = 600; save()'); await sleepFor(1200); await page.until("state.games[0].status.over && /Hết thời gian/.test(document.querySelector('main').innerText)", 'the end on time'); assert.equal(await page.run('state.games[0].status.winner'), 'b');
 });

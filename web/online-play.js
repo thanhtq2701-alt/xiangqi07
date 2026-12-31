@@ -11,7 +11,7 @@
   const PROTECTED=new Set(['learn','line','practice','lesson','lessons','find','similar','model','tree','opening','moments','replay','van','review','path','rules','pieces','howto','editor','course','chapter','chapter-lesson']);
   const PRESETS={rapid:'10 phút + 5 giây',blitz:'5 phút + 3 giây',bullet:'1 phút',untimed:'Không giới hạn'};
   const LABELS={waiting:'Chờ hai người sẵn sàng',playing:'Ván đang diễn ra',paused:'Ván tạm dừng · cả hai cần sẵn sàng lại',finished:'Ván đã kết thúc'};
-  let session=null,room=null,listing=null,problem='',inviteMessage='',working=false,loading=false,chosen=null,epoch=0,authKey='',lastSession=0,lastHistory='',flipped=false,installed=false,lastPoll=0;
+  let session=null,room=null,listing=null,problem='',parted='',working=false,loading=false,chosen=null,epoch=0,authKey='',lastSession=0,lastHistory='',flipped=false,installed=false,lastPoll=0,looked=false;
   // Players in a live or paused game poll every 2 s; spectators, waiting rooms and finished games
   // every ~4 s (load measured 20/11/2026). Clocks and the 30 s disconnect rule are unchanged.
   function slowPoll(){return !!room&&(!room.side||!['playing','paused'].includes(room.status));}
@@ -29,7 +29,11 @@
     return {id:record.id,title:gameTitle(record),createdAt:new Date(date).toISOString(),mode:'online',player:record.player,depth:1,initialFen:record.initialFen,fen:p.fen(),moves,status:{...record.status},clock:{w:0,b:0,last:date,enabled:false,increment:0},invalidMoves:[],serverVerified:true,roomCode:record.roomCode};
   }
   function currentAuth(){const c=root.CCCloudUI?.snapshot?.();return String(c?.client?.epoch||0)+':'+String(root.CCCloudUI?.sessionUser?.()?.id||'guest');}
-  function syncAuth(){const key=currentAuth();if(key!==authKey){authKey=key;epoch++;session=null;room=null;listing=null;chosen=null;lastSession=0;lastHistory='';problem='';inviteMessage='';}return epoch;}
+  // What a look at the server had to say goes away when the next look works. The reason why an action was refused stays until the
+  // next action or page.
+  function tell(words){if(words||looked){problem=words;looked=!!words;}}
+  function calm(){problem='';looked=false;}
+  function syncAuth(){const key=currentAuth();if(key!==authKey){authKey=key;epoch++;session=null;room=null;listing=null;chosen=null;lastSession=0;lastHistory='';calm();parted='';}return epoch;}
   function remember(value){try{if(session?.user)sessionStorage.setItem('co-chill-room:'+session.user.id,value||'');}catch{}}
   function remembered(){try{return code(sessionStorage.getItem('co-chill-room:'+session.user.id));}catch{return null;}}
   async function request(path,method='GET',body){
@@ -42,7 +46,9 @@
     }catch(e){if(e.name==='AbortError')throw new Error('Máy chủ phản hồi chậm. Hãy đợi trạng thái mới; không tự gửi lặp nước.');throw e.name==='TypeError'?new Error('Máy chủ chưa trả lời. Hãy kiểm tra mạng rồi thử lại.'):e;}finally{clearTimeout(timer);}
   }
   async function identity(){const token=syncAuth(),value=await request('/session');if(token!==epoch)return false;if(session?.user?.id!==value.user?.id){room=null;listing=null;chosen=null;lastHistory='';}session=value;lastSession=Date.now();return true;}
-  function accept(value){if(!code(value?.code)||!value.gameId||!LABELS[value.status])throw new Error('Trạng thái phòng không hợp lệ.');if(room?.gameId!==value.gameId||room?.fen!==value.fen)chosen=null;if(room?.gameId!==value.gameId)flipped=value.side==='b';room=value;inviteMessage='';remember(room.code);}
+  function accept(value){if(!code(value?.code)||!value.gameId||!LABELS[value.status])throw new Error('Trạng thái phòng không hợp lệ.');if(room?.gameId!==value.gameId||room?.fen!==value.fen)chosen=null;if(room?.gameId!==value.gameId)flipped=value.side==='b';if(value.repetition&&value.repetition!==room?.repetition)toast(value.repetition);
+    // On a phone the button that starts the game is far below the board.
+    if(value.status==='playing'&&(room?.status!=='playing'||room.gameId!==value.gameId)&&route()[0]==='online')setTimeout(()=>{root.scrollTo?.(0,0);root.showBoard?.();},0);room=value;parted='';remember(room.code);}
   async function importHistory(){
     if(!session?.user)return;const token=epoch,uid=session.user.id,records=await request('/history');if(token!==epoch||session?.user?.id!==uid)return;
     // Auth changes are checked again before writing to the active learner's store.
@@ -61,35 +67,39 @@
     // A page that opens while a background look is under way still needs its own, or it would wait for ever.
     if(loading){if(loading==='quiet'&&!quiet)missed=true;return;}
     if(working||typeof booting!=='undefined'&&booting)return;
-    syncAuth();const [page,raw]=route();if(page!=='online'&&!room&&session)return;
+    const token=syncAuth(),[page,raw]=route();if(page!=='online'&&!room&&session)return;
     if(quiet&&!room&&session)return;
-    const wasLive=isLive();loading=quiet?'quiet':'full';try{
+    const wasLive=isLive(),stood=room?.status;let note='';loading=quiet?'quiet':'full';try{
       if(!session||Date.now()-lastSession>10000){if(!await identity())return;}
-      const token=epoch;if(!session.user)return;
+      if(!session.user){tell('');return;}
       const target=page==='online'&&raw?code(raw):room?.code||remembered();
       if(page==='online'&&raw&&!target)throw new Error('Mã phòng gồm 10 ký tự 0–9 hoặc A–F.');
       if(target){
         try{const value=await request('/'+target);if(token!==epoch)return;accept(value);}
-        catch(e){if(e.status===403||e.status===404){room=null;if(page==='online'&&raw&&target!==remembered()){problem='';inviteMessage=`Bạn được mời vào phòng ${target}. Chọn Vào chơi để tham gia hoặc Xem ván để theo dõi.`;}else{remember('');inviteMessage='';if(page==='online'&&raw)problem='Bạn chưa vào phòng này hoặc đã rời phòng. Chọn Vào chơi hoặc Xem ván bên dưới.';}}else throw e;}
+        catch(e){if(token!==epoch)return;if(e.status===403||e.status===404){room=null;if(page!=='online'||!raw||target===remembered()){remember('');if(page==='online'&&raw){parted=target;note='Bạn chưa vào phòng này hoặc đã rời phòng. Hãy chọn Vào chơi hoặc Xem ván.';}}}else throw e;}
       }
       if((page==='online'&&!raw&&!quiet)||(!room&&page!=='online')){const value=await request('');if(token!==epoch)return;listing=value;
         if(!room&&value.mine?.[0]){const valueRoom=await request('/'+value.mine[0].code);if(token!==epoch)return;accept(valueRoom);}}
       if(room?.status==='finished'&&lastHistory!==room.gameId){await importHistory();if(token!==epoch)return;lastHistory=room.gameId;}
-    }catch(e){problem=e.message;if(e.status===401){session=null;room=null;lastSession=0;}}
-    finally{loading=false;const [currentPage,currentCode]=route();if(missed){missed=false;refresh();}if(!quiet||(currentPage==='online'&&currentCode)||wasLive!==isLive())redraw();}
+      tell(note);
+    }catch(e){if(token===epoch){tell(e.message);if(e.status===401){session=null;room=null;lastSession=0;}}}
+    finally{loading=false;const [currentPage,currentCode]=route();if(missed&&!working){missed=false;refresh();}if(!quiet||(currentPage==='online'&&(currentCode||stood!==room?.status))||wasLive!==isLive())redraw();}
   }
   function button(label,action,value='',style='secondary',disabled=false){return `<button type="button" class="${style}" data-online-action="${action}" data-value="${esc(value)}" ${disabled||working?'disabled':''}>${esc(label)}</button>`;}
   function presetSelect(){return `<select name="preset">${Object.entries(PRESETS).map(([id,name])=>`<option value="${id}">${name}</option>`).join('')}</select>`;}
-  function notices(){return `${inviteMessage?`<p class="subtle" role="status">${esc(inviteMessage)}</p>`:''}${problem?`<p class="notice" role="alert">${esc(problem)}</p>`:''}${working?'<p role="status">Đang gửi tới máy chủ…</p>':''}`;}
+  // Nothing above a button or a board may appear or go away while the server is asked: the next press would miss. So the line about an
+  // action on its way or a lost connection lies above the page, and in a room what went wrong stands below the buttons.
+  function trouble(){return problem?`<p class="notice" role="alert">${esc(problem)}</p>`:'';}
+  function floating(){const words=working?'Đang gửi tới máy chủ…':room&&problem&&looked?'Mất kết nối, đang thử lại…':'';return words?`<p class="floating${working?' sending':''}" role="status">${words}</p>`:'';}
   function guestHTML(){return `<section class="panel"><h2>Chọn tên để vào phòng</h2><p>Khách chơi giao hữu bằng phiên máy chủ 24 giờ. Tiến độ học khách vẫn ở trình duyệt; đăng nhập để giữ tiến độ khi đổi máy.</p><form data-online-form="guest"><label class="field"><span>Tên hiển thị</span><input name="displayName" minlength="2" maxlength="60" required autocomplete="nickname"></label><button class="primary" ${working?'disabled':''}>Vào bằng tên khách</button> <a href="#account">Đăng nhập tài khoản</a></form></section>`;}
   function joinHTML(value=''){return `<form data-online-form="join"><label class="field"><span>Mã phòng</span><input name="code" value="${esc(value)}" required pattern="[0-9a-fA-F]{10}" maxlength="10" placeholder="10 ký tự" autocomplete="off"></label><div class="button-row"><button class="primary" name="role" value="join">Vào chơi</button><button class="secondary" name="role" value="watch">Xem ván</button></div></form>`;}
   function lobbyHTML(){
     const hasSeat=!!room?.side&&['waiting','playing','paused'].includes(room.status);
     const roomCard=hasSeat?`<section class="panel active-room"><h2>Bạn đang có phòng ${esc(room.code)} · ${esc(LABELS[room.status])}</h2><div class="button-row">${button('Quay lại phòng','return-room',room.code,'primary')}${room.status==='waiting'?button('Rời phòng','leave','','quiet'):''}</div></section>`:'';
     const roomChoices=hasSeat?'':`<div class="grid-2"><section class="panel"><h2>Mời một người bạn</h2><form data-online-form="create"><label class="field"><span>Thời gian</span>${presetSelect()}</label><label class="field"><span>Hiển thị phòng</span><select name="visibility"><option value="private">Riêng · vào bằng mã</option><option value="public">Cộng đồng</option></select></label><details><summary>Tự chọn đồng hồ</summary><label class="field"><span>Số phút mỗi bên · để trống dùng mức trên; 0 là không giờ</span><input name="minutes" type="number" min="0" max="60" step="1"></label><label class="field"><span>Giây cộng mỗi nước</span><input name="increment" type="number" min="0" max="30" value="0"></label></details><button class="primary" ${working?'disabled':''}>Tạo phòng</button></form></section><section class="panel"><h2>Vào phòng có sẵn</h2>${joinHTML()}<hr><form data-online-form="match"><label class="field"><span>Ghép theo thời gian · chưa ghép theo sức cờ</span>${presetSelect()}</label><button class="secondary" ${working?'disabled':''}>Tìm người chơi</button></form></section></div><section class="panel separation"><h2>Phòng cộng đồng</h2>${button('Làm mới','refresh')}${(listing?.rooms||[]).map(r=>`<div class="button-row"><b>${esc(r.code)}</b><span>${esc(LABELS[r.status])} · ${esc(PRESETS[r.options.preset]||'Tự chọn')}</span>${r.openSeat?button('Vào chơi','join',r.code):''}${button('Xem ván','watch',r.code,'quiet')}</div>`).join('')||'<p>Chưa có phòng công cộng. Bạn có thể tạo phòng hoặc tìm người chơi.</p>'}<div class="button-row">${button('Tải ván đã hoàn tất của tôi','history','', 'quiet')}${session?.guest?button('Xóa phiên khách trên máy chủ','delete-guest','','quiet'):''}</div></section>`;
-    return `${heading('Chơi trực tuyến','Giao hữu · máy chủ xác nhận nước và đồng hồ','play')}${notices()}${!session?`<section class="panel"><p>${loading?'Đang kiểm tra máy chủ…':'Cần máy chủ Cờ Chill để mở phòng.'}</p>${button('Thử kết nối lại','refresh')}</section>`:!session.user?guestHTML():`<p class="subtle"><span data-no-translate>${esc(session.user.displayName)}</span> · ${session.guest?'Phiên khách 24 giờ':'Tài khoản'} · Chưa xếp hạng sức cờ</p>${roomCard}${roomChoices}`}`;
+    return `${heading('Chơi trực tuyến','Giao hữu · máy chủ xác nhận nước và đồng hồ','play')}${trouble()}${!session?`<section class="panel"><p>${loading?'Đang kiểm tra máy chủ…':'Cần máy chủ Cờ Chill để mở phòng.'}</p>${button('Thử kết nối lại','refresh')}</section>`:!session.user?guestHTML():`<p class="subtle"><span data-no-translate>${esc(session.user.displayName)}</span> · ${session.guest?'Phiên khách 24 giờ':'Tài khoản'} · Chưa xếp hạng sức cờ</p>${roomCard}${roomChoices}`}`;
   }
-  function offerHTML(kind,offer){if(!offer)return '';const mine=offer.by===session.user.id,label=kind==='draw'?'hòa':'đi lại';return `<div class="notice"><p>${mine?'Bạn':'Đối thủ'} đề nghị ${label}${kind==='draw'?' · hiệu lực 15 giây':''}.</p>${!mine&&room.side?button('Đồng ý',kind+'-accept')+button('Từ chối',kind+'-decline','','quiet'):''}</div>`;}
+  function offerHTML(kind,offer){if(!offer)return '';const mine=offer.by===session.user.id,label=kind==='draw'?'hòa':'đi lại';return `<div class="notice offer${!mine&&room.side?' asks':''}"><p role="status">${mine?'Bạn':'Đối thủ'} đề nghị ${label}${kind==='draw'?' · hiệu lực 15 giây':''}.</p>${!mine&&room.side?`<div>${button('Đồng ý',kind+'-accept')}${button('Từ chối',kind+'-decline','','quiet')}</div>`:''}</div>`;}
   // The last move in words, as in a game on this device. The server sends the moves without positions, so they are told from
   // the position this page showed before; a page that has just opened says nothing until the next move.
   let told=null;
@@ -102,7 +112,8 @@
     return told.text;
   }
   function roomHTML(){
-    const raw=route()[1];if(!session?.user)return lobbyHTML();if(!room||room.code!==code(raw))return heading('Vào phòng','Chọn vai trò trước khi tham gia.','online')+notices()+`<section class="panel">${joinHTML(code(raw)||'')}</section>`;
+    const target=code(route()[1]);if(!session?.user)return lobbyHTML();
+    if(!room||room.code!==target)return heading('Vào phòng',target&&target!==parted&&target!==remembered()?`Bạn được mời vào phòng ${target}. Chọn Vào chơi để tham gia hoặc Xem ván để theo dõi.`:'Chọn vai trò trước khi tham gia.','online')+`<section class="panel">${joinHTML(target||'')}${trouble()}</section>`;
     const p=XQ.Position.fromFen(room.fen),mine=room.side,canMove=room.status==='playing'&&mine===p.turn&&!working;
     const old=boardFlipped;boardFlipped=flipped;let board;try{board=boardHTML(p,{interactive:canMove,chosen,last:room.moves.at(-1),said:lastSaid()});}finally{boardFlipped=old;}
     board=board.replace(/data-action="flip-board"/g,'data-online-action="flip"');
@@ -116,7 +127,7 @@
     const readyButton=mine&&['waiting','paused'].includes(room.status)?`${button(room.ready.includes(session.user.id)?'Đã sẵn sàng · chờ đối thủ':'Sẵn sàng','ready','','primary',room.ready.includes(session.user.id)||!room.players.w||!room.players.b)}${missingOpponent?'<small class="subtle">Chờ đối thủ vào phòng</small>':''}`:'';
     const playActions=mine&&room.status==='playing'?`<div class="button-row">${button('Đề nghị hòa','draw')}${button('Xin đi lại','takeback','','quiet',!room.moves.length)}</div>`:'';
     const playerActions=`<div class="button-row">${readyButton}${mine&&isLive()?button('Đầu hàng','resign','','quiet'):button('Rời phòng','leave','','quiet')}</div>`;
-    return `${heading('Phòng '+room.code,'Chia sẻ mã hoặc địa chỉ trang này để mời bạn.','online')}${room.status==='waiting'?`<div class="button-row">${button('Sao chép link mời','copy-invite')}</div>`:''}${notices()}${over}<div class="learn-grid"><div class="board-panel">${turnLine}<div class="board-meta">${player(flipped?'w':'b')}</div>${board}<div class="board-meta">${player(flipped?'b':'w')}</div>${tools}<p class="subtle">Đồng hồ cập nhật từ máy chủ. Giữ trang mở và mạng ổn định; mất kết nối 30 giây có thể bị xử thua.</p></div><section class="panel game-panel"><h2>${esc(LABELS[room.status])}</h2><p>${mine?'Bạn cầm '+(mine==='w'?'Đỏ':'Đen'):'Bạn đang xem ván'}${room.status==='playing'?' · '+(p.turn==='w'?'Đỏ':'Đen')+' đến lượt':''}</p>${room.status==='paused'?'<p>Máy chủ đã tạm dừng. Cả hai xác nhận để tiếp tục, không tự ghi thắng/thua khi cùng mất kết nối.</p>':''}${room.status==='finished'?`<p class="notice">${result} · ${esc(reasonText(room.result.reason))}</p>`:''}${offerHTML('draw',room.drawOffer)}${offerHTML('takeback',room.takebackOffer)}${playActions}${playerActions}<h3>Biên bản</h3>${notationTable({initialFen:room.initialFen,moves:room.moves.map(move=>({move}))})}<p class="subtle">Không mở hướng dẫn hoặc phân tích khi đang chơi/xem ván sống. ${esc(room.rulesNotice||'')}</p></section></div><section class="panel separation"><h2>Lời nhắn trong phòng</h2><div class="button-row">${Object.entries(room.chatOptions||{}).map(([id,text])=>button(text,'chat',id,'secondary')).join('')}</div><p class="subtle">Chỉ lời nhắn trung tính; chưa có chat tự do.</p>${(room.messages||[]).slice(-8).map(m=>`<p><b>${esc(m.displayName)}:</b> ${esc(m.message)}</p>`).join('')}${others().map(s=>`<p class="person-line"><span>${s==='w'?'Đỏ':'Đen'} · <b data-no-translate>${esc(room.players[s].displayName)}</b></span>${safety(room.players[s])}</p>`).join('')}<details><summary>Người xem · ${(room.spectators||[]).length}</summary>${(room.spectators||[]).map(s=>`<p class="person-line"><span>${esc(s.displayName)}</span>${room.ownerId===session.user.id?button('Mời rời phòng','kick',s.id,'quiet'):''}${s.id===session.user.id?'':safety(s)}</p>`).join('')}</details></section>`;
+    return `${heading('Phòng '+room.code,'Chia sẻ mã hoặc địa chỉ trang này để mời bạn.','online')}${room.status==='waiting'?`<div class="button-row">${button('Sao chép link mời','copy-invite')}</div>`:''}${over}<div class="learn-grid"><div class="board-panel">${turnLine}<div class="board-meta">${player(flipped?'w':'b')}</div>${board}<div class="board-meta">${player(flipped?'b':'w')}</div>${tools}<p class="subtle">Đồng hồ cập nhật từ máy chủ. Giữ trang mở và mạng ổn định; mất kết nối 30 giây có thể bị xử thua.</p></div><section class="panel game-panel"><h2>${esc(LABELS[room.status])}</h2><p>${mine?'Bạn cầm '+(mine==='w'?'Đỏ':'Đen'):'Bạn đang xem ván'}${room.status==='playing'?' · '+(p.turn==='w'?'Đỏ':'Đen')+' đến lượt':''}</p>${room.status==='paused'?'<p>Máy chủ đã tạm dừng. Cả hai xác nhận để tiếp tục, không tự ghi thắng/thua khi cùng mất kết nối.</p>':''}${room.status==='finished'?`<p class="notice">${result} · ${esc(reasonText(room.result.reason))}</p>`:''}${playActions}${playerActions}${trouble()}${offerHTML('draw',room.drawOffer)}${offerHTML('takeback',room.takebackOffer)}${room.repetition?`<p class="notice" role="status">${esc(room.repetition)}</p>`:''}<h3>Biên bản</h3>${notationTable({initialFen:room.initialFen,moves:room.moves.map(move=>({move}))})}<p class="subtle"><span>Không mở hướng dẫn hoặc phân tích khi đang chơi/xem ván sống.</span> <span>${esc(room.rulesNotice||'')}</span></p></section></div><section class="panel separation"><h2>Lời nhắn trong phòng</h2><div class="button-row">${Object.entries(room.chatOptions||{}).map(([id,text])=>button(text,'chat',id,'secondary')).join('')}</div><p class="subtle">Chỉ lời nhắn trung tính; chưa có chat tự do.</p>${(room.messages||[]).slice(-8).map(m=>`<p><b>${esc(m.displayName)}:</b> ${esc(m.message)}</p>`).join('')}${others().map(s=>`<p class="person-line"><span>${s==='w'?'Đỏ':'Đen'} · <b data-no-translate>${esc(room.players[s].displayName)}</b></span>${safety(room.players[s])}</p>`).join('')}<details><summary>Người xem · ${(room.spectators||[]).length}</summary>${(room.spectators||[]).map(s=>`<p class="person-line"><span>${esc(s.displayName)}</span>${room.ownerId===session.user.id?button('Mời rời phòng','kick',s.id,'quiet'):''}${s.id===session.user.id?'':safety(s)}</p>`).join('')}</details></section>`;
   }
   // The seats of the other people, and the button to report or block one of them (player-safety.js).
   const others=()=>['w','b'].filter(s=>room.players[s]&&room.players[s].id!==session.user.id);
@@ -126,11 +137,23 @@
   async function block(target,id){const token=epoch,value=await request('/'+target+'/block','POST',{userId:id});if(token!==epoch)return;if(value.room)accept(value.room);else{room=null;remember('');go('online');}redraw();}
   async function unblock(id){if(!session)await identity();return request('/blocks/'+id,'DELETE',{});}
   function guardHTML(){return empty('Ván trực tuyến đang diễn ra','Hoàn tất ván hoặc rời phần xem trước khi mở nội dung học.','online/'+room.code,'Quay lại phòng');}
-  async function mutate(task){if(working)return;syncAuth();const token=epoch;working=true;problem='';render();try{await task(token);}catch(e){if(token===epoch)problem=e.message;}finally{working=false;redraw();}}
+  // What was asked before the player acted is out of date from then on, even if the answer comes last: a new epoch drops it.
+  async function mutate(task){if(working)return;syncAuth();const token=++epoch;if(loading==='full')missed=true;working=true;calm();render();
+    try{await task(token);}catch(e){if(token===epoch){problem=e.message;toast(problem);}}finally{working=false;if(missed&&!loading){missed=false;refresh();}redraw();}}
   async function action(name,data={}){if(!room)return;const target=room.code;await mutate(async token=>{const value=await request('/'+target+'/'+name,'POST',data);if(token!==epoch)return;accept(value);chosen=null;if(name==='leave'){room=null;remember('');go('online');}if(value.status==='finished'){await importHistory();if(token===epoch)lastHistory=value.gameId;}});}
   async function join(target,watch=false){if(activeGame())throw new Error('Kết thúc ván trên thiết bị trước khi vào phòng trực tuyến.');target=code(target);if(!target)throw new Error('Mã phòng gồm 10 ký tự 0–9 hoặc A–F.');const token=epoch,value=await request('/'+target+'/'+(watch?'watch':'join'),'POST',{});if(token!==epoch)return;accept(value);go('online/'+room.code);}
+  // An answer of the server draws the page again. What somebody is typing or has chosen in a form of the same page stays, and so
+  // does the cursor (keyboard.js leaves text fields alone).
+  let drawn='';
+  function written(){
+    const parts=()=>[...document.querySelectorAll('[data-online-form] :is(input,select,details)')].map(item=>[item.closest('form').dataset.onlineForm+' '+(item.name||'details'),item]);
+    const own=document.activeElement,changed=item=>item===own||(item.name?item.value!==(item.defaultValue??item.options[0].value):item.open);
+    const kept=parts().filter(([,item])=>changed(item)).map(([key,item])=>({key,value:item.value,cursor:item===own&&[item.selectionStart,item.selectionEnd]}));
+    return ()=>{const now=kept.length?new Map(parts()):null;for(const {key,value,cursor} of kept){const item=now.get(key);if(!item)continue;if(!item.name){item.open=true;continue;}
+      item.value=value;if(cursor){item.focus({preventScroll:true});if(cursor[0]!=null)item.setSelectionRange(...cursor);}}};
+  }
   function install(){if(installed)return;installed=true;const previous=render;
-    render=function onlineRender(){syncAuth();previous();if(booting)return;const [page,id]=route();if(blocks(page))$('main').innerHTML=guardHTML();else if(page==='online'){if(!session&&!problem)refresh();$('main').innerHTML=id?roomHTML():lobbyHTML();document.title='Chơi trực tuyến · Cờ Chill';}else if(page==='play'){const card=document.querySelector('[data-action="mode"][data-value="online"]');if(card){card.disabled=false;card.dataset.onlineAction='lobby';card.removeAttribute('data-action');const text=card.querySelector('span:last-child');if(text)text.textContent='Phòng mời bạn · ghép cộng đồng';}}root.CCV6UI?.refresh(false);};
+    render=function onlineRender(){syncAuth();const putBack=drawn===root.location.hash?written():null;drawn=root.location.hash;previous();if(booting)return;const [page,id]=route();if(blocks(page))$('main').innerHTML=guardHTML();else if(page==='online'){if(!session&&!problem)refresh();$('main').innerHTML=(id?roomHTML():lobbyHTML())+floating();putBack?.();root.showMove?.();document.title='Chơi trực tuyến · Cờ Chill';}else if(page==='play'){const card=document.querySelector('[data-action="mode"][data-value="online"]');if(card){card.disabled=false;card.dataset.onlineAction='lobby';card.removeAttribute('data-action');const text=card.querySelector('span:last-child');if(text)text.textContent='Phòng mời bạn · ghép cộng đồng';}}root.CCV6UI?.refresh(false);};
     document.addEventListener('pointerdown',()=>{pressedAt=Date.now();},true);
     for(const type of ['pointerup','pointercancel'])document.addEventListener(type,released,true);
     document.addEventListener('click',async event=>{
@@ -142,7 +165,7 @@
         const nonce='move_'+(root.crypto?.randomUUID?.()||Date.now().toString(36)+'_'+Math.random().toString(36).slice(2));await action('move',{move,expectedRevision:room.revision,nonce});return;
       }
       if(!target)return;event.preventDefault();event.stopImmediatePropagation();const name=target.dataset.onlineAction,value=target.dataset.value;
-      if(name==='lobby'){go('online');refresh();return;}if(name==='refresh'){problem='';await refresh();return;}if(name==='flip'){flipped=!flipped;render();return;}
+      if(name==='lobby'){go('online');refresh();return;}if(name==='refresh'){calm();await refresh();return;}if(name==='flip'){flipped=!flipped;render();return;}
       if(name==='return-room'){go('online/'+code(value));refresh();return;}
       if(name==='copy-invite'){const href=root.location.href;try{const clipboard=root.navigator?.clipboard;if(typeof clipboard?.writeText!=='function')throw new Error('clipboard unavailable');await clipboard.writeText(href);toast('Đã sao chép link mời');}catch{toast('Không thể sao chép tự động. Hãy tự chép link: '+href);}return;}
       if(name==='resign'&&!confirm('Đầu hàng ván trực tuyến này? Kết quả sẽ được ghi là thua.'))return;
@@ -161,7 +184,7 @@
       });
       if(type==='guest')refresh();
     },true);
-    root.addEventListener('hashchange',()=>{if(route()[0]==='online')refresh();});
+    root.addEventListener('hashchange',()=>{calm();if(route()[0]!=='online')return;if(loading)missed=true;else refresh();});
     root.addEventListener('online',refresh);setInterval(()=>{if(slowPoll()&&Date.now()-lastPoll<3900)return;lastPoll=Date.now();refresh({quiet:true});},2000);render();refresh();
   }
   return {install,isLive,blocks,guardHTML,refresh,code,clockLabel,historyGame,PRESETS,report,block,unblock,blocked:()=>request('/blocks'),snapshot:()=>({session,room,listing,problem,working})};

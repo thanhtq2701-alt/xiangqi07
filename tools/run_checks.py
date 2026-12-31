@@ -2,13 +2,14 @@
 from pathlib import Path
 import argparse
 import json
+import re
 import shutil
 import subprocess
 import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
-PYTHON_TESTS = ['test_rules', 'test_cloud', 'test_pikafish', 'test_online_rooms', 'test_online_http',
+PYTHON_TESTS = ['test_rules', 'test_repetition', 'test_cloud', 'test_pikafish', 'test_online_rooms', 'test_online_http',
                 'test_import_positions', 'test_import_curriculum_xlsx', 'test_public_profile', 'test_load_rooms',
                 'test_calibrate_bot_levels', 'test_mine_exercises', 'test_check_secrets', 'test_player_safety', 'test_recovery', 'test_shared_games']
 JS_TESTS = ['test_preview_learning', 'test_preview_experience', 'test_preview_game_tools',
@@ -16,6 +17,11 @@ JS_TESTS = ['test_preview_learning', 'test_preview_experience', 'test_preview_ga
             'test_v6_learning', 'test_v6_online_ui', 'test_v6_learning_ui', 'test_i18n_en',
             'test_progress_import', 'test_public_profile_ui', 'test_curriculum_pack',
             'test_local_review', 'test_beginner', 'test_board_steps', 'test_next_practice', 'test_public_pages', 'test_keyboard', 'test_arrows_lines', 'test_model_games', 'test_opening_tree', 'test_reminders', 'test_content_status', 'test_player_safety', 'test_share_game', 'test_startup']
+
+
+def stopped_early(command, printed):
+    """Node ends without an error when a test waits for something that never comes, so a test file has to reach its last line."""
+    return command[1].startswith('tools/test_') and not re.search(r'^(\d+(/\d+)? .*passed\.?|SKIPPED.*)\s*\Z', printed, re.M)
 
 
 def main():
@@ -49,6 +55,8 @@ def main():
             result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=600)
             output = result.stdout + result.stderr
             code = result.returncode
+            if code == 0 and stopped_early(command, result.stdout):
+                output, code = output + 'STOPPED before its last test\n', 1
         except subprocess.TimeoutExpired:
             output, code = 'Timed out after 600 seconds', 124
         print(output, end='' if output.endswith('\n') else '\n', flush=True)

@@ -16,7 +16,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (root) {
   'use strict';
   const ID = /^[0-9a-f]{12}$/;
-  const REASONS = { resigned: 'Xin thua', timeout: 'Hết giờ', disconnected: 'Mất kết nối', draw_agreed: 'Hòa thỏa thuận', room_closed: 'Phòng đã đóng' };
+  const REASONS = { resigned: 'Xin thua', timeout: 'Hết giờ', disconnected: 'Mất kết nối', draw_agreed: 'Hòa thỏa thuận', room_closed: 'Phòng đã đóng', repetition: 'Hòa: thế cờ xuất hiện 4 lần', perpetual_check: 'Bên thua chiếu liên tục, thế cờ xuất hiện 4 lần' };
   const OUTCOMES = { win: 'Thắng', loss: 'Thua', draw: 'Hòa' };
   const html = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const reasonText = reason => REASONS[reason] || reason || '';

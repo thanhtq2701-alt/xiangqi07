@@ -1,6 +1,6 @@
 /* Cờ Chill browser rules and bounded local search.
  * Port of app/rules.py and app/engine.py; parity-tested against those sources.
- * Coordinates a0..i9, board top-down. No tournament repetition/chase adjudication.
+ * Coordinates a0..i9, board top-down. One position at a time: repetition is in game-tools.js.
  * Local material search only: not Pikafish, an LLM, or a trained model.
  */
 (function (root) {

@@ -121,10 +121,16 @@ const KEEP = new Set(['bạn', 'đối thủ', '. Chọn Vào chơi để tham g
   'báo cáo mới ·', 'người đã báo trong 90 ngày', 'Hiện lại hồ sơ @',
   // The level of the computer in a shared game (app/shared_games.py); the full text is in RUNTIME.
   'Máy cấp',
+  // A position that keeps coming back (app/repetition.py, game-tools.js); the full texts are in RUNTIME.
+  'thế cờ này đã xuất hiện', 'lần', 'thua: chiếu ở mọi nước và', 'đang chiếu ở mọi nước và', '. Thêm một lần như vậy nữa là thua.', 'Thế cờ này đã xuất hiện', 'lần. Thêm một lần như vậy nữa là hòa.', 'Hòa:', 'hai bên cùng chiếu',
+  'không bên nào chiếu hay đuổi cùng một quân', 'ở mọi nước.', 'Cả hai bên', 'đe dọa bắt cùng một quân ở mọi nước và', 'có thể là đuổi dai. Theo luật, bên đuổi dai phải đổi nước. Luật này có nhiều ngoại lệ nên Cờ Chill không tự xử.',
   // Thanh's City building name: kept in Vietnamese in English mode (the city has no English yet); data-no-translate in the footer sign.
   'Quảng trường']);
 // Full runtime text built from the KEEP pieces above (and similar), as the user sees it.
-const RUNTIME = ['Máy cấp 3', 'Đen thắng · 31 nước · Xem lại từng nước trên bàn cờ.', 'Mọi ván bạn đang chia sẻ →', '5 chỗ dừng để bạn tự nghĩ, khoảng 5 phút.', '4 chỗ dừng', '30 nước', 'Nước 12/59', 'Đỏ: máy cấp 6. Đen: máy cấp 2. Ván máy đấu máy, lời giảng do Claude (AI) viết.',
+const RUNTIME = ['Đỏ đang chiếu ở mọi nước và thế cờ này đã xuất hiện 3 lần. Thêm một lần như vậy nữa là thua.', 'Đen thua: chiếu ở mọi nước và thế cờ này đã xuất hiện 4 lần.', 'Thế cờ này đã xuất hiện 3 lần. Thêm một lần như vậy nữa là hòa.',
+  'Hòa: thế cờ này đã xuất hiện 4 lần, hai bên cùng chiếu ở mọi nước.', 'Hòa: thế cờ này đã xuất hiện 4 lần, không bên nào chiếu hay đuổi cùng một quân ở mọi nước.',
+  ...['Đỏ', 'Cả hai bên'].map(who => who + ' đe dọa bắt cùng một quân ở mọi nước và thế cờ này đã xuất hiện 4 lần: có thể là đuổi dai. Theo luật, bên đuổi dai phải đổi nước. Luật này có nhiều ngoại lệ nên Cờ Chill không tự xử.'),
+  'Máy cấp 3', 'Đen thắng · 31 nước · Xem lại từng nước trên bàn cờ.', 'Mọi ván bạn đang chia sẻ →', '5 chỗ dừng để bạn tự nghĩ, khoảng 5 phút.', '4 chỗ dừng', '30 nước', 'Nước 12/59', 'Đỏ: máy cấp 6. Đen: máy cấp 2. Ván máy đấu máy, lời giảng do Claude (AI) viết.',
   'Nước 2/5 của bạn', 'Bạn đã đi 1/8 nhánh.', 'Bạn tự tìm được 4/5 nước ngay lần đầu.', 'Gợi ý: quân Mã đang được khoanh tròn.', 'Ôn nhánh khai cuộc · Đến hạn', 'Ôn nhánh khai cuộc · Hẹn 14:30 02/11', 'Mở cây khai cuộc →', 'Ôn lại →', 'Luyện lại →',
   'Dữ liệu khách trên máy này có 1 ván và 5 bài đã luyện, 2 lượt nhiều bước. Xác nhận đây là dữ liệu của bạn và chuyển vào tài khoản?',
   'Xe Đen ăn Mã (X1.5)', 'Mã Đỏ tới ô trống (M2.3)', 'Pháo Đen chiếu Tướng (P5.7)', 'Tướng Đỏ ăn Tốt (Tg5.1)', 'Bạn nhỉnh hơn · 120 điểm', 'Đối thủ có lợi rõ · ít nhất 300 điểm', 'Đỏ thắng thế · nhiều nhất 900 điểm', 'Đen hơn rất ít · 1 điểm',

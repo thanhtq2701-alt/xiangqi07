@@ -103,6 +103,106 @@ class OnlineRoomTests(unittest.TestCase):
         result = self.move(self.black, 'a6a5')
         self.assertEqual(result['fen'], Position.from_fen(START_FEN).play('a3a4').play('a6a5').fen())
 
+    def test_a_move_is_refused_only_when_the_board_has_changed(self):
+        """A quick message, a viewer or an offer raises the revision, but the player still saw the right board (found 30/12/2026)."""
+        self.started(visibility='public')
+        send = lambda user, move, revision: self.rooms.action(user, self.code, 'move', {'move': move, 'nonce': 'sent_' + move, 'expectedRevision': revision})
+        seen = self.rooms.snapshot(self.red, self.code)['revision']
+        self.rooms.action(self.black, self.code, 'chat', {'message': 'hello'})
+        self.rooms.join(self.c, self.code, spectator=True)
+        self.rooms.action(self.black, self.code, 'draw')
+        self.now += 16
+        self.assertIsNone(self.rooms.snapshot(self.red, self.code)['drawOffer'])
+        self.rooms.action(self.c, self.code, 'leave')
+        self.assertGreater(self.rooms.snapshot(self.red, self.code)['revision'], seen + 3)
+        self.assertEqual(send(self.red, 'a3a4', seen)['moves'], ['a3a4'])
+        # From here on the board has changed: the old sight of it is worth nothing, also when it is the same player's turn again.
+        now = self.rooms.snapshot(self.black, self.code)['revision']
+        for revision in (seen, now + 1, None, str(now), True):
+            self.assert_api(409, 'stale_revision', lambda: send(self.black, 'a6a5', revision))
+        self.assertEqual(len(send(self.black, 'a6a5', now)['moves']), 2)
+        self.assert_api(409, 'stale_revision', lambda: send(self.red, 'c3c4', seen))
+        # A move taken back brings the old board back, and a game that was paused goes on: both have to be seen first.
+        before = self.rooms.snapshot(self.red, self.code)['revision']
+        self.move(self.red, 'c3c4')
+        self.rooms.action(self.red, self.code, 'takeback')
+        self.assertEqual(self.rooms.action(self.black, self.code, 'takeback-accept')['moves'], ['a3a4', 'a6a5'])
+        self.assert_api(409, 'stale_revision', lambda: send(self.red, 'e3e4', before))
+        before = self.rooms.snapshot(self.red, self.code)['revision']
+        self.now += 40
+        self.assertEqual(self.rooms.snapshot(self.red, self.code)['status'], 'paused')
+        for user in (self.red, self.black):
+            self.rooms.action(user, self.code, 'ready')
+        self.assert_api(409, 'stale_revision', lambda: send(self.red, 'e3e4', before))
+        self.assertEqual(len(self.move(self.red, 'e3e4')['moves']), 3)
+
+    def test_a_room_saved_before_the_board_had_a_revision_goes_on(self):
+        self.started()
+        with self.rooms.connect() as db:
+            room = json.loads(db.execute('SELECT data FROM online_rooms WHERE code=?', (self.code,)).fetchone()['data'])
+            room.pop('boardRevision')
+            self.rooms._save(db, room)
+        before = self.rooms.snapshot(self.red, self.code)['revision']
+        self.rooms.action(self.black, self.code, 'chat', {'message': 'hello'})
+        self.assert_api(409, 'stale_revision', lambda: self.move(self.red, 'a3a4', expectedRevision=before))  # as strict as it was
+        self.assertEqual(self.move(self.red, 'a3a4')['moves'], ['a3a4'])
+
+    def play(self, moves):
+        for move in moves.split():
+            result = self.move(self.red if len(self.rooms.snapshot(self.a, self.code)['moves']) % 2 == 0 else self.black, move)
+        return result
+
+    def test_a_checkmate_ends_the_game(self):
+        self.started()
+        self.assertEqual(self.play('h2e2 a6a5 e2e6 a5a4 b2b4 i6i5')['status'], 'playing')
+        r = self.play('b4e4')  # the second Cannon behind the first
+        self.assertEqual((r['status'], r['result']), ('finished', {'over': True, 'winner': 'w', 'reason': 'Chiếu hết'}))
+        self.assert_api(409, 'game_not_live', lambda: self.move(self.black, 'i5i4'))
+        self.assertEqual([g['status'] for g in self.rooms.history(self.black)['games']], [r['result']])
+
+    def test_the_same_position_for_the_fourth_time_is_a_draw(self):
+        self.started(visibility='public')
+        self.rooms.join(self.c, self.code, spectator=True)
+        cycle = 'b0a2 b9a7 a2b0 a7b9 '
+        self.assertEqual(self.play(cycle + 'b0a2 b9a7 a2b0')['repetition'], '')
+        self.play('a7b9')
+        for person in (self.red, self.black, self.c):  # everybody is told before it counts, also after a pause
+            told = self.rooms.snapshot(person, self.code)
+            self.assertEqual((told['status'], told['repetition']), ('playing', 'Thế cờ này đã xuất hiện 3 lần. Thêm một lần như vậy nữa là hòa.'))
+        self.now += 40
+        self.assertEqual([self.rooms.snapshot(self.red, self.code)[key] for key in ('status', 'repetition')], ['paused', told['repetition']])
+        for person in (self.red, self.black):
+            self.rooms.action(person, self.code, 'ready')
+        r = self.play(cycle)
+        self.assertEqual((r['status'], r['result'], r['repetition']), ('finished', {'over': True, 'winner': None, 'reason': 'repetition'}, ''))
+        self.assert_api(409, 'game_not_live', lambda: self.move(self.red, 'a3a4'))
+        for person in (self.red, self.black):
+            games = self.rooms.history(person)['games']
+            self.assertEqual([(g['status'], len(g['moves'])) for g in games], [({'over': True, 'winner': None, 'reason': 'repetition'}, 12)])
+
+    def test_the_side_that_keeps_giving_check_loses(self):
+        self.started()
+        cycle = 'f5e5 e1f1 e5f5 f1e1 '  # the Black Cannon checks from two files in turn
+        self.assertIn('Đen đang chiếu ở mọi nước', self.play('h2f2 b7b5 e0e1 b5f5 a0a1 ' + cycle * 2)['repetition'])
+        r = self.play(cycle)
+        self.assertEqual((r['status'], r['result']), ('finished', {'over': True, 'winner': 'w', 'reason': 'perpetual_check'}))
+
+    def test_a_possible_chase_is_told_and_the_game_goes_on(self):
+        self.started()
+        r = self.play('b2b3 h7d7 b3b2 d7h7 ' * 4)  # the Red Cannon threatens the same Horse from both points
+        self.assertEqual((r['status'], r['result']['over'], len(r['moves'])), ('playing', False, 16))
+        self.assertIn('có thể là đuổi dai', r['repetition'])
+
+    def test_moves_taken_back_do_not_count_as_a_repetition(self):
+        self.started()
+        self.play('b0a2 b9a7 a2b0 a7b9 ' * 2 + 'b0a2 b9a7 a2b0')
+        self.rooms.action(self.red, self.code, 'takeback')
+        r = self.rooms.action(self.black, self.code, 'takeback-accept')
+        self.assertEqual((r['status'], len(r['moves'])), ('playing', 10))
+        self.assertIn('đã xuất hiện 3 lần', r['repetition'])  # with the Horses out, after the tenth half-move
+        self.assertEqual(self.play('a3a4 a7b9')['repetition'], '')
+        self.assertEqual(self.play('a4a5 a6a5')['status'], 'playing')
+
     def test_server_clock_and_increment_ignore_client_values(self):
         self.started(preset='blitz')
         self.now += 10

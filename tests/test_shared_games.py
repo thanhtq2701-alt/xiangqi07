@@ -298,6 +298,7 @@ class SharedGameTests(unittest.TestCase):
         self.assertEqual(shared_games.preview(game)[1], '1 nước · Xem lại từng nước trên bàn cờ.')
         self.assertEqual(shared_games.preview(game, True)[1], '1 move · Replay it move by move on the board.')
         self.assertEqual(shared_games.preview({'moves': ['x'] * 61, 'winner': None, 'reason': 'draw_agreed'})[1], 'Hòa · 31 nước · Xem lại từng nước trên bàn cờ.')
+        self.assertEqual(shared_games.preview({'moves': ['x'] * 12, 'winner': None, 'reason': 'repetition'}, True)[1], 'Draw · 6 moves · Replay it move by move on the board.')
         self.assertEqual(shared_games.preview({'moves': ['x'] * 60, 'winner': 'w', 'reason': 'Chiếu hết'}, True)[1], 'Red won · 30 moves · Replay it move by move on the board.')
 
     def test_a_long_game_is_checked_quickly(self):

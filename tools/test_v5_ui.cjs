@@ -87,6 +87,21 @@ test('two players on one device agree on a draw: one side offers it, the other o
   await press('Từ chối');assert.doesNotMatch(main(),/đề nghị hòa/);assert.equal(app.run('state.games[0].status.over'),false,'the game goes on');
   await press('Thỏa thuận hòa');await press('Đồng ý hòa');assert.deepEqual({...app.run('state.games[0].status')},{over:true,winner:null,reason:'Hai bên đồng ý hòa'});assert.match(main(),/Hai bên đồng ý hòa/);
 });
+test('a position that comes back is announced the third time, where it can be seen, and ends the game the fourth time',async()=>{
+  const app=harness({initialHash:'#home'});await settle();const main=()=>app.element('main').innerHTML,notice=()=>main().match(/<p class="notice" role="status">([^<]*)<\/p>/)?.[1]||'';
+  const start=()=>app.run(`state.games.push({id:'again'+state.games.length,title:'Ván hai người một máy',createdAt:Date.now(),mode:'local',player:'w',initialFen:XQ.START_FEN,fen:XQ.START_FEN,moves:[],status:{over:false,winner:null,reason:''},clock:{enabled:false}});location.hash='#game/'+state.games.at(-1).id;render();`);
+  const play=(moves,rounds=1)=>{for(let i=0;i<rounds;i++)for(const move of moves.split(' '))app.run(`moveGame(state.games.at(-1),'${move}')`);return {...app.run('state.games.at(-1).status')};};
+  const horses='b0a2 b9a7 a2b0 a7b9',cannon='b2b3 h7d7 b3b2 d7h7',message=()=>{const box=app.element('toast'),text=box.hidden?'':box.textContent;box.hidden=true;return text;};
+  start();message();play(horses+' b0a2 b9a7 a2b0');assert.equal(notice(),'');assert.equal(message(),'');play('a7b9');assert.equal(notice(),'Thế cờ này đã xuất hiện 3 lần. Thêm một lần như vậy nữa là hòa.');assert.equal(message(),notice(),'also as a message, because the text can be below the edge of the screen');
+  assert.ok(main().indexOf('data-action="draw-offer"')<main().indexOf(notice())&&main().indexOf(notice())<main().indexOf('<h3>Biên bản</h3>'),'neither the board nor a button moves under a finger');
+  // Another game with as many moves, opened in between.
+  app.run(`{const g=state.games.at(-1),other={...g,id:'other',moves:[]};let p=XQ.Position.fromFen(XQ.START_FEN);for(const move of 'a3a4 a6a5 c3c4 c6c5 e3e4 e6e5 g3g4 g6g5'.split(' ')){const before=p.fen(),side=p.turn;p=p.play(move);other.moves.push({move,before,after:p.fen(),side});}other.fen=p.fen();state.games.unshift(other);location.hash='#game/other';render();}`);
+  assert.equal(notice(),'');app.run(`location.hash='#game/'+state.games.at(-1).id;render();`);
+  play('b0a2');assert.equal(notice(),'Thế cờ này đã xuất hiện 3 lần. Thêm một lần như vậy nữa là hòa.');assert.equal(message(),'','the same words are said once');play('a6a5');assert.equal(notice(),'','another position');
+  start();const {over,winner,needsVerification,reason}=play(horses,3);assert.deepEqual([over,winner,needsVerification],[true,null,false]);assert.equal(notice(),'','the result says it now');
+  assert.match(main(),new RegExp(`<h2>Ván đã kết thúc</h2><p><span>${reason}</span>`));assert.match(reason,/^Hòa: thế cờ này đã xuất hiện 4 lần/);
+  start();play(cannon,2);assert.match(notice(),/^Đỏ đe dọa bắt cùng một quân ở mọi nước và thế cờ này đã xuất hiện 3 lần: có thể là đuổi dai/);assert.equal(play(cannon).needsVerification,true);assert.match(main(),/<h2>Cần kiểm chứng phán quyết<\/h2>/);
+});
 test('every name of a button is handled in one place only',()=>{
   const source=fs.readFileSync(path.join(__dirname,'../web/app.js'),'utf8'),start=source.indexOf('switch(a){'),names=[...source.slice(start,source.indexOf("document.addEventListener('change'",start)).matchAll(/case'([\w-]+)':/g)].map(m=>m[1]);
   assert.ok(names.length>60);assert.deepEqual(names.filter((name,i)=>names.indexOf(name)!==i),[],'the second one would never be reached');

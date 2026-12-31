@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from app.rules import Position, START_FEN, index
 from app.engine import LocalEngine, evaluate
+from app import repetition
 from app.puzzles import PUZZLES
 
 
@@ -108,9 +109,63 @@ def fen_cases():
     return result
 
 
+# Kinds of repetition that chance hardly ever finds.
+RARE_CYCLES = [
+    ('6H2/5P3/4kc3/9/9/4h4/6C2/4C4/5K3/4R1R2 b', 'e4f6 e2f2 f6e4 f2e2'),  # both sides give check with every move
+    ('9/1C1c1P3/4k4/3r5/9/9/2p6/4c4/3R5/3KC4 b', 'e2d2 d1e1 d2e2 e1d1'),
+    ('3k5/4P4/8C/9/3r5/1p7/3c5/C8/5p3/3K5 b', 'd3e3 a2d2 e3d3 d2a2'),  # one side with every move, the other with every second
+    ('9/3k5/9/5CR1r/8r/4h4/9/9/5K3/9 b', 'e4d2 f1f2 d2e4 f2f1'),  # check against a threat
+    ('2ck5/9/9/9/3H3r1/9/9/7R1/9/4K4 w', 'h2h0 h5h3 h0h2 h3h5'),  # both sides chase one piece
+    ('3k5/8c/9/9/8h/9/6R2/9/4K3C/9 w', 'g3b3 i5h3 b3g3 h3i5'),  # the Horse threatens, then the Cannon behind it
+    ('3k5/9/9/3c5/9/9/9/9/3K5/3H5 b', 'd6d5 d1d2 d5d6 d2d1'),  # the Cannon may not leave the file of the two Generals
+    ('4k4/3R5/9/9/9/9/9/9/9/5K3 w', 'd8d7 e9e8 d7d8 e8e9' + ' d8e8 e9d9 e8d8 d9e9' * 3),  # only the last four times count
+]
+
+
+def repetitions():
+    """Games in which a position comes back up to five times, sometimes with another cycle in between."""
+    games = [(fen, cycle.split() * times) for fen, cycle in RARE_CYCLES for times in (1, 2, 3, 4)]
+    rng = random.Random(97)
+    while len(games) < 300:
+        board = ['.'] * 90
+        board[index(rng.choice(('d0', 'e0', 'f1')))], board[index(rng.choice(('d9', 'e9', 'f8')))] = 'K', 'k'
+        for piece in 'RHCP':
+            for mine in (piece, piece.lower()):
+                spot = rng.randrange(90)
+                if board[spot] == '.' and rng.random() < .5:
+                    board[spot] = mine
+        try:
+            pos = Position.from_fen(Position(tuple(board), rng.choice('wb')).fen())
+        except ValueError:
+            continue
+        cycles = []
+        for _ in range(5):
+            moves, now = [], pos
+            for undo in (None, None, 0, 1):
+                quiet = [m for m in now.legal_moves() if now.board[index(m[2:])] == '.']
+                if undo is not None:
+                    quiet = [m for m in quiet if m == moves[undo][2:] + moves[undo][:2]]
+                if not quiet:
+                    break
+                moves.append(rng.choice(quiet))
+                now = now.play(moves[-1])
+            if len(moves) == 4 and now == pos:
+                cycles.append(moves)
+        if cycles:
+            often, sometimes = rng.choice(cycles), rng.choice(cycles)
+            games.append((pos.fen(), sum((sometimes if rng.random() < .1 else often for _ in range(rng.choice((2, 3, 3, 4)))), [])))
+    result = []
+    for fen, moves in games:
+        fens = [fen]
+        for move in moves:
+            fens.append(Position.from_fen(fens[-1]).play(move).fen())
+        result.append(dict(fen=fen, moves=moves, ruling=repetition.ruling(fens, moves)))
+    return result
+
+
 NODE_CHECK = r"""
 const fs = require('fs'), assert = require('assert');
-const XQ = require(process.argv[1]), input = JSON.parse(fs.readFileSync(0, 'utf8'));
+const XQ = require(process.argv[1]), CC = require(process.argv[2]), input = JSON.parse(fs.readFileSync(0, 'utf8'));
 let positions = 0, childPositions = 0, engineLines = 0;
 for (const c of input.positions) {
   const p = new XQ.Position(c.board, c.turn);
@@ -132,6 +187,12 @@ for (const c of input.positions) {
 for (const c of input.fens) {
   if (c.canonical === null) assert.throws(() => XQ.Position.fromFen(c.fen));
   else assert.equal(XQ.Position.fromFen(c.fen).fen(), c.canonical);
+}
+const rulings = {};
+for (const c of input.repetitions) {
+  const {over, winner, reason, code, needsVerification} = CC.repetitionStatus(c.fen, c.moves);
+  assert.deepStrictEqual({over, winner, reason, code, needsVerification}, c.ruling, c.fen + ' ' + c.moves.join(' '));
+  rulings[code] = (rulings[code] || 0) + 1;
 }
 for (let i = 0; i < 90; i++) assert.equal(XQ.index(XQ.square(i)), i);
 for (const sq of ['a10', 'j1', '-1', '', null, '11']) assert.throws(() => XQ.index(sq));
@@ -176,7 +237,7 @@ assert.equal(terminalResult.score, -100000);
 assert.deepStrictEqual(terminalResult.ranked, []);
 const began = performance.now();
 const bounded = XQ.analyze(start, {depth: 2, maxMs: 250});
-console.log(JSON.stringify({positions, childPositions, fenCases: input.fens.length, perft2,
+console.log(JSON.stringify({positions, childPositions, fenCases: input.fens.length, perft2, rulings,
   enginePositions: input.engines.length, engineLines, invalidInputs: 10,
   initialSearch: {depth: bounded.depth, complete: bounded.complete, elapsedMs: Math.round(performance.now() - began)},
   result: 'PASS'}));
@@ -197,8 +258,8 @@ def main():
         result = engine.analyze(puzzle['fen'])
         assert result['depth'] == 2, 'Python reference search did not finish.'
         engines.append(dict(id=puzzle['id'], fen=puzzle['fen'], score=result['score'], ranked=result['lines']))
-    data = dict(positions=fixtures(), fens=fen_cases(), engines=engines)
-    result = subprocess.run([node, '-e', NODE_CHECK, str(ROOT / 'web/xiangqi.js')],
+    data = dict(positions=fixtures(), fens=fen_cases(), engines=engines, repetitions=repetitions())
+    result = subprocess.run([node, '-e', NODE_CHECK, str(ROOT / 'web/xiangqi.js'), str(ROOT / 'web/game-tools.js')],
                             input=json.dumps(data, ensure_ascii=False), encoding='utf-8',
                             capture_output=True, timeout=180)
     if result.returncode:

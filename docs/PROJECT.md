@@ -23,7 +23,8 @@ hay mức sẵn sàng vận hành.
   khoản, đồng bộ hoặc PvP.
 - Luật: `app/rules.py` và `web/xiangqi.js`, có kiểm tra đối chiếu bằng
   `tools/check_browser_rules.py`. Ở Python, `Position.allows()` trả lời cho một nước mà không liệt kê mọi nước của thế cờ
-  (31/12/2026); `play()` dùng nó, và test so nó với `legal_moves()` ở mọi cặp điểm.
+  (31/12/2026); `play()` dùng nó, và test so nó với `legal_moves()` ở mọi cặp điểm. Lặp thế: `app/repetition.py` cho phòng
+  trực tuyến, `repetitionStatus` trong `web/game-tools.js` cho ván trên thiết bị (§3, mục 6–10).
 - Bằng chứng phân tích: `app/pikafish.py` và `web/engine-client.js`. Kiểm tra
   mọi PV hợp lệ, góc nhìn điểm, mate/cp và bound; không để LLM tự chế nước hay
   điểm. Ván của khách được xem lại ngay trên thiết bị bằng `web/local-review.js`
@@ -189,9 +190,9 @@ hay mức sẵn sàng vận hành.
   người học. `tools/test_startup.cjs` giữ điều này và giữ phần tải lúc mở dưới 330 KB khi nén (không tính phông, ảnh).
   Trang mở lâu: ngày mở bài được tính lại mỗi khi sang ngày mới (`curriculum.js`), không cần tải lại trang.
   Phòng cờ tự cập nhật mỗi 2 giây; khi chuột đang được giữ, việc vẽ lại chờ đến lúc nhả (`redraw()` trong `online-play.js`).
-  `tools/test_browser.cjs` (30/12/2026) đi trọn 14 hành trình trong trình duyệt thật bằng chuột và bàn phím giả lập:
-  ván đầu của khách và lời giải, bài nhiều nước, tài khoản trên hai máy, quên mật khẩu, phòng hai người, báo cáo và chặn, chia sẻ ván, cây khai cuộc,
-  link thế cờ và nhắc nghỉ, tiếng Anh, mất mạng, để nền, mở lâu. `tools/browser.cjs` điều khiển trình duyệt qua cổng gỡ lỗi của nó, không cần npm package. Chỉ thử với
+  `tools/test_browser.cjs` (30/12/2026) đi trọn 15 hành trình trong trình duyệt thật bằng chuột và bàn phím giả lập:
+  ván đầu của khách và lời giải, bài nhiều nước, tài khoản trên hai máy, quên mật khẩu, phòng hai người, lặp thế trong phòng, báo cáo và chặn,
+  chia sẻ ván, cây khai cuộc, ván mẫu, link thế cờ và nhắc nghỉ, tiếng Anh, mất mạng, để nền, mở lâu. `tools/browser.cjs` điều khiển trình duyệt qua cổng gỡ lỗi của nó, không cần npm package. Chỉ thử với
   Chrome và Edge trên máy tính; chưa thử Safari, Firefox hay điện thoại thật, và không chạy Pikafish.
   Màu: `--primary` là màu nền của nút, `--primary-text` là màu chữ. Test: `tools/test_keyboard.cjs`.
 - Kế hoạch tuần, huy hiệu và số quân (30/12/2026, `next-practice.js`): cả ba tính lại từ dữ liệu
@@ -246,7 +247,13 @@ hay mức sẵn sàng vận hành.
   Test: `tools/test_public_pages.cjs`.
 - PvP: server giữ phòng, ván, revision/nonce và đồng hồ; không lấy JSON của
   client làm ván chính thức. Review phải khớp `online-<gameId>` đã kết thúc trên
-  server.
+  server. `revision` tăng ở mọi thay đổi của phòng, `boardRevision` chỉ khi bàn cờ hoặc trạng thái ván đổi (31/12/2026): nước đi
+  gửi từ trang chưa thấy một lời nhắn hay một lời đề nghị hòa vẫn được nhận, nước đi cho bàn cờ đã khác thì bị từ chối. Trong
+  `online-play.js`, câu trả lời cho một câu hỏi gửi trước khi người chơi bấm nút thì bị bỏ (`epoch`), dù nó về sau.
+  Trong lúc chờ máy chủ, không gì phía trên nút bấm hay bàn cờ được thêm vào hay mất đi, vì cú bấm kế tiếp sẽ trượt: "Đang gửi
+  tới máy chủ…" và "Mất kết nối, đang thử lại…" nổi trên thanh đầu trang (`floating()`), lý do bị từ chối nằm dưới các nút
+  (`trouble()`), lời đề nghị của đối thủ nằm sau các nút và ở màn hình một cột thì nổi trên thanh đầu trang (`.offer.asks`).
+  Khi ván bắt đầu, `showBoard()` trong `app.js` đưa bàn cờ và hai đồng hồ vào tầm nhìn; màn hình thấp thì bàn cờ và đồng hồ của mình.
 - Báo cáo, chặn và ẩn hồ sơ (31/12/2026, `app/player_safety.py`, `web/player-safety.js`): hai bảng `player_blocks` và
   `player_reports`; mọi hàm chạy trong giao dịch của nơi gọi. Người bị báo hay bị chặn có thể là khách của phòng, nên hai
   bảng không có khóa ngoại: `forget()` dọn khi một người bị xóa, `prune()` dọn phần đã hết hạn (chạy cùng `prune-rooms`).
@@ -537,6 +544,8 @@ Nguồn đã tra cứu:
 [World Xiangqi Rules 2018 (WXF)](https://www.wxf-xiangqi.org/images/wxf-rules/2018_World_XiangQi_Rules_English2018.pdf)
 (Điều 3.1 H–I, 3.2 B–D, 8, 19; lặp hòa xét bốn lần xuất hiện, hai bên cùng
 chiếu không suy ra bên chiếu trước thua),
+[Luật Cờ tướng Việt Nam, Quyết định 1409/2004/QĐ-UBTDTT ngày 23/09/2004](https://caselaw.vn/van-ban-phap-luat/229293-quyet-dinh-1409-2004-qd-ubtdtt-tt1-ve-viec-ban-hanh-luat-co-tuong-do-bo-truong-chu-nhiem-uy-ban-the-duc-the-thao-ban-hanh)
+(đọc ngày 31/12/2026: Điều 7, 12, 23 và 24.1–24.4; trang này không ghi văn bản còn hiệu lực hay không),
 [trang giới thiệu của WXF](https://www.wxf-xiangqi.org/index.php?Itemid=291&id=269&lang=en&option=com_content&view=article)
 và [luật Ziga](https://zigavn.com/cotuong/luat-co-tuong) cho cách trình bày ký
 phổ Việt (Tg, S, X, M, P, B; từ 04/11/2026 Tượng ghi là V; tiến `.`, thoái `/`,
@@ -556,29 +565,36 @@ thế tự tạo. Đây không phải chứng nhận chuẩn trọng tài giải
    để trống.
 5. Nước không hợp lệ chỉ báo nguyên nhân luật (cản chân/mắt, ngòi Pháo, qua
    sông, ra khỏi cung, cùng bên, tự chiếu, đối mặt Tướng); không gợi ý nước.
-6. Lặp ba lần chỉ cảnh báo; lặp bốn lần xét trên toàn bàn và bên đến lượt.
-7. Chiếu liên tục một bên trong ba đoạn giữa lần xuất hiện thứ nhất và thứ tư:
-   bên đó thua. Triển khai hẹp, chưa có quy trình cảnh cáo/trọng tài.
-8. Lặp yên tĩnh chỉ tự hòa khi không có nước chiếu và không có nước bắt quân hợp
-   lệ nào của cả hai bên trong chu kỳ.
-9. Hai bên cùng chiếu, chiếu xen bắt hoặc khả năng đuổi: trả
-   `needsVerification: true`, không tự gán kết quả và không cộng vào thống kê.
-   Mỗi nước trong chu kỳ được gắn `check`, `threat` (sau nước đó quân vừa đi
-   ăn được quân, hoặc quân khác có thêm nước ăn mới) hoặc `idle`; nhãn
-   `perpetual-chase-review` (một bên đe dọa mọi nước, bên kia chỉ chờ, kèm
-   `chaser`), `check-chase-review`, `mutual-chase-review`,
-   `idle-repetition-review` hoặc `repetition-review` chỉ giúp người duyệt, không
-   phải phán quyết. Chưa xét quân được bảo vệ, căn thật/giả, ghim, ngoại lệ
-   Tướng/Tốt hay Mã/Pháo đuổi Xe; phòng online trên máy chủ chưa dùng bộ phân
-   loại này.
-10. Không bắt quân: đếm từ các nước đã có, ăn quân thì về 0; từ 100 nửa nước chỉ
-    yêu cầu kiểm chứng.
+6. Lặp thế là cùng bàn cờ và cùng bên đến lượt (31/12/2026). Lần thứ ba báo trước,
+   lần thứ tư thì xử; số lần lấy theo WXF. Chu kỳ được xét là các nước giữa lần
+   thứ nhất và lần thứ tư. Phòng trực tuyến và ván trên thiết bị theo cùng một
+   luật, cùng câu chữ; `tools/check_browser_rules.py` so hai bản trên 300 ván lặp.
+   Trong phòng, nước đã đi lại không được đếm.
+7. Chiếu mãi: bên nào chiếu ở mọi nước của chu kỳ thì thua, kể cả khi bên kia có
+   lúc chiếu lại hoặc đuổi quân. Hai bên cùng chiếu ở mọi nước thì hòa.
+8. Không bên nào chiếu ở mọi nước, cũng không bên nào đe dọa cùng một quân ở mọi
+   nước, thì hòa: đi qua đi lại, vừa chiếu vừa dọa xen nhau, dọa hai quân khác nhau.
+9. Một bên hoặc cả hai đe dọa bắt cùng một quân ở mọi nước: Cờ Chill nói "có thể là
+   đuổi dai" và không tự xử. Ván trên thiết bị dừng với `needsVerification: true`,
+   không cộng vào thống kê; ván trong phòng chơi tiếp, hai người tự đổi nước hoặc
+   thỏa thuận hòa. "Đe dọa" được hiểu rộng: sau nước đó quân vừa đi ăn được quân kia,
+   hoặc quân khác có thêm nước ăn nó; nước ăn làm hở Tướng mình thì không tính. Chưa xét
+   quân kia có được bảo vệ không (căn thật/giả), ngoại lệ Tướng/Tốt hay Mã/Pháo đuổi Xe,
+   nên nhiều ca để ngỏ ở đây thật ra là hòa.
+   Đối chiếu một lần ngày 31/12/2026 (script không nằm trong repo): 5.892 thế lặp lần
+   thứ tư sinh ngẫu nhiên, so với cách Pikafish 2026-09-06 với cài đặt mặc định tự chấm cùng thế
+   đó. 4.261 ca hòa và 88 ca chiếu mãi giống nhau; trong 1.543 ca để ngỏ, Pikafish coi 35 ca là đuổi dai và 1.508 ca
+   là hòa; không có ca nào trái nhau. Pikafish không phải trọng tài và chưa có trọng tài nào xem lại.
+10. Không bắt quân: đếm từ các nước đã có, ăn quân thì về 0. Từ 100 nửa nước, ván
+    trên thiết bị dừng để kiểm chứng, còn phòng chỉ hiện lời nhắc: luật 2004 để một
+    bên xin hòa và đếm riêng nước chiếu, phần này chưa làm.
 11. Chiếu hết và hết nước hợp lệ ưu tiên trước lặp thế: bên không còn nước thua.
 
 API `web/game-tools.js` (nối vào `CC` trên trình duyệt, xuất CommonJS để test):
 `notateMove`, `parseNotation`, `parseGameNotation`, `pairMoveHistory`,
 `illegalMoveReason`, `repetitionStatus`. Module dựng lại từng nước bằng bộ luật,
-không tin FEN do đầu vào cung cấp. Test: `node tools/test_preview_game_tools.cjs`.
+không tin FEN do đầu vào cung cấp. Test: `node tools/test_preview_game_tools.cjs`,
+`tests/test_repetition.py` và một hành trình trong `tools/test_browser.cjs`.
 Còn cần người duyệt ví dụ luật có FEN và toàn lịch sử, xác nhận phiên bản điều
 lệ áp dụng và cách xử lý ván cần kiểm chứng.
 
@@ -751,8 +767,9 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
   ngày học liền và vài câu kể lại tuần (29/12/2026, `web/next-practice.js`) được tính lại từ lịch
   sử đã lưu, không lưu thêm gì; mức 3 bài/1 ván là quy tắc thử, chưa kiểm chứng. Ván phân tích lại
   được tính vào tuần của lần phân tích mới nhất.
-- Chưa xác minh mọi phán quyết lặp/chiếu dai/đuổi dai theo luật giải đấu Việt
-  Nam; không đưa ranked lên khi chưa làm phần này.
+- Chưa có trọng tài nào xem lại cách xử lặp thế và chiếu dai (§3, mục 6–10), và đuổi dai chưa được
+  xử; không đưa ranked lên khi chưa làm phần này. Phòng đã qua lần lặp thứ tư từ trước bản
+  31/12/2026 thì hết ván ở lần lặp kế tiếp mà không được báo trước.
 
 ### Kỹ thuật và dữ liệu
 
@@ -965,8 +982,8 @@ Trước hết: cho vài người mới thử bản 28/12/2026 theo
    lại: ván thử của người thật cho cấp 1–3; đo thời gian mỗi nước trên chính VM;
    không gán Elo. Sau deploy
    21/11/2026, RAM trống trên VM giảm khoảng 210 MB khi Pikafish chạy thường trực.
-8. Câu trả lời bằng mũi tên: đã làm (30/12/2026). Còn lại: luật
-   lặp/đuổi, chat có quản trị; thử tải nhỏ
+8. Câu trả lời bằng mũi tên: đã làm (30/12/2026). Luật lặp thế và chiếu dai trong phòng: đã
+   làm (31/12/2026). Còn lại: luật đuổi dai, chat có quản trị; thử tải nhỏ
    và chốt luật trước bất kỳ ranked nào.
 9. PvP: đã giảm tải polling (21/11/2026, §4). Còn lại: đo trên một VM thử
    (không phải production); nếu cần hơn ~200 người cùng lúc thì giảm thời gian
@@ -1016,7 +1033,7 @@ python tools/run_checks.py
 ```
 
 Phần cuối của bộ kiểm tra mở Chrome, Chromium hoặc Edge có sẵn trên máy, chạy ẩn với hồ sơ trống riêng, và đi trọn
-các hành trình của người dùng (tự bật máy chủ riêng với database tạm, khoảng nửa phút). Máy không có trình duyệt nào
+các hành trình của người dùng (tự bật máy chủ riêng với database tạm, khoảng một phút). Máy không có trình duyệt nào
 thì phần này ghi `SKIPPED`; trình duyệt ở chỗ khác thì đặt `CO_CHILL_BROWSER`. Chạy riêng, hoặc chỉ một hành trình:
 
 ```powershell

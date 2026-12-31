@@ -16,7 +16,7 @@ import sqlite3
 import threading
 import time
 
-from app import player_safety
+from app import player_safety, repetition
 from app.cloud_store import APIError, safe_name
 from app.rules import Position, START_FEN, other
 
@@ -312,8 +312,8 @@ class OnlineRooms:
                 'messages': [m for m in room['messages'] if m['userId'] not in blocked][-40:],
                 'rematch': [x for x in room['rematch'] if x not in blocked],
                 'blocked': [p['id'] for p in (*room['players'].values(), *spectators) if p and p['id'] in blocked],
-                'chatOptions': MESSAGES,
-                'ranked': False, 'rulesNotice': 'Giao hữu thử nghiệm; luật chiếu đuổi và lặp giải đấu chưa được kiểm chứng đầy đủ.'}
+                'chatOptions': MESSAGES, 'repetition': '' if room['status'] == 'finished' else self._ruling(room)['reason'],
+                'ranked': False, 'rulesNotice': 'Ván giao hữu: thế cờ xuất hiện 4 lần thì hòa, bên nào chiếu ở mọi nước thì thua. Cờ Chill không tự xử đuổi dai.'}
 
     def create(self, user, data=None):
         person = self.identity(user)
@@ -538,6 +538,7 @@ class OnlineRooms:
                     raise APIError(409, 'Mã yêu cầu đã dùng cho thao tác khác.', 'nonce_reused')
                 return self._snapshot(room, person['id'], db)
             side = self._side(room, person['id'])
+            board = self._board(room)
             if action == 'ready':
                 self._require_player(room, person['id'])
                 if room['status'] not in ('waiting', 'paused') or not all(room['players'].values()):
@@ -553,7 +554,9 @@ class OnlineRooms:
             elif action == 'move':
                 self._require_player(room, person['id'])
                 self._playing(room)
-                if type(data.get('expectedRevision')) is not int or data['expectedRevision'] != room['revision']:
+                # A message, a viewer or an offer raises the revision too; only a move on another board is refused.
+                seen = data.get('expectedRevision')
+                if type(seen) is not int or not room.get('boardRevision', room['revision']) <= seen <= room['revision']:
                     raise APIError(409, 'Bàn cờ đã thay đổi. Hãy lấy trạng thái mới.', 'stale_revision', revision=room['revision'])
                 pos = Position.from_fen(room['fen'])
                 if pos.turn != side:
@@ -575,6 +578,9 @@ class OnlineRooms:
                 if room['takebackOffer'] and room['takebackOffer']['by'] == person['id']:
                     room['takebackOffer'] = None
                 outcome = after.status()
+                if not outcome['over']:
+                    outcome = self._ruling(room)
+                    outcome['reason'] = 'perpetual_check' if outcome['winner'] else 'repetition'
                 if outcome['over']:
                     self._finish(db, room, outcome['winner'], outcome['reason'])
             elif action == 'resign':
@@ -679,11 +685,23 @@ class OnlineRooms:
             else:
                 raise APIError(404, 'Thao tác phòng chưa được hỗ trợ.', 'unknown_room_action')
             room['revision'] += 1
+            if self._board(room) != board:
+                room['boardRevision'] = room['revision']
             if nonce_key:
                 room['nonces'][nonce_key] = digest
                 room['nonces'] = dict(list(room['nonces'].items())[-128:])
             self._save(db, room)
             return self._snapshot(room, person['id'], db)
+
+    @staticmethod
+    def _board(room):
+        """What a player has to have seen before the next move: a game that goes on, with these moves."""
+        return room['status'], len(room['moves'])
+
+    @staticmethod
+    def _ruling(room):
+        """A position that keeps coming back, from the moves of this game alone: moves taken back do not count."""
+        return repetition.ruling([m['fenBefore'] for m in room['moves']] + [room['fen']], [m['move'] for m in room['moves']])
 
     @staticmethod
     def _playing(room):

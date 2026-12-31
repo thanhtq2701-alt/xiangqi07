@@ -170,7 +170,7 @@ No Xiangqi expert has reviewed any of them. The app checks the rules, checkmates
 
 ## 🔎 Worth a look
 
-- **The same movement rules in two languages.** They exist in Python for the server and in JavaScript for the browser. [`tools/check_browser_rules.py`](tools/check_browser_rules.py) compares them on every change. Repetition is judged only in the browser.
+- **The same movement rules in two languages.** They exist in Python for the server and in JavaScript for the browser. [`tools/check_browser_rules.py`](tools/check_browser_rules.py) compares them on every change, including what they decide when a position keeps coming back.
 - **One account on two devices.** [`tools/test_two_devices.cjs`](tools/test_two_devices.cjs) runs 35 tests, including conflicts and merging when both devices have new progress.
 - **A game review that runs in the browser.** [`web/local-review.js`](web/local-review.js) checks a guest's game on their own device. It looks a few moves ahead for both sides, and looks again, deeper, before it calls a move a mistake. On 840 positions from simulated beginner games, made after the search was final, Pikafish agreed with 79 of the 87 mistakes it reported. It found only 43 of the 76 larger ones, so the page never says that a game had no mistakes.
 - **Exercises that state their source.** In [`web/curriculum-pack.js`](web/curriculum-pack.js), every exercise says where its position comes from, how its solution was checked, and that no expert has reviewed it.
@@ -206,7 +206,7 @@ No Xiangqi expert has reviewed any of them. The app checks the rules, checkmates
 
 - The bot levels are not calibrated against real players and carry no Elo. The server bot uses [Pikafish](https://github.com/official-pikafish/Pikafish), a separate GPL-3.0 engine that is not included in this repository.
 - Explanations are templates, my own notes, or AI-written text prepared in advance. There is no trained AI coach.
-- Perpetual chase and mixed repetition are not fully judged. The app marks those cases for review instead of guessing a result, and online rooms have no repetition rule yet.
+- Perpetual chase is not decided, because its rule has many exceptions. The app says that it may be one: a game on one device stops for review instead of guessing a result, and a game in an online room goes on. No referee has checked how the app handles repetition.
 - The review schedule and progress signals are simple, experimental rules. No measured learning impact is claimed.
 
 ## 💻 Run it yourself
