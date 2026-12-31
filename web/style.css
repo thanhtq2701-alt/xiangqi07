@@ -1574,3 +1574,41 @@ form[data-cloud-form] + .subtle { margin-top:20px; }
 }
 /* A folded panel has smaller words, its fields do not: below 16px an iPhone zooms into the field. */
 form[data-cloud-form] .field input { font-size:1rem; }
+/* ---- A shared game (share-game.js), and the move on the board in every record that can be stepped through ---- */
+.notation-table [aria-current] { border-radius:8px; background:var(--gold-soft); font-weight:700; }
+.engine-lines + .notation-scroll { margin-top:18px; }
+.share-view .board-shell + .board-meta { margin-top:12px; }
+.share-view .copy-row { margin-block:0 14px; }
+.moment-top .position-actions .primary { margin-top:0; min-height:0; }
+.share-view .board-meta .player-pill { min-width:0; overflow-wrap:anywhere; }
+.share-view .board-meta .player-pill > :not(b) { flex:none; }
+/* Always one row under the board: where the board is narrow, the two steps show only their arrows. */
+.share-view .share-steps { container-type:inline-size; flex-wrap:nowrap; gap:8px; margin:0 0 12px; }
+.share-view .share-steps > * { flex:none; }
+.share-view .share-steps .pill { justify-content:center; min-width:5.8em; font-variant-numeric:tabular-nums; }   /* the buttons stay where they are while the numbers grow */
+@container (max-width:27em) { .share-view .share-steps [data-action] { width:44px; padding-inline:0; } .share-view .share-steps [data-action] span { display:none; } .share-view .share-steps .primary { padding-inline:18px; white-space:nowrap; } }
+@container (max-width:19em) { .share-view .share-steps .pill { min-width:0; padding-inline:6px; } .share-view .share-steps .primary { padding-inline:6px; font-size:14px; } }
+/* A phone: both names, the whole board and the steps share one screen, between the header and the menu. */
+@media(max-width:620px) {
+  .share-view .share-steps .primary { flex:1 1 auto; }
+  .share-view .board-panel { --around:274px; width:100%; max-width:max(250px,calc((100svh - var(--header) - var(--around)) * .89)); margin-inline:auto; }
+}
+@media(max-width:620px) and (max-height:740px) {
+  .share-view .board-panel { --around:234px; }
+  .share-view .board-panel > .board-meta,.share-view .board-shell + .board-meta { margin-block:0 8px; }
+  .share-view .board-shell { margin-bottom:8px; padding-bottom:6px; }
+  .share-view .board-caption { display:none; }
+}
+@media(max-width:620px) and (max-height:620px) { body:has(.share-view) .site-header { position:static; } main:has(.share-view) { --header:0px; } }
+@media(min-width:821px) { main:has(.board-panel) .share-view { --around:262px; } }
+@media(min-width:821px) and (max-width:900px) and (orientation:portrait) {
+  main:has(.board-panel) .share-view { grid-template-columns:minmax(0,1fr); }
+  .share-view .board-panel { position:static; justify-self:center; width:100%; max-width:calc((100svh - var(--header) - 20px - var(--around)) * .9 + var(--sides)); }
+}
+@media(min-width:621px) and (max-height:500px) {
+  .share-view .player-pill { flex-wrap:wrap; gap:0 8px; }
+  main:has(.board-panel) .share-view .share-steps { display:grid; grid-template-columns:1fr 1fr; }
+  .share-view .share-steps > * { grid-column:1 / -1; min-width:0; padding-inline:4px; justify-content:center; }
+  .share-view .share-steps [data-action] { grid-area:1 / 1; }
+  .share-view .share-steps [data-action="replay-next"] { grid-area:1 / 2; }
+}

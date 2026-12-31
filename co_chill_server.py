@@ -18,15 +18,16 @@ import secrets
 import time
 from socketserver import ThreadingMixIn
 from threading import Lock
+from html import escape
 from http import HTTPStatus
 from http.cookies import SimpleCookie
 from urllib.parse import parse_qs, unquote, urlsplit
 from wsgiref.simple_server import make_server, WSGIRequestHandler, WSGIServer
 
 from app.cloud_store import APIError, CloudStore, MAX_STATE_BYTES, SESSION_SECONDS, display_name, metrics, personal_export, sha, utc, verify_password
-from app import content_store, player_safety
+from app import content_store, player_safety, shared_games
 from app.rules import Position
-from app.online_rooms import DELETED_PREFIX, GUEST_PREFIX, GUEST_RETENTION_DAYS, OnlineRooms
+from app.online_rooms import GUEST_PREFIX, GUEST_RETENTION_DAYS, OnlineRooms
 from app.static_version import content_version
 
 ROOT = Path(__file__).resolve().parent
@@ -35,6 +36,7 @@ ROOM_COOKIE = 'co_chill_room_guest'
 GUEST_ROOM_SECONDS = 24 * 3600
 MAX_BODY = MAX_STATE_BYTES + 65536
 SIGN_IN = ('/api/auth/login', '/api/auth/register', '/api/auth/recover')  # the writes that need no session yet
+SHARES = '/api/account/shares'
 
 
 def same_token(given, expected):
@@ -99,6 +101,7 @@ class CloudApplication:
                 token_hash TEXT PRIMARY KEY, user_id TEXT UNIQUE NOT NULL,
                 display_name TEXT NOT NULL, csrf TEXT NOT NULL,
                 created_at REAL NOT NULL, expires_at REAL NOT NULL)''')
+            shared_games.install(db)
 
     def valid_host(self, environ):
         host = environ.get('HTTP_HOST', '')
@@ -194,10 +197,12 @@ class CloudApplication:
                 mime = {'.js': 'text/javascript', '.css': 'text/css'}.get(file.suffix, mimetypes.guess_type(file.name)[0] or 'application/octet-stream')
                 if mime.startswith('text/'):
                     mime += '; charset=utf-8'
-                raw = file.read_bytes()
+                raw, query = file.read_bytes(), parse_qs(environ.get('QUERY_STRING', ''))
+                if relative == 'index.html' and 'van' in query:
+                    raw = self.shared_page(raw, query)
                 # A year of browser caching only when ?v= matches this exact content (tools/stamp_static_versions.py).
                 # index.html is never cached, so a new deploy always points browsers at the new files.
-                versioned = file.suffix.lower() != '.html' and parse_qs(environ.get('QUERY_STRING', '')).get('v') == [content_version(raw)]
+                versioned = file.suffix.lower() != '.html' and query.get('v') == [content_version(raw)]
                 return self.response(start_response, 200, b'' if method == 'HEAD' else raw, mime,
                                      cache_control='public, max-age=31536000, immutable' if versioned else 'no-store')
             write = method in ('POST', 'PUT', 'PATCH', 'DELETE')
@@ -248,8 +253,9 @@ class CloudApplication:
                     if actor:
                         self.limit_reports(actor['id'], ip)
             # Rate-limit before transaction: failure counters survive rollback.
-            if path in ('/api/account', '/api/account/visibility', '/api/account/recovery-code', '/api/engine/analyze', '/api/feedback') and write:
-                self.store.throttle('action-' + path, sha(token) if token else ip, 30 if path == '/api/engine/analyze' else 20, 60)
+            limited = SHARES if path.startswith(SHARES) else path
+            if limited in ('/api/account', '/api/account/visibility', '/api/account/recovery-code', SHARES, '/api/engine/analyze', '/api/feedback') and write:
+                self.store.throttle('action-' + limited, sha(token) if token else ip, 30 if path == '/api/engine/analyze' else 20, 60)
             with self.store.connect(transaction=write and path != '/api/engine/analyze') as db:
                 user = self.store.session(db, token)
                 if write and path not in SIGN_IN:
@@ -392,6 +398,34 @@ class CloudApplication:
                 return 200, self.rooms.action(actor, code, action, data), headers
         raise APIError(404, 'Không tìm thấy thao tác phòng.', 'room_route_not_found')
 
+    def shared_page(self, raw, query):
+        """index.html for the link of a shared game: the same page, but the card in a chat speaks of the game."""
+        share_id, english = query['van'][0], query.get('lang') == ['en']
+        with self.store.connect() as db:
+            game = shared_games.find(db, share_id)
+        if not game:
+            return raw   # the page itself says that the link is wrong or switched off
+        title, text = shared_games.preview(game, english)
+        page = raw.decode('utf-8')
+        for name, value in (('title', title), ('description', text)):
+            page = re.sub(f'(<meta property="og:{name}" content=")[^"]*', lambda tag: tag[1] + escape(value), page, count=1)
+        page = re.sub('<meta property="og:url" content="[^"]*', lambda tag: tag[0] + escape(f"?van={share_id}{'&lang=en' if english else ''}"), page, count=1)
+        # For the people who were given the link, not for search engines.
+        return re.sub('<link rel="canonical"[^>]*>', '<meta name="robots" content="noindex">', page, count=1).encode('utf-8')
+
+    def shown(self, db, person, known):
+        """A player as strangers see them: by name only while that person's own profile is public. known: accounts already read."""
+        if person.startswith(GUEST_PREFIX):
+            return {'name': 'Khách', 'kind': 'guest', 'publicId': None}
+        if person not in known:
+            known[person] = db.execute('SELECT * FROM users WHERE id=?', (person,)).fetchone()
+        account = known[person]
+        if not account:
+            return {'name': 'Người chơi đã xóa', 'kind': 'deleted', 'publicId': None}
+        if self.store.profile_visible(account):
+            return {'name': account['display_name'], 'kind': 'public', 'publicId': account['public_id']}
+        return {'name': 'Người chơi ẩn', 'kind': 'private', 'publicId': None}
+
     def public_profile(self, db, public_id):
         """Owner decisions 19/11/2026: only online games; opponents follow their own setting.
 
@@ -401,22 +435,6 @@ class CloudApplication:
         if not row:
             raise APIError(404, 'Không tìm thấy hồ sơ công khai.', 'profile_not_found')
         uid, people = row['id'], {}
-
-        def opponent(person):
-            pid = person.get('id', '')
-            if pid.startswith(GUEST_PREFIX):
-                return {'name': 'Khách', 'kind': 'guest', 'publicId': None}
-            if pid.startswith(DELETED_PREFIX):
-                return {'name': 'Người chơi đã xóa', 'kind': 'deleted', 'publicId': None}
-            if pid not in people:
-                people[pid] = db.execute('SELECT * FROM users WHERE id=?', (pid,)).fetchone()
-            other = people[pid]
-            if not other:
-                return {'name': 'Người chơi đã xóa', 'kind': 'deleted', 'publicId': None}
-            if self.store.profile_visible(other):
-                return {'name': other['display_name'], 'kind': 'public', 'publicId': other['public_id']}
-            return {'name': 'Người chơi ẩn', 'kind': 'private', 'publicId': None}
-
         records = OnlineRooms.results_in_db(db, uid, limit=1000)
         totals = {'games': len(records), 'wins': 0, 'losses': 0, 'draws': 0}
         games = []
@@ -427,7 +445,7 @@ class CloudApplication:
             totals[{'draw': 'draws', 'win': 'wins', 'loss': 'losses'}[outcome]] += 1
             if index < 20:
                 games.append({'gameId': record['gameId'], 'endedAt': utc(record['endedAt']), 'side': side, 'outcome': outcome,
-                              'reason': record.get('result', {}).get('reason', ''), 'opponent': opponent(record['players']['b' if side == 'w' else 'w']),
+                              'reason': record.get('result', {}).get('reason', ''), 'opponent': self.shown(db, record['players']['b' if side == 'w' else 'w']['id'], people),
                               'initialFen': record['initialFen'], 'moves': [m['move'] for m in record['moves']]})
         return {'publicId': row['public_id'], 'displayName': row['display_name'], 'joined': utc(row['created_at'])[:7],
                 'totals': totals, 'games': games, 'source': 'server-recorded online games', 'ranked': False}
@@ -441,6 +459,8 @@ class CloudApplication:
             return 200, self.session_result(user), headers
         if path == '/api/content' and method == 'GET':
             return 200, {'puzzles': content_store.list_content(db, published=True), 'updatedAt': utc()}, headers
+        if path.startswith('/api/public/games/') and method == 'GET':
+            return 200, shared_games.view(db, path[len('/api/public/games/'):], lambda person: self.shown(db, person, {})), headers
         if path.startswith('/api/public/') and method == 'GET':
             return 200, self.public_profile(db, path[len('/api/public/'):]), headers
         if path in SIGN_IN and method == 'POST':
@@ -505,13 +525,24 @@ class CloudApplication:
         if path == '/api/state' and method == 'GET':
             return 200, self.store.state(db, uid), headers
         if path == '/api/state' and method == 'PUT':
-            return 200, self.store.save_state(db, uid, data), headers
+            before = self.store.state(db, uid)['state'] if shared_games.listed(db, uid) else None
+            saved = self.store.save_state(db, uid, data)
+            if before:
+                shared_games.follow(db, uid, before, data['state'])
+            return 200, saved, headers
+        if path == SHARES and method == 'POST':
+            return 200, {'share': shared_games.share(db, uid, data)}, headers
+        match = re.fullmatch(SHARES + '(?:/([0-9a-f]{16}))?', path)
+        if match and (method == 'DELETE' or method == 'GET' and not match[1]):
+            if method == 'DELETE':
+                shared_games.end(db, uid, match[1])
+            return 200, {'shares': shared_games.listed(db, uid)}, headers
         if path == '/api/export' and method == 'GET':
             state = self.store.state(db, uid)
             state['state'] = personal_export(state['state'])
             feedback = [self.feedback_view(row) for row in db.execute('SELECT id,category,message,context,status,created_at,updated_at FROM feedback WHERE user_id=? ORDER BY created_at', (uid,))]
             return 200, {'format': 'co-chill-account-export-v1', 'exportedAt': utc(), 'account': self.store.user_view(user), **state, 'feedback': feedback,
-                         'onlineGames': self.rooms.history(user, db=db)['games'],
+                         'onlineGames': self.rooms.history(user, db=db)['games'], 'sharedGames': shared_games.listed(db, uid),
                          'blockedPlayers': player_safety.blocks(db, uid), 'playerReports': player_safety.sent(db, uid),
                          'answerKeysIncluded': False, 'notice': 'Bản sao dữ liệu cá nhân để đọc; không bao gồm khóa đáp án hoặc dùng như bản sao lưu toàn database.'}, headers
         if path == '/api/feedback' and method == 'POST':

@@ -145,6 +145,9 @@ Mọi chỗ người dùng nhìn thấy không hiện tọa độ máy kiểu `a
 | ẩn hồ sơ / hiện lại hồ sơ | hide profile / show profile again |
 | người vận hành | operator |
 | mã khôi phục (khi quên mật khẩu) | recovery code |
+| chia sẻ ván / tắt link | share a game / turn off a link |
+| Người chia sẻ (thay cho tên, dưới bàn cờ) | Shared this game |
+| Tự chạy / Dừng (xem lại ván) | Auto-play / Stop |
 
 ## Nguồn tham khảo
 

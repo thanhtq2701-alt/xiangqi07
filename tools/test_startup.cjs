@@ -45,7 +45,7 @@ test('a page that opens in English asks for the English texts at once, a Vietnam
 });
 test('a file that the page asked for early does not look like a new version of Cờ Chill', () => {
   const source = read('v5-ui.js').match(/const fileList=.*;/)[0], list = vm.runInNewContext(`${source} fileList`), head = INDEX.slice(0, INDEX.indexOf('</head>'));
-  assert.equal(list(head + LATER.map(file => `<link rel="preload" as="script" href="${file}">`).join('')).join(), list(INDEX).join()); assert.equal(list(INDEX).length, LOADED.length + LATER.length + 1, 'every file of a visit, the English texts and the model games: a new version of any of them counts');
+  assert.equal(list(head + LATER.map(file => `<link rel="preload" as="script" href="${file}">`).join('')).join(), list(INDEX).join()); assert.equal(list(INDEX).length, LOADED.length + LATER.length + 2, 'every file of a visit, the English texts, the model games and the pages of shared games: a new version of any of them counts');
 });
 
 let passed = 0;

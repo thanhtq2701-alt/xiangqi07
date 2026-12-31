@@ -838,6 +838,21 @@ test('a page from before the stars, open beside a new one, erases neither stars 
   assert.deepEqual([page.status, page.games, page.added], ['saved', 'game,phone', 'kept / ']);
 });
 
+test('a link to a game ends when any machine deletes the game, not because a machine has not seen the game yet', async () => {
+  const pc = new Machine('PC'), phone = new Machine('phone'), visitor = new Machine('visitor'), file = fs.readFileSync(path.join(WEB, 'share-game.js'), 'utf8');
+  const page = await pc.open('#account'), opens = async (...ids) => (await Promise.all(ids.map(id => visitor.request(null, '/api/public/games/' + id)))).map(reply => reply.status).join();
+  const play = id => page.run(`{const next=XQ.Position.fromFen(XQ.START_FEN).play('h2e2').fen();state.games.push({id:'${id}',title:'${id}',createdAt:Date.now(),mode:'local',player:'w',initialFen:XQ.START_FEN,fen:next,moves:[{move:'h2e2',before:XQ.START_FEN,after:next,side:'w'}],status:{over:true,winner:'w',reason:'Xin thua'},clock:{enabled:false}});save();}`);
+  const share = async id => { page.run(`location.hash='#share/${id}'`); await idle(); await page.run(`CCShare.press('create','${id}',{})`); await idle(); return page.document.getElementById('main').innerHTML.match(/\?van=([0-9a-f]{16})</)[1]; };
+  await page.register('shares_games'); page.run(file); play('first'); await page.wait(); const first = await share('first'); assert.equal(await opens(first), '200');
+  // Shared at once, before the game itself has reached the account; meanwhile the phone saves what it knows.
+  play('second'); const second = await share('second'); const other = await phone.open('#account'); await other.login('shares_games'); assert.equal(other.games, 'first');
+  await other.type('first', 'Ghi ở điện thoại.').wait(); assert.equal(await phone.progress(), 'first'); assert.equal(await opens(first, second), '200,200', 'the account did not have the second game yet: that is not a deletion');
+  // Only the machine that signed in last is signed in. The other one comes back with its game and joins both.
+  await page.login('shares_games'); assert.equal(page.status, 'conflict'); await page.click('cloud-merge'); assert.equal(await pc.progress(), 'first,second'); assert.equal(await opens(first, second), '200,200');
+  await other.close(); const again = await phone.open('#account'); await again.login('shares_games'); assert.equal(again.games, 'first,second'); await again.click('delete-game', 'first'); assert.match(again.questions.at(-1), /Link chia sẻ ván này, nếu có, cũng tắt/); await again.wait(); assert.equal(await opens(first, second), '404,200');
+  await page.login('shares_games'); page.run("location.hash='#share'"); await idle(); const list = page.document.getElementById('main').innerHTML; assert.ok(list.includes(second)); assert.ok(!list.includes(first), 'the other machine reads the list of the server');
+  await page.click('delete'); assert.match(page.questions.at(-1), /link chia sẻ ván/); await page.wait(); assert.equal(await opens(second), '404');
+});
 test('branches of the opening tree walked on two machines become one history with one day', async () => {
   const pc = new Machine('PC'), phone = new Machine('phone');
   let page = await pc.open('#account');

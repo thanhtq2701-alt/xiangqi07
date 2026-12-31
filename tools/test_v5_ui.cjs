@@ -78,6 +78,19 @@ test('two players on one device: the board follows the side to move unless auto-
   app.run(`moveGame(state.games[0],'h0g2')`);
   assert.equal(app.run('boardFlipped'),false,'no automatic flip when turned off');
 });
+test('two players on one device agree on a draw: one side offers it, the other one answers',async()=>{
+  // The button did nothing: its name was taken by the arrows of an answer, higher up in the same list (found 30/12/2026).
+  const app=harness({initialHash:'#home'});await settle();const main=()=>app.element('main').innerHTML;
+  app.run(`state.games.push({id:'local1',title:'Ván hai người một máy',createdAt:Date.now(),mode:'local',player:'w',initialFen:XQ.START_FEN,fen:XQ.START_FEN,moves:[],status:{over:false,winner:null,reason:''},clock:{enabled:false}});location.hash='#game/local1';render();`);
+  const press=async label=>{const button=main().match(new RegExp(`<button[^>]*data-action="([^"]*)" data-value="([^"]*)"[^>]*>${label}</button>`));assert.ok(button,label);await app.dispatch('click',{target:{closest:selector=>selector==='[data-action]'?{dataset:{action:button[1],value:button[2]}}:null}});};
+  await press('Thỏa thuận hòa');assert.match(main(),/Đỏ đề nghị hòa\. Bên còn lại xác nhận trong 15 giây/);
+  await press('Từ chối');assert.doesNotMatch(main(),/đề nghị hòa/);assert.equal(app.run('state.games[0].status.over'),false,'the game goes on');
+  await press('Thỏa thuận hòa');await press('Đồng ý hòa');assert.deepEqual({...app.run('state.games[0].status')},{over:true,winner:null,reason:'Hai bên đồng ý hòa'});assert.match(main(),/Hai bên đồng ý hòa/);
+});
+test('every name of a button is handled in one place only',()=>{
+  const source=fs.readFileSync(path.join(__dirname,'../web/app.js'),'utf8'),start=source.indexOf('switch(a){'),names=[...source.slice(start,source.indexOf("document.addEventListener('change'",start)).matchAll(/case'([\w-]+)':/g)].map(m=>m[1]);
+  assert.ok(names.length>60);assert.deepEqual(names.filter((name,i)=>names.indexOf(name)!==i),[],'the second one would never be reached');
+});
 test('auto-flip leaves bot games and the settings form choice alone',async()=>{
   const app=harness({initialHash:'#home'});await settle();
   app.run(`state.games.push({id:'bot1',title:'Ván với máy',createdAt:Date.now(),mode:'bot',player:'w',depth:1,initialFen:XQ.START_FEN,fen:'rheakaehr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C2C4/9/RHEAKAEHR b',moves:[],status:{over:false,winner:null,reason:''},clock:{enabled:false}});boardFlipped=false;location.hash='#game/bot1';busy=true;render();`);
@@ -355,6 +368,11 @@ test('the code can be copied or saved as a file, and a copy that fails says what
   assert.match(text,/^Cờ Chill\r\nTên đăng nhập: player1\r\nMã khôi phục: K7MP-4RTX-92HC-VT6N\r\nNgày tạo: \d\d\/\d\d\/20\d\d\r\n\r\nKhi quên mật khẩu, [^\n]+\r\nhttps:\/\/example\.test\/#account\r\n$/);assert.equal(p.isOpen(),true,'still there');
   const en=await codePage({session:signedIn(),english:true,reply:(url,data)=>data.currentPassword?{recoveryCode:CODE,user:learner}:null});await en.send('recovery-code',{currentPassword:'x'});await en.press('cloud-code-save');
   assert.match(en.files[0][1],/^Cờ Chill\r\nUsername: player1\r\nRecovery code: K7MP-4RTX-92HC-VT6N\r\nMade on: /);assert.doesNotMatch(en.files[0][1].replace(/Cờ Chill/g,''),/[^\x00-\x7F]/);
+});
+test('the privacy page says what a link to a game keeps, whose names it shows and when it ends',async()=>{
+  const app=harness({initialHash:'#privacy'});await settle();const html=app.element('main').innerHTML,part=html.slice(html.indexOf('<h2>Chia sẻ ván</h2>'),html.indexOf('<h2>Báo cáo và chặn</h2>'));assert.ok(part.length>400);
+  for(const words of [/Nếu ván không chơi online, máy chủ lưu thêm các nước đi, kết quả, bạn cầm màu nào và cấp máy\./,/Ai có link đều xem được, không cần tài khoản\./,/Tên hiển thị chỉ hiện khi chủ tên đang để hồ sơ công khai\./,/Ghi chú, câu trả lời và phần học không bao giờ có trong đó\./,
+    /Người đã chơi online với bạn cũng có thể chia sẻ ván đó/,/Link hết dùng được khi bạn tắt link, xóa ván hoặc xóa tài khoản\./,/Người xem có thể đã chép ván về trước đó\./,/Thẻ xem trước trong tin nhắn chỉ ghi kết quả và số nước, không ghi tên ai\./])assert.match(part,words);
 });
 test('the terms and the privacy page say what a recovery code is for and what the server keeps of it',async()=>{
   const p=await codePage({session:{authenticated:false},hash:'#privacy'}),privacy=p.html(),terms=p.app.run('CCCloudUI.terms()');

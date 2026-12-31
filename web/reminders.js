@@ -16,7 +16,7 @@
   function active(now = Date.now()) { const saved = !current || now - current.last > 15000; current = stretch(current, now); if (saved) write(); }
   function rested() { current = {since:Date.now(), last:Date.now()}; write(); }
   // Pages with a question or a board open.
-  const BUSY = new Set(['learn', 'line', 'opening', 'model', 'tree', 'setup', 'position']);
+  const BUSY = new Set(['learn', 'line', 'opening', 'model', 'tree', 'setup', 'position', 'van']);
   function note(page) {
     if (BUSY.has(page) || page === 'game' && activeGame() || page === 'online' && root.CCOnline?.isLive() || !due(current, prefs.breakAfter)) return '';
     return `<aside class="next-up break-note" aria-label="Nhắc nghỉ"><div><strong>Nghỉ một chút nhé</strong><p>Bạn đã học và chơi liền một lúc lâu. Hãy đứng dậy và nhìn ra xa vài phút.</p></div><div class="button-row">${btn('Đã hiểu', 'break-done', '', 'secondary')}<a class="quiet" href="#settings">Đổi giờ nhắc</a></div></aside>`;
