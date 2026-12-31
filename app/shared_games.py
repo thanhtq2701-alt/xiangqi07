@@ -136,7 +136,7 @@ def preview(game, english=False):
     """Title and text of the card that a chat shows for the link. Nobody's name: chats keep such cards as long as they like."""
     count = (len(game['moves']) + 1) // 2
     ends = {'w': ('Đỏ thắng', 'Red won'), 'b': ('Đen thắng', 'Black won')}.get(game['winner'])
-    if game['reason'] == 'draw_agreed':
+    if game['reason'] in ('draw_agreed', 'repetition'):
         ends = ('Hòa', 'Draw')
     if english:
         words = ([ends[1]] if ends else []) + [f"{count} move{'' if count == 1 else 's'}", 'Replay it move by move on the board.']

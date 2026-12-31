@@ -72,8 +72,8 @@
   function ending(game) {
     const words = root.CCPublic.reasonText(game.reason);
     if (game.winner) return [SIDE[game.winner] + ' thắng', words];
-    if (game.reason === 'draw_agreed') return ['Hòa', words];
-    // A repetition is worked out from the moves, by the rules that ended the game on the device where it was played.
+    if (['draw_agreed', 'repetition'].includes(game.reason)) return ['Hòa', words];
+    // In a game from a device a repetition is worked out from the moves, by the rules that ended the game there.
     const told = ['bot', 'local'].includes(game.mode) ? root.CC.repetitionStatus(game.initialFen, game.moves) : {};
     return told.over ? [told.winner ? SIDE[told.winner] + ' thắng' : 'Hòa', told.reason] : told.needsVerification ? ['Cần kiểm chứng phán quyết', told.reason] : ['Ván không ghi kết quả', words];
   }

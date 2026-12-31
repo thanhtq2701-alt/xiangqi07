@@ -192,71 +192,56 @@ test('moving a blocker cannot expose either facing generals or self-check', () =
   assert.equal(CC.illegalMoveReason(pin, 'e4e9'), '');
 });
 
-test('four occurrences are required, strict one-sided perpetual check loses for either color', () => {
-  const p = pos({ f0: 'K', e9: 'k', d8: 'R' }), cycle = ['d8e8', 'e9d9', 'e8d8', 'd9e9'];
-  assert.equal(CC.repetitionStatus(p, cycle).over, false);
-  const third = CC.repetitionStatus(p, cycle.concat(cycle));
-  assert.equal(third.over, false); assert.equal(third.code, 'repetition-warning');
-  const fourth = CC.repetitionStatus(p, cycle.concat(cycle, cycle));
-  assert.equal(fourth.occurrences, 4); assert.equal(fourth.code, 'perpetual-check');
-  assert.equal(fourth.winner, 'b'); assert.equal(fourth.over, true);
-  const mirrored = CC.repetitionStatus(rotate(p), cycle.concat(cycle, cycle).map(mirroredMove));
-  assert.equal(mirrored.winner, 'w');
-});
+// ---- A position that keeps coming back ----
+// The server decides online rooms by the same rules; tools/check_browser_rules.py compares the two.
+const seenTimes = (times, [p, cycle]) => CC.repetitionStatus(p, Array(times - 1).fill(cycle.split(' ')).flat());
+const turned = ([p, cycle]) => [rotate(p), cycle.split(' ').map(mirroredMove).join(' ')];
+const both = (example, expected) => { const other = {w:'b', b:'w'}; return [[example, expected], [turned(example), other[expected] || expected]]; };
+const fen = text => XQ.Position.fromFen(text);
+const KINGS = [pos({ d0: 'K', f9: 'k' }), 'd0d1 f9f8 d1d0 f8f9'], CHECKS = [pos({ f0: 'K', e9: 'k', d8: 'R' }), 'd8e8 e9d9 e8d8 d9e9'], HORSES = [start, 'b0a2 b9a7 a2b0 a7b9'];
+const BOTH_CHECK = [fen('6H2/5P3/4kc3/9/9/4h4/6C2/4C4/5K3/4R1R2 b'), 'e4f6 e2f2 f6e4 f2e2'];
+// Black steps between two files with the Cannon; the Red Chariot follows and attacks it each time.
+const CHASE = [pos({ d0: 'K', f9: 'k', a1: 'R', a5: 'c' }, 'b'), 'a5b5 a1b1 b5a5 b1a1'], BOTH_CHASE = [fen('2ck5/9/9/9/3H3r1/9/9/7R1/9/4K4 w'), 'h2h0 h5h3 h0h2 h3h5'];
 
-test('ordinary quiet repetition is bounded, with board AND turn included', () => {
-  const p = pos({ d0: 'K', f9: 'k' }), cycle = ['d0d1', 'f9f8', 'd1d0', 'f8f9'];
-  assert.equal(CC.repetitionStatus(p, cycle.concat(cycle)).over, false);
-  const result = CC.repetitionStatus(p, cycle.concat(cycle, cycle));
-  assert.equal(result.code, 'quiet-repetition'); assert.equal(result.winner, null);
-  assert.equal(result.over, true); assert.equal(result.needsVerification, false);
-});
-
-test('possible chase is never silently adjudicated as an ordinary repetition draw', () => {
-  const cycle = ['b0a2', 'b9a7', 'a2b0', 'a7b9'];
-  const result = CC.repetitionStatus(start, cycle.concat(cycle, cycle));
-  // Finer label than before, same safety: no side made a new threat, yet pieces
-  // are attackable, so it stays a review and is not scored as a draw.
-  assert.equal(result.code, 'idle-repetition-review');
-  assert.equal(result.over, false); assert.equal(result.needsVerification, true); assert.equal(result.winner, null);
-  assert.deepEqual(result.pattern, { w: Array(6).fill('idle'), b: Array(6).fill('idle') });
-});
-
-test('one side threatening a capture on every move is flagged as a possible perpetual chase, for either color', () => {
-  // Black Cannon steps between two files; the Red Chariot follows and attacks it each time.
-  const p = pos({ d0: 'K', f9: 'k', a1: 'R', a5: 'c' }, 'b'), cycle = ['a5b5', 'a1b1', 'b5a5', 'b1a1'];
-  const result = CC.repetitionStatus(p, cycle.concat(cycle, cycle));
-  assert.equal(result.code, 'perpetual-chase-review');
-  assert.equal(result.chaser, 'w');
-  assert.equal(result.over, false); assert.equal(result.needsVerification, true); assert.equal(result.winner, null);
-  assert.deepEqual(result.pattern, { w: Array(6).fill('threat'), b: Array(6).fill('idle') });
-  assert.deepEqual(result.targets, { w: ['c'], b: [] });
-  assert.match(result.reason, /^Đỏ .*đuổi dai.*chưa tính thắng thua/);
-  const mirrored = CC.repetitionStatus(rotate(p), cycle.concat(cycle, cycle).map(mirroredMove));
-  assert.equal(mirrored.code, 'perpetual-chase-review'); assert.equal(mirrored.chaser, 'b');
-  assert.deepEqual(mirrored.targets, { w: [], b: ['C'] });
-  assert.match(mirrored.reason, /^Đen /);
-});
-
-test('a chase is only suspected once the position has occurred four times', () => {
-  const p = pos({ d0: 'K', f9: 'k', a1: 'R', a5: 'c' }, 'b'), cycle = ['a5b5', 'a1b1', 'b5a5', 'b1a1'];
-  const third = CC.repetitionStatus(p, cycle.concat(cycle));
-  assert.equal(third.code, 'repetition-warning'); assert.equal(third.needsVerification, false); assert.equal(third.pattern, undefined);
-});
-
-test('chase classification never assigns a result; perpetual check keeps its rule-based verdict', () => {
-  const cases = [
-    [pos({ d0: 'K', f9: 'k', a1: 'R', a5: 'c' }, 'b'), ['a5b5', 'a1b1', 'b5a5', 'b1a1']],
-    [start, ['b0a2', 'b9a7', 'a2b0', 'a7b9']],
-    [start, ['h0g2', 'b9c7', 'g2h0', 'c7b9']]
-  ];
-  for (const [p, cycle] of cases) {
-    const result = CC.repetitionStatus(p, cycle.concat(cycle, cycle));
-    assert.ok(/-review$/.test(result.code), result.code);
-    assert.equal(result.over, false); assert.equal(result.winner, null); assert.equal(result.needsVerification, true);
+test('nothing is decided before the fourth time; the third time is announced', () => {
+  for (const [example, next] of [[KINGS, /là hòa\.$/], [HORSES, /là hòa\.$/], [BOTH_CHECK, /là hòa\.$/], [CHECKS, /^Đỏ đang chiếu ở mọi nước .* là thua\.$/], [CHASE, /^Đỏ đe dọa .*Cờ Chill không tự xử\.$/], [BOTH_CHASE, /^Cả hai bên đe dọa /]]) {
+    for (const times of [2, 3, 4, 5]) {
+      const told = seenTimes(times, example); assert.equal(told.occurrences, times);
+      if (times < 4) { assert.deepEqual([told.over, told.winner, told.needsVerification, told.code, told.pattern], [false, null, false, times < 3 ? 'none' : 'repetition-warning', undefined]); }
+      else assert.notEqual(told.code, 'repetition-warning');
+      if (times < 3) assert.equal(told.reason, ''); else assert.ok(told.reason.includes(`đã xuất hiện ${times} lần`), told.reason);
+      if (times === 3) assert.match(told.reason, next);
+    }
   }
-  const check = CC.repetitionStatus(pos({ f0: 'K', e9: 'k', d8: 'R' }), Array(3).fill(['d8e8', 'e9d9', 'e8d8', 'd9e9']).flat());
-  assert.equal(check.code, 'perpetual-check'); assert.equal(check.over, true); assert.equal(check.pattern, undefined);
+});
+test('the side that gives check with every move loses, whatever the other side does', () => {
+  const second = [fen('3k5/4P4/8C/9/3r5/1p7/3c5/C8/5p3/3K5 b'), 'd3e3 a2d2 e3d3 d2a2'], threat = [fen('9/3k5/9/5CR1r/8r/4h4/9/9/5K3/9 b'), 'e4d2 f1f2 d2e4 f2f1'];   // the other side checks every second move; it threatens a piece
+  for (const [example, winner] of [...both(CHECKS, 'b'), ...both(second, 'w'), ...both(threat, 'w')]) {
+    const told = seenTimes(4, example), loser = winner === 'w' ? 'Đen' : 'Đỏ';
+    assert.deepEqual([told.over, told.winner, told.needsVerification, told.code, told.reason], [true, winner, false, 'perpetual-check', `${loser} thua: chiếu ở mọi nước và thế cờ này đã xuất hiện 4 lần.`]);
+  }
+});
+test('it is a draw when both sides check, or when nobody keeps checking or chasing one piece', () => {
+  const pause = [CHECKS[0], CHECKS[1] + ' d8d7 e9e8 d7d8 e8e9'];                                  // one move without a check
+  const mixed = [fen('9/5k3/9/9/7h1/9/6R2/9/4K4/9 w'), 'e1e2 h5f4 e2e1 f4h5'];                    // check and threat in turn
+  const victims = [start, 'h2g2 f9e8 g2h2 e8f9'];                                                 // each threat is against another piece
+  for (const [example] of [KINGS, HORSES, BOTH_CHECK, pause, mixed, victims].flatMap(one => both(one))) {
+    const told = seenTimes(4, example), how = [BOTH_CHECK[1], turned(BOTH_CHECK)[1]].includes(example[1]) ? 'hai bên cùng chiếu ở mọi nước.' : 'không bên nào chiếu hay đuổi cùng một quân ở mọi nước.';
+    assert.deepEqual([told.over, told.winner, told.needsVerification, told.code], [true, null, false, 'quiet-repetition'], example[1]); assert.ok(told.reason.startsWith('Hòa: thế cờ này đã xuất hiện ') && told.reason.endsWith(how), told.reason);
+  }
+});
+test('a side that threatens one and the same piece with every move is only suspected of a perpetual chase', () => {
+  for (const [example, chaser] of [...both(CHASE, 'w'), ...both(BOTH_CHASE, null)]) {
+    const told = seenTimes(4, example); assert.deepEqual([told.over, told.winner, told.needsVerification, told.code, told.chaser], [false, null, true, chaser ? 'perpetual-chase-review' : 'mutual-chase-review', chaser]);
+    assert.match(told.reason, chaser === 'w' ? /^Đỏ đe dọa bắt cùng một quân/ : chaser ? /^Đen đe dọa bắt cùng một quân/ : /^Cả hai bên đe dọa bắt cùng một quân/); assert.doesNotMatch(told.reason, /thua|thắng|hòa/);
+  }
+  const told = seenTimes(4, CHASE); assert.deepEqual(told.pattern, { w: Array(6).fill('threat'), b: Array(6).fill('idle') }); assert.deepEqual(told.targets, { w: ['c'], b: [] });
+});
+test('a position is the board and the side to move, and only the moves between its occurrences count', () => {
+  const p = pos({ d0: 'K', f9: 'k', a4: 'R', i5: 'r' }), red = 'a4b4 i5h5 b4c4 h5i5 c4a4'.split(' '), black = 'i5h5 a4b4 h5g5 b4a4 g5i5'.split(' ');   // each round ends on the same board with the other side to move
+  const told = CC.repetitionStatus(p, [...red, ...black, ...red]); assert.deepEqual([told.occurrences, told.code], [2, 'none'], 'the board was there four times');
+  const late = pos({ f0: 'K', e9: 'k', a8: 'R', i5: 'p' }), after = CC.repetitionStatus(late, ['a8d8', 'i5i4', ...Array(3).fill(CHECKS[1].split(' ')).flat()]);
+  assert.deepEqual([after.code, after.winner], ['perpetual-check', 'b'], 'the first move of Red gave no check, but it is not part of what is repeated');
 });
 
 test('capture resets the natural move count; a pawn advance does not', () => {
@@ -284,6 +269,10 @@ test('100 quiet plies require verification, without fabricating an automatic dra
   const result = CC.repetitionStatus(start, history);
   assert.equal(result.quietPlies, 100); assert.equal(result.code, 'natural-movecount-review');
   assert.equal(result.over, false); assert.equal(result.winner, null); assert.equal(result.needsVerification, true);
+  // A position that comes back a third time is told first.
+  const quiet = q => q.legalMoves().filter(move => q.board[XQ.index(move.slice(2))] === '.'), back = move => move.slice(2) + move.slice(0, 2);
+  const cycle = quiet(p).flatMap(a => quiet(p.play(a)).map(b => [a, b, back(a), back(b)])).find(moves => { try { return CC.repetitionStatus(p, moves).occurrences === 2; } catch { return false; } });
+  const twice = CC.repetitionStatus(start, [...history, ...cycle, ...cycle]); assert.equal(twice.quietPlies, 108); assert.equal(twice.code, 'repetition-warning'); assert.match(twice.reason, /đã xuất hiện 3 lần/);
 });
 
 let failures = 0;

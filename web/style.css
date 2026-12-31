@@ -1612,3 +1612,42 @@ form[data-cloud-form] .field input { font-size:1rem; }
   .share-view .share-steps [data-action] { grid-area:1 / 1; }
   .share-view .share-steps [data-action="replay-next"] { grid-area:1 / 2; }
 }
+
+/* A position that keeps coming back, and other words in a room: they stand clear of the buttons above them. */
+.game-panel .button-row + .notice { margin-top:18px; }
+/* What floats above a game lies over the page header: nothing moves under a finger, and no piece and no clock is covered. First a lost
+   connection, or an action on its way to the server (a quick answer comes before the line shows). */
+.floating { position:fixed; z-index:55; top:max(8px,var(--header) / 2 - 20px); left:calc(50% + var(--sidebar) / 2); transform:translateX(-50%); margin:0; padding:9px 18px; border-radius:99px; color:var(--paper); background:var(--ink); box-shadow:0 6px 24px #0003; font-size:14px; white-space:nowrap; pointer-events:none; }
+.sending { animation:sending .5s; }
+@media(min-width:621px) and (max-height:500px) { .floating { right:12px; left:auto; transform:none; } }   /* a phone held sideways: beside the board */
+@keyframes sending { 0%,80% { opacity:0; } }
+/* What the opponent asks waits for an answer. Where the buttons are far below the board it floats too, and so do the short messages. */
+.notice > button + button,.offer button + button { margin-left:12px; }
+.offer { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.offer p { flex:1 1 16em; margin:0; color:var(--ink); font-weight:600; line-height:1.5; }
+@media(max-width:620px),(max-width:820px) and (min-height:501px),(max-width:900px) and (orientation:portrait) {
+  .game-panel .offer.asks { position:fixed; z-index:45; top:6px; left:calc(var(--sidebar) + 8px); right:8px; max-width:600px; margin:0 auto; padding:8px 14px 11px; box-shadow:0 10px 34px #0005; }
+  .offer.asks p { flex-basis:6em; }
+  .offer.asks .secondary { padding-inline:14px; }
+  body:has(.game-panel):not(:has(.offer.asks)) .toast { top:6px; }
+}
+body:has(.game-panel) .toast { width:max-content; max-width:min(600px,100vw - var(--sidebar) - 28px); }
+/* A phone: both clocks and the whole board share one screen, between the header and the menu. On a low screen the clock above the board
+   gives way, and so does the line under it. --around is what is not the board: the menu, the clocks and the labels. */
+@media(max-width:620px) and (max-height:800px) {
+  main:has(.game-panel) .board-panel { --around:229px; width:100%; max-width:max(300px,calc((100svh - var(--header) - var(--around)) * .9 + 36px)); }
+  main:has(.game-panel) .board-meta { min-height:36px; padding-block:2px; }
+  main:has(.game-panel) .board-meta .clock { padding-block:0; line-height:1.35; }
+  main:has(.game-panel) .board-shell { margin:5px 0; padding-top:5px; }
+  main:has(.game-panel) .board-caption { min-height:30px; margin-top:4px; padding-block:5px; }
+}
+@media(max-width:620px) and (max-height:600px) {
+  main:has(.game-panel) .board-panel { --around:163px; }
+  main:has(.game-panel) .board-shell { padding-bottom:5px; }
+  main:has(.game-panel) .board-caption { display:none; }
+}
+/* An upright tablet: the board of a game gets the whole width, as it does in a slightly narrower window, and the record comes below it. */
+@media(min-width:821px) and (max-width:900px) and (orientation:portrait) {
+  main:has(.game-panel) .learn-grid { grid-template-columns:minmax(0,1fr); }
+  main:has(.game-panel) .board-panel { position:static; justify-self:center; width:100%; max-width:calc((100svh - var(--header) - 20px - var(--around)) * .9 + var(--sides)); }
+}

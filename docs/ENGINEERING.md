@@ -14,12 +14,14 @@ AI tools wrote nearly all of the code described here; the [README](../README.md#
 - cases chosen because they are easy to get wrong, such as a blocked horse or elephant, a cannon with no piece to jump over, a soldier before and after the river, and two generals facing each other. Each one is also tested with the colors swapped;
 - positions from four short games of random moves, the same games on every run.
 
-**How it is checked.** The comparison is part of `python tools/run_checks.py`, which GitHub runs on every pull request. On 23 December 2026 it compared 205 positions and the 5,468 positions one move after them, and found no difference.
+Both versions also have to say the same thing when a position keeps coming back. The script makes 300 short games in which that happens, the same games on every run, and compares every answer: a warning, a draw, a loss for the side that gives check with every move, or a possible perpetual chase. The server uses [`app/repetition.py`](../app/repetition.py) in online rooms, and the page uses [`web/game-tools.js`](../web/game-tools.js) for games on one device.
+
+**How it is checked.** The comparison is part of `python tools/run_checks.py`, which GitHub runs on every pull request. On 31 December 2026 it compared 220 positions, the 5,849 positions one move after them and the 300 games with a repetition, and found no difference.
 
 **What it does not cover.**
 
 - Agreement is not proof. If both versions had the same mistake, this comparison would not see it. Separate tests, in [`tests/test_rules.py`](../tests/test_rules.py), check the Python version against expected results.
-- Repeated positions are judged only in the browser. Online rooms have no repetition rule yet, and the app marks perpetual chase for review instead of deciding a result.
+- Perpetual chase is not decided, because its rule has many exceptions. The app says that it may be one: a game on one device stops for review, and a game in an online room goes on. No referee has checked how repetition is handled.
 
 ## 2. One account on two devices
 

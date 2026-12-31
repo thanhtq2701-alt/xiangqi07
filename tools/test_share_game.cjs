@@ -186,8 +186,11 @@ test('how a game ended: from its moves, from the server, or honestly unknown', (
   const ending = more => Share.ending(Share.played(shared(more)));
   assert.deepEqual(ending({winner:'w', reason:'Chiếu hết', ...MATE, moves:['a0a9']}), ['Đỏ thắng', 'Chiếu hết']); assert.deepEqual(ending({winner:null, reason:'draw_agreed'}), ['Hòa', 'Hòa thỏa thuận']); assert.deepEqual(ending({winner:'w', reason:'timeout'}), ['Đỏ thắng', 'Hết giờ']);
   assert.deepEqual(ending({winner:null, reason:''}), ['Ván không ghi kết quả', '']); assert.deepEqual(ending({mode:'online', winner:null, reason:'room_closed'}), ['Ván không ghi kết quả', 'Phòng đã đóng']);
+  assert.deepEqual(ending({mode:'online', winner:null, reason:'repetition'}), ['Hòa', 'Hòa: thế cờ xuất hiện 4 lần']); assert.deepEqual(ending({mode:'online', winner:'w', reason:'perpetual_check'}), ['Đỏ thắng', 'Bên thua chiếu liên tục, thế cờ xuất hiện 4 lần']);
   // The same words that ended the game on the device where it was played.
-  const told = CC.repetitionStatus(XQ.START_FEN, Share.played(shared({moves:REPEATED})).moves); assert.ok(told.over || told.needsVerification); const [result, how] = ending({winner:null, reason:'', moves:REPEATED}); assert.equal(how, told.reason); assert.notEqual(result, 'Ván không ghi kết quả');
+  for (const [moves, title] of [[REPEATED, 'Hòa'], [Array(3).fill(['b2b3', 'h7d7', 'b3b2', 'd7h7']).flat(), 'Cần kiểm chứng phán quyết']]) {
+    const told = CC.repetitionStatus(XQ.START_FEN, moves); assert.match(told.reason, /4 lần/); assert.deepEqual(ending({winner:null, reason:'', moves}), [title, told.reason]);
+  }
   assert.deepEqual(ending({mode:'import', winner:null, reason:'', moves:REPEATED}), ['Ván không ghi kết quả', ''], 'nobody played a record by these rules');
 });
 test('a visitor keeps the game in their own library, as an imported one', async () => {

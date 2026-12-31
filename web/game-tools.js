@@ -193,77 +193,42 @@
     return pairs;
   }
 
-  // Each move in a repeating cycle is 'check', 'threat' (after it the moved piece
-  // can capture something, or another piece gains a capture it did not have) or
-  // 'idle'. Deliberately broad: protection, pins and the King/Pawn exemptions of
-  // tournament chase rules are NOT evaluated, so no result is assigned from it.
-  function classifyCycle(positions, cycle) {
-    const pattern = { w: [], b: [] }, targets = { w: [], b: [] };
-    cycle.forEach((m, i) => {
-      const before = positions[i], after = positions[i + 1], from = m.move.slice(0, 2), to = m.move.slice(2);
-      if (m.check) { pattern[m.side].push('check'); return; }
-      const old = new Set([...capturePairs(before, m.side)].map(pair => pair.startsWith(from + '>') ? to + pair.slice(2) : pair));
-      const fresh = [...capturePairs(after, m.side)].filter(pair => pair.startsWith(to + '>') || !old.has(pair));
-      pattern[m.side].push(fresh.length ? 'threat' : 'idle');
-      for (const pair of fresh) targets[m.side].push(after.board[XQ.index(pair.slice(3))]);
+  // Who gives check with every move of a cycle, and who threatens one and the same piece with every move. A move threatens a piece
+  // when the moved piece can capture it now, or when another piece gains that capture. Broad on purpose: whether the piece is
+  // protected, and the exceptions for Generals and Soldiers, are not looked at, so a perpetual chase is only ever suspected.
+  function cycleOf(positions, cycle) {
+    const pattern = { w: [], b: [] }, victims = {}, piece = positions[0].board.map((_, i) => i);   // nothing is captured in a cycle
+    cycle.forEach(({ move, side, check }, i) => {
+      const [src, dst] = XQ.parseMove(move); piece[dst] = piece[src];
+      const old = check || capturePairs(positions[i], side), to = move.slice(2) + '>';
+      const fresh = check ? [] : [...capturePairs(positions[i + 1], side)].filter(pair => pair.startsWith(to) || !old.has(pair)).map(pair => piece[XQ.index(pair.slice(3))]);
+      pattern[side].push(check ? 'check' : fresh.length ? 'threat' : 'idle');
+      victims[side] = fresh.filter(one => !victims[side] || victims[side].includes(one));
     });
-    const active = side => pattern[side].length > 0 && pattern[side].every(x => x !== 'idle');
-    const idle = side => pattern[side].every(x => x === 'idle');
-    const detail = { pattern, targets: { w: [...new Set(targets.w)], b: [...new Set(targets.b)] }, needsVerification: true, over: false, winner: null };
-    for (const side of ['w', 'b']) {
-      const other = side === 'w' ? 'b' : 'w';
-      if (active(side) && idle(other)) {
-        const mixed = pattern[side].includes('check');
-        return { ...detail, chaser: side, code: mixed ? 'check-chase-review' : 'perpetual-chase-review',
-          reason: CHASE_REASONS[mixed ? 'mixed' : 'chase'][side] };
-      }
-    }
-    if (active('w') && active('b')) return { ...detail, chaser: null, code: 'mutual-chase-review', reason: 'Cả hai bên đều tạo đe dọa bắt quân ở mọi nước trong chu kỳ lặp bốn lần. Cần kiểm chứng phán quyết; chưa tính thắng, thua hay hòa.' };
-    if (idle('w') && idle('b')) return { ...detail, chaser: null, code: 'idle-repetition-review', reason: 'Lặp bốn lần, không bên nào chiếu hay tạo đe dọa bắt quân mới, nhưng trên bàn vẫn có quân bị nhắm. Nhiều khả năng là hòa; cần kiểm chứng trước khi tính.' };
-    return { ...detail, chaser: null, code: 'repetition-review', reason: 'Thế cờ lặp bốn lần có tình huống chiếu hoặc bắt quân cần kiểm chứng; chưa tự xử hòa hoặc xử thua.' };
+    const sides = ['w', 'b'];
+    return { pattern, checking: sides.filter(side => pattern[side].every(kind => kind === 'check')), chasing: sides.filter(side => victims[side].length),
+      targets: { w: victims.w.map(i => positions[0].board[i]), b: victims.b.map(i => positions[0].board[i]) } };
   }
-  const CHASE_REASONS = {
-    chase: {
-      w: 'Đỏ tạo đe dọa bắt quân ở mọi nước trong chu kỳ lặp bốn lần, Đen chỉ đi nước chờ: có thể Đỏ đuổi dai. Cần kiểm chứng quân được bảo vệ và các ngoại lệ; chưa tính thắng thua.',
-      b: 'Đen tạo đe dọa bắt quân ở mọi nước trong chu kỳ lặp bốn lần, Đỏ chỉ đi nước chờ: có thể Đen đuổi dai. Cần kiểm chứng quân được bảo vệ và các ngoại lệ; chưa tính thắng thua.'
-    },
-    mixed: {
-      w: 'Đỏ xen kẽ chiếu và đe dọa bắt quân ở mọi nước trong chu kỳ lặp bốn lần, Đen chỉ đi nước chờ. Cần kiểm chứng phán quyết; chưa tính thắng thua.',
-      b: 'Đen xen kẽ chiếu và đe dọa bắt quân ở mọi nước trong chu kỳ lặp bốn lần, Đỏ chỉ đi nước chờ. Cần kiểm chứng phán quyết; chưa tính thắng thua.'
-    }
-  };
 
+  // The same answers, word for word, as app/repetition.py, which the server uses in online rooms. The sources are in docs/PROJECT.md §3.
   function repetitionStatus(initialFen, history) {
-    const timeline = gameTimeline(initialFen, history), { positions, moves, quietPlies } = timeline;
-    const current = positions[positions.length - 1], key = current.fen();
-    const matching = positions.flatMap((p, i) => p.fen() === key ? [i] : []);
-    const base = { over: false, winner: null, reason: '', needsVerification: false, code: 'none', occurrences: matching.length, quietPlies };
+    const { positions, moves, quietPlies } = gameTimeline(initialFen, history), current = positions[positions.length - 1], key = current.fen();
+    const matching = positions.flatMap((p, i) => p.fen() === key ? [i] : []), times = matching.length;
+    const base = { over: false, winner: null, reason: '', needsVerification: false, code: 'none', occurrences: times, quietPlies };
     const status = current.status();
     if (status.over) return { ...base, ...status, code: 'terminal-position' };
-    if (matching.length >= 4) {
-      const start = matching[matching.length - 4], cycle = moves.slice(start), allCheck = side => {
-        const own = cycle.filter(m => m.side === side);
-        return own.length > 0 && own.every(m => m.check);
-      };
-      const red = allCheck('w'), black = allCheck('b');
-      if (red !== black) return { ...base, over: true, winner: red ? 'b' : 'w', code: 'perpetual-check', reason: (red ? 'Đỏ' : 'Đen') + ' thua do chiếu liên tục một bên trong chu kỳ lặp bốn lần.' };
-      if (red && black) return { ...base, needsVerification: true, code: 'mutual-check-review', reason: 'Hai bên cùng chiếu trong chu kỳ lặp bốn lần: cần kiểm chứng phán quyết, chưa tính thắng/thua.' };
-      // Treat any possible capture by either player as uncertain: this keeps false
-      // positives instead of wrongly declaring a draw. Only the label gets finer.
-      let possibleChase = false;
-      for (const p of positions.slice(start)) {
-        for (const side of ['w', 'b']) {
-          const turn = new XQ.Position(p.board, side);
-          if (turn.legalMoves().some(m => p.board[XQ.index(m.slice(2))] !== '.')) possibleChase = true;
-        }
-        if (possibleChase) break;
-      }
-      if (!cycle.some(m => m.check) && !possibleChase) return { ...base, over: true, code: 'quiet-repetition', reason: 'Hòa: thế cờ và lượt đi lặp bốn lần, không có chiếu hoặc nước bắt quân hợp lệ trong chu kỳ kiểm tra.' };
-      return { ...base, ...classifyCycle(positions.slice(start), cycle) };
-    }
-    if (quietPlies >= 100) return { ...base, needsVerification: true, code: 'natural-movecount-review', reason: 'Đã có ít nhất 50 nước mỗi bên không bắt quân. Cần kiểm chứng cách đếm và điều kiện hòa; chưa tự tính kết quả.' };
-    if (matching.length === 3) return { ...base, code: 'repetition-warning', reason: 'Thế cờ và lượt đi đã xuất hiện ba lần. Chưa tính kết quả; chu kỳ được kiểm tra lại nếu lặp lần thứ tư.' };
-    return base;
+    if (times < 3) return quietPlies < 100 ? base : { ...base, needsVerification: true, code: 'natural-movecount-review',
+      reason: 'Mỗi bên đã đi ít nhất 50 nước mà không bên nào bắt quân. Theo luật, một bên có thể xin hòa, nhưng nước chiếu được đếm riêng nên Cờ Chill không tự xử.' };
+    const last = times > 3, start = matching[times - (last ? 4 : 3)], { checking, chasing, ...evidence } = cycleOf(positions.slice(start), moves.slice(start));
+    const name = side => side === 'w' ? 'Đỏ' : 'Đen', seen = `thế cờ này đã xuất hiện ${times} lần`;
+    const say = (code, reason, more) => ({ ...base, ...(last && more), code: last ? code : 'repetition-warning', reason });
+    if (checking.length === 1) return say('perpetual-check', name(checking[0]) + (last ? ` thua: chiếu ở mọi nước và ${seen}.` : ` đang chiếu ở mọi nước và ${seen}. Thêm một lần như vậy nữa là thua.`),
+      { over: true, winner: XQ.other(checking[0]) });
+    if (checking.length || !chasing.length) return say('quiet-repetition', last ? `Hòa: ${seen}, ${checking.length ? 'hai bên cùng chiếu' : 'không bên nào chiếu hay đuổi cùng một quân'} ở mọi nước.`
+      : `Thế cờ này đã xuất hiện ${times} lần. Thêm một lần như vậy nữa là hòa.`, { over: true });
+    const both = chasing.length > 1;
+    return say(both ? 'mutual-chase-review' : 'perpetual-chase-review', `${both ? 'Cả hai bên' : name(chasing[0])} đe dọa bắt cùng một quân ở mọi nước và ${seen}: có thể là đuổi dai. Theo luật, bên đuổi dai phải đổi nước. Luật này có nhiều ngoại lệ nên Cờ Chill không tự xử.`,
+      { ...evidence, needsVerification: true, chaser: both ? null : chasing[0] });
   }
 
   // The position as other Xiangqi programs read it: N for the Horse, B for the Elephant, and the four fields they expect.

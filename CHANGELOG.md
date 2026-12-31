@@ -15,6 +15,18 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 ## Tháng 12/2026
 
+### 2026.12.7
+
+- **31/12:** Phòng chơi trực tuyến tự xử khi một thế cờ cứ lặp lại. Lần thứ ba, trang báo trước cho cả hai người. Lần thứ tư thì ván hòa; riêng bên nào chiếu ở mọi nước trong lúc lặp thì thua.
+- **31/12:** Ván với máy và ván hai người trên một máy cũng theo luật đó, cũng báo trước ở lần thứ ba. Trước đây đi qua đi lại bốn lần thường khiến ván dừng để kiểm chứng, giờ là hòa.
+- **31/12:** Khi có thể là đuổi dai (đuổi mãi một quân), Cờ Chill nói rõ và không tự xử: ván trên thiết bị này dừng lại, ván trong phòng chơi tiếp. Trang Luật đi quân giải thích từng trường hợp.
+- **31/12:** Trong phòng, khi cả hai đã sẵn sàng thì bàn cờ tự vào tầm nhìn. Biên bản của ván đang chơi tự cuộn tới nước mới nhất.
+- **31/12:** Sửa lỗi trong phòng khi mạng chậm: bấm "Vào chơi" ngay lúc trang vừa mở, có lúc bạn bị đưa về lời mời dù đã có chỗ. Nước đi cũng không còn bị từ chối chỉ vì đối thủ vừa gửi một lời nhắn.
+- **31/12:** Ở trang Chơi trực tuyến, chữ bạn đang gõ (tên, mã phòng) không còn biến mất khi máy chủ trả lời chậm. Gõ sai mã phòng thì mã vẫn ở đó để sửa. Phòng đã đóng không còn hiện là phòng bạn đang có.
+- **31/12:** Trong phòng, bàn cờ và các nút đứng yên trong lúc trang chờ máy chủ, nên không còn bấm hụt. Trên điện thoại, lời đề nghị hòa hay xin đi lại của đối thủ hiện ở đầu trang để bạn trả lời ngay, không phải cuộn xuống tìm. Mất kết nối cũng được báo ở đó.
+- **31/12:** Trên điện thoại, bàn cờ và cả hai đồng hồ của ván đang chơi nằm gọn trong một màn hình. Màn hình quá thấp thì trang ưu tiên bàn cờ và đồng hồ của bạn.
+- **31/12:** Trên máy tính bảng dựng dọc, bàn cờ của ván đang chơi rộng hết trang.
+
 ### 2026.12.6
 
 - **31/12:** Chia sẻ một ván đã chơi: khi xem lại ván có thêm nút "Chia sẻ ván này". Bạn tạo một link rồi gửi cho ai cũng được. Người nhận xem lại từng nước, cho ván tự chạy, chơi tiếp với máy từ một thế cờ trong ván, hoặc lưu ván về; họ không cần tài khoản. Người tạo link thì cần tài khoản.
