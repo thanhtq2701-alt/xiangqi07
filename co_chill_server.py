@@ -28,7 +28,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from wsgiref.simple_server import make_server, WSGIRequestHandler, WSGIServer
 
 from app.cloud_store import APIError, CloudStore, MAX_STATE_BYTES, SESSION_SECONDS, display_name, metrics, personal_export, sha, utc, verify_password
-from app import content_store, daily_usage, player_safety, shared_games
+from app import board_card, content_store, daily_usage, player_safety, shared_games
 from app.rules import Position
 from app.online_rooms import GUEST_PREFIX, GUEST_RETENTION_DAYS, OnlineRooms
 from app.static_version import content_version
@@ -40,6 +40,7 @@ GUEST_ROOM_SECONDS = 24 * 3600
 MAX_BODY = MAX_STATE_BYTES + 65536
 SIGN_IN = ('/api/auth/login', '/api/auth/register', '/api/auth/recover')  # the writes that need no session yet
 SHARES = '/api/account/shares'
+CARD = re.compile('/(van|the)/([0-9A-Za-z-]{1,100})[.]png')   # the picture of a shared game or position
 
 
 def same_token(given, expected):
@@ -192,6 +193,10 @@ class CloudApplication:
             if not path.startswith('/api/'):
                 if method not in ('GET', 'HEAD'):
                     raise APIError(405, 'Phương thức không được hỗ trợ.')
+                card = CARD.fullmatch(path)
+                if card:
+                    png = self.card_picture(card[1], card[2], self.client_ip(environ))
+                    return self.response(start_response, 200, b'' if method == 'HEAD' else png, 'image/png', [('X-Robots-Tag', 'noindex')])
                 relative = 'index.html' if path == '/' else unquote(path).lstrip('/')
                 if '\\' in relative or '\0' in relative or any(part.startswith('.') for part in relative.split('/')):
                     raise APIError(404, 'Không tìm thấy trang.')
@@ -202,7 +207,7 @@ class CloudApplication:
                 if mime.startswith('text/'):
                     mime += '; charset=utf-8'
                 raw, query = file.read_bytes(), parse_qs(environ.get('QUERY_STRING', ''))
-                if relative == 'index.html' and 'van' in query:
+                if relative == 'index.html' and ('van' in query or 'the' in query):
                     raw = self.shared_page(raw, query)
                 # A year of browser caching only when ?v= matches this exact content (tools/stamp_static_versions.py).
                 # index.html is never cached, so a new deploy always points browsers at the new files.
@@ -408,18 +413,34 @@ class CloudApplication:
                 return 200, self.rooms.action(actor, code, action, data), headers
         raise APIError(404, 'Không tìm thấy thao tác phòng.', 'room_route_not_found')
 
-    def shared_page(self, raw, query):
-        """index.html for the link of a shared game: the same page, but the card in a chat speaks of the game."""
-        share_id, english = query['van'][0], query.get('lang') == ['en']
+    def shared(self, kind, code):
+        """The game ('van') or the position ('the') of a link, None when the link is wrong or switched off."""
+        if kind == 'the':
+            return shared_games.position_from(code)
         with self.store.connect() as db:
-            game = shared_games.find(db, share_id)
-        if not game:
+            return shared_games.find(db, code)
+
+    def card_picture(self, kind, code, ip):
+        self.store.throttle('card-picture', ip, 60, 60)
+        found = self.shared(kind, code)
+        if not found:
+            raise APIError(404, 'Không tìm thấy trang.')
+        return shared_games.picture(found) if kind == 'van' else board_card.draw(found.board)
+
+    def shared_page(self, raw, query):
+        """index.html for the link of a shared game or position: the same page, but the card in a chat speaks of it and shows its board."""
+        kind, english = 'van' if 'van' in query else 'the', query.get('lang') == ['en']
+        code = query[kind][0]
+        found = self.shared(kind, code)
+        if not found:
             return raw   # the page itself says that the link is wrong or switched off
-        title, text = shared_games.preview(game, english)
+        title, text = (shared_games.preview if kind == 'van' else shared_games.position_preview)(found, english)
+        picture = {'van': ('Bàn cờ lúc hết ván', 'The board at the end of the game'), 'the': ('Bàn cờ với thế này', 'The board with this position')}[kind][english]
         page = raw.decode('utf-8')
         for name, value in (('title', title), ('description', text)):
             page = re.sub(f'(<meta property="og:{name}" content=")[^"]*', lambda tag: tag[1] + escape(value), page, count=1)
-        page = re.sub('<meta property="og:url" content="[^"]*', lambda tag: tag[0] + escape(f"?van={share_id}{'&lang=en' if english else ''}"), page, count=1)
+        page = re.sub('<meta property="og:url" content="[^"]*', lambda tag: tag[0] + escape(f"?{kind}={code}{'&lang=en' if english else ''}"), page, count=1)
+        page = re.sub('(<meta property="og:image" content="[^"]*/)[^"/]*">', lambda tag: f'{tag[1]}{kind}/{code}.png">\n  <meta property="og:image:alt" content="{picture}">', page, count=1)
         # For the people who were given the link, not for search engines.
         return re.sub('<link rel="canonical"[^>]*>', '<meta name="robots" content="noindex">', page, count=1).encode('utf-8')
 

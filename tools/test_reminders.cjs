@@ -69,7 +69,7 @@ test('a position survives the way into a link and back, and a broken link is ref
 test('the page of a shared position shows the board and lets the learner play on, a wrong link says so', async () => {
   const fen = '2ea1kc2/5r3/h3e4/2p5p/pcP1pRp2/P2r5/4P1P1P/1C4H2/9/R1EAKAE2 w', code = CC.positionCode(fen), box = app('#position/' + code), html = box.page();
   assert.ok(html.includes(`data-fen="${XQ.Position.fromFen(fen).fen()}"`)); assert.match(html, /Đỏ đi trước\./); assert.match(html, /data-action="play-from"/); assert.doesNotMatch(html, /data-square="[a-i]\d"(?![^>]*disabled)/, 'the board is only shown');
-  box.press('copy-position', code); await Promise.resolve(); await Promise.resolve(); assert.deepEqual(box.said, ['https://example.test/#position/' + code]);
+  box.press('copy-position', code); await Promise.resolve(); await Promise.resolve(); assert.deepEqual(box.said, ['https://example.test/?the=' + code]);
   const wrong = app('#position/%3Cb%3E').page(); assert.match(wrong, /thiếu hoặc sai/); assert.match(wrong, /href="#setup"/); assert.doesNotMatch(wrong, /<b>-|data-fen/);
   const over = app('#position/' + CC.positionCode('R3k4/R8/9/9/9/9/9/9/9/3K5 b')).page(); assert.match(over, /ván đã kết thúc/); assert.doesNotMatch(over, /data-action="play-from"/);
 });

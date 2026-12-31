@@ -2008,6 +2008,9 @@
     // Links to finished games (share-game.js, app/shared_games.py, 2026-12-31).
     "Ván cờ được chia sẻ": "A shared game",
     "Xem lại từng nước trên bàn cờ.": "Replay it move by move on the board.",
+    "Bàn cờ lúc hết ván": "The board at the end of the game",
+    "Bàn cờ với thế này": "The board with this position",
+    "Mở ra để xem và chơi tiếp từ thế này.": "Open it to look and play on from here.",
     "Chia sẻ ván này": "Share this game",
     "Gửi một link để người khác xem lại ván đã xong.": "Send a link so that other people can replay this finished game.",
     "Ván bạn đang chia sẻ": "Games you share",
@@ -2081,7 +2084,7 @@
     "Chia sẻ ván": "Sharing a game",
     "Khi bạn tạo link cho một ván đã xong, máy chủ lưu mã link, ván nào và lúc nào. Nếu ván không chơi online, máy chủ lưu thêm các nước đi, kết quả, bạn cầm màu nào và cấp máy. Ai có link đều xem được, không cần tài khoản.": "When you make a link to a finished game, the server stores the code of the link, which game it is, and when. For a game that was not played online, it also stores the moves, the result, your color, and the level of the computer. Anybody who has the link can watch the game without an account.",
     "Tên hiển thị chỉ hiện khi chủ tên đang để hồ sơ công khai. Nếu không, trang ghi \"Người chia sẻ\", \"Người chơi ẩn\" hoặc \"Khách\". Ghi chú, câu trả lời và phần học không bao giờ có trong đó. Người đã chơi online với bạn cũng có thể chia sẻ ván đó theo cùng cách này.": "A display name is shown only while its owner keeps a public profile. Otherwise the page says \"Shared this game\", \"Hidden player\", or \"Guest\". Notes, answers, and lessons are never part of it. A person who played you online can share that game in the same way.",
-    "Link hết dùng được khi bạn tắt link, xóa ván hoặc xóa tài khoản. Người xem có thể đã chép ván về trước đó. Thẻ xem trước trong tin nhắn chỉ ghi kết quả và số nước, không ghi tên ai.": "The link stops working when you turn it off, delete the game, or delete your account. Somebody may have copied the game before that. The preview card in a chat names only the result and the number of moves, nobody's name.",
+    "Link hết dùng được khi bạn tắt link, xóa ván hoặc xóa tài khoản. Người xem có thể đã chép ván về trước đó. Thẻ xem trước trong tin nhắn chỉ có hình bàn cờ lúc hết ván, kết quả và số nước, không có tên ai. Ứng dụng nhắn tin có thể vẫn giữ thẻ đó sau khi link đã tắt.": "The link stops working when you turn it off, delete the game, or delete your account. Somebody may have copied the game before that. The preview card in a chat has only a picture of the board at the end of the game, the result, and the number of moves, and nobody's name. A chat app may keep that card after the link is turned off.",
     // Arrows as answers, and several moves of the engine (answer-arrows.js, engine-lines.js, 2026-12-30).
     "Vẽ mũi tên trên bàn cờ": "Draw an arrow on the board",
     "Vẽ xong": "Done drawing",

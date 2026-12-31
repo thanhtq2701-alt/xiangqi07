@@ -12,8 +12,8 @@ let booting=typeof CoChillCloud!=='undefined',reloading=false;
 let publishedPuzzles=[],publishedLoaded=false;
 const puzzleBank=()=>FIXTURES.concat(publishedPuzzles);
 let state=CC.fresh(),storageOK=true,selected=null,mode='bot',lessonPhase='middle',showMarks=true,replayIndex=0,busy=false,toastTimer;
-// The link of a shared game is an address of its own, so that a chat can show a card for it (co_chill_server.py). In here it is a page like any other.
-try{const url=new URL(location.href),shared=url.searchParams.get('van');if(shared!==null){url.searchParams.delete('van');if(!url.hash)url.hash='van/'+shared;history.replaceState(null,'',url);}}catch{}
+// The link of a shared game or position is an address of its own, so that a chat can show a card for it (co_chill_server.py). In here it is a page like any other.
+try{const url=new URL(location.href);for(const [name,page] of [['van','van/'],['the','position/']]){const shared=url.searchParams.get(name);if(shared!==null){url.searchParams.delete(name);if(!url.hash)url.hash=page+shared;history.replaceState(null,'',url);}}}catch{}
 const PREF_KEY='co-chill-preferences-v1';
 let prefs=CC.preferences(),boardFlipped=false,askStep=null,storyStep=0,libraryPage=0,libraryFilter='all',analysisProgress='',audioContext,previousRoute=location.hash||'#home';
 try{prefs=CC.preferences(JSON.parse(localStorage.getItem(PREF_KEY)||'null'));}catch{}
@@ -449,7 +449,7 @@ document.addEventListener('click',e=>{const square=e.target.closest('[data-squar
   // Only the button changes: building the page again would drop words typed into another field.
   el.setAttribute('aria-pressed',String(on));toast(on?'Đã đánh dấu. Bài nằm ở trang Ôn tập.':'Đã bỏ đánh dấu.');break;}
  case'copy-fen':Promise.resolve().then(()=>navigator.clipboard.writeText(v)).then(()=>toast('Đã chép thế cờ. Bạn có thể dán vào phần mềm cờ tướng khác.'),()=>toast('Không chép tự động được. Hãy tự chép: '+v));break;
- case'copy-position':{const link=location.origin+location.pathname+'#position/'+v;Promise.resolve().then(()=>navigator.clipboard.writeText(link)).then(()=>toast('Đã chép link thế cờ. Bạn có thể gửi cho người khác.'),()=>toast('Không chép tự động được. Hãy tự chép: '+link));break;}
+ case'copy-position':{const link=location.origin+location.pathname+'?the='+v+(window.CCV6UI?.language?.()==='en'?'&lang=en':'');Promise.resolve().then(()=>navigator.clipboard.writeText(link)).then(()=>toast('Đã chép link thế cờ. Bạn có thể gửi cho người khác.'),()=>toast('Không chép tự động được. Hãy tự chép: '+link));break;}
  case'share-file':shareFile='';render();break;
  case'break-done':window.CCReminders.rested();render();$('main').focus({preventScroll:true});break;
  case'review-calendar':window.CCReminders.save();break;

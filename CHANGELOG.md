@@ -15,6 +15,11 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 ## Tháng 12/2026
 
+### 2026.12.11
+
+- **31/12:** Khi bạn gửi link một ván đã chia sẻ, thẻ xem trước trong tin nhắn có hình bàn cờ lúc hết ván, nhìn từ phía của bạn, với nước cuối được đánh dấu. Hình không có tên ai.
+- **31/12:** Link thế cờ cũng có thẻ xem trước với hình của đúng thế cờ đó và cho biết bên nào đi trước. Link thế cờ gửi từ trước vẫn mở được.
+
 ### 2026.12.10
 
 - **31/12:** Không còn câu nào nói trước cách giải. Mục tiêu của 8 bài tập được viết lại, tên của 2 bài trong số đó cũng đổi: trước đây chúng nhắc tới quân cần đi hoặc cách đánh trước khi bạn kịp nghĩ.

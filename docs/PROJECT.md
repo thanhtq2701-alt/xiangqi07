@@ -139,8 +139,17 @@ hay mức sẵn sàng vận hành.
   hạn là một lịch nhắc lúc 19:00 giờ Việt Nam. Test: `tools/test_reminders.cjs`.
 - Link thế cờ (31/12/2026, `positionCode()` và `positionFrom()` ở `game-tools.js`, trang `#position/<mã>`): mã là FEN
   thay dấu `/` và dấu cách bằng `-`. Bộ luật kiểm tra lại thế cờ khi mở; mã sai thì trang nói link bị thiếu hoặc sai.
-  Link không có tên người gửi, và phần sau dấu `#` không được trình duyệt gửi lên máy chủ. Trang không chấm điểm thế cờ
-  và bị khóa khi đang có ván với máy hoặc hai người một máy.
+  Link không có tên người gửi. Từ bản 2026.12.11 link gửi đi là `/?the=<mã>` để ứng dụng nhắn tin có thẻ xem trước, nên
+  máy chủ nhận được mã thế cờ khi có người mở link; ứng dụng không lưu nó. `app.js` đổi địa chỉ đó thành trang
+  `#position/<mã>`, link cũ dạng này vẫn mở được. Trang không chấm điểm thế cờ và bị khóa khi đang có ván với máy hoặc
+  hai người một máy.
+- Hình trong thẻ xem trước (31/12/2026, `app/board_card.py`): `/van/<mã>.png` là bàn cờ lúc hết ván, bên của chủ link ở
+  dưới, nước cuối được đánh dấu; `/the/<mã>.png` là thế cờ trong link, Đỏ ở dưới. PNG 1200 × 630, không có tên và không có
+  chữ nào về ván. Máy chủ chỉ dùng thư viện chuẩn của Python: nó ghép 14 quân đã vẽ sẵn trong `app/board_card.png` lên bàn
+  trống. Đo trên máy phát triển ngày 31/12/2026: khoảng 0,07 giây và 170 KB một hình; chưa đo trên VM. Hình không được lưu
+  thành file (chỉ giữ 32 hình gần nhất trong bộ nhớ), mỗi địa chỉ mạng xin được 60 hình một phút. Link sai hoặc đã tắt trả
+  404, nhưng ứng dụng nhắn tin có thể vẫn giữ thẻ đã tải trước đó. Chưa thử bằng tin nhắn thật trên Zalo, Messenger.
+  Đổi hình quân, màu bàn hay logo thì phải vẽ lại (§8). Test: `tests/test_shared_games.py`.
 - Chia sẻ ván đã xong (31/12/2026, `app/shared_games.py`, `web/share-game.js`): bảng `shared_games` giữ mã link (64 bit ngẫu nhiên),
   chủ link và mã ván. Ván online được đọc lại từ biên bản của máy chủ mỗi lần có người mở, và chỉ hai người đã chơi mới tạo được
   link. Ván với máy, ván hai người một máy và biên bản nhập vào chỉ có ở phía người dùng, nên trang gửi lên một bản chép: nước đi,
@@ -148,7 +157,7 @@ hay mức sẵn sàng vận hành.
   Tên do `shown()` trong `co_chill_server.py` quyết định, cùng một chỗ với đối thủ ở hồ sơ công khai. Link tắt khi chủ link tắt,
   xóa tài khoản, hoặc khi một lần lưu tiến độ không còn ván đó mà bản trước vẫn còn (`follow()`); ván chưa kịp đồng bộ thì không
   bị coi là đã xóa. Địa chỉ gửi đi là `/?van=<mã>` chứ không phải `#van/<mã>`, vì ứng dụng nhắn tin chỉ gửi phần trước dấu `#`
-  lên máy chủ khi xin thẻ xem trước: máy chủ trả `index.html` với thẻ riêng cho ván (kết quả, số nước, không tên) và
+  lên máy chủ khi xin thẻ xem trước: máy chủ trả `index.html` với thẻ riêng cho ván (hình bàn cờ, kết quả, số nước, không tên) và
   `noindex`, rồi `app.js` đổi thành trang `#van/<mã>`. `share-game.js` chỉ tải khi mở một trong các trang này. Trang không chấm
   điểm nước nào và bị khóa khi đang có ván. Hai tên, bàn cờ và hàng nút nằm trọn trong một màn hình, kể cả trên điện thoại thấp.
   Test: `tests/test_shared_games.py`, `tools/test_share_game.cjs`, `tools/test_two_devices.cjs` và một hành trình trong
@@ -1106,6 +1115,13 @@ thiếu:
 python tools/subset_fonts.py --check
 python tools/subset_fonts.py --source path\to\font-folder
 python tools/stamp_static_versions.py
+```
+
+Vẽ lại bàn cờ, quân cờ và logo của hình trong thẻ xem trước (chỉ khi phát triển; cần
+Node.js và Chrome, Chromium hoặc Edge, máy chủ thì không cần):
+
+```powershell
+node tools/draw_board_card.cjs
 ```
 
 Đo tải poll phòng trực tuyến trên máy này (tự chạy server riêng với database

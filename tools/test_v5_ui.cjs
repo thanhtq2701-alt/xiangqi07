@@ -387,7 +387,7 @@ test('the code can be copied or saved as a file, and a copy that fails says what
 test('the privacy page says what a link to a game keeps, whose names it shows and when it ends',async()=>{
   const app=harness({initialHash:'#privacy'});await settle();const html=app.element('main').innerHTML,part=html.slice(html.indexOf('<h2>Chia sẻ ván</h2>'),html.indexOf('<h2>Báo cáo và chặn</h2>'));assert.ok(part.length>400);
   for(const words of [/Nếu ván không chơi online, máy chủ lưu thêm các nước đi, kết quả, bạn cầm màu nào và cấp máy\./,/Ai có link đều xem được, không cần tài khoản\./,/Tên hiển thị chỉ hiện khi chủ tên đang để hồ sơ công khai\./,/Ghi chú, câu trả lời và phần học không bao giờ có trong đó\./,
-    /Người đã chơi online với bạn cũng có thể chia sẻ ván đó/,/Link hết dùng được khi bạn tắt link, xóa ván hoặc xóa tài khoản\./,/Người xem có thể đã chép ván về trước đó\./,/Thẻ xem trước trong tin nhắn chỉ ghi kết quả và số nước, không ghi tên ai\./])assert.match(part,words);
+    /Người đã chơi online với bạn cũng có thể chia sẻ ván đó/,/Link hết dùng được khi bạn tắt link, xóa ván hoặc xóa tài khoản\./,/Người xem có thể đã chép ván về trước đó\./,/Thẻ xem trước trong tin nhắn chỉ có hình bàn cờ lúc hết ván, kết quả và số nước, không có tên ai\./,/Ứng dụng nhắn tin có thể vẫn giữ thẻ đó sau khi link đã tắt\./])assert.match(part,words);
 });
 test('the terms and the privacy page say what a recovery code is for and what the server keeps of it',async()=>{
   const p=await codePage({session:{authenticated:false},hash:'#privacy'}),privacy=p.html(),terms=p.app.run('CCCloudUI.terms()');
