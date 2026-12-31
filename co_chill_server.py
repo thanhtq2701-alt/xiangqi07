@@ -25,7 +25,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from wsgiref.simple_server import make_server, WSGIRequestHandler, WSGIServer
 
 from app.cloud_store import APIError, CloudStore, MAX_STATE_BYTES, SESSION_SECONDS, display_name, metrics, personal_export, sha, utc, verify_password
-from app import content_store, player_safety, shared_games
+from app import content_store, daily_usage, player_safety, shared_games
 from app.rules import Position
 from app.online_rooms import GUEST_PREFIX, GUEST_RETENTION_DAYS, OnlineRooms
 from app.static_version import content_version
@@ -102,6 +102,7 @@ class CloudApplication:
                 display_name TEXT NOT NULL, csrf TEXT NOT NULL,
                 created_at REAL NOT NULL, expires_at REAL NOT NULL)''')
             shared_games.install(db)
+            daily_usage.install(db)
 
     def valid_host(self, environ):
         host = environ.get('HTTP_HOST', '')
@@ -225,6 +226,12 @@ class CloudApplication:
                     self.store.throttle(kind + '-user', identity[:100], 100, 900)
                 elif path == '/api/auth/register':
                     self.store.throttle('register-ip', ip, 20, 3600)
+            if path == '/api/usage' and method == 'POST':
+                # Before the session is read: these sums have nothing to do with an account.
+                self.store.throttle('usage', ip, daily_usage.DAILY_LIMIT, 86400)
+                with self.store.connect(True) as db:
+                    daily_usage.add(db, data, time.time())
+                return self.response(start_response, 200, {'ok': True})
             token = self.read_cookie(environ)
             if path == '/api/rooms' or path.startswith('/api/rooms/'):
                 status, result, extra = self.dispatch_rooms(token, path, method, data, environ)
@@ -628,7 +635,7 @@ class CloudApplication:
                 raise APIError(400, 'Số ngày không hợp lệ.')
             if days not in (1, 7, 30, 90, 365):
                 raise APIError(400, 'Chọn 1, 7, 30, 90 hoặc 365 ngày.')
-            return 200, self.store.stats(db, days), headers
+            return 200, {**self.store.stats(db, days), 'usage': daily_usage.table(db, time.time())}, headers
         if path == '/api/admin/users' and method == 'GET':
             try:
                 offset = max(0, int(query.get('offset', ['0'])[0]))

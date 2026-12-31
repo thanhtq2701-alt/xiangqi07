@@ -48,7 +48,10 @@
   async function identity(){const token=syncAuth(),value=await request('/session');if(token!==epoch)return false;if(session?.user?.id!==value.user?.id){room=null;listing=null;chosen=null;lastHistory='';}session=value;lastSession=Date.now();return true;}
   function accept(value){if(!code(value?.code)||!value.gameId||!LABELS[value.status])throw new Error('Trạng thái phòng không hợp lệ.');if(room?.gameId!==value.gameId||room?.fen!==value.fen)chosen=null;if(room?.gameId!==value.gameId)flipped=value.side==='b';if(value.repetition&&value.repetition!==room?.repetition)toast(value.repetition);
     // On a phone the button that starts the game is far below the board.
-    if(value.status==='playing'&&(room?.status!=='playing'||room.gameId!==value.gameId)&&route()[0]==='online')setTimeout(()=>{root.scrollTo?.(0,0);root.showBoard?.();},0);room=value;parted='';remember(room.code);}
+    if(value.status==='playing'&&(room?.status!=='playing'||room.gameId!==value.gameId)&&route()[0]==='online')setTimeout(()=>{root.scrollTo?.(0,0);root.showBoard?.();},0);
+    // Counted for the people who play, not for those who watch.
+    if(value.side&&value.status==='playing'&&value.moves?.length<2)root.used?.('start');if(value.side&&value.status==='finished'&&room?.gameId===value.gameId&&room.status==='playing')root.used?.('finish');
+    room=value;parted='';remember(room.code);}
   async function importHistory(){
     if(!session?.user)return;const token=epoch,uid=session.user.id,records=await request('/history');if(token!==epoch||session?.user?.id!==uid)return;
     // Auth changes are checked again before writing to the active learner's store.

@@ -221,6 +221,14 @@ test('a tap that cannot be a move explains itself and sends nothing',async()=>{
   await app.square('b0');await app.square('b1');assert.match(app.sandbox.toastText,/Mã/,'the reason names the piece');
   assert.equal(app.requests.some(r=>r.url.endsWith('/move')),false);
 });
+test('a game in a room counts for the people who play it: once it starts, and when it ends in front of them',async()=>{
+  const counted=async(...steps)=>{const names=[];let now=steps[0];const app=harness({hash:'#online/'+code,responder:async url=>url==='/api/rooms/'+code?response(now):null,memberRoom:steps[0]});app.sandbox.used=name=>names.push(name);
+    await settle();for(const step of steps.slice(1)){now=step;await app.api.refresh();await settle();}return [...new Set(names)];};
+  const playing=(extra={})=>initialRoom({status:'playing',...extra}),over=(extra={})=>initialRoom({status:'finished',result:{over:true,winner:'b',reason:'resigned'},...extra}),later={moves:['h2e2','h9g7']};
+  assert.deepEqual(await counted(initialRoom(),playing(),playing(later),over(later)),['start','finish']);assert.deepEqual(await counted(playing(later)),[],'a page that is opened during the game');
+  assert.deepEqual(await counted(over(),over({revision:2})),[],'a room that was over already');assert.deepEqual(await counted(playing(later),over({gameId:'game2'})),[],'another game');
+  assert.deepEqual(await counted(initialRoom({side:null}),playing({side:null}),over({side:null})),[],'somebody who watches');
+});
 test('loading finished games again renames only a deleted opponent, and saves only then',async()=>{
   const record=(id,opponent)=>({id:'online-'+id,gameId:id,mode:'online',serverVerified:true,player:'w',initialFen:XQ.START_FEN,moves:[{move:'a3a4',side:'w'}],status:{over:true,winner:'b',reason:'resigned'},endedAt:1790000000,opponent});
   let games=[record('g1','An'),record('g2','Bình')];
