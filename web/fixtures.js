@@ -535,7 +535,7 @@ const FIXTURES = [
     "chapterId": "opening-foundation",
     "title": "Đỏ vừa vào Pháo đầu",
     "description": "Thế cờ dựng từ vài nước đầu ván để luyện quan sát; không trích từ một ván đấu thật.",
-    "goal": "Bạn cầm Đen. Đỏ đang dọa ăn Tốt giữa. Đưa một quân ở hàng cuối ra để giữ Tốt.",
+    "goal": "Bạn cầm Đen. Xem Đỏ vừa dọa ăn quân nào, rồi đưa một quân ở hàng cuối ra giữ quân đó.",
     "fen": "rheakaehr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C2C4/9/RHEAKAEHR b",
     "turn": "b",
     "pieces": {
@@ -907,7 +907,7 @@ const FIXTURES = [
     "chapterId": "opening-foundation",
     "title": "Pháo Đỏ vừa rời cột giữa",
     "description": "Thế cờ dựng từ vài nước đầu ván để luyện quan sát; không trích từ một ván đấu thật.",
-    "goal": "Bạn cầm Đen. Nước vừa rồi của Đỏ để lại quân nào không ai giữ?",
+    "goal": "Bạn cầm Đen. Xem nước vừa rồi của Đỏ làm thay đổi điều gì, rồi chọn nước có lợi về quân.",
     "fen": "rheakaehr/9/4c2c1/p1p1p1p1p/9/9/P1P1P1P1P/1C4C2/9/RHEAKAEHR b",
     "turn": "b",
     "pieces": {
@@ -1001,7 +1001,7 @@ const FIXTURES = [
     "chapterId": "pawn",
     "title": "Tốt đứng giữa hai quân Đen",
     "description": "Thế cờ tổng hợp ít quân để luyện quan sát và kiểm tra nước đi; không trích từ một ván đấu thật.",
-    "goal": "Tốt đã qua sông ăn được hai quân. Chọn quân đáng ăn hơn và nói rõ vì sao.",
+    "goal": "Tìm nước có lợi nhất về quân cho Đỏ và nói rõ vì sao.",
     "fen": "3ak4/4a4/9/2rPh4/9/9/9/2H6/4A4/3AK4 w",
     "turn": "w",
     "pieces": {
@@ -1083,9 +1083,9 @@ const FIXTURES = [
     "skill": "cannon",
     "skillName": "Đường đi của Pháo",
     "chapterId": "pawn",
-    "title": "Pháo còn thiếu một quân",
+    "title": "Ba quân Đỏ cùng phối hợp",
     "description": "Thế cờ tổng hợp ít quân để luyện quan sát và kiểm tra nước đi; không trích từ một ván đấu thật.",
-    "goal": "Đỏ chiếu hết trong một nước. Pháo Đỏ còn thiếu gì để chiếu?",
+    "goal": "Đỏ chiếu hết trong một nước. Xem mỗi quân Đỏ đang giữ những ô nào.",
     "fen": "3k5/9/2P6/8p/9/9/9/9/3CK4/9 w",
     "turn": "w",
     "pieces": {
@@ -1285,9 +1285,9 @@ const FIXTURES = [
     "family": "mate-cannon",
     "skill": "cannon",
     "skillName": "Đường đi của Pháo",
-    "title": "Xe đã giữ một cột",
+    "title": "Tướng Đen còn đủ hai Sĩ",
     "description": "Thế cờ tổng hợp ít quân để luyện quan sát và kiểm tra nước đi; không trích từ một ván đấu thật.",
-    "goal": "Đỏ chiếu hết trong một nước. Đếm quân nằm giữa Pháo và Tướng Đen sau nước bạn chọn.",
+    "goal": "Đỏ chiếu hết trong một nước. Xem Tướng Đen còn chạy sang đâu được.",
     "fen": "4ka3/4a4/7C1/3R5/9/1c7/9/9/9/4K4 w",
     "turn": "w",
     "pieces": {
@@ -1418,7 +1418,7 @@ const FIXTURES = [
     "chapterId": "end-basic",
     "title": "Tướng Đen đã rời hàng cuối",
     "description": "Thế cờ tổng hợp ít quân để luyện quan sát và kiểm tra nước đi; không trích từ một ván đấu thật.",
-    "goal": "Đỏ chiếu hết trong một nước. Mã đang giữ những ô nào quanh Tướng Đen?",
+    "goal": "Đỏ chiếu hết trong một nước. Xem những ô quanh Tướng Đen đã có ai giữ.",
     "fen": "3a1a3/2H1k4/9/p8/9/9/9/7R1/9/3K5 w",
     "turn": "w",
     "pieces": {

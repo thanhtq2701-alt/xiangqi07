@@ -4,11 +4,12 @@
 (function(root,factory){'use strict';const node=typeof module!=='undefined'&&module.exports;const api=factory(node?require('./xiangqi.js'):root.XQ,node?require('./curriculum-pack.js'):root.CCCurriculumPack,root,node?file=>require('./'+file):null);if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CCCurriculum=api;})(typeof globalThis!=='undefined'?globalThis:this,function(XQ,PACK,root,requireText){
  'use strict';
  const start=XQ.START_FEN;
- const rook='4k4/9/r8/8p/9/4P4/9/R8/9/4K4 w';
- const cannon='4k4/9/1r7/8p/9/1H2P4/9/1C7/9/4K4 w';
- const horse='4k4/9/9/p8/3r5/4P4/2H6/9/9/4K4 w';
+ // Not the position of any exercise: a lesson that plays the answer would give it away (tools/test_v6_learning.cjs).
+ const rook='4k4/9/9/8p/2r6/4P4/9/9/2R6/4K4 w';
+ const cannon='4k4/2r6/9/8p/9/2H1P4/9/9/2C6/4K4 w';
+ const horse='4k4/9/9/p5r2/9/4P2H1/9/9/9/4K4 w';
  const horseBlocked='3k5/9/9/9/3r5/2P6/2H6/9/9/4K4 w';
- const safety='4k4/9/9/8p/9/4P4/9/R8/9/r3K4 w';
+ const safety='4k4/9/9/8p/9/4P4/9/2H6/9/1r2K4 w';
  const safetyBlock='3k5/4r4/9/9/9/9/9/R8/9/4K4 w';
  const rookBlocked='3k5/9/9/9/9/9/R1P3r2/9/9/4K4 w';
  const palace='3aka3/9/9/6R2/9/3R5/9/9/9/3K5 w';
@@ -64,22 +65,22 @@
    section('Mở đường cho Mã','Tốt đứng ngay trước Mã nên Mã không tiến lên được. Tốt tiến một bước thì Mã có thêm hai chỗ để đi.',afterOpening(6),openingLine.slice(6,8),inFirstChoices),
    section('Khi Xe Đỏ sang sông','Pháo tránh ra biên để Xe Đen nhìn thẳng Xe Đỏ và mời đổi Xe. Làm vậy để bớt sức ép. Đi hết hình này, bạn có thể tự chơi tiếp.',afterOpening(8),openingLine.slice(8,10),inFirstChoices)],exerciseIds:[]},
   {id:'rook-open-file',chapterId:'rook',phase:'middle',title:'Theo dõi cả đường Xe',summary:'Đường trống, vật cản và quân bảo vệ phải được đọc cùng nhau.',difficulty:'beginner',sections:[
-   section('Đọc từ điểm đi đến điểm đến','Ở hình này, các ô giữa hai Xe đều trống. Nước ăn quân được bộ luật cho phép; khi áp dụng vào ván đầy đủ vẫn phải kiểm tra nước đáp của đối thủ.',rook,['a2a7']),
+   section('Đọc từ điểm đi đến điểm đến','Ở hình này, các ô giữa hai Xe đều trống. Nước ăn quân được bộ luật cho phép; khi áp dụng vào ván đầy đủ vẫn phải kiểm tra nước đáp của đối thủ.',rook,['c1c5']),
    section('Từ một đường đến hai đường','Hai Xe có thể chia nhau khống chế hàng và cột. Ở hình tiếp theo, hãy quan sát đường dọc của Tướng Đỏ trước khi mở bài nhiều lượt.',palace,[]),
    section('Xe không nhảy qua quân','Tốt 7 của Đỏ đứng trên đường ngang của Xe 9. Xe không đi xuyên qua quân mình, nên không thể bắt Xe 7 của Đen ở cuối hàng; theo hàng ngang, bộ luật chỉ cho Xe 9 đi một ô (X9-8).',rookBlocked,[],undefined,['a3','c3','g3'])],exerciseIds:['v6-rooks-palace-a']},
   {id:'rook-support',chapterId:'rook',phase:'middle',title:'Quân nào giữ đường thoát',summary:'Đừng chỉ nhìn quân đang chiếu; kiểm tra quân nào đang bảo vệ nó.',difficulty:'intermediate',sections:[
    section('Quan sát nhiệm vụ của từng Xe','Hình này dùng hai Xe và đường khống chế của Tướng. Khi một Xe đổi hàng, đường thoát và quân Sĩ có thể thay đổi; phải tính lại sau mỗi phản ứng.',palace,['d4d9','e9e8','d9d8']),
    section('Đổi hướng để tiếp tục ép','Đây là đoạn tiếp theo của một chuỗi được kiểm tra bằng luật. Bài luyện riêng sẽ yêu cầu bạn tự thực hiện từng quyết định thay vì chỉ xem nước chạy.',palace,['d4d9','e9e8','d9d8','e8e9','g6e6','f9e8','d8d9'],'Chuỗi tự dựng đã kiểm tra chiếu hết; chưa qua chuyên gia hoặc Pikafish.')],exerciseIds:['v6-rooks-palace-a']},
   {id:'cannon-screen',chapterId:'cannon',phase:'middle',title:'Ngòi Pháo có thể thay đổi',summary:'Đếm ngòi ở thế hiện tại, rồi đếm lại sau phản ứng đối thủ.',difficulty:'beginner',sections:[
-   section('Đúng một quân ở giữa','Mã 8 đứng giữa Pháo 8 và Xe 2 của Đen, nên làm ngòi cho Pháo. Khi ăn quân, Pháo cần đúng một ngòi; khi đi không ăn, Pháo cần đường trống.',cannon,['b2b7'],undefined,['b2','b4','b7']),
+   section('Đúng một quân ở giữa','Mã 7 đứng giữa Pháo 7 và Xe 3 của Đen, nên làm ngòi cho Pháo. Khi ăn quân, Pháo cần đúng một ngòi; khi đi không ăn, Pháo cần đường trống.',cannon,['c1c8'],undefined,['c1','c4','c8']),
    section('Đừng ghi nhớ chỉ một hình','Quân ngòi có thể thuộc bên nào. Điều phải giữ lại là cách đếm vật cản và kiểm tra an toàn Tướng; bài Pháo nhiều lượt sẽ được bổ sung sau khi có cây đáp án được xác minh.',cannon,[]),
-   section('Đếm lại sau khi ngòi rời đường','Mã 8 đi M8.7. Giữa Pháo 8 và Xe 2 của Đen không còn quân nào, nên Pháo không còn ăn được Xe; ngược lại, đường trống cho Xe Đen ăn Pháo (X2.5). Một nước hợp lệ có thể thay đổi hoàn toàn đường Pháo.',cannon,['b4c6'],undefined,['b2','b4','b7'])],exerciseIds:[]},
+   section('Đếm lại sau khi ngòi rời đường','Mã 7 đi M7.6. Giữa Pháo 7 và Xe 3 của Đen không còn quân nào, nên Pháo không còn ăn được Xe; ngược lại, đường trống cho Xe Đen ăn Pháo (X3.7). Một nước hợp lệ có thể thay đổi hoàn toàn đường Pháo.',cannon,['c4d6'],undefined,['c1','c4','c8'])],exerciseIds:[]},
   {id:'horse-path',chapterId:'horse',phase:'middle',title:'Mã đi được khi chân còn trống',summary:'Kiểm tra chân Mã trước, sau đó mới nhìn mục tiêu.',difficulty:'beginner',sections:[
-   section('Tách chân Mã khỏi ô đến','Mã 7 muốn tới ô có Xe Đen (M7.6) phải đi qua chân Mã, là ô sát phía trên nó. Ô chân phải trống; một mục tiêu có vẻ gần không đồng nghĩa có đường đi hợp lệ.',horse,['c3d5'],undefined,['c3','c4','d5']),
+   section('Tách chân Mã khỏi ô đến','Mã 2 muốn tới ô có Xe Đen (M2.3) phải đi qua chân Mã, là ô sát phía trên nó. Ô chân phải trống; một mục tiêu có vẻ gần không đồng nghĩa có đường đi hợp lệ.',horse,['h4g6'],undefined,['h4','h5','g6']),
    section('Nhìn lại sau mỗi nước đáp','Một quân vừa di chuyển có thể mở hoặc chặn chân Mã. Đừng suy ra đòn đôi chỉ từ hình dạng quân; phải xác minh cả hai mục tiêu và phản ứng đối thủ.',horse,[]),
    section('Chân Mã bị chặn','Tốt 7 của Đỏ đứng ngay trên Mã 7, đúng ô chân Mã. Vì vậy M7.6 không hợp lệ dù Xe Đen đang ở ô đến; hãy kiểm tra chân Mã trước khi tính quân bị ăn.',horseBlocked,[],undefined,['c3','c4','d5'])],exerciseIds:[]},
   {id:'king-first',chapterId:'kingSafety',phase:'middle',title:'Giải chiếu trước khi làm việc khác',summary:'Nước hợp lệ phải giữ Tướng an toàn.',difficulty:'beginner',sections:[
-   section('Nhìn đường chiếu','Xe 1 của Đen đang chiếu Tướng Đỏ theo hàng ngang. Xe 9 có thể bắt quân đang chiếu (X9/2). Trước khi chọn, hãy kiểm tra cả đường giữa hai quân.',safety,['a2a0'],undefined,['a0','e0','a2']),
+   section('Nhìn đường chiếu','Xe 2 của Đen đang chiếu Tướng Đỏ theo hàng ngang. Mã 7 có thể bắt quân đang chiếu (M7/8). Trước khi chọn, hãy kiểm tra chân Mã.',safety,['c2b0'],undefined,['b0','e0','c2']),
    section('Kiểm tra lại toàn bàn','Bắt quân chiếu, che đường hoặc di chuyển Tướng chỉ là các loại ý tưởng. Mỗi nước cụ thể vẫn phải qua luật; không có nút chữa chiếu dùng được cho mọi hình.',safety,[]),
    section('Một cách giải chiếu là chắn đường','Xe 5 của Đen đang chiếu Tướng Đỏ theo cột giữa. Ở hình này bộ luật chỉ còn hai nước hợp lệ: Xe 9 chắn đường chiếu (X9-5) hoặc Tướng sang ngang (Tg5-4). Sau X9-5, Tướng Đỏ không còn bị chiếu.',safetyBlock,['a2e2'],undefined,['e8','e0','a2'])],exerciseIds:[]},
   {id:'rooks-palace',chapterId:'coordination',phase:'middle',title:'Hai Xe cùng ép trong cung',summary:'Theo dõi cả đường thoát và khả năng Sĩ che chiếu.',difficulty:'intermediate',sections:[
@@ -109,7 +110,7 @@
     "familyId": "two-rooks-palace-checking",
     "difficulty": "intermediate",
     "difficultyLabel": "Trung cấp · mức dự kiến",
-    "goal": "Phối hợp hai Xe trên cùng một lộ để chiếu liên tục và chiếu hết trong tối đa 4 lượt đi của Đỏ.",
+    "goal": "Đỏ đi trước. Chiếu hết trong 4 lượt đi của bạn.",
     "learner": "w",
     "fen": "3aka3/5R3/5R3/9/9/9/9/9/9/3K5 w",
     "root": "n0",
@@ -386,7 +387,7 @@
     "familyId": "two-rooks-palace-checking",
     "difficulty": "intermediate",
     "difficultyLabel": "Trung cấp · mức dự kiến",
-    "goal": "Từ hai Xe trên hàng cuối, bắt Sĩ rồi đuổi Tướng bằng các nước chiếu liên tiếp để chiếu hết trong tối đa 4 lượt đi của Đỏ.",
+    "goal": "Đỏ đi trước. Chiếu hết trong 4 lượt đi của bạn.",
     "learner": "w",
     "fen": "R1Raka3/9/9/9/9/9/9/9/9/3K5 w",
     "root": "n0",
