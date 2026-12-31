@@ -44,9 +44,10 @@ async function register(page) {
 }
 /** Makes the operator's account in the test database and signs in with the one-time code of this moment. */
 async function operator(page) {
-  const script = 'import sys, time\nfrom app.cloud_store import CloudStore, totp\nstore = CloudStore(sys.argv[1], sys.argv[2])\nwith store.connect(True) as db:\n    store.create_user(db, {"username": "browser_operator", "password": sys.argv[3]}, "admin")\nprint(totp(sys.argv[2], int(time.time() / 30)))';
-  const code = execFileSync(PYTHON, ['-c', script, database, TEST_TOTP, PASSWORD], {cwd:ROOT, encoding:'utf8', env:{...process.env, PYTHONDONTWRITEBYTECODE:'1'}}).trim(), form = 'form[data-cloud-form="login"]';
-  await go(page, '#account'); await page.type(`${form} [name="username"]`, 'browser_operator'); await page.type(`${form} [name="password"]`, PASSWORD); await page.click('text=Tôi là quản trị viên'); await page.type(`${form} [name="totpCode"]`, code);
+  const username = 'browser_operator_' + ++names;   // the journeys share one database
+  const script = 'import sys, time\nfrom app.cloud_store import CloudStore, totp\nstore = CloudStore(sys.argv[1], sys.argv[2])\nwith store.connect(True) as db:\n    store.create_user(db, {"username": sys.argv[4], "password": sys.argv[3]}, "admin")\nprint(totp(sys.argv[2], int(time.time() / 30)))';
+  const code = execFileSync(PYTHON, ['-c', script, database, TEST_TOTP, PASSWORD, username], {cwd:ROOT, encoding:'utf8', env:{...process.env, PYTHONDONTWRITEBYTECODE:'1'}}).trim(), form = 'form[data-cloud-form="login"]';
+  await go(page, '#account'); await page.type(`${form} [name="username"]`, username); await page.type(`${form} [name="password"]`, PASSWORD); await page.click('text=Tôi là quản trị viên'); await page.type(`${form} [name="totpCode"]`, code);
   await page.click(`${form} button.primary`); await page.until("CCCloudUI.sessionUser()?.role === 'admin' && location.hash !== '#account'", 'the operator');
 }
 // Vietnamese that an English reader would see: every text on the page except names and other words of people.
@@ -214,6 +215,24 @@ test('an exercise of several moves works without a connection, and its explanati
   await page.until("document.querySelector('[data-line-action=\"load-texts\"]')", 'the page to say that the explanation is missing'); await page.offline(false); await page.click('[data-line-action="load-texts"]');
   await page.until("CCCurriculum.textsReady(CCCurriculum.findExercise('mid-rook-01')) && document.querySelector('.learning-panel .step-card')", 'the explanation');
   assert.equal(await page.run("!!state.lineSession.solved"), true);
+});
+test('the operator reads how many browsers did what on a day, and a browser with the switch off is left out', async journey => {
+  const page = await journey.visitor(), memory = who => who.run("JSON.parse(localStorage.getItem('co-chill-usage'))");
+  await page.click('text=Chơi ngay'); await move(page, 'h2e2', 2); await page.click('text=Đầu hàng'); await page.click('text=Tìm nước đáng học nhất');
+  await go(page, '#line/mid-rook-01'); await page.click('text=Bắt đầu hình này'); const line = await page.run("CCCurriculum.findExercise('mid-rook-01').exampleLine");
+  for (let question = 0; question < 3; question++) { await page.click(`[data-line-action="choose"][data-value^="${question}"]`); await page.click(`[data-line-action="question"][data-value="${question + 1}"]`); }
+  for (let ply = 0; ply < line.length; ply += 2) { await page.until(`state.lineSession.history.length === ${ply / 2}`, `decision ${ply / 2 + 1}`); await move(page, line[ply]); await page.click(ply ? 'text=Thử nước đã chọn' : 'text=Gửi suy nghĩ'); }
+  await page.click('[data-line-action="finish"]'); assert.deepEqual((await memory(page)).sent.sort(), ['finish', 'open', 'practice', 'review', 'start', 'think']);
+  // The next day, by the memory of this browser.
+  await page.run("(kept => { const day = new Date(Date.now() + 7 * 3600000 - 86400000).toISOString().slice(0, 10); localStorage.setItem('co-chill-usage', JSON.stringify({first:day, day, sent:kept.sent})); })(JSON.parse(localStorage.getItem('co-chill-usage')))");
+  await page.reload(); await page.until("JSON.parse(localStorage.getItem('co-chill-usage')).sent.includes('next-day')", 'the visit of the next day'); await sleep(1700);
+  const other = await journey.visitor(); await go(other, '#settings'); await other.click('text=Đếm lượt dùng trên trình duyệt này'); assert.equal((await memory(other)).off, true); await other.reload(); await other.until("document.querySelector('[data-count-use]')?.checked === false", 'the switch to stay off');
+  await other.run("(ask => { window.counts = 0; window.fetch = (url, ...more) => { if (url === '/api/usage') window.counts++; return ask(url, ...more); }; })(window.fetch)");
+  await go(other, '#home'); await other.click('text=Chơi ngay'); await move(other, 'h2e2', 2); await other.click('text=Đầu hàng'); await sleep(1700); assert.equal(await other.run('window.counts'), 0); assert.ok(!(await memory(other)).sent?.includes('start'));
+  await go(other, '#privacy'); assert.match(await other.text(), /Đếm lượt dùng/); await other.click('#v6-header-language [data-value="en"]'); await other.until("document.documentElement.lang === 'en' && /Counting visits/.test(document.querySelector('main').innerText)", 'English'); assert.deepEqual(await other.run(VIETNAMESE), []);
+  const boss = await journey.visitor({width:1280, height:800}); await operator(boss); await go(boss, '#admin'); await boss.until("document.querySelector('[aria-label=\"Lượt dùng mỗi ngày\"] td')", 'the table');
+  const row = await boss.run("[...document.querySelectorAll('[aria-label=\"Lượt dùng mỗi ngày\"] tbody tr:first-child td')].map(cell => Number(cell.innerText))");   // other journeys run at the same time and count too
+  assert.equal(row.length, 10); assert.ok(row.slice(0, 8).every(count => count > 0), String(row)); assert.deepEqual(row.slice(8), [0, 0]);
 });
 test('a learner walks an opening branch, hears why a move is weak, and meets the branch again on its day', async journey => {
   const page = await journey.visitor(); await go(page, '#lessons'); await page.click('[data-action="phase"][data-value="opening"]'); await page.click('text=Mở cây khai cuộc'); await page.click('.next-up a.primary');

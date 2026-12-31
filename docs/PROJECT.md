@@ -149,6 +149,17 @@ hay mức sẵn sàng vận hành.
   điểm nước nào và bị khóa khi đang có ván. Hai tên, bàn cờ và hàng nút nằm trọn trong một màn hình, kể cả trên điện thoại thấp.
   Test: `tests/test_shared_games.py`, `tools/test_share_game.cjs`, `tools/test_two_devices.cjs` và một hành trình trong
   `tools/test_browser.cjs` (đo trang người xem ở sáu khổ cửa sổ).
+- Đếm lượt dùng (31/12/2026, `app/daily_usage.py`, `web/usage.js`): bảng `daily_counts(day, name, count)` chỉ có tổng của từng
+  ngày (giờ Việt Nam). Trình duyệt gửi tên việc đã làm tới `POST /api/usage`, không kèm cookie; máy chủ nhận trước khi đọc phiên
+  nên không biết là ai. Chống gửi ồ ạt dùng chung `throttle()`: 600 lần một ngày mỗi địa chỉ mạng, giữ mã băm khoảng một ngày.
+  `localStorage['co-chill-usage']` nhớ ngày đầu tiên và những việc đã đếm hôm nay, nên mỗi việc đếm nhiều nhất một lần một ngày;
+  gửi hỏng thì mất, không gửi lại. Trình duyệt bật Do Not Track hoặc Global Privacy Control, hoặc không cho lưu, thì không đếm.
+  Công tắc ở Cài đặt là của riêng trình duyệt, không đồng bộ theo tài khoản. `app.js` tải file này sau khi trang đã mở; việc xảy ra
+  trước đó nằm chờ trong `used.early`. Quản trị và vai trò report đọc 30 ngày gần nhất ở `#admin`. "Lần đầu" là số mở trang trừ
+  số quay lại, nên gồm cả người đã xóa dữ liệu và người dùng từ trước ngày có phần đếm. Số do trình duyệt gửi, ai cũng gửi được số
+  giả, và máy của chủ dự án cũng được đếm: đây là gợi ý, không phải bằng chứng về tác động. Thêm một việc mới thì phải sửa đoạn
+  "Đếm lượt dùng" ở trang quyền riêng tư trước. Test: `tests/test_daily_usage.py`, `tools/test_usage.cjs`,
+  `tools/test_v6_online_ui.cjs` và một hành trình trong `tools/test_browser.cjs`.
 - Điều khoản sử dụng (31/12/2026, trang `#terms` trong `v5-ui.js`): chưa có luật sư xem. Đổi nội dung thì đổi ngày ở
   đầu trang. Test so câu về độ tuổi với trang quyền riêng tư.
 - Bài đã được kiểm tới đâu (30/12/2026, `content-status.js`, trang `#checked`): đọc `proof`, `source` và
@@ -190,9 +201,9 @@ hay mức sẵn sàng vận hành.
   người học. `tools/test_startup.cjs` giữ điều này và giữ phần tải lúc mở dưới 330 KB khi nén (không tính phông, ảnh).
   Trang mở lâu: ngày mở bài được tính lại mỗi khi sang ngày mới (`curriculum.js`), không cần tải lại trang.
   Phòng cờ tự cập nhật mỗi 2 giây; khi chuột đang được giữ, việc vẽ lại chờ đến lúc nhả (`redraw()` trong `online-play.js`).
-  `tools/test_browser.cjs` (30/12/2026) đi trọn 15 hành trình trong trình duyệt thật bằng chuột và bàn phím giả lập:
+  `tools/test_browser.cjs` (30/12/2026) đi trọn 16 hành trình trong trình duyệt thật bằng chuột và bàn phím giả lập:
   ván đầu của khách và lời giải, bài nhiều nước, tài khoản trên hai máy, quên mật khẩu, phòng hai người, lặp thế trong phòng, báo cáo và chặn,
-  chia sẻ ván, cây khai cuộc, ván mẫu, link thế cờ và nhắc nghỉ, tiếng Anh, mất mạng, để nền, mở lâu. `tools/browser.cjs` điều khiển trình duyệt qua cổng gỡ lỗi của nó, không cần npm package. Chỉ thử với
+  chia sẻ ván, đếm lượt dùng, cây khai cuộc, ván mẫu, link thế cờ và nhắc nghỉ, tiếng Anh, mất mạng, để nền, mở lâu. `tools/browser.cjs` điều khiển trình duyệt qua cổng gỡ lỗi của nó, không cần npm package. Chỉ thử với
   Chrome và Edge trên máy tính; chưa thử Safari, Firefox hay điện thoại thật, và không chạy Pikafish.
   Màu: `--primary` là màu nền của nút, `--primary-text` là màu chữ. Test: `tools/test_keyboard.cjs`.
 - Kế hoạch tuần, huy hiệu và số quân (30/12/2026, `next-practice.js`): cả ba tính lại từ dữ liệu
@@ -869,9 +880,10 @@ xóa các file đó. Chưa có kênh liên hệ dùng được mà không cần 
 | Học/chơi local với khách | localStorage: ván, nháp, lượt học, lịch ôn, bài đánh dấu, ghi chú, sở thích |
 | Khách tham gia phòng online | Server: danh tính khách, tên hiển thị, phòng, biên bản, lời nhắn mẫu, người đã chặn, báo cáo đã gửi; cookie phòng 24 giờ, lượt chặn có khách cũng hết sau 24 giờ; sau 30 ngày `prune-rooms` ẩn danh hoặc xóa |
 | Đăng nhập | SQLite: username, tên hiển thị, hash mật khẩu, hash mã khôi phục và ngày lưu mã, phiên, tiến độ đồng bộ, phản hồi, nhật ký vận hành, mã hồ sơ công khai và lựa chọn công khai/riêng tư, người đã chặn, báo cáo đã gửi (giữ 90 ngày), lý do nếu hồ sơ bị ẩn, link chia sẻ ván đang bật (kèm nước đi và kết quả nếu không phải ván online) |
+| Mọi trình duyệt chưa tắt đếm lượt dùng | Server: tổng của từng ngày, không gắn với ai; mã băm địa chỉ mạng khoảng một ngày để chặn gửi ồ ạt. localStorage: ngày đầu tiên, việc đã đếm hôm nay |
 | Bản nháp tài khoản trên thiết bị | Cache riêng theo tài khoản; không mã hóa; đăng xuất thì xóa, hết phiên thì còn giữ |
 
-- Đăng ký không hỏi email, ngày sinh hay số điện thoại. Không tracker, không
+- Đăng ký không hỏi email, ngày sinh hay số điện thoại. Không tracker của bên thứ ba, không
   gửi dữ liệu người học cho AI hay để huấn luyện. Gửi phản hồi và chia sẻ ván là thao tác chủ
   động.
 - Mật khẩu và mã khôi phục băm scrypt có salt; token ngẫu nhiên lưu bản băm. Cookie HttpOnly,

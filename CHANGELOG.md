@@ -15,6 +15,10 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 ## Tháng 12/2026
 
+### 2026.12.8
+
+- **31/12:** Cờ Chill bắt đầu đếm lượt dùng: mỗi ngày có bao nhiêu trình duyệt mở trang, chơi, xem lại ván, tự nghĩ, luyện bài và quay lại hôm khác. Máy chủ chỉ giữ tổng của từng ngày, không ghi ai đã làm. Bạn tắt được trong Cài đặt; trình duyệt đã bật "Không theo dõi" thì không được đếm. Trang Dữ liệu và quyền riêng tư giải thích đầy đủ.
+
 ### 2026.12.7
 
 - **31/12:** Phòng chơi trực tuyến tự xử khi một thế cờ cứ lặp lại. Lần thứ ba, trang báo trước cho cả hai người. Lần thứ tư thì ván hòa; riêng bên nào chiếu ở mọi nước trong lúc lặp thì thua.
