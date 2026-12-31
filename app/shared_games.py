@@ -9,6 +9,7 @@ import re
 import secrets
 import time
 
+from app import board_card
 from app.cloud_store import APIError, utc
 from app.rules import Position
 
@@ -142,3 +143,28 @@ def preview(game, english=False):
         words = ([ends[1]] if ends else []) + [f"{count} move{'' if count == 1 else 's'}", 'Replay it move by move on the board.']
         return 'A shared game · Cờ Chill', ' · '.join(words)
     return 'Ván cờ được chia sẻ · Cờ Chill', ' · '.join(([ends[0]] if ends else []) + [f'{count} nước', 'Xem lại từng nước trên bàn cờ.'])
+
+
+def picture(game):
+    """The board at the end of the game, seen from the side of the one who shares it."""
+    position = Position.from_fen(game['initialFen'])
+    for move in game['moves']:
+        position = position.after_unchecked(move)   # the rules checked every move before it was kept
+    return board_card.draw(position.board, game['moves'][-1], game['side'] == 'b')
+
+
+def position_from(code):
+    """The position in a link, None when the link is wrong: a FEN with '-' for every '/' and space, as positionCode() in web/game-tools.js writes it."""
+    if not re.fullmatch('[0-9A-Za-z]+(-[0-9A-Za-z]+){10}', code):   # it is written into the page as it came
+        return None
+    try:
+        return Position.from_fen(' '.join(code.replace('-', '/').rsplit('/', 1)))
+    except ValueError:
+        return None
+
+
+def position_preview(position, english=False):
+    red = position.turn == 'w'
+    if english:
+        return 'A shared position · Cờ Chill', f"{'Red' if red else 'Black'} moves first. Open it to look and play on from here."
+    return 'Thế cờ được chia sẻ · Cờ Chill', ('Đỏ đi trước.' if red else 'Đen đi trước.') + ' Mở ra để xem và chơi tiếp từ thế này.'

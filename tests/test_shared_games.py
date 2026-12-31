@@ -8,15 +8,17 @@ import tempfile
 import time
 import unittest
 from unittest.mock import patch
+import zlib
 
-from app import shared_games
+from app import board_card, shared_games
 from app.cloud_store import APIError, password_hash
-from app.rules import START_FEN
+from app.rules import START_FEN, Position
 from co_chill_server import CloudApplication, delete_account_by_username
 from tests.test_online_http import Engine, HttpClient, PASSWORD
 
 SHARES = '/api/account/shares'
 MATE_FEN, MATE = '3k5/8R/9/9/9/9/9/9/9/R3K4 w', 'a0a9'
+MIDDLE_FEN = '2ea1kc2/5r3/h3e4/2p5p/pcP1pRp2/P2r5/4P1P1P/1C4H2/9/R1EAKAE2 w'
 HIDDEN = {'name': 'Người chơi ẩn', 'kind': 'private', 'publicId': None}
 OWNER = {'name': 'Người chia sẻ', 'kind': 'owner', 'publicId': None}
 
@@ -24,6 +26,26 @@ OWNER = {'name': 'Người chia sẻ', 'kind': 'owner', 'publicId': None}
 def bot_game(game_id='g1767000000000', **changes):
     return {'gameId': game_id, 'mode': 'bot', 'player': 'w', 'level': 3, 'initialFen': START_FEN, 'moves': ['h2e2', 'h9g7', 'h0g2'],
             'winner': 'b', 'reason': 'resigned', **changes}
+
+
+def picture(png):
+    """The rows of colours in a card; the sum of every part of the file is checked on the way."""
+    assert png[:8] == b'\x89PNG\r\n\x1a\n'
+    at, parts = 8, {}
+    while at < len(png):
+        size = int.from_bytes(png[at:at + 4], 'big')
+        name, body = png[at + 4:at + 8], png[at + 8:at + 8 + size]
+        assert zlib.crc32(name + body) == int.from_bytes(png[at + 8 + size:at + 12 + size], 'big'), name
+        parts[name], at = body, at + size + 12
+    assert list(parts) == [b'IHDR', b'IDAT', b'IEND'] and parts[b'IHDR'] == bytes([0, 0, 4, 176, 0, 0, 2, 118, 8, 2, 0, 0, 0])
+    raw = zlib.decompress(parts[b'IDAT'])
+    assert len(raw) == 630 * 3601 and not any(raw[::3601])
+    return [raw[y * 3601 + 1:(y + 1) * 3601] for y in range(630)]
+
+
+def cell(rows, column, line):
+    """The 60 x 60 pixels around a point of the board, as it is seen."""
+    return b''.join(row[(330 + column * 60) * 3:(390 + column * 60) * 3] for row in rows[15 + line * 60:75 + line * 60])
 
 
 class SharedGameTests(unittest.TestCase):
@@ -83,13 +105,13 @@ class SharedGameTests(unittest.TestCase):
             self.resign()
         return 'online-' + room['gameId'], red, black
 
-    def page(self, query, method='GET'):
+    def page(self, query, method='GET', path='/'):
         """The raw page, as a chat or a browser asks for it: HttpClient reads JSON only."""
         answer = {}
-        env = {'REQUEST_METHOD': method, 'PATH_INFO': '/', 'QUERY_STRING': query, 'HTTP_HOST': 'localhost:8769', 'wsgi.url_scheme': 'http',
+        env = {'REQUEST_METHOD': method, 'PATH_INFO': path, 'QUERY_STRING': query, 'HTTP_HOST': 'localhost:8769', 'wsgi.url_scheme': 'http',
                'wsgi.input': io.BytesIO(), 'REMOTE_ADDR': '127.0.0.9'}
         body = b''.join(self.app(env, lambda status, headers: answer.update(status=status, headers=dict(headers))))
-        return answer['status'], body.decode('utf-8'), answer['headers']
+        return answer['status'], body if answer['headers']['Content-Type'] == 'image/png' else body.decode('utf-8'), answer['headers']
 
     def test_a_game_from_a_room_shows_names_only_as_each_player_allows(self):
         self.a.register('alice')
@@ -279,8 +301,9 @@ class SharedGameTests(unittest.TestCase):
         self.assertEqual(headers['Cache-Control'], 'no-store')
         card = lambda text: dict(re.findall('<meta property="og:([a-z_]+)" content="([^"]*)">', text))
         self.assertEqual(card(page), {**card(usual), 'title': 'Ván cờ được chia sẻ · Cờ Chill', 'url': f'https://cochill.vn/?van={share_id}',
-                                      'description': 'Đen thắng · 2 nước · Xem lại từng nước trên bàn cờ.'})
+                                      'description': 'Đen thắng · 2 nước · Xem lại từng nước trên bàn cờ.', 'image': f'https://cochill.vn/van/{share_id}.png'})
         self.assertIn('<meta name="robots" content="noindex">', page)
+        self.assertIn('<meta property="og:image:alt" content="Bàn cờ lúc hết ván">', page)
         self.assertNotIn('rel="canonical"', page)
         self.assertNotIn('alice', page)
         self.assertEqual(page[page.index('<link rel="icon"'):], usual[usual.index('<link rel="icon"'):], 'the same files and the same page')
@@ -292,6 +315,91 @@ class SharedGameTests(unittest.TestCase):
         self.assertEqual(self.page('van=' + share_id, 'HEAD')[:2], (status, ''))
         self.ok(self.a.request(SHARES, 'DELETE', {}))
         self.assertEqual(self.page('van=' + share_id)[1], usual)
+
+    def test_the_card_of_a_game_has_a_picture_of_its_last_position(self):
+        self.a.register('alice')
+        share_id = self.share(self.a, bot_game())
+        status, png, headers = self.page('', path=f'/van/{share_id}.png')
+        self.assertEqual((status, headers['Content-Type'], headers['Cache-Control'], headers['X-Robots-Tag'], headers['Content-Length']),
+                         ('200 OK', 'image/png', 'no-store', 'noindex', str(len(png))))
+        position = Position.from_fen(START_FEN).play('h2e2').play('h9g7').play('h0g2')
+        self.assertTrue(png == board_card.draw(position.board, 'h0g2'))
+        self.assertEqual(self.page('', 'HEAD', f'/van/{share_id}.png')[:2], ('200 OK', b''))
+        black = self.share(self.a, bot_game('g2', player='b'))
+        self.assertTrue(self.page('', path=f'/van/{black}.png')[1] == board_card.draw(position.board, 'h0g2', True), 'the side of the one who shares it is below')
+        for wrong in ('0' * 16, share_id.upper() + 'x', share_id + '/x', ''):
+            self.assertEqual(self.page('', path=f'/van/{wrong}.png')[0], '404 Not Found', wrong)
+        self.assertEqual(self.page('', 'POST', f'/van/{share_id}.png')[0], '405 Method Not Allowed')
+        self.ok(self.a.request(SHARES, 'DELETE', {}))
+        self.assertEqual(self.page('', path=f'/van/{share_id}.png')[0], '404 Not Found', 'switched off')
+
+    def test_the_link_of_a_position_has_a_card_with_that_position(self):
+        code, usual = MIDDLE_FEN.replace('/', '-').replace(' ', '-'), self.page('')[1]
+        card = lambda text: dict(re.findall('<meta property="og:([a-z_]+)" content="([^"]*)">', text))
+        page = self.page('the=' + code)[1]
+        self.assertEqual(card(page), {**card(usual), 'title': 'Thế cờ được chia sẻ · Cờ Chill', 'description': 'Đỏ đi trước. Mở ra để xem và chơi tiếp từ thế này.',
+                                      'url': f'https://cochill.vn/?the={code}', 'image': f'https://cochill.vn/the/{code}.png'})
+        self.assertIn('<meta name="robots" content="noindex">', page)
+        self.assertIn('<meta property="og:image:alt" content="Bàn cờ với thế này">', page)
+        self.assertNotIn('rel="canonical"', page)
+        english = card(self.page(f'the={code[:-1]}b&lang=en')[1])
+        self.assertEqual((english['title'], english['description'], english['url']),
+                         ('A shared position · Cờ Chill', 'Black moves first. Open it to look and play on from here.', f'https://cochill.vn/?the={code[:-1]}b&amp;lang=en'))
+        status, png, headers = self.page('', path=f'/the/{code}.png')
+        self.assertEqual((status, headers['Content-Type'], headers['X-Robots-Tag']), ('200 OK', 'image/png', 'noindex'))
+        self.assertTrue(png == board_card.draw(Position.from_fen(MIDDLE_FEN).board))
+        for wrong in ('', 'x', code[:-2], code + '-w', code[:-1] + 'x', '4k4-9-9-9-9-9-9-9-9-4K4-w', '%22%3E%3Cscript%3E', '9' * 5000,
+                      code + '%0A', code.replace('-', '/'), code[:-2] + '%20w%20%22%3E%3Cscript%3E%20a%20b-c'):
+            self.assertEqual(self.page('the=' + wrong)[1], usual, wrong[:40])
+            self.assertEqual(self.page('', path=f'/the/{wrong}.png')[0], '404 Not Found', wrong[:40])
+
+    def test_the_picture_shows_every_piece_where_it_stands(self):
+        board = Position.from_fen(START_FEN).board
+        rows, empty = picture(board_card.draw(board)), picture(board_card.draw(('.',) * 90))
+        looks = {}
+        for point, piece in enumerate(board):
+            line, column = divmod(point, 9)
+            here = cell(rows, column, line)
+            if piece == '.':
+                self.assertTrue(here == cell(empty, column, line), point)
+            else:
+                looks.setdefault(piece, here[60 * 3 * 12:60 * 3 * 48])
+                middle = [here[(y * 60 + x) * 3:(y * 60 + x) * 3 + 3] for y in range(18, 42) for x in range(18, 42)]
+                self.assertEqual(any(r > 150 and g < 90 for r, g, _ in middle), piece.isupper(), 'red letters on the pieces of Red only')
+        self.assertEqual(len(set(looks.values())), 14, 'every kind of piece looks different')
+        turned = picture(board_card.draw(board, None, True))
+        inside = lambda card, column, line: [cell(card, column, line)[(y * 60 + 15) * 3:(y * 60 + 45) * 3] for y in range(15, 45)]
+        self.assertTrue(inside(turned, 4, 9) == inside(rows, 4, 0) != inside(rows, 4, 9), 'the General of Black below')
+        self.assertTrue(inside(turned, 1, 7) == inside(rows, 7, 2) != inside(rows, 1, 7))
+        self.assertTrue(rows[0] == empty[0])
+
+    def test_the_drawn_parts_are_as_the_server_reads_them(self):
+        png = board_card.PARTS.read_bytes()
+        self.assertEqual(png[16:29], bytes([0, 0, 4, 176, 0, 0, 2, 178, 8, 6, 0, 0, 0]), '1200 x 690 with transparency')
+        size = int.from_bytes(png[33:37], 'big')
+        self.assertEqual((png[37:41], png[41 + size + 8:41 + size + 12]), (b'IDAT', b'IEND'))
+        raw = zlib.decompress(png[41:41 + size])
+        self.assertEqual((len(raw), any(raw[::4801])), (690 * 4801, False), 'no row is filtered')
+        self.assertTrue(all(value == 255 for y in range(630) for value in raw[y * 4801 + 4:(y + 1) * 4801:4]), 'the card itself hides everything')
+
+    def test_the_picture_marks_the_last_move(self):
+        after = Position.from_fen(START_FEN).play('h2e2').board
+        plain, marked = picture(board_card.draw(after)), picture(board_card.draw(after, 'h2e2'))
+        differ = {(column, line) for line in range(10) for column in range(9) if cell(plain, column, line) != cell(marked, column, line)}
+        self.assertEqual(differ, {(7, 7), (4, 7)})
+        self.assertEqual(cell(marked, 7, 7)[(30 * 60 + 30) * 3:][:3], b'\xff' * 3)
+        turned = picture(board_card.draw(after, 'h2e2', True))
+        self.assertEqual(cell(turned, 1, 2)[(30 * 60 + 30) * 3:][:3], b'\xff' * 3)
+
+    def test_pictures_are_small_quick_and_limited(self):
+        board_card.draw(('.',) * 90)
+        start = time.perf_counter()
+        png = board_card.draw(Position.from_fen(MIDDLE_FEN).board, 'a0a1')
+        self.assertLess(time.perf_counter() - start, 2)
+        self.assertLess(len(png), 300_000, 'the largest picture that every chat takes')
+        code = '4k4-9-9-9-9-9-9-9-9-3K5-w'
+        answers = [self.page('', path=f'/the/{code}.png')[0] for _ in range(61)]
+        self.assertEqual((set(answers[:60]), answers[60]), ({'200 OK'}, '429 Too Many Requests'))
 
     def test_the_card_counts_moves_and_names_a_result_only_when_there_is_one(self):
         game = {'moves': ['x'], 'winner': None, 'reason': ''}

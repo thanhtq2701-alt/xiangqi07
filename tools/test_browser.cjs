@@ -251,7 +251,10 @@ test('a learner walks an opening branch, hears why a move is weak, and meets the
   await page.click('text=Ôn hôm nay'); await page.click('a[href="#tree/' + branch.id + '"]'); await page.until(`document.querySelector('.tree-ask')?.textContent === ${JSON.stringify(branch.steps[0].ask[0])}`, 'the first question');
 });
 test('a link to a position opens at once for a new visitor, and the reminder to rest can be put away', async journey => {
-  const page = await journey.open(); await go(page, '#position/4k4-9-9-9-9-9-9-R8-9-3K5-w'); await page.until("document.querySelector('.board')", 'the shared position'); assert.equal(await page.run("!!document.querySelector('.v6-entry')"), false);
+  const page = await journey.open(); await page.open(base + '?the=4k4-9-9-9-9-9-9-R8-9-3K5-w'); await page.until("document.querySelector('.board')", 'the shared position'); assert.equal(await page.run('location.search + location.hash'), '#position/4k4-9-9-9-9-9-9-R8-9-3K5-w');
+  // The picture for a chat is made without a browser; here a real one has to be able to show it.
+  const picture = await page.run("(async () => { const image = new Image(); image.src = '/the/4k4-9-9-9-9-9-9-R8-9-3K5-w.png'; await image.decode(); return [image.naturalWidth, image.naturalHeight]; })()"); assert.deepEqual(picture, [1200, 630]);
+  assert.equal(await page.run("!!document.querySelector('.v6-entry')"), false);
   assert.equal(await page.run("document.querySelectorAll('main [data-action=\"flip-board\"]').length"), 1, 'one button to turn the board');
   await page.click('text=Chơi từ thế này'); await page.click('.v6-entry [data-v6-action="guest"]'); await page.until("/Ván bắt đầu từ thế này/.test(document.querySelector('main').innerText)", 'the position to play from');
   await register(page); await page.run("sessionStorage.setItem('co-chill-stretch', JSON.stringify({since:Date.now() - 50 * 60000, last:Date.now()}))"); await page.reload(); await go(page, '#home'); await page.until("document.querySelector('.break-note')", 'the reminder');

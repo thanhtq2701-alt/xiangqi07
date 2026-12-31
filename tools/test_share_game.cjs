@@ -204,8 +204,10 @@ test('during a game of one\'s own the link waits', async () => {
 test('the address of a link becomes a page of the app; other addresses stay as they are', () => {
   const to = (search, hash = '') => { const a = open({search, hash}); return [a.box.location.hash, a.box.location.search]; };
   assert.deepEqual(to('?van=' + ID), ['#van/' + ID, '']); assert.deepEqual(to(`?van=${ID}&lang=en`), ['#van/' + ID, '?lang=en']); assert.deepEqual(to('?van=' + ID, '#home'), ['#home', ''], 'a page that was opened later wins'); assert.deepEqual(to('?lang=en', '#lessons'), ['#lessons', '?lang=en']);
+  const code = CC.positionCode(XQ.START_FEN); assert.deepEqual(to('?the=' + code), ['#position/' + code, '']); assert.deepEqual(to(`?the=${code}&lang=en`), ['#position/' + code, '?lang=en']); assert.deepEqual(to('?the=' + code, '#home'), ['#home', '']);
   assert.equal(open({search:'?lang=en'}).replaced.length, 0); assert.equal(open({hash:'#van/' + ID}).box.location.hash, '#van/' + ID);
-  const odd = open({search:'?van=' + encodeURIComponent('"><img src=x>')}); odd.run('render()'); assert.doesNotMatch(odd.main(), /<img src=x>/);
+  const odd = open({hash:'', search:'?van=' + encodeURIComponent('"><img src=x>')}); odd.run('render()'); assert.doesNotMatch(odd.main(), /<img src=x>/);
+  const wrong = open({hash:'', search:'?the=' + encodeURIComponent('"><img src=x>')}); wrong.run('render()'); assert.match(wrong.main(), /thiếu hoặc sai/); assert.doesNotMatch(wrong.main(), /<img src=x>/);
 });
 test('an English reader sends an English address', () => {
   const a = open({language:'en'}); assert.equal(a.box.CCShare.address(ID), `https://cochill.test/?van=${ID}&lang=en`); assert.equal(open().box.CCShare.address(ID), 'https://cochill.test/?van=' + ID);
