@@ -94,6 +94,10 @@ hay mức sẵn sàng vận hành.
   hai người một máy. Tên lỗi lấy từ `theme()` trong `lesson-steps.js`, cùng chỗ với lời giải.
   Đây là số đếm từ lỗi máy tìm được, không phải điểm trình độ; máy trên thiết bị và Pikafish
   thấy số lỗi khác nhau nên trang nhắc không so hai loại ván. Test: `tools/test_next_practice.cjs`.
+- Lỗi có bớt đi không (31/12/2026, `change()` trong `next-practice.js`, trang Tiến độ): so nhóm ván đầu tiên với nhóm ván gần nhất đã
+  xem lại, mỗi bên 3–5 ván, không ván nào nằm ở cả hai bên, chỉ lấy ván do cùng loại máy với ván mới nhất xem lại (cần ít nhất 6 ván
+  như vậy). Lệch từ 2 ván trở lên mới ghi "ít gặp hơn" hay "gặp nhiều hơn". Mức 3, 5 và 2 ván là quy tắc tự đặt; kết quả không chứng
+  minh việc luyện có tác dụng, và trang nói rõ điều đó. Không lưu thêm gì.
 - Mũi tên trong câu trả lời (30/12/2026, `answer-arrows.js`): hai lần bấm vẽ một mũi tên và ghi một
   câu ngắn vào câu trả lời đang mở, ví dụ "Xe Đen ăn Mã (X1.5)". Chỉ câu chữ được lưu, mũi tên được
   đọc lại từ câu đó, nên dạng dữ liệu không đổi. Bộ luật quyết định quân tới được đâu; trang không
@@ -162,7 +166,7 @@ hay mức sẵn sàng vận hành.
   `tools/test_v6_online_ui.cjs` và một hành trình trong `tools/test_browser.cjs`.
 - Điều khoản sử dụng (31/12/2026, trang `#terms` trong `v5-ui.js`): chưa có luật sư xem. Đổi nội dung thì đổi ngày ở
   đầu trang. Test so câu về độ tuổi với trang quyền riêng tư.
-- Bài đã được kiểm tới đâu (30/12/2026, `content-status.js`, trang `#checked`): đọc `proof`, `source` và
+- Bài đã được kiểm tới đâu (30/12/2026, `content-status.js`, trang `#checked`; từ 31/12/2026 tệp này tải sau khi trang mở xong, như `usage.js`): đọc `proof`, `source` và
   `verification` có sẵn trong bài, không thêm khẳng định mới. Câu "đã thử mọi cách đỡ" chỉ dùng cho chuỗi toàn
   nước chiếu, và test chứng minh lại từng bài đó. `REVIEWS` đang trống; khi có người chơi giỏi duyệt thì
   thêm mã bài, phiên bản, tên (được người đó đồng ý) và ngày; bài đổi phiên bản thì phải duyệt lại.
@@ -800,7 +804,8 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
   100 người p50 ~75 ms / p95 ~0,2 s, 200 người p50 ~150 ms / p95 ~0,36 s, không
   lỗi, không ván nào bị tạm dừng hay xử thua oan. Đi nước vẫn là giao dịch ghi
   xếp hàng: 200 người p95 ~3,2 s. 400 người chưa đo được tin cậy vì chính máy
-  đo bị quá tải.
+  đo bị quá tải. Đo lại ngày 31/12/2026 trên máy phát triển, sau luật lặp thế: 100 người, 60 giây, lấy trạng thái phòng p95 ~0,11 s, đi
+  nước p95 ~0,17 s, không lỗi, không ván nào dừng oan. Đây vẫn không phải số đo của VM.
 - Ghép cộng đồng theo thời gian, chưa theo trình độ.
 - Quy tắc tên hiển thị chỉ là rào cản, không hiểu nghĩa: tên vẫn có thể là một câu ngắn,
   số viết bằng chữ hoặc chữ viết lách. Mỗi người chỉ hiện một tên trong một phòng, nhưng

@@ -1,12 +1,15 @@
 # Danh sách quan sát cho buổi chơi thử
 
 Dùng cho người tổ chức khi xem một nhóm thử nhỏ dùng Cờ Chill lần đầu. Đây là giấy
-ghi chép của người quan sát: ứng dụng không có form hay cách theo dõi nào cho buổi
-thử, và tài liệu này không thu dữ liệu của người chơi.
+ghi chép của người quan sát: ứng dụng không có form nào cho buổi thử, và tài liệu này
+không thu dữ liệu của người chơi. Cờ Chill chỉ đếm tổng lượt dùng của từng ngày, không
+ghi ai đã làm (xem mục "Đếm lượt dùng" ở trang Dữ liệu và quyền riêng tư).
 
 ## Trước buổi thử
 
 - Thử trước toàn bộ luồng dưới đây trên máy sẽ dùng trong buổi.
+- Trên máy của người tổ chức, vào Cài đặt và bỏ dấu ở ô "Đếm lượt dùng trên trình duyệt
+  này", để lượt thử trước không lẫn vào số đếm. Mỗi trình duyệt phải tắt một lần.
 - Mở Cờ Chill bằng trình duyệt thường (Chrome, Safari, Edge), không mở trong trình
   duyệt nhúng của ứng dụng nhắn tin. Khi đang làm bài, đổi trang sẽ hiện hộp hỏi
   "Rời bài đang suy nghĩ?"; một số trình duyệt nhúng không hiện hộp này và giữ người

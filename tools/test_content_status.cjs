@@ -72,6 +72,17 @@ test('a basic exercise shows its checks only next to the explanation', () => {
   const app = fs.readFileSync(path.join(__dirname, '../web/app.js'), 'utf8'), card = app.indexOf('CCStatus?.card(p)');
   assert.ok(card > app.indexOf('Ý tưởng cần giữ lại') && card === app.lastIndexOf('CCStatus?.card('));
 });
+test('the file comes after the page: an open page of checks is drawn again, or the lessons when it does not come', () => {
+  const app = fs.readFileSync(path.join(__dirname, '../web/app.js'), 'utf8'), index = fs.readFileSync(path.join(__dirname, '../web/index.html'), 'utf8');
+  assert.match(index, /<script type="text\/plain" data-status src="content-status\.js\?v=[0-9a-f]{8}"><\/script>/); assert.doesNotMatch(index, /<script src="content-status/);
+  const loader = app.slice(app.indexOf('let statusFailed=false;'), app.indexOf('// The pages of a shared game')), view = app.match(/case'checked':content=(.*?);break;case/)[1];
+  const open = page => { const scripts = [], box = {loads:[], drawn:0, page}; Object.assign(box, {window:box, addEventListener:(name, fn) => box.loads.push(fn), route:() => [box.page], render() { box.drawn++; }, puzzleBank:() => [], lessons:() => 'LESSONS',
+    document:{querySelector:selector => ({getAttribute:() => selector.slice(12, -1) + '.js'}), createElement:() => ({}), head:{append:script => scripts.push(script)}}});
+    require('node:vm').createContext(box); require('node:vm').runInContext(loader, box); const show = () => require('node:vm').runInContext(view, box); return {box, scripts, show, load() { for (const fn of box.loads) fn(); return scripts.find(script => script.src === 'status.js'); }}; };
+  const good = open('checked'); assert.match(good.show(), /Đang tải…/); assert.equal(good.scripts.length, 0); const script = good.load(); assert.equal(good.scripts.length, 2); good.box.CCStatus = {page:() => 'CHECKS'}; script.onload(); assert.deepEqual([good.box.drawn, good.show()], [1, 'CHECKS']);
+  const bad = open('checked'); bad.load().onerror(); assert.deepEqual([bad.box.drawn, bad.show()], [1, 'LESSONS']);
+  const other = open('line'); const late = other.load(); other.box.CCStatus = {}; late.onload(); assert.equal(other.box.drawn, 0, 'a page where somebody may be writing is left alone');
+});
 test('before a line is tried, the card does not say whether its moves are all checks', () => {
   for (const line of lines.filter(x => x.proof)) assert.ok(!/chuỗi chiếu|cách đỡ/.test(Status.card(line, true)), line.id);
   assert.ok(lines.some(line => /cách đỡ/.test(Status.card(line))));
