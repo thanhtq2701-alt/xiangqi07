@@ -15,6 +15,11 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 ## Tháng 12/2026
 
+### 2026.12.10
+
+- **31/12:** Không còn câu nào nói trước cách giải. Mục tiêu của 8 bài tập được viết lại, tên của 2 bài trong số đó cũng đổi: trước đây chúng nhắc tới quân cần đi hoặc cách đánh trước khi bạn kịp nghĩ.
+- **31/12:** Bốn bài học về Xe, Pháo, Mã và An toàn Tướng dùng hình minh họa mới. Hình cũ trùng với một bài tập và đi luôn nước giải của bài đó.
+
 ### 2026.12.9
 
 - **31/12:** Trang Tiến độ trả lời câu "Lỗi có bớt đi không?": với mỗi loại lỗi, trang so những ván đầu tiên bạn xem lại với những ván gần nhất, và ghi bạn đã tự tìm lại được mấy nước loại đó. Cần ít nhất 6 ván đã xem lại. Trang cũng nói rõ con số này chưa chứng minh được điều gì.
