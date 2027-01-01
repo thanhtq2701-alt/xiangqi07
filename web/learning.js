@@ -148,6 +148,19 @@
     );
   }
 
+  // Help before the answer has two steps (hints.js has their words): where to look, then which piece. The explanation opens
+  // after both, or after a move of the learner's own that did not fit. A saved session or attempt has `hints` only when
+  // help was opened, and then it counts as assisted.
+  const HINT_STEPS = 2;
+  const hintsIn = value => Number.isInteger(value) && value > 0 ? Math.min(HINT_STEPS, value) : 0;
+  function openHint(session) {
+    if (!plain(session) || session.stage !== 'reflect') throw new Error('Hints belong to an exercise that is still open.');
+    return Object.assign({}, session, { hints: hintsIn(hintsIn(session.hints) + 1), assisted: true, helpLevel: Math.max(1, session.helpLevel || 0) });
+  }
+  function canGuide(session) {
+    return plain(session) && session.stage === 'reflect' && (hintsIn(session.hints) === HINT_STEPS || move(session.firstCandidate) !== null);
+  }
+
   function reveal(session) {
     if (!canReveal(session)) throw new Error('Reflect before revealing the explanation.');
     return Object.assign({}, session, {
@@ -309,7 +322,7 @@
     const started = time(session.startedAt);
     if (started === null || completed < started) throw new RangeError('Completion cannot precede the session start.');
     if (time(previous.completedAt) !== null && completed < time(previous.completedAt)) throw new RangeError('Completion cannot precede the previous review.');
-    const assisted = session.assisted === true || session.unknown === true || options.assisted === true;
+    const hints = hintsIn(session.hints), assisted = session.assisted === true || session.unknown === true || options.assisted === true || hints > 0;
     const nextSchedule = schedule(previous, options.success, assisted);
     const attempt = {
       id: session.id,
@@ -326,6 +339,7 @@
         !(previous.attempts || []).length && (previous.seenCount || 0) <= 1 && (session.submissionCount || 0) <= 1,
       success: options.success,
       assisted,
+      ...(hints ? { hints } : {}),
       intervalDays: nextSchedule.intervalDays
     };
     const result = copyState(state);
@@ -502,6 +516,7 @@
     result.helpLevel = Math.min(3, Math.max(0, Math.floor(Number(raw.helpLevel) || 0)));
     // Guidance opens immediately; migrate the old artificial countdown away.
     result.helpReadyAt = 0;
+    if (hintsIn(raw.hints)) { result.hints = hintsIn(raw.hints); result.assisted = true; }
     result.firstCandidate = move(raw.firstCandidate);
     result.firstAnswers = Array.isArray(raw.firstAnswers) ? [0, 1, 2].map(index => text(raw.firstAnswers[index], 1500)) : null;
     result.coachFeedback = text(raw.coachFeedback, 1000);
@@ -530,7 +545,7 @@
       if (started === null || completed === null || completed < started || completed > now + 300000) return;
       if (time(result.completedAt) !== null && completed < time(result.completedAt)) return;
       seenIds.add(rawAttempt.id);
-      const assisted = rawAttempt.assisted === true || rawAttempt.unknown === true;
+      const hints = hintsIn(rawAttempt.hints), assisted = rawAttempt.assisted === true || rawAttempt.unknown === true || hints > 0;
       const early = BRANCH.test(id) && rawAttempt.success && !assisted && time(result.dueAt) !== null && vnDay(completed) < vnDay(time(result.dueAt));
       const scheduleResult = early ? { successStreak: result.successStreak, intervalDays: result.intervalDays } : schedule(result, rawAttempt.success, assisted);
       const attempt = {
@@ -547,6 +562,7 @@
         firstExposure: rawAttempt.firstExposure === true && result.attempts.length === 0 && !assisted,
         success: rawAttempt.success,
         assisted,
+        ...(hints ? { hints } : {}),
         intervalDays: scheduleResult.intervalDays
       };
       result.attempts.push(attempt);
@@ -654,5 +670,5 @@
     return result;
   }
 
-  return { DAY, INTERVALS: INTERVALS.slice(), MAX_STARS, NOTE_LENGTH, isStarred, toggleStar, notesOf, withNotes, writeNote, mergeNotes, keepParts, fresh, sanitize, withCarried, createSession, canReveal, reveal, markSeen, finishPuzzle, finishBranch, recommend, summarizeSession, nextVietnamDay, reviewDueAt, weekCalendar, parkPuzzle, resumeParked };
+  return { DAY, INTERVALS: INTERVALS.slice(), MAX_STARS, NOTE_LENGTH, isStarred, toggleStar, notesOf, withNotes, writeNote, mergeNotes, keepParts, fresh, sanitize, withCarried, createSession, canReveal, openHint, canGuide, reveal, markSeen, finishPuzzle, finishBranch, recommend, summarizeSession, nextVietnamDay, reviewDueAt, weekCalendar, parkPuzzle, resumeParked };
 });

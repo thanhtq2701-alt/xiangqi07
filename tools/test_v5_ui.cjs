@@ -298,7 +298,7 @@ test('a basic exercise says which AI wrote it, and the link to the piece rules c
   }
   app.run(`publishedPuzzles=[${JSON.stringify(publishedPuzzle())}];`);
   const own=shown(publishedPuzzle());assert.match(own,/Bài do chủ website biên tập và duyệt/);assert.doesNotMatch(own,/Codex/);
-  for(const page of ['about','howto'])assert.match(app.run(page+'()'),/do AI \(Codex\) soạn/,page);
+  assert.match(app.run('about()'),/do AI \(Codex\) soạn/);   // the page #howto: test_beginner.cjs
 });
 
 test('the privacy page says whose copy of a finished game keeps a deleted name',async()=>{

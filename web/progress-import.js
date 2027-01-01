@@ -39,7 +39,7 @@
     for (const [id, record] of entries.slice(0, 2000)) {
       if (!validId(id) || !plain(record) || result[id]) continue;
       result[id] = { id, skill: str(record.skill, 40), attempts: list(record.attempts).filter(plain).slice(-200).map(a => ({
-        ...pick(a, ['startedAt', 'completedAt', 'source', 'candidate', 'firstCandidate', 'success', 'assisted', 'unknown', 'firstExposure', 'related']),
+        ...pick(a, ['startedAt', 'completedAt', 'source', 'candidate', 'firstCandidate', 'success', 'assisted', 'hints', 'unknown', 'firstExposure', 'related']),
         answers: list(a.answers).slice(0, 3), firstAnswers: Array.isArray(a.firstAnswers) ? a.firstAnswers.slice(0, 3) : null,
         // The personal export has no attempt ids; derive a stable one so a second import is a no-op.
         id: validId(a.id) ? a.id : 'imp_' + hash(id + '|' + a.startedAt + '|' + a.completedAt)
@@ -67,7 +67,7 @@
       history.push({ nodeId, move: edge.move, reply: edge.reply, at: entry.at });
       if (edge.next) nodeId = edge.next;
     }
-    return { ...pick(raw, ['puzzleId', 'version', 'startedAt', 'completedAt', 'candidate', 'success', 'assisted', 'firstExposure']),
+    return { ...pick(raw, ['puzzleId', 'version', 'startedAt', 'completedAt', 'candidate', 'success', 'assisted', 'hints', 'firstExposure']),
       answers: list(raw.answers).slice(0, 3), finalNodeId: nodeId, history,
       id: validId(raw.id) ? raw.id : 'line:' + exercise.id + ':imp_' + hash(raw.startedAt + '|' + raw.completedAt) };
   }

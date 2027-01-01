@@ -210,6 +210,12 @@ test('the rules page shows all seven pieces with pictures and keeps the section 
 test('the pictures, tasks and texts say that AI made them, and that the points come from the rules', async () => {
   for (const hash of ['#pieces', '#rules']) assert.match((await open({hash, prefs:{onboarded:true}})).html(), /do AI \(Claude\) soạn\. Chỗ quân đi được do bộ luật của ứng dụng tính\./, hash);
 });
+test('the start page says who made the sample exercise, and the button it names is in that exercise', async () => {
+  const page = await open({hash:'#howto', prefs:{onboarded:true}}), html = page.html(), basic = new Function(fs.readFileSync(path.join(__dirname, '../web/fixtures.js'), 'utf8') + ';return FIXTURES;')();
+  assert.match(html, /Bài mẫu do AI \(Codex\) soạn, không phải ván của người dùng thật\./); assert.equal(basic[0].source, 'synthetic-codex-v1');
+  assert.match(html, /Nếu chưa tìm ra nước đi trong bài luyện, bấm “Gợi ý”/); assert.match(html, /data-action="start" data-value="sample"/);
+  page.run('beginPuzzle(FIXTURES[0], {source:"lesson"});render()'); assert.match(page.html(), />Gợi ý<\/button>/);
+});
 
 test('the first visit asks where the reader stands; the answer opens the right place', async () => {
   const first = await open();

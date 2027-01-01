@@ -385,6 +385,38 @@ test('a part of the progress that another page did not know stays; one that it k
   for (const unreadable of [null, undefined, 'x', { version: 1 }]) assert.equal(CC.keepParts(unreadable, mine), unreadable);
 });
 
+test('hints open one step at a time before the answer, and the way to the explanation opens after both', () => {
+  const session = CC.createSession(puzzle, { now: T0 });
+  assert.equal(CC.canGuide(session), false); assert.equal('hints' in session, false);
+  const one = CC.openHint(session); assert.equal(one.hints, 1); assert.equal(one.assisted, true); assert.equal(one.helpLevel, 1); assert.equal(CC.canGuide(one), false); assert.equal(session.assisted, false);
+  const two = CC.openHint(one); assert.equal(two.hints, 2); assert.equal(CC.canGuide(two), true); assert.equal(CC.openHint(two).hints, 2);
+  // A move of the learner's own that did not fit, today or before the exercise was put off, opens it too.
+  assert.equal(CC.canGuide({ ...session, firstCandidate: 'a2a3' }), true);
+  for (const stage of ['explain', 'retry', 'complete', 'summary', 'parked', 'related_pending']) { assert.throws(() => CC.openHint({ ...two, stage })); assert.equal(CC.canGuide({ ...two, stage }), false, stage); }
+  assert.throws(() => CC.openHint(null)); assert.equal(CC.canGuide(null), false);
+});
+
+test('the number of hints is saved with the draft and the attempt, and always counts as help', () => {
+  const state = CC.markSeen(CC.fresh(), puzzle, { now: T0 }), start = CC.createSession(puzzle, { now: T0, firstExposure: true });
+  state.session = CC.openHint(CC.openHint(start));
+  const restored = CC.sanitize(JSON.parse(JSON.stringify(state)), { now: T0 + 1000 }); assert.deepEqual(restored.session, state.session);
+  for (const bad of [0, -1, 1.5, '2', null, {}, true]) { const back = CC.sanitize({ ...JSON.parse(JSON.stringify(state)), session: { ...start, hints: bad } }, { now: T0 + 1000 }).session; assert.equal('hints' in back, false, String(bad)); assert.equal(back.assisted, false); }
+  assert.equal(CC.sanitize({ ...state, session: { ...start, hints: 1 } }, { now: T0 + 1000 }).session.assisted, true); assert.equal(CC.sanitize({ ...state, session: { ...start, hints: 9 } }, { now: T0 + 1000 }).session.hints, 2);
+  Object.assign(state.session, { answers: ['a', 'b', 'c'], candidate: 'a2a7' });
+  const done = CC.finishPuzzle(state, CC.reveal(state.session), puzzle, { now: T0 + 10000, success: true }), record = done.records[puzzle.id], attempt = record.attempts[0];
+  assert.equal(attempt.hints, 2); assert.equal(attempt.assisted, true); assert.equal(attempt.firstExposure, false); assert.equal(record.intervalDays, 2); assert.equal(record.successStreak, 0);
+  const again = CC.sanitize(JSON.parse(JSON.stringify(done)), { now: T0 + 20000 }).records[puzzle.id]; assert.deepEqual(again.attempts, record.attempts); assert.equal(again.dueAt, record.dueAt);
+  const claimed = JSON.parse(JSON.stringify(completed())), saved = claimed.records[puzzle.id].attempts[0]; assert.equal('hints' in saved, false, 'an attempt without hints is saved as before');
+  saved.hints = 1; const cleaned = CC.sanitize(claimed, { now: T0 + 20000 }).records[puzzle.id]; assert.equal(cleaned.attempts[0].assisted, true); assert.equal(cleaned.intervalDays, 2);
+  saved.hints = 99; assert.equal(CC.sanitize(claimed, { now: T0 + 20000 }).records[puzzle.id].attempts[0].hints, 2);
+});
+
+test('an exercise that was put off starts again with closed hints', () => {
+  const session = { ...CC.openHint(CC.createSession(puzzle, { now: T0 })), answers: ['a', 'b', 'c'], candidate: 'a2a3', firstCandidate: 'a2a3', submissionCount: 3 };
+  const parked = CC.parkPuzzle(CC.fresh(), session, puzzle, { now: T0 + 1000 }), again = CC.resumeParked(parked, puzzle.id, { now: T0 + CC.DAY }).session;
+  assert.equal(parked.session.hints, 1); assert.equal('hints' in again, false); assert.equal(again.assisted, true); assert.equal(CC.canGuide(again), true, 'three tries of yesterday are thinking enough');
+});
+
 let failures = 0;
 tests.forEach(({ name, action }) => {
   try { action(); console.log('PASS ' + name); }

@@ -19,14 +19,14 @@ test('the page names the newest release of the changelog', () => {
 test('what every visit downloads stays small', () => {
   const size = LOADED.reduce((sum, name) => sum + zlib.gzipSync(read(name).replace(/\r\n/g, '\n'), {level:5}).length, 0);
   assert.ok(size < 330000, `${size} bytes compressed. Load what is new only when it is needed, or raise this limit knowingly.`);
-  // Every visit gets these two as well, but only after the page has loaded.
-  for (const name of ['usage.js', 'content-status.js']) { const after = zlib.gzipSync(read(name).replace(/\r\n/g, '\n'), {level:5}).length; assert.ok(!LOADED.includes(name) && after < 5000, `${name}: ${after} bytes after the page`); }
+  // Every visit gets these three as well, but only after the page has loaded.
+  for (const name of ['usage.js', 'content-status.js', 'hints.js']) { const after = zlib.gzipSync(read(name).replace(/\r\n/g, '\n'), {level:5}).length; assert.ok(!LOADED.includes(name) && after < 5000, `${name}: ${after} bytes after the page`); }
 });
 test('no chess is calculated while the lessons and exercises load', () => {
   const box = {}; box.window = box; box.globalThis = box; const sandbox = vm.createContext(box); let moves = 0;
   vm.runInContext(read('xiangqi.js'), sandbox); const play = box.XQ.Position.prototype.play, legal = box.XQ.Position.prototype.legalMoves;
   box.XQ.Position.prototype.play = function (...args) { moves++; return play.apply(this, args); }; box.XQ.Position.prototype.legalMoves = function (...args) { moves++; return legal.apply(this, args); };
-  for (const name of ['game-tools.js', 'piece-guide.js', 'fixtures.js', 'learning.js', 'experience.js', 'curriculum-pack.js', 'curriculum.js', 'line-practice.js', 'lesson-steps.js', 'next-practice.js', 'content-status.js', 'model-games-data.js', 'model-games.js', 'opening-tree-data.js', 'opening-tree.js']) vm.runInContext(read(name), sandbox, {filename:name});
+  for (const name of ['game-tools.js', 'piece-guide.js', 'fixtures.js', 'learning.js', 'experience.js', 'curriculum-pack.js', 'curriculum.js', 'line-practice.js', 'lesson-steps.js', 'next-practice.js', 'content-status.js', 'hints.js', 'model-games-data.js', 'model-games.js', 'opening-tree-data.js', 'opening-tree.js']) vm.runInContext(read(name), sandbox, {filename:name});
   assert.equal(moves, 0); assert.equal(box.CCCurriculum.validate(), true); assert.ok(moves > 0, 'the lessons are still checked, here');
 });
 test('the positions of the opening lessons are the ones that their moves reach', () => {
@@ -47,7 +47,7 @@ test('a page that opens in English asks for the English texts at once, a Vietnam
 });
 test('a file that the page asked for early does not look like a new version of Cờ Chill', () => {
   const source = read('v5-ui.js').match(/const fileList=.*;/)[0], list = vm.runInNewContext(`${source} fileList`), head = INDEX.slice(0, INDEX.indexOf('</head>'));
-  assert.equal(list(head + LATER.map(file => `<link rel="preload" as="script" href="${file}">`).join('')).join(), list(INDEX).join()); assert.equal(list(INDEX).length, LOADED.length + LATER.length + 4, 'every file of a visit, the English texts, the model games, the pages of shared games, the daily counts and how far exercises were checked: a new version of any of them counts');
+  assert.equal(list(head + LATER.map(file => `<link rel="preload" as="script" href="${file}">`).join('')).join(), list(INDEX).join()); assert.equal(list(INDEX).length, LOADED.length + LATER.length + 5, 'every file of a visit, the English texts, the model games, the pages of shared games, the daily counts, how far exercises were checked and the hints: a new version of any of them counts');
 });
 
 let passed = 0;

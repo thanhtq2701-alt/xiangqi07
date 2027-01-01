@@ -100,6 +100,22 @@
       pendingReviewAt: null, pendingVerification: null, related: options.related === true,
       firstExposure: options.firstExposure === true, source: 'authored-line-practice' };
   }
+  // Help at the decision on the board has two steps (hints.js has their words): where to look, then which piece. The piece
+  // is half an answer, so it waits for the three questions. `hints` keeps how far each decision was opened; it is there only
+  // when help was used, and then the attempt counts as assisted.
+  const HINT_STEPS = 2;
+  const hintsIn = (value, most = HINT_STEPS) => Number.isInteger(value) && value > 0 ? Math.min(most, value) : 0;
+  const hintLevel = session => hintsIn(session.hints?.[session.nodeId]);
+  const hintsOpened = session => Object.values(session.hints || {}).reduce((sum, level) => sum + hintsIn(level), 0);
+  function hint(exercise, session, options = {}) {
+    checkSession(exercise, session);
+    const level = hintLevel(session) + 1;
+    assert(['reflect', 'practice', 'awaiting_verification'].includes(session.stage) && level <= HINT_STEPS, 'Gợi ý chỉ mở khi đang làm bài.');
+    assert(level === 1 || reflected(session.firstAnswers || session.answers), 'Trả lời đủ ba câu để mở gợi ý 2.');
+    const next = copy(session);
+    next.hints = { ...next.hints, [next.nodeId]: level }; next.assisted = true; next.updatedAt = iso(options.now);
+    return next;
+  }
   function checkSession(exercise, session) {
     assert(plain(session) && session.kind === 'line-v1' && session.exerciseId === exercise.id && session.version === exercise.version, 'Bài đã đổi phiên bản hoặc nháp không khớp.');
     assert(plain(exercise.nodes[session.nodeId]) && Array.isArray(session.history), 'Vị trí đang học không hợp lệ.');
@@ -243,7 +259,9 @@
       if (result.seenExplanation && !terminal) result.assisted = true;
       result.candidate = XQ.Position.fromFen(exercise.nodes[nid].fen).legalMoves().includes(raw.candidate) ? raw.candidate : null;
       result.attempts = (Array.isArray(raw.attempts) ? raw.attempts : []).slice(-200).filter(a => plain(a) && exercise.nodes[a.nodeId] && typeof a.move === 'string' && typeof a.accepted === 'boolean').map(a => ({ nodeId: a.nodeId, move: a.move, accepted: a.accepted, at: iso(time(a.at)) }));
-      if (result.failureCount || result.attempts.some(a => !a.accepted)) result.assisted = true;
+      const hints = Object.entries(plain(raw.hints) ? raw.hints : {}).filter(([node, level]) => Object.prototype.hasOwnProperty.call(exercise.nodes, node) && hintsIn(level)).map(([node, level]) => [node, hintsIn(level)]);
+      if (hints.length) result.hints = Object.fromEntries(hints);
+      if (hints.length || result.failureCount || result.attempts.some(a => !a.accepted)) result.assisted = true;
       if (raw.stage === 'parked') {
         assert(!terminal && !result.history.length && nid === exercise.root && result.failureCount === 3, 'Nháp học tiếp không hợp lệ.');
         result.stage = 'parked'; result.pendingReviewAt = iso(time(raw.pendingReviewAt));
@@ -302,9 +320,10 @@
     const next = copy(session); next.stage = 'finished'; next.completedAt = iso(now); next.updatedAt = iso(now);
     const plan = schedule(exercise, options.previous, next.assisted, now);
     next.dueAt = iso(now + plan.intervalDays * DAY);
+    const hints = hintsOpened(next);
     return { session: next, attempt: { id: next.id, puzzleId: exercise.id, version: exercise.version, skill: exercise.skill,
       familyId: exercise.familyId, startedAt: next.startedAt, completedAt: next.completedAt, dueAt: next.dueAt,
-      answers: answers(next.firstAnswers), candidate: next.firstCandidate, success: true, assisted: next.assisted,
+      answers: answers(next.firstAnswers), candidate: next.firstCandidate, success: true, assisted: next.assisted, ...(hints ? { hints } : {}),
       firstExposure: next.firstExposure && !next.assisted, learnerDecisions: next.history.length, source: next.source,
       intervalDays: plan.intervalDays, successStreak: plan.successStreak,
       finalNodeId: next.nodeId, history: copy(next.history),
@@ -312,12 +331,13 @@
   }
   function sanitizeAttempt(exercise, raw, options = {}) {
     if (!plain(raw) || raw.puzzleId !== exercise.id || raw.version !== exercise.version || raw.success !== true || !Array.isArray(raw.history)) return null;
+    const hints = hintsIn(raw.hints, HINT_STEPS * raw.history.length), assisted = raw.assisted === true || hints > 0;
     const restored = restore(exercise, {kind:'line-v1',id:raw.id,exerciseId:raw.puzzleId,version:raw.version,stage:'finished',nodeId:raw.finalNodeId,
-      history:raw.history,answers:raw.answers,firstAnswers:raw.answers,firstCandidate:raw.candidate,assisted:raw.assisted,firstExposure:raw.firstExposure,
-      startedAt:raw.startedAt,updatedAt:raw.completedAt,completedAt:raw.completedAt,seenExplanation:true,failureCount:raw.assisted?1:0,attempts:[]},options);
+      history:raw.history,answers:raw.answers,firstAnswers:raw.answers,firstCandidate:raw.candidate,assisted,firstExposure:raw.firstExposure,
+      startedAt:raw.startedAt,updatedAt:raw.completedAt,completedAt:raw.completedAt,seenExplanation:true,failureCount:assisted?1:0,attempts:[]},options);
     if (!restored) return null;
     const pending = {...restored,stage:'explain',completedAt:null,dueAt:null};
-    return finish(exercise,pending,{now:restored.completedAt,previous:options.previous}).attempt;
+    return {...finish(exercise,pending,{now:restored.completedAt,previous:options.previous}).attempt,...(hints?{hints}:{})};
   }
-  return Object.freeze({ DAY, INTERVALS: INTERVALS.slice(), VALUES, material, validate, create, currentPosition, submit, judge, settle, restore, reveal, retry, resumeParked, finish, sanitizeAttempt });
+  return Object.freeze({ DAY, INTERVALS: INTERVALS.slice(), VALUES, material, validate, create, currentPosition, hint, hintLevel, hintsOpened, submit, judge, settle, restore, reveal, retry, resumeParked, finish, sanitizeAttempt });
 });

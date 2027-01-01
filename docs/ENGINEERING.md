@@ -1,6 +1,6 @@
 # Engineering notes
 
-Three problems from building Cờ Chill: what went wrong or could go wrong, what the code does about it, how that is checked, and what is still not covered.
+Four problems from building Cờ Chill: what went wrong or could go wrong, what the code does about it, how that is checked, and what is still not covered.
 
 AI tools wrote nearly all of the code described here; the [README](../README.md#-how-it-was-built) says who did what. The fuller project notes, in Vietnamese, are in [PROJECT.md](PROJECT.md). The app is a Python server with SQLite and plain JavaScript in the browser, with no framework on either side.
 
@@ -40,7 +40,7 @@ Merging ([`mergeCopies` in `web/progress-import.js`](../web/progress-import.js))
 
 One case is easy to miss. The server may save the progress, but its reply gets lost on a bad network. The device would then see its own save as someone else's. It now compares the server's copy with what it sent before calling it a conflict.
 
-**How it is checked.** [`tools/test_two_devices.cjs`](../tools/test_two_devices.cjs) starts the real server with a temporary database and runs the page's own scripts as separate devices and tabs. Its 35 tests include a lost reply, two tabs, a page closed before saving, and a page left open while a new version of the app is deployed. The work is in pull requests [#60](https://github.com/thanhtq2701-alt/xiangqi07/pull/60), [#61](https://github.com/thanhtq2701-alt/xiangqi07/pull/61) and [#62](https://github.com/thanhtq2701-alt/xiangqi07/pull/62).
+**How it is checked.** [`tools/test_two_devices.cjs`](../tools/test_two_devices.cjs) starts the real server with a temporary database and runs the page's own scripts as separate devices and tabs. Its 36 tests include a lost reply, two tabs, a page closed before saving, and a page left open while a new version of the app is deployed. The work is in pull requests [#60](https://github.com/thanhtq2701-alt/xiangqi07/pull/60), [#61](https://github.com/thanhtq2701-alt/xiangqi07/pull/61) and [#62](https://github.com/thanhtq2701-alt/xiangqi07/pull/62).
 
 **What it does not cover.**
 
@@ -82,3 +82,23 @@ To repeat the measurement with 100 players (it uses a temporary database and ref
 ```bash
 python tools/load_rooms.py --rooms 50 --seconds 60
 ```
+
+## 4. Hints that do not give the answer away
+
+**The problem.** A learner who is stuck needs a push, but a careless hint is the answer. The 273 multi-move exercises have 1,026 positions in which the learner has to choose a move. In 731 of them the goal is checkmate, and in 721 of those the right move gives check. Suppose a hint circled the piece to move. In 402 of the 721, that piece can give check in only one way, so a learner who looks for a check would have nothing left to work out.
+
+**What was done.** Help comes in steps ([`web/hints.js`](../web/hints.js)):
+
+1. **Where to look.** For a checkmate, the board circles the points that the enemy General can still reach. For winning material, it circles a piece that falls later, or every piece that can be taken now. In check, it circles the pieces that give it.
+2. **Which piece.** The board circles the piece to move. In an exercise of several moves, this step opens only after the learner has answered the three questions.
+3. **The explanation**, which was there before.
+
+The rules work out every sentence from the position and from the moves that the exercise already carries. No engine is asked, and nothing looks for a move of its own. The first step never circles only the piece to move, or only the point it goes to. Using any step counts as help, so the exercise comes back after two days.
+
+**How it is checked.** [`tools/test_hints.cjs`](../tools/test_hints.cjs) goes through all 1,053 decisions: the 1,026 above and the 27 basic exercises. It counts the escape points again, follows a piece that is said to fall later to the move that takes it, and fails if the first step points at the answer alone. Other tests check that a hint is saved, counts as help, and reaches a second device.
+
+**What it does not cover.**
+
+- A hint does not know what the learner is thinking. Everyone gets the same one.
+- The answers are still in the page's source, like those of every exercise. The steps are there to help learning, not to stop cheating.
+- No learner has tried the hints yet, so nothing is known about whether they help.

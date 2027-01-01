@@ -35,10 +35,10 @@ No account needed.
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/exercise.webp">
-    <img src="docs/images/loop.webp" alt="35 seconds of the app: a Chariot is lost in a game, the app finds that move, asks three questions, lets the learner try a better move, and then plays the explanation on the board" width="860">
+    <img src="docs/images/loop.webp" alt="40 seconds of the app: a Chariot is lost in a game, the app finds that move, asks three questions, circles two pieces as a hint, lets the learner try a better move, and then plays the explanation on the board" width="860">
   </picture>
   <br>
-  <sub><b>From a lost piece to a better move, in 35 seconds.</b> Recorded in the app with a sample game. The explanation opens only after your own answers and your own move.</sub>
+  <sub><b>From a lost piece to a better move, in 40 seconds.</b> Recorded in the app with a sample game. The explanation stays closed until you have tried a move of your own or used both hints.</sub>
 </p>
 
 ## 🧧 Why Cờ Chill
@@ -93,7 +93,7 @@ Eight chapters: the opening, the middlegame (Chariot, Cannon, Horse, Soldier, Ge
 <td valign="top">
 
 ### 兵 Reflection before answers
-The solution stays hidden until you solve it or ask for help, and asking for help is recorded. No coaching appears during a live game.
+The solution stays hidden until you solve it or ask for help. Help comes in steps: first the board circles where to look, then the piece to move, and only then comes the explanation. Using it is recorded. No coaching appears during a live game.
 
 </td>
 <td valign="top">
@@ -131,20 +131,28 @@ Play as a guest with no account, or sign in to sync. Export, import with preview
 <td align="center"><sub><b>After a game</b>: the move most worth learning from (a sample game).</sub></td>
 </tr>
 <tr>
+<td width="50%"><img src="docs/images/hint.webp" alt="An exercise with the first hint open: the four points that the enemy General can still reach are circled on the board"></td>
+<td width="50%"><img src="docs/images/progress.webp" alt="The progress page: how many games had the same mistake, and what to practice first"></td>
+</tr>
+<tr>
+<td align="center"><sub><b>Hints in steps</b>: first where to look, then which piece.</sub></td>
+<td align="center"><sub><b>Progress</b>: the mistake that keeps coming back (sample data).</sub></td>
+</tr>
+<tr>
 <td width="50%"><img src="docs/images/play.webp" alt="An online game between two guests, with clocks and the move list"></td>
-<td width="50%"><img src="docs/images/lessons.webp" alt="The learning journey: one card for each chapter"></td>
+<td width="50%"><img src="docs/images/tree.webp" alt="The opening tree: a small board for each reply of the opponent, one column for each color"></td>
 </tr>
 <tr>
 <td align="center"><sub><b>Play</b>: an online room; lessons stay closed until the game ends.</sub></td>
-<td align="center"><sub><b>Learning journey</b>: pick any chapter, in any order.</sub></td>
+<td align="center"><sub><b>Opening tree</b>: play each move yourself, then meet the opponent's replies.</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/images/home.webp" alt="Home page: one next step, and the learning loop with the learner's own numbers"></td>
-<td width="50%" align="center"><img src="docs/images/mobile.webp" alt="Cờ Chill on a phone" width="220"></td>
+<td width="50%"><img src="docs/images/home.webp" alt="Home page: what is ready for review today, and the goal of the week"></td>
+<td width="50%"><img src="docs/images/mobile.webp" alt="Three phone screens: the home page, an exercise with the board and a hint on one screen, and a game against the computer"></td>
 </tr>
 <tr>
-<td align="center"><sub><b>Home</b>: one next step, and what you have practiced so far (sample data).</sub></td>
-<td align="center"><sub><b>Phone</b>: the same app with a bottom tab bar.</sub></td>
+<td align="center"><sub><b>Home</b>: what to do next, and the goal of the week (sample data).</sub></td>
+<td align="center"><sub><b>Phone</b>: home, an exercise with a hint, and a game.</sub></td>
 </tr>
 </table>
 
@@ -158,7 +166,7 @@ Play as a guest with no account, or sign in to sync. Export, import with preview
 
 </div>
 
-Together that makes 300 exercises. Of the 273 multi-move ones, 152 were open on 22 December 2026. The other 121 open on set days, the last on 31 January 2027.
+Together that makes 300 exercises. Of the 273 multi-move ones, 202 were open on 1 January 2027. The other 71 open on set days, the last on 31 January 2027.
 
 Where they come from:
 
@@ -171,11 +179,12 @@ No Xiangqi expert has reviewed any of them. The app checks the rules, checkmates
 ## 🔎 Worth a look
 
 - **The same movement rules in two languages.** They exist in Python for the server and in JavaScript for the browser. [`tools/check_browser_rules.py`](tools/check_browser_rules.py) compares them on every change, including what they decide when a position keeps coming back.
-- **One account on two devices.** [`tools/test_two_devices.cjs`](tools/test_two_devices.cjs) runs 35 tests, including conflicts and merging when both devices have new progress.
+- **One account on two devices.** [`tools/test_two_devices.cjs`](tools/test_two_devices.cjs) runs 36 tests, including conflicts and merging when both devices have new progress.
 - **A game review that runs in the browser.** [`web/local-review.js`](web/local-review.js) checks a guest's game on their own device. It looks a few moves ahead for both sides, and looks again, deeper, before it calls a move a mistake. On 840 positions from simulated beginner games, made after the search was final, Pikafish agreed with 79 of the 87 mistakes it reported. It found only 43 of the 76 larger ones, so the page never says that a game had no mistakes.
+- **Hints that do not give the answer away.** [`web/hints.js`](web/hints.js) works out each hint from the rules and the position. The first one never circles only the piece to move or the point it goes to. [`tools/test_hints.cjs`](tools/test_hints.cjs) checks this at every decision of all 300 exercises.
 - **Exercises that state their source.** In [`web/curriculum-pack.js`](web/curriculum-pack.js), every exercise says where its position comes from, how its solution was checked, and that no expert has reviewed it.
 
-[docs/ENGINEERING.md](docs/ENGINEERING.md) explains the rules and the two-device sync, and how slow room polling was fixed, in about two pages.
+[docs/ENGINEERING.md](docs/ENGINEERING.md) explains the rules, the two-device sync, how slow room polling was fixed, and how the hints were designed, in about three pages.
 
 ## 🔧 How it was built
 

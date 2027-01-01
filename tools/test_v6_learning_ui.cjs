@@ -6,7 +6,7 @@ const tests=[],test=(name,fn)=>tests.push({name,fn});
 // A copy of the curriculum where some chapters have no multi-move exercise yet, so the honest
 // "waiting" notes stay tested now that every real chapter has imported exercises.
 function withoutExercises(ids){const chapters=C.chapters.map(c=>ids.includes(c.id)?{...c,exerciseIds:[]}:c),find=id=>chapters.find(c=>c.id===id)||null;return {...C,chapters,findChapter:find,chapterProgress:(id,records)=>{const p=C.chapterProgress(id,records);return p&&ids.includes(id)?{...p,completed:0,total:0,needsMoreContent:true}:p;}};}
-function harness({basic=false,curriculum=C,cloud=null,english=null,arrows=null}={}){
+function harness({basic=false,curriculum=C,cloud=null,english=null,arrows=null,hints=require('../web/hints.js')}={}){
  const listeners={},main={innerHTML:''},store=[];let live=false,local=false,basicStarted=null;
  const document={head:{appendChild(){}},createElement:()=>({}),querySelector:()=>null,addEventListener:(type,fn)=>(listeners[type]??=[]).push(fn)};
  const sandbox={CCCurriculum:curriculum,CCLine:L,CCSteps:require('../web/lesson-steps.js'),XQ,document,console,Date,confirm:()=>true,
@@ -18,9 +18,9 @@ function harness({basic=false,curriculum=C,cloud=null,english=null,arrows=null}=
  if(cloud)Object.assign(sandbox,{CCCloudUI:{snapshot:()=>({client:cloud})},CoChillEngine:require('../web/engine-client.js')});
  // The English dictionary of the page: entries added when a chapter's explanation texts load.
  if(english)sandbox.CCI18nEN={addEntries:pairs=>english.push(...pairs)};
- if(arrows)sandbox.CCArrows=arrows;
+ if(arrows)sandbox.CCArrows=arrows;if(hints)sandbox.CCHints=hints;
  vm.createContext(sandbox);
- vm.runInContext(`let state=CC.fresh(),booting=false,boardFlipped=false;let hash='#home';const $=()=>main;function route(){return hash.slice(1).split('/');}function go(value){hash='#'+value;render();}function save(){store.push(JSON.parse(JSON.stringify(state)));}function home(){return 'BASE HOME';}function render(){main.innerHTML=route()[0]==='home'?home():'BASE '+route()[0];}function activeGame(){return localGame()?{id:'game-test'}:null;}function heading(t,s='',back=''){return '<h1>'+t+'</h1><p>'+s+'</p>';}function empty(t,s,link){return '<h3>'+t+'</h3><p>'+s+'</p>';}function date(t){return String(t);}function toast(){}function boardHTML(p){return '<div data-fen="'+p.fen()+'" data-flipped="'+boardFlipped+'">BOARD</div>';}`,sandbox);
+ vm.runInContext(`let state=CC.fresh(),booting=false,boardFlipped=false;let hash='#home';const $=()=>main;function route(){return hash.slice(1).split('/');}function go(value){hash='#'+value;render();}function save(){store.push(JSON.parse(JSON.stringify(state)));}function home(){return 'BASE HOME';}function render(){main.innerHTML=route()[0]==='home'?home():'BASE '+route()[0];}function activeGame(){return localGame()?{id:'game-test'}:null;}function heading(t,s='',back=''){return '<h1>'+t+'</h1><p>'+s+'</p>';}function empty(t,s,link){return '<h3>'+t+'</h3><p>'+s+'</p>';}function date(t){return String(t);}function toast(){}function boardHTML(p,o={}){return '<div data-fen="'+p.fen()+'" data-flipped="'+boardFlipped+'" data-focus="'+(o.focus||[])+'">BOARD</div>';}`,sandbox);
  vm.runInContext(fs.readFileSync(require.resolve('../web/v6-learning-ui.js'),'utf8'),sandbox);
  const run=code=>vm.runInContext(code,sandbox);
  return {run,store,html:()=>main.innerHTML,live:value=>live=value,local:value=>local=value,basicStarted:()=>basicStarted,
@@ -64,6 +64,12 @@ test('an exercise that starts on its own page opens at the board, not where the 
  const a=begun(),calls=[],page=a.run('window');page.scrollTo=(x,y)=>calls.push([x,y]);page.showBoard=()=>calls.push('board');
  a.action('start',C.exercises[0].id);assert.deepEqual(calls,[[0,0],'board']);
 });
+test('a finished exercise brings its message into view, and another try starts at the board',()=>{
+ const a=begun(),calls=[],page=a.run('window'),e=C.exercises[0];Object.assign(page,{scrollTo:()=>calls.push('top'),showBoard:()=>calls.push('board'),showNews:()=>calls.push('news')});
+ answer(a);for(let node=e.nodes.n0;node;node=node.choices[0].next?e.nodes[node.choices[0].next]:null){choose(a,node.choices[0].move);a.action('submit');}
+ assert.equal(a.run('state.lineSession.stage'),'explain');assert.deepEqual(calls,[]);a.action('finish');assert.equal(a.run('state.lineSession.stage'),'finished');assert.deepEqual(calls,['news']);
+ calls.length=0;a.action('retry');assert.deepEqual(calls,['top','board']);
+});
 test('a tap that chooses nothing gives a hint, and a move against the rules says why',()=>{
  const a=begun(),hints=[];a.run('window').tapHint=(piece,turn)=>hints.push(turn);const e=C.exercises[0],p=XQ.Position.fromFen(e.fen),own=e.learner,squares=p.board.map((piece,i)=>[piece,XQ.square(i)]);
  a.square(squares.find(([piece])=>piece==='.')[1]);assert.deepEqual(hints,[own]);
@@ -76,6 +82,37 @@ test('one Next button walks through a lesson: the moves of a picture, then the n
  assert.equal(button('← Trước')[2],'disabled');let steps=0;while(!button('Tiếp →')[2]){a.action(button('Tiếp →')[1]);assert.ok(++steps<=total);}assert.equal(steps,total);
  while(!button('← Trước')[2]){a.action(button('← Trước')[1]);assert.ok(--steps>-total);}assert.match(a.html(),new RegExp(`<span>Hình</span> 1/${l.sections.length} · <span>nước</span> 0/${l.sections[0].moves.length}`));
 });
+// Help in steps (hints.js): where to look, then which piece.
+const Hints=require('../web/hints.js'),circles=a=>a.html().match(/data-focus="([^"]*)"/)[1],hintBox=a=>{const html=a.html(),start=html.indexOf('<div class="hint-box"');let depth=0;if(start>=0)for(const tag of html.slice(start).matchAll(/<(\/?)div\b/g)){depth+=tag[1]?-1:1;if(!depth)return html.slice(start,start+tag.index);}return null;},offers=(a,action)=>new RegExp(`data-line-action="${action}"`).test(a.html());
+test('the first hint says where to look and circles it; the piece waits for the three answers',()=>{
+ const a=begun(),e=C.exercises[0],[where,which]=Hints.ofLine(e,'n0');assert.equal(hintBox(a),null);assert.equal(circles(a),'');assert.ok(offers(a,'hint'));
+ a.action('hint');assert.deepEqual(a.run('state.lineSession.hints'),{n0:1});assert.equal(a.run('state.lineSession.assisted'),true);assert.equal(JSON.stringify(a.store.at(-1).lineSession.hints),'{"n0":1}','saved at once');assert.equal(circles(a),where.focus.join());
+ for(const sentence of where.text)assert.ok(hintBox(a).includes(sentence),sentence);assert.match(hintBox(a),/Gợi ý 1\/2: nhìn vào đâu/);assert.match(hintBox(a),/Trả lời đủ ba câu để mở gợi ý 2\./);assert.match(hintBox(a),/Tính là lượt có gợi ý/);assert.ok(!offers(a,'hint'));
+ a.action('hint');assert.deepEqual(a.run('state.lineSession.hints'),{n0:1},'a forged press opens nothing');for(const sentence of which.text.slice(0,1))assert.ok(!a.html().includes(sentence));
+ answer(a);a.run('render()');assert.ok(offers(a,'hint'));a.action('hint');assert.deepEqual(a.run('state.lineSession.hints'),{n0:2});assert.equal(circles(a),which.focus.join());assert.ok(hintBox(a).includes(which.text[0]));assert.match(hintBox(a),/Gợi ý 2\/2: quân nào/);assert.match(hintBox(a),/Chọn một nước trên bàn để mở lời giải\./);assert.ok(!offers(a,'reveal'));
+ a.action('hint-view','1');assert.equal(circles(a),where.focus.join());a.action('hint-view','2');assert.equal(circles(a),which.focus.join());assert.deepEqual(a.run('state.lineSession.hints'),{n0:2},'looking back opens nothing');
+ choose(a,e.nodes.n0.choices[0].move);assert.match(hintBox(a),/data-line-action="reveal"[^>]*>Xem lời giải</,'the explanation is the third step');assert.equal(a.html().match(/data-line-action="reveal"/g).length,1,'offered in one place');
+});
+test('the next question folds the hint away, keeps its circles, and the explanation stays within reach',()=>{
+ const a=begun(),e=C.exercises[0],[where,which]=Hints.ofLine(e,'n0');a.action('hint');a.action('question','1');
+ assert.equal(hintBox(a),null);assert.equal(circles(a),where.focus.join());assert.match(a.html(),/data-line-action="hint-view" data-value="1"[^>]*>Xem lại gợi ý</);assert.ok(!offers(a,'hint'));
+ a.action('hint-view','1');assert.ok(hintBox(a).includes(where.text[0]));answer(a);a.action('hint');assert.ok(hintBox(a).includes(which.text[0]),'a new step is open at once');
+ choose(a,e.nodes.n0.choices[0].move);a.action('question','3');assert.equal(hintBox(a),null);assert.equal(circles(a),which.focus.join());assert.match(a.html(),/data-value="2"[^>]*>Xem lại gợi ý</);assert.equal(a.html().match(/data-line-action="reveal"/g).length,1);
+ a.action('submit');assert.match(a.html(),/>Gợi ý</,'the next decision has its own hints');a.action('hint');assert.match(hintBox(a),/Gợi ý 1\/2/);
+});
+test('a new decision starts with closed hints, and the finished exercise says how many were opened',()=>{
+ const a=begun(),e=C.exercises[0];a.action('hint');answer(a);a.action('hint');choose(a,e.nodes.n0.choices[0].move);a.action('submit');assert.equal(a.run('state.lineSession.nodeId'),'n1');assert.equal(hintBox(a),null);assert.equal(circles(a),'');assert.ok(offers(a,'hint'));
+ a.action('hint');const [where]=Hints.ofLine(e,'n1');assert.equal(circles(a),where.focus.join());assert.match(hintBox(a),/Gợi ý 1\/2/);assert.ok(offers(a,'hint'),'the answers were given before the first decision');
+ let count=0;while(a.run('state.lineSession.stage')!=='explain'){choose(a,e.nodes[a.run('state.lineSession.nodeId')].choices[0].move);a.action('submit');assert.ok(++count<5);}
+ assert.equal(hintBox(a),null);assert.ok(!offers(a,'hint'));a.action('hint');assert.equal(a.run('state.lineSession.stage'),'explain');a.action('finish');assert.equal(a.run('state.lineAttempts[0].hints'),3);assert.equal(a.run('state.lineAttempts[0].intervalDays'),2);assert.match(a.html(),/Lượt có hỗ trợ hoặc đã xem lời giải\./);assert.match(a.html(),/Bạn đã mở 3 gợi ý\./);
+ const b=begun();answer(b);while(b.run('state.lineSession.stage')!=='explain'){choose(b,e.nodes[b.run('state.lineSession.nodeId')].choices[0].move);b.action('submit');}b.action('finish');assert.doesNotMatch(b.html(),/gợi ý\./);
+});
+test('hints stay closed in a live game and while Pikafish checks a move, and a page without the file says so',()=>{
+ const a=begun();a.live(true);a.action('hint');a.live(false);a.local(true);a.action('hint');a.local(false);assert.equal(a.run('state.lineSession.hints'),undefined);
+ const late=harness({hints:null});late.run(`go('line/${C.exercises[0].id}')`);late.action('start',C.exercises[0].id);late.action('hint');assert.match(late.html(),/id="line-feedback"[^>]*>Gợi ý chưa tải xong\./);assert.equal(late.run('state.lineSession.hints'),undefined,'nothing is counted when nothing could be shown');assert.equal(late.run('state.lineSession.assisted'),false);
+ late.run("state.lineSession=CCLine.hint(CCCurriculum.findExercise(state.lineSession.exerciseId),state.lineSession)");late.run('render()');assert.match(hintBox(late),/Gợi ý chưa tải xong\. Nếu chờ lâu/);assert.equal(circles(late),'');
+});
+
 test('the candidate move is shown in standard notation, never machine coordinates',()=>{const a=begun();answer(a);const e=C.exercises[0],move=e.nodes[e.root].choices[0].move;assert.match(a.html(),/Nước ứng viên: <b>chưa chọn<\/b>/);choose(a,move);assert.equal(a.run('state.lineSession.candidate'),move);const expected=require('../web/game-tools.js').notateMove(e.nodes[e.root].fen,move);assert.ok(a.html().includes(`Nước ứng viên: <b>${expected}</b>`),a.html());assert.equal(a.html().includes(`<b>${move}</b>`),false);});
 test('three failed choices park at root and preserve reflection without completing',()=>{const a=begun();answer(a);const wrong=C.exercises[0].nodes[C.exercises[0].root].rejectedMoves[0];for(let i=0;i<3;i++){choose(a,wrong);a.action('submit');}assert.equal(a.run('state.lineSession.stage'),'parked');assert.equal(a.run('state.lineAttempts.length'),0);assert.match(a.html(),/Ngày mai/);a.action('resume');assert.equal(a.run('state.lineSession.stage'),'parked');assert.ok(a.run('state.lineSession.firstAnswers[0]'));});
 test('explicit reveal requires reflected legal candidate and retry remains assisted',()=>{const a=begun();answer(a);choose(a,C.exercises[0].nodes.n0.choices[0].move);a.action('reveal');assert.equal(a.run('state.lineSession.stage'),'explain');assert.equal(a.run('state.lineSession.assisted'),true);a.action('finish');assert.equal(a.run('state.lineAttempts.length'),0);a.action('retry');assert.equal(a.run('state.lineSession.assisted'),true);assert.equal(a.run('state.lineSession.history.length'),0);});
@@ -158,6 +195,14 @@ test('the note under a solution is true for every exercise, whoever wrote it',()
  // It said "by template", also under the owner's exercises and those that Claude wrote (found 23/12/2026).
  const claude=C.exercises.find(e=>C.isReleased(e)&&/Claude/.test(e.verification));
  for(const e of [C.exercises[0],C.findExercise('mid-opening-01'),claude]){const a=startLine(e.id);solveLine(a,e);assert.match(a.html(),/Lời giải soạn sẵn; chưa chấm chất lượng câu trả lời tự do bằng AI\./,e.id);}});
+test('while Pikafish checks a move no hint opens, and after the verdict the hints go on where they were',async()=>{const t=offTree();let reply;
+ const cloud={session:{authenticated:true},pending:false,flush:async()=>true,request:()=>new Promise(resolve=>{reply=()=>resolve(engineResult(t,100));})};
+ const a=harness({cloud});a.run(`go('line/${t.e.id}')`);a.action('start',t.e.id);answer(a);choose(a,t.move);a.action('submit');await settled();
+ assert.match(a.html(),/đang kiểm tra nước này…/);assert.ok(!offers(a,'hint'));a.action('hint');assert.equal(a.run('state.lineSession.hints'),undefined);
+ reply();await settled();assert.equal(a.run('state.lineSession.stage'),'reflect');assert.ok(offers(a,'hint'));a.action('hint');assert.deepEqual(a.run('state.lineSession.hints'),{n0:1});
+ choose(a,t.move);a.action('submit');await settled();assert.match(a.html(),/đang kiểm tra nước này…/);assert.match(hintBox(a),/Gợi ý 1\/2/,'what was opened stays open');assert.ok(!offers(a,'hint'));a.action('hint');assert.deepEqual(a.run('state.lineSession.hints'),{n0:1});
+ reply();await settled();assert.equal(a.run('state.lineSession.failureCount'),2);assert.ok(offers(a,'hint'));a.action('hint');assert.deepEqual(a.run('state.lineSession.hints'),{n0:2});
+ choose(a,t.move);a.action('submit');await settled();assert.match(hintBox(a),/Gợi ý 2\/2/);});
 test('when Pikafish is busy the move keeps waiting and can be checked again',async()=>{const t=offTree();let busy=true;
  const cloud={session:{authenticated:true},pending:false,flush:async()=>true,request:async()=>{if(busy)throw new Error('Máy phân tích đang bận. Bản nháp của bạn vẫn được giữ.');return engineResult(t,100);}};
  const a=harness({cloud});a.run(`go('line/${t.e.id}')`);a.action('start',t.e.id);answer(a);choose(a,t.move);a.action('submit');await settled();
