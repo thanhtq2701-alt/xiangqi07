@@ -9,3 +9,9 @@
 *.cmd text eol=crlf
 *.png binary
 *.zip binary
+# For GitHub: files that a tool writes, and the retired first version, stay out of the language bar.
+web/*.html linguist-generated
+web/index.html -linguist-generated
+web/curriculum-pack.js linguist-generated
+web/curriculum-text-*.js linguist-generated
+old/** linguist-documentation

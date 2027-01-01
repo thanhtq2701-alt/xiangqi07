@@ -4,7 +4,7 @@
 
 # 帥 Cờ Chill
 
-### Learn Xiangqi (Chinese chess) by thinking through the position, not by skipping to the answer.
+### Learn Xiangqi (Chinese chess) by thinking first, not by skipping to the answer.
 
 *Chơi một ván, học từ nước đi của mình.*
 
@@ -47,16 +47,9 @@ It is made for two kinds of beginners: people who cannot read the pieces yet, an
 
 Cờ Chill slows down at the moment that matters: you read the position, say what you plan, try your move, and then see an explanation grounded in checked lines. The position comes back for review a day or two later, then less and less often.
 
-```mermaid
-flowchart LR
-    A["車 Play or load a game"] --> B["⏸️ Critical moment"]
-    B --> C["🤔 Reflect"]
-    C --> D["💡 Grounded explanation"]
-    D --> E["🔁 Retry"]
-    E --> F["🧩 Related practice"]
-    F --> G["📅 Spaced review"]
-    G --> H["📈 Progress"]
-```
+<p align="center"><b>
+車&nbsp;Play&nbsp;or&nbsp;load&nbsp;a&nbsp;game → ⏸️&nbsp;Critical&nbsp;moment → 🤔&nbsp;Reflect → 💡&nbsp;Explanation → 🔁&nbsp;Retry → 🧩&nbsp;Related&nbsp;practice → 📅&nbsp;Spaced&nbsp;review → 📈&nbsp;Progress
+</b></p>
 
 ## 🐉 Features
 
@@ -160,9 +153,7 @@ Play as a guest with no account, or sign in to sync. Export, import with preview
 
 <div align="center">
 
-| 🧩 **27** | 📖 **11** | 🎯 **273** | 🤖 **7** | 🌐 **2** |
-|:---:|:---:|:---:|:---:|:---:|
-| basic exercises | lessons | multi-move exercises | bot levels | languages |
+🧩&nbsp;**27**&nbsp;basic&nbsp;exercises · 🎯&nbsp;**273**&nbsp;multi-move&nbsp;exercises · 📖&nbsp;**11**&nbsp;lessons · 🤖&nbsp;**7**&nbsp;bot&nbsp;levels · 🌐&nbsp;**2**&nbsp;languages
 
 </div>
 
@@ -236,6 +227,16 @@ To run every check, you also need Node.js (the version is in [`.nvmrc`](.nvmrc))
 python tools/run_checks.py
 ```
 
+### Where things are
+
+- [`web/`](web): everything the browser loads. Plain JavaScript and CSS, no framework.
+- [`app/`](app) and [`co_chill_server.py`](co_chill_server.py): the server. Python and SQLite, no framework.
+- [`tests/`](tests): tests of the server and of the Python tools.
+- [`tools/`](tools): tests of the page (`test_*.cjs`), and the scripts that build the exercises and the public pages.
+- [`docs/`](docs): [engineering notes](docs/ENGINEERING.md) in English. The other notes are in Vietnamese.
+- [`deploy/`](deploy): how cochill.vn is set up, in Vietnamese.
+- [`old/`](old): the first version and its plans. Kept for history, no longer used.
+
 ## 📜 License
 
 - **Code:** MIT, see [LICENSE](LICENSE).
@@ -245,7 +246,7 @@ python tools/run_checks.py
 <div align="center">
 <br>
 
-**[cochill.vn](https://cochill.vn)** · Vietnamese-first, with a full English mode · *Mỗi lần hiểu thêm một chút.*
+**cochill.vn** in [English](https://cochill.vn/?lang=en) or [Vietnamese](https://cochill.vn/) · *Mỗi lần hiểu thêm một chút.*
 
 Part of Thanh's City, a 3D city that links my projects: [Quảng trường (the Square)](https://thanhcity.onrender.com/#quang-truong).
 
