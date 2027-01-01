@@ -42,7 +42,7 @@ trừ khi họ kẹt quá 2 phút; nếu phải nhắc, ghi lại đã nhắc g�
    hơn →". Trả lời ba câu, đi thử, "Gửi suy nghĩ →", rồi bấm "Tiếp →" để xem lời giải.
    - Quan sát: có thấy máy vừa đi nước nào không; có dùng chấm xanh để chọn chỗ đi không;
      có đổi cách hiện quân không; có nhận ra đó là nước của chính mình không; chọn câu trả
-     lời sẵn hay tự viết; có dùng "Tôi chưa biết · giúp tôi quan sát" không; xem hết lời
+     lời sẵn hay tự viết; có bấm "Gợi ý" không, mở tới bước mấy; xem hết lời
      giải hay bỏ giữa chừng; mất khoảng bao lâu.
    - Nếu máy không thấy nước nào đáng học, chơi thêm một ván hoặc mở một bài trong "Bài học".
 3. **Tạo tài khoản** (cần cho máy cấp 1). "Đăng nhập / đăng ký" ở thanh trên cùng.

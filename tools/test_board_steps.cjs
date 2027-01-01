@@ -239,6 +239,20 @@ test('the next step starts under the header, or at the top edge when the header 
     page.run('showStep()'); assert.deepEqual(calls, scrolled === null ? [] : [scrolled], 'header ends at ' + headerBottom);
   }
 });
+test('the next exercise opens at its board, and the message after an exercise comes into view', () => {
+  const page = app({hash:'#learn'}), calls = []; page.run('window').scrollTo = (x, y) => calls.push([x, y]); page.run('window').boardShown = () => calls.push('board'); page.run('showBoard=()=>window.boardShown()');
+  page.run('beginPuzzle(FIXTURES[0])'); assert.deepEqual(calls, [[0, 0], 'board'], 'the page is the same one, so nothing else scrolls it');
+  // The message: behind the header, far below the board, and already in view (also beside the board on a wide screen).
+  for (const [top, scrolled] of [[20, -64], [700, 616], [200, null]]) {
+    const box = {'.learning-panel':{top, bottom:top + 400}, '.site-header':{top:0, bottom:74}}, moved = [], other = app(); other.run('window').innerHeight = 844; other.run('window').scrollBy = (x, y) => moved.push(y);
+    other.run('document').querySelector = name => box[name] ? {getBoundingClientRect:() => box[name]} : null; other.run('showNews()'); assert.deepEqual(moved, scrolled === null ? [] : [scrolled], 'message at ' + top);
+  }
+});
+test('another try after the explanation keeps its instruction, and the tries that are left, in the card below the board', () => {
+  const page = app({hash:'#learn'}); page.run("beginPuzzle(FIXTURES[0]);state.session.stage='retry';state.session.retryCount=1;render()");
+  const card = /<div class="step-card">([\s\S]*?)<\/div><\/div>/.exec(page.html())?.[1] || '';
+  assert.match(card, /Chọn quân và ô đến\. Bạn còn 2 lượt thử trong phiên này\./); assert.match(card, /class="step-nav"><button[^>]*data-action="explain"[^>]*>Quay về giải thích</);
+});
 test('the last move is told in words, for the learner, the computer and two players', () => {
   const page = app(), said = game => page.run(`lastSaid(${JSON.stringify(game)})`);
   assert.equal(said(saved({moves:['h2h9']})), 'Bạn dùng Pháo ăn Mã.'); assert.equal(said(saved({moves:['h2h9', 'i9h9']})), 'Máy dùng Xe ăn Pháo.');

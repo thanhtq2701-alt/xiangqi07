@@ -55,14 +55,18 @@ function browser(first) {
     addEventListener:(type, listener) => { listeners[type] = listener; }};
   body.focused = item => { if (item.disabled) return; document.activeElement = item; listeners.focusin?.({target:item}); };
   // Like innerHTML: the old elements leave the page, and a focused one takes the focus with it.
-  const sandbox = {document, location:{hash:'#game/1'}, render() {
+  const clock = {now:1000, timers:[]}, sandbox = {document, location:{hash:'#game/1'}, Date:class extends Date { static now() { return clock.now; } },
+    setTimeout:(run, wait) => clock.timers.push({run, at:clock.now + wait}), clearTimeout:id => { if (id) clock.timers[id - 1] = null; }, render() {
     for (const item of main.inside) item.parent = null;
     main.inside = next; for (const item of next) item.parent = main;
     if (document.activeElement.top() !== body) document.activeElement = body;
   }};
   vm.createContext(sandbox); vm.runInContext(source('keyboard.js'), sandbox); vm.runInContext('render()', sandbox);
   return {main, document, location:sandbox.location, said:() => said.textContent, stops:() => main.querySelectorAll('[data-square]').filter(item => item.getAttribute('tabindex') === '0').map(item => item.dataset.square),
-    draw(...page) { next = page; vm.runInContext('render()', sandbox); return document.activeElement; }, focus:selector => main.querySelector(selector).focus(), at:() => document.activeElement};
+    draw(...page) { next = page; vm.runInContext('render()', sandbox); return document.activeElement; }, focus:selector => main.querySelector(selector).focus(), at:() => document.activeElement,
+    // The mouse or a finger on a control of the page, and time going by.
+    down:selector => listeners.pointerdown({target:main.querySelector(selector)}), up:(type = 'pointerup') => listeners[type]({}),
+    wait(ms) { clock.now += ms; for (const [i, timer] of clock.timers.entries()) if (timer && timer.at <= clock.now) { clock.timers[i] = null; timer.run(); } }};
 }
 
 test('the keyboard stays on the pressed control when the page is built again', () => {
@@ -93,6 +97,17 @@ test('while the engine thinks the keyboard waits on the board, then returns to i
   assert.equal(page.draw(board({said:'Máy đi Mã.'})).dataset.square, 'e2');
   page.draw(board({can:false})); page.draw(board({can:false}), chip('Đầu hàng')); page.focus('[data-action="choose"]');
   assert.equal(page.draw(board(), chip('Đầu hàng')).getAttribute('data-value'), 'Đầu hàng', 'someone who went on is not pulled back');
+});
+test('a press is never lost: a redraw in the middle of it waits for the release, and not for ever', () => {
+  const link = more => el('a', {href:'#share/1', ...more}, el('span', {}, 'Chia sẻ')), page = browser([link()]), here = () => page.main.querySelector('a').getAttribute('class');
+  page.down('span'); page.draw(link({class:'new'})); assert.equal(here(), null, 'the pressed link stays, so that the browser still knows the click');
+  page.up(); assert.equal(here(), null, 'the click comes right after the release'); page.wait(40); assert.equal(here(), 'new', 'and then the page is drawn');
+  // The click itself draws the page: nothing is left to do afterwards.
+  page.down('a'); page.draw(link({class:'late'})); page.up(); page.draw(link({class:'own'})); page.draw(link({class:'after'})); assert.equal(here(), 'after'); page.main.inside[0].attributes.class = 'kept'; page.wait(5000); assert.equal(here(), 'kept');
+  // A scroll that starts on a button, a release that nobody hears of, and a press beside every control.
+  page.down('a'); page.draw(link({class:'scrolled'})); page.up('pointercancel'); page.wait(40); assert.equal(here(), 'scrolled');
+  page.down('a'); page.draw(link({class:'forgotten'})); page.wait(2900); assert.equal(here(), 'scrolled'); page.wait(200); assert.equal(here(), 'forgotten', 'three seconds at most');
+  page.draw(link(), el('p', {id:'text'}, 'Chữ')); page.down('#text'); page.draw(link({class:'free'})); assert.equal(here(), 'free', 'only controls can lose a click');
 });
 test('a board is one Tab stop: the General below, the chosen piece, or where the reader was', () => {
   const page = browser([board()]); assert.deepEqual(page.stops(), ['e0']);

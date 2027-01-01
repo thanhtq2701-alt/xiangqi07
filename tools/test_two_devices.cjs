@@ -39,6 +39,11 @@ const NO_STARS = { index: INDEX.replace(/"learning\.js\?v=[0-9a-f]{8}/, '"learni
 const NO_TREE = { index: INDEX.replace(/.*"opening-tree[^\n]*\n/g, ''), scripts: compile((file, source) => {
   if (file.startsWith('opening-tree')) return '';
   const rule = /const early = [^;]+;/; assert.ok(file !== 'learning.js' || rule.test(source)); return file === 'learning.js' ? source.replace(rule, 'const early = false;') : source; }) };
+// The page as it was before the hints: it keeps the mark that help was used, and knows no number of hints.
+const NO_HINTS = { index: INDEX.replace(/"line-practice\.js\?v=[0-9a-f]{8}/, '"line-practice.js?v=00000000').replace(/"learning\.js\?v=[0-9a-f]{8}/, '"learning.js?v=00000000'), scripts: compile((file, source) => (({
+  'learning.js': ['    if (hintsIn(raw.hints)) { result.hints = hintsIn(raw.hints); result.assisted = true; }\n', 'const hints = hintsIn(rawAttempt.hints), '],
+  'line-practice.js': ['if (hints.length) result.hints = Object.fromEntries(hints);', 'const hints = hintsIn(raw.hints, HINT_STEPS * raw.history.length), '] })[file] || []).reduce((text, part) => {
+  assert.ok(text.includes(part), part); return text.replace(part, part.startsWith('const') ? 'const hints = 0, ' : ''); }, source)) };
 
 let base = '', open = 0, machines = 0;
 // Until no request is open and the replies have been handled.
@@ -195,6 +200,15 @@ class Tab {
   solveNewest() { this.run(`(()=>{const e=CCCurriculum.findExercise('${newest}'),answers=['Quân bị bắt.','Giành quân.','Đối thủ che.'];let now=Date.now()-600000,s=CCLine.create(e,{now});
     while(!s.solved){s=CCLine.submit(e,s,{move:e.nodes[s.nodeId].choices[0].move,answers,now}).session;now+=1000;}
     const done=CCLine.finish(e,s,{now,previous:state.lineAttempts});state.lineSession=done.session;state.lineAttempts.push(done.attempt);save();})()`); return this; }
+  // Help in an exercise of many moves and in a basic one: a hint opened, and both of them worked through to the end.
+  hint() { this.run(`if(!state.lineSession)state.lineSession=CCLine.create(CCCurriculum.exercises[0]);state.lineSession=CCLine.hint(CCCurriculum.exercises[0],state.lineSession);
+    if(!state.session)state.session=CC.createSession(FIXTURES[0]);state.session=CC.openHint(state.session);save()`); return this; }
+  answer() { this.run("state.lineSession.answers=['a','b','c'];state.session.answers=['a','b','c'];save()"); return this; }
+  finish() { this.run(`(()=>{const e=CCCurriculum.exercises[0];let s=state.lineSession,p=FIXTURES[0];while(!s.solved)s=CCLine.submit(e,s,{move:e.nodes[s.nodeId].choices[0].move,answers:s.answers}).session;
+    const done=CCLine.finish(e,s,{previous:state.lineAttempts});state.lineSession=done.session;state.lineAttempts.push(done.attempt);state.session.candidate=p.solution;state.session=CC.reveal(state.session);state=CC.finishPuzzle(state,state.session,p,{success:true});save();})()`); return this; }
+  // The help of the two drafts, and of every finished try with the days until its next review.
+  get draftHelp() { return this.run("JSON.stringify([state.lineSession.hints,state.lineSession.assisted,state.session.hints,state.session.assisted])"); }
+  get help() { return this.run("JSON.stringify([...state.lineAttempts,...Object.values(state.records).flatMap(r=>r.attempts.map(a=>({...a,intervalDays:r.intervalDays})))].map(a=>[a.hints,a.assisted,a.intervalDays]))"); }
   // A branch of the opening tree walked to its end, `ago` days before today at `hour` o'clock in Vietnam.
   walk(branch, ago, hour, how = 'own') { const today = Math.floor((Date.now() + 25200000) / 86400000), now = (today - ago) * 86400000 + (hour - 7) * 3600000;
     this.run(`state=CC.finishBranch(state,'opening:${branch}',{startedAt:${now - 60000},now:${now},success:true,assisted:${how !== 'own'}});save()`); return this; }
@@ -894,6 +908,33 @@ test('a page from before the opening tree keeps the branches, and their days are
     await old.close(); await fresh.close();
     const page = await machine.open();
     assert.deepEqual([page.status, page.games, page.branches], [name ? 'saved' : 'guest', 'game', 'cannon-main 2 0']);
+  }
+});
+
+test('hints opened on one machine go on and are counted on the other, and a page from before them keeps the mark of help', async () => {
+  const pc = new Machine('PC'), phone = new Machine('phone'), page = await pc.open('#account');
+  await page.register('hints');
+  await page.hint().wait();
+  const other = await phone.open('#account');
+  await other.login('hints');
+  assert.equal(other.draftHelp, '[{"n0":1},true,1,true]');
+  await other.answer().hint().finish().wait();
+  assert.equal(other.help, '[[2,true,2],[2,true,2]]');
+  await page.sessionCheck();
+  await page.login('hints');
+  assert.deepEqual([page.status, page.help], ['saved', other.help]);
+  for (const name of ['before_hints', null]) {
+    const machine = new Machine('PC'), old = await machine.open('#account', NO_HINTS);
+    if (name) await old.register(name);
+    const fresh = await machine.open();
+    await fresh.hint().wait();
+    await old.play('game').wait();
+    assert.equal(fresh.draftHelp, '[null,true,null,true]', 'the number is gone, the help is not');
+    await fresh.answer().hint().finish().wait();
+    await old.play('another').wait();
+    await old.close(); await fresh.close();
+    const last = await machine.open();
+    assert.deepEqual([last.status, last.games, last.help], [name ? 'saved' : 'guest', 'game,another', '[[null,true,2],[null,true,2]]']);
   }
 });
 

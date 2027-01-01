@@ -49,6 +49,8 @@
   // Pieces given up, a chance to take missed, or neither. The explanation and the list of repeated mistakes both ask here.
   const lossKind = (cost, gain) => cost.lost.length && (balance(cost) < 0 || !gain.won.length) ? 'lost' : gain.won.length ? 'missed' : 'position';
   const bestLine = p => p.pv?.length ? p.pv : [p.solution];
+  // As much of the better line as the explanation of a loss shows.
+  const better = p => lossLines(XQ.Position.fromFen(p.fen), p.played.pv, bestLine(p))[1];
   // What kind of mistake a moment is: missed_mate, allowed_mate, lost, missed or position.
   function theme(p) {
     if (p.kind !== 'loss') return ['missed_mate', 'allowed_mate'].includes(p.kind) ? p.kind : null;
@@ -99,12 +101,12 @@
   /* The questions before the answer, one on the screen at a time, then the move (open === questions.length). Every text
    * box stays in the form, so the form can read all of them. box(i): the attributes of a text box; chip(i, text): the
    * attributes of a quick answer; button(label, to): back and forward; `said` tells whether an answer has that text;
-   * tool(i): one more way to answer, under the quick answers. */
-  function ask({open, questions, box, chip, button, said, move, submit, tool = () => ''}) {
+   * tool(i): one more way to answer, under the quick answers; help: what stands above the question (hints.js). */
+  function ask({open, questions, box, chip, button, said, move, submit, tool = () => '', help = ''}) {
     const last = questions.length;
-    return `<ol class="step-dots" aria-hidden="true">${[...questions, null].map((_, i) => `<li class="${i < open ? 'done' : i === open ? 'now' : ''}"></li>`).join('')}</ol>${questions.map(({text, choices, answer, hint = ''}, i) => `<div class="ask-step"${i === open ? '' : ' hidden'}><p class="step-count"><span>Câu</span> ${i + 1}/${last}</p><label class="question-label" for="answer-${i}" tabindex="-1">${html(text)}</label><div class="chips">${choices.map(choice => `<button type="button" ${chip(i, choice)} aria-pressed="${said(choice, answer)}">${choice}</button>`).join('')}</div>${tool(i)}<textarea id="answer-${i}" ${box(i)} rows="2" maxlength="1500" aria-describedby="hint-${i}" placeholder="Hoặc viết suy nghĩ của bạn…">${html(answer)}</textarea><span id="hint-${i}" class="question-hint">${hint}</span></div>`).join('')}<div class="ask-step"${open === last ? '' : ' hidden'}><p class="step-count"><span>Bước cuối</span></p><h3 class="question-label" tabindex="-1">Đi thử nước của bạn trên bàn cờ</h3>${move}</div><div class="step-nav">${open ? button('← Câu trước', open - 1, 'secondary') : ''}${open < last ? button(open === last - 1 ? 'Chọn nước đi →' : 'Câu tiếp →', open + 1, 'primary') : submit}</div>`;
+    return `<ol class="step-dots" aria-hidden="true">${[...questions, null].map((_, i) => `<li class="${i < open ? 'done' : i === open ? 'now' : ''}"></li>`).join('')}</ol>${help}${questions.map(({text, choices, answer, hint = ''}, i) => `<div class="ask-step"${i === open ? '' : ' hidden'}><p class="step-count"><span>Câu</span> ${i + 1}/${last}</p><label class="question-label" for="answer-${i}" tabindex="-1">${html(text)}</label><div class="chips">${choices.map(choice => `<button type="button" ${chip(i, choice)} aria-pressed="${said(choice, answer)}">${choice}</button>`).join('')}</div>${tool(i)}<textarea id="answer-${i}" ${box(i)} rows="2" maxlength="1500" aria-describedby="hint-${i}" placeholder="Hoặc viết suy nghĩ của bạn…">${html(answer)}</textarea><span id="hint-${i}" class="question-hint">${hint}</span></div>`).join('')}<div class="ask-step"${open === last ? '' : ' hidden'}><p class="step-count"><span>Bước cuối</span></p><h3 class="question-label" tabindex="-1">Đi thử nước của bạn trên bàn cờ</h3>${move}</div><div class="step-nav">${open ? button('← Câu trước', open - 1, 'secondary') : ''}${open < last ? button(open === last - 1 ? 'Chọn nước đi →' : 'Câu tiếp →', open + 1, 'primary') : submit}</div>`;
   }
   // One tap on a quick answer adds its text to what the learner wrote; a second tap takes it out again.
   function toggle(answer, text) { const said = String(answer || ''); return (said.includes(text) ? said.replace(text + '.', '').replace(text, '') : (said.trim() ? said.trim().replace(/([^.!?…])$/, '$1.') + ' ' : '') + text + '.').trim(); }
-  return Object.freeze({half, say, losses, shows, theme, moment, puzzle, walk, card, ask, toggle});
+  return Object.freeze({half, say, losses, shows, theme, better, moment, puzzle, walk, card, ask, toggle});
 });

@@ -220,7 +220,7 @@ test('clock exact expiry and time away cannot be rescued by increment', () => {
 
 // Minimal DOM/event harness: tests real app handlers and rendered HTML; visual QA
 // remains a separate browser check. No source-text assertions mirror the app.
-function appHarness(initialState, initialHash = '#learn') {
+function appHarness(initialState, initialHash = '#learn', page = {}) {
   const listeners = {}, typing = [], elements = new Map(), storage = new Map(); let now = T0;
   function element(id) {
     if (!elements.has(id)) elements.set(id, { innerHTML: '', textContent: '', hidden: false, dataset: {}, classList: { toggle() {} }, setAttribute() {}, focus() {} });
@@ -231,7 +231,7 @@ function appHarness(initialState, initialHash = '#learn') {
   // Modules loaded in the host share the same simulated clock as the app VM.
   const sandbox = { CC: { ...CC, sanitize: (raw, options) => CC.sanitize(raw, options || { now }),
     parkPuzzle: (state, session, puzzle, options) => CC.parkPuzzle(state, session, puzzle, options || { now }),
-    resumeParked: (state, puzzleId, options) => CC.resumeParked(state, puzzleId, options || { now }) }, XQ, CCSteps: require('../web/lesson-steps.js'), FIXTURES: [puzzle], document, location: { hash: initialHash }, console, Date: class extends Date { static now() { return now; } },
+    resumeParked: (state, puzzleId, options) => CC.resumeParked(state, puzzleId, options || { now }) }, XQ, CCSteps: require('../web/lesson-steps.js'), FIXTURES: [puzzle], ...page, document, location: { hash: initialHash }, console, Date: class extends Date { static now() { return now; } },
     localStorage: { getItem: k => storage.get(k) || null, setItem: (k, v) => storage.set(k, v), removeItem: k => storage.delete(k) },
     setInterval() {}, setTimeout() {}, clearTimeout() {}, confirm: () => true, FormData: class { constructor(form) { this.fields = form?.fields || {}; } get(name) { return this.fields[name] ?? null; } has(name) { return name in this.fields; } } };
   sandbox.window = { addEventListener() {}, scrollTo() {} };
@@ -249,11 +249,36 @@ test('actual app opens observation help immediately and reveals only after expli
   const app = appHarness(state);
   assert.equal(app.html().includes('ANSWER_SPOILER'), false);
   app.click('guided-reveal'); assert.equal(app.run('state.session.stage'), 'reflect');
-  app.click('unknown'); assert.equal(app.run('state.session.assisted'), true);
+  app.click('unknown'); assert.equal(app.run('state.session.assisted'), true); assert.match(app.html(), /Nhìn lần lượt hai Tướng/);
   assert.equal(app.html().includes('ANSWER_SPOILER'), false);
+  // The explanation is the third step: where to look, then which piece, then this.
+  assert.doesNotMatch(app.html(), /guided-reveal/); app.click('guided-reveal'); assert.equal(app.run('state.session.stage'), 'reflect');
+  app.click('unknown'); assert.equal(app.run('state.session.hints'), 2); assert.equal(app.html().includes('ANSWER_SPOILER'), false); assert.match(app.html(), /data-action="guided-reveal"/);
   app.click('guided-reveal'); assert.equal(app.run('state.session.stage'), 'explain');
   assert.equal(app.html().includes('ANSWER_SPOILER'), true);
   assert.equal(app.run('state.session.unknown'), true);
+});
+
+test('the two hints of a basic exercise say what the rules see, one at a time, and circle it', () => {
+  const Hints = require('../web/hints.js'), p = { ...puzzle, fen: '4k4/9/9/1R2p2h1/9/9/9/9/9/5K3 w', solution: 'b6e6', alternatives: [] }, [where, which] = Hints.ofPuzzle(p);
+  const state = CC.fresh(); state.session = CC.createSession(p, { now: T0 }); const app = appHarness(state, '#learn', { FIXTURES: [p], CCHints: Hints }); app.run('window.CCHints=CCHints;render()');
+  const circled = () => [...app.html().matchAll(/class="board-square[^"]* focus[^"]*"[^>]*data-square="(..)" aria-label="([^"]*)"/g)].map(m => { assert.match(m[2], / · được khoanh tròn/); return m[1]; }).sort().join(), shown = step => step.text.every(text => app.html().includes(text));
+  assert.equal(circled(), ''); assert.match(app.html(), /data-action="unknown"[^>]*>Gợi ý</); assert.ok(!shown(where) && !shown(which));
+  app.click('unknown'); assert.ok(shown(where) && !app.html().includes(which.text[0])); assert.equal(circled(), [...where.focus].sort().join()); assert.equal(app.stored().session.hints, 1, 'saved at once'); assert.match(app.html(), /Gợi ý 1\/2: nhìn vào đâu/);
+  app.click('unknown'); assert.ok(shown(which)); assert.equal(circled(), 'b6'); assert.match(app.html(), /Gợi ý 2\/2: quân nào/); assert.match(app.html(), /data-action="guided-reveal"[^>]*>Xem lời giải</);
+  app.click('hint-view', '1'); assert.ok(shown(where)); assert.equal(circled(), [...where.focus].sort().join()); app.click('hint-view', '2'); assert.equal(circled(), 'b6'); assert.equal(app.run('state.session.hints'), 2);
+  // The next question folds the box away; the circles and the way to the explanation stay.
+  app.click('ask', '1'); assert.doesNotMatch(app.html(), /hint-box/); assert.equal(circled(), 'b6'); assert.match(app.html(), /data-action="hint-view" data-value="2"[^>]*>Xem lại gợi ý</); assert.equal(app.html().match(/data-action="guided-reveal"/g).length, 1);
+  app.click('hint-view', '2'); assert.ok(shown(which)); assert.equal(app.html().match(/data-action="guided-reveal"/g).length, 1);
+  for (const answer of [0, 1, 2]) app.run(`state.session.answers[${answer}]='x'`); app.run("state.session.candidate='b6e6'"); app.submit(); assert.equal(app.run('state.session.stage'), 'explain'); assert.doesNotMatch(app.html(), /hint-box/);
+});
+
+test('a move that did not fit opens the way to the explanation without a hint', () => {
+  const state = CC.fresh(); state.session = session(); state.session.candidate = 'a3a4'; const app = appHarness(state); assert.doesNotMatch(app.html(), /guided-reveal/);
+  app.submit(); assert.equal(app.run('state.session.stage'), 'reflect'); assert.equal(app.run('state.session.hints'), undefined); assert.equal(app.html().match(/data-action="guided-reveal"/g).length, 1); assert.match(app.html(), /data-action="unknown"/);
+  // It stays open when the learner goes on with the hints, and is offered in one place only.
+  for (const hints of [1, 2]) { app.click('unknown'); assert.equal(app.run('state.session.hints'), hints); assert.equal(app.html().match(/data-action="guided-reveal"/g).length, 1); }
+  app.click('guided-reveal'); assert.equal(app.run('state.session.stage'), 'explain');
 });
 
 test('actual app third unmatched submission parks next-day work without revealing or completing it', () => {

@@ -1,6 +1,6 @@
-/* Keyboard and screen readers. The page is rebuilt with innerHTML on every change, so the place of the keyboard was lost
- * and nothing told a blind reader what the engine had played. This file puts the keyboard back on the same control, makes
- * a board one Tab stop, and says what changed. It only reads what the page already shows: no advice, no answer.
+/* Keyboard, screen readers and presses. The page is rebuilt with innerHTML on every change, so the place of the keyboard was
+ * lost and nothing told a blind reader what the engine had played. This file puts the keyboard back on the same control, makes
+ * a board one Tab stop, says what changed, and keeps a press from getting lost. It only reads what the page already shows.
  * Loaded last, so it wraps the finished render. */
 (function (root, factory) {
   'use strict';
@@ -85,10 +85,16 @@
     if (!rest.hasAttribute('tabindex')) rest.setAttribute('tabindex', '-1');
     rest.focus({preventScroll:true});
   }
+  // ---- A browser forgets a click when its control is built again between press and release ----
+  // So a redraw that comes in the middle of a press waits for the release, but not longer than HOLD.
+  const HOLD = 3000; let down = 0, later = 0;
+  function release() { down = 0; if (later) { clearTimeout(later); later = setTimeout(() => render(), 30); } }
   function install() {
     if (installed) return; installed = true;
     const base = render;
     render = function keyboardRender() {
+      clearTimeout(later); later = 0;
+      const wait = down && down + HOLD - Date.now(); if (wait > 0) { later = setTimeout(() => render(), wait); return; }
       const page = root.location.hash, same = page === shown, active = document.activeElement;
       const inside = same && active && active !== document.body && active.closest?.('#main,#page-tabs');
       const wanted = !inside ? null : active.matches('.board,.step-card,#main') ? waiting || NOWHERE : active.matches(CONTROLS) ? place(active, controls()) : null;
@@ -101,6 +107,8 @@
       if (same) say(changes(heard, news));
       heard = news;
     };
+    document.addEventListener('pointerdown', event => { down = event.target.closest?.('button,a[href],summary,label') ? Date.now() : 0; }, true);
+    for (const type of ['pointerup', 'pointercancel']) document.addEventListener(type, release, true);
     document.addEventListener('focusin', event => {
       const item = event.target.closest?.('#main [data-square]'); if (!item) return;
       square = item.dataset.square; tabStop(item.closest('.board'), item);

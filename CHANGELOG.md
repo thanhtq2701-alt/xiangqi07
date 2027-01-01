@@ -13,6 +13,18 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 - **25/01/2027:** Thêm 21 bài luyện nhiều nước, mở 3 bài mỗi ngày tới 31/01: 15 bài chiếu hết, 6 bài ăn quân, 6 bài khó (5 nước). Lô này có 5 bài khai cuộc, 3 bài Tốt và 3 bài An toàn Tướng. Kho bài lên đúng 300, tính cả 27 bài cơ bản.
 - **18/01/2027:** Thêm 35 bài luyện nhiều nước, mở 5 bài mỗi ngày tới 24/01: 25 bài chiếu hết, 10 bài ăn quân, 5 bài khó (5–7 nước). Lô này có thêm 7 bài tàn cuộc, 6 bài khai cuộc và 4 bài Tốt.
 
+## Tháng 1/2027
+
+### 2027.1.1
+
+- **01/01:** Bài luyện có nút "Gợi ý", mở từng bước: lần đầu bàn cờ khoanh chỗ nên nhìn, lần sau khoanh quân cần đi, rồi mới tới lời giải. Trước đây bài nhiều nước không có gợi ý nào, còn bài cơ bản đi thẳng từ câu hỏi tới lời giải.
+- **01/01:** Gợi ý do bộ luật đọc từ đúng thế cờ trước mặt: quân nào đang chiếu, Tướng đối thủ còn mấy ô để chạy, quân nào không có ai bảo vệ. Ở bài nhiều nước, bạn trả lời đủ ba câu thì mới mở được gợi ý về quân cần đi.
+- **01/01:** Lượt có mở gợi ý được tính là có hỗ trợ và hẹn ôn lại sau 2 ngày. Trang Tìm bài ghi lần gần nhất bạn mở mấy gợi ý.
+- **01/01:** Trên điện thoại, nút "Thử nước đã chọn" không còn đè lên chữ. Trên máy tính bảng cầm dọc, nút "Câu tiếp" nằm sát mép dưới thay vì lơ lửng giữa trang.
+- **01/01:** Trên điện thoại, bài tiếp theo và lần thử lại mở ngay ở bàn cờ, còn lời nhắn khi xong một bài hiện ngay trước mắt. Trước đây trang có lúc đứng yên ở cuối bài cũ, bạn phải tự cuộn.
+- **01/01:** Bấm một nút đúng lúc trang đang vẽ lại thì cú bấm không còn bị mất. Trước đây thỉnh thoảng phải bấm thêm lần nữa.
+- **01/01:** Vài chỗ hiện gọn hơn, nhất là trên điện thoại: mũi tên trong nút không rớt một mình xuống dòng, "10/10 ván" ở trang Tiến độ nằm trên một dòng, tên các giao diện trong Cài đặt thẳng hàng, tên quân tiếng Anh vừa trong ô, và lời nhắc khi thử lại nằm ngay dưới bàn cờ.
+
 ## Tháng 12/2026
 
 ### 2026.12.11

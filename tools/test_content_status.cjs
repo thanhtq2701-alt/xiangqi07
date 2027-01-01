@@ -79,7 +79,7 @@ test('the file comes after the page: an open page of checks is drawn again, or t
   const open = page => { const scripts = [], box = {loads:[], drawn:0, page}; Object.assign(box, {window:box, addEventListener:(name, fn) => box.loads.push(fn), route:() => [box.page], render() { box.drawn++; }, puzzleBank:() => [], lessons:() => 'LESSONS',
     document:{querySelector:selector => ({getAttribute:() => selector.slice(12, -1) + '.js'}), createElement:() => ({}), head:{append:script => scripts.push(script)}}});
     require('node:vm').createContext(box); require('node:vm').runInContext(loader, box); const show = () => require('node:vm').runInContext(view, box); return {box, scripts, show, load() { for (const fn of box.loads) fn(); return scripts.find(script => script.src === 'status.js'); }}; };
-  const good = open('checked'); assert.match(good.show(), /Đang tải…/); assert.equal(good.scripts.length, 0); const script = good.load(); assert.equal(good.scripts.length, 2); good.box.CCStatus = {page:() => 'CHECKS'}; script.onload(); assert.deepEqual([good.box.drawn, good.show()], [1, 'CHECKS']);
+  const good = open('checked'); assert.match(good.show(), /Đang tải…/); assert.equal(good.scripts.length, 0); const script = good.load(); assert.deepEqual(good.scripts.map(x => x.src), ['usage.js', 'status.js', 'hints.js']); good.box.CCStatus = {page:() => 'CHECKS'}; script.onload(); assert.deepEqual([good.box.drawn, good.show()], [1, 'CHECKS']);
   const bad = open('checked'); bad.load().onerror(); assert.deepEqual([bad.box.drawn, bad.show()], [1, 'LESSONS']);
   const other = open('line'); const late = other.load(); other.box.CCStatus = {}; late.onload(); assert.equal(other.box.drawn, 0, 'a page where somebody may be writing is left alone');
 });

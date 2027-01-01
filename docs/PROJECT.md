@@ -6,7 +6,7 @@ thiệu chung ở [README](../README.md); vận hành máy chủ ở
 [deploy/DEPLOY_GCP_VI.md](../deploy/DEPLOY_GCP_VI.md); thuật ngữ dịch ở
 [I18N_GLOSSARY.md](I18N_GLOSSARY.md); định dạng nhập thế cờ ở
 [POSITION_IMPORT.md](POSITION_IMPORT.md); thiết kế bot nhiều cấp ở
-[BOT_LEVELS.md](BOT_LEVELS.md); ba vấn đề kỹ thuật, viết bằng tiếng Anh, ở
+[BOT_LEVELS.md](BOT_LEVELS.md); bốn vấn đề kỹ thuật, viết bằng tiếng Anh, ở
 [ENGINEERING.md](ENGINEERING.md). Tài liệu lịch sử nằm trong
 [`old/`](../old/README.md) và không mô tả trạng thái hiện tại.
 
@@ -175,6 +175,14 @@ hay mức sẵn sàng vận hành.
   `tools/test_v6_online_ui.cjs` và một hành trình trong `tools/test_browser.cjs`.
 - Điều khoản sử dụng (31/12/2026, trang `#terms` trong `v5-ui.js`): chưa có luật sư xem. Đổi nội dung thì đổi ngày ở
   đầu trang. Test so câu về độ tuổi với trang quyền riêng tư.
+- Gợi ý từng bước (01/01/2027, `hints.js`, tải sau khi trang mở xong, như `usage.js`): mỗi bài cơ bản và mỗi lượt quyết định của
+  bài nhiều nước có hai bước. Bước 1 nói nhìn vào đâu và khoanh tròn chỗ đó; bước 2 khoanh quân cần đi. Câu chữ do bộ luật tính từ
+  thế cờ và từ nước đã có sẵn trong bài: file này không gọi máy và không tự nghĩ ra nước nào. Bước 1 không bao giờ khoanh riêng
+  quân cần đi hay chỗ nó tới (`apart()`). Với một nước trong ván của người học, câu chữ theo đúng loại lỗi mà lời giải nói tới
+  (`theme()` ở `lesson-steps.js`). Sang câu kế tiếp thì hộp gợi ý thu lại thành nút "Xem lại gợi ý", vòng tròn vẫn ở trên bàn. Đã mở tới đâu thì lưu trong `hints` của bài đang làm: một số ở bài cơ bản (`openHint()` ở
+  `learning.js`), một số cho từng lượt ở bài nhiều nước (`hint()` ở `line-practice.js`). Trường này chỉ có khi đã mở gợi ý, và khi đó
+  lượt làm luôn tính là có hỗ trợ. Trang mở từ trước bản 2027.1.1 bỏ mất con số khi lưu, nhưng vẫn giữ dấu có hỗ trợ. Test:
+  `tools/test_hints.cjs` (mọi lượt quyết định của mọi bài), `tools/test_two_devices.cjs` và một hành trình trong `tools/test_browser.cjs`.
 - Bài đã được kiểm tới đâu (30/12/2026, `content-status.js`, trang `#checked`; từ 31/12/2026 tệp này tải sau khi trang mở xong, như `usage.js`): đọc `proof`, `source` và
   `verification` có sẵn trong bài, không thêm khẳng định mới. Câu "đã thử mọi cách đỡ" chỉ dùng cho chuỗi toàn
   nước chiếu, và test chứng minh lại từng bài đó. `REVIEWS` đang trống; khi có người chơi giỏi duyệt thì
@@ -201,6 +209,8 @@ hay mức sẵn sàng vận hành.
   trỏ về thẻ câu hỏi hoặc đầu trang. Bàn cờ là một điểm dừng Tab, phím mũi tên đi từng ô (`app.js`).
   Vùng `#said` nằm ngoài `#main` và chỉ đọc lại những gì trang đang hiện: nước vừa đi, lượt, kết quả,
   thông báo; không thêm lời khuyên nào. Ô đang gõ chữ thì `keyboard.js` không can thiệp.
+  File này cũng giữ cho cú bấm không bị mất (01/01/2027): trình duyệt bỏ cú bấm nếu nút được dựng lại giữa lúc nhấn và lúc
+  nhả, nên lần `render()` rơi đúng lúc đó phải chờ tới khi nhả, lâu nhất 3 giây.
   `language-start.js` là script duy nhất chạy trước khi vẽ trang: `index.html` viết bằng tiếng Việt, nên
   với người đọc tiếng Anh nó ẩn chữ cho tới khi `v6-ui.js` dịch xong, tối đa 8 giây. Lúc đó chưa biết ai
   đăng nhập, nên nó dùng lựa chọn của khách, không có thì chỉ mở bằng tiếng Anh khi mọi tài khoản từng chọn
@@ -214,10 +224,12 @@ hay mức sẵn sàng vận hành.
   người học. `tools/test_startup.cjs` giữ điều này và giữ phần tải lúc mở dưới 330 KB khi nén (không tính phông, ảnh).
   Trang mở lâu: ngày mở bài được tính lại mỗi khi sang ngày mới (`curriculum.js`), không cần tải lại trang.
   Phòng cờ tự cập nhật mỗi 2 giây; khi chuột đang được giữ, việc vẽ lại chờ đến lúc nhả (`redraw()` trong `online-play.js`).
-  `tools/test_browser.cjs` (30/12/2026) đi trọn 16 hành trình trong trình duyệt thật bằng chuột và bàn phím giả lập:
-  ván đầu của khách và lời giải, bài nhiều nước, tài khoản trên hai máy, quên mật khẩu, phòng hai người, lặp thế trong phòng, báo cáo và chặn,
+  `tools/test_browser.cjs` (30/12/2026) đi trọn 17 hành trình trong trình duyệt thật bằng chuột và bàn phím giả lập:
+  ván đầu của khách và lời giải, bài nhiều nước, gợi ý từng bước, tài khoản trên hai máy, quên mật khẩu, phòng hai người, lặp thế trong phòng, báo cáo và chặn,
   chia sẻ ván, đếm lượt dùng, cây khai cuộc, ván mẫu, link thế cờ và nhắc nghỉ, tiếng Anh, mất mạng, để nền, mở lâu. `tools/browser.cjs` điều khiển trình duyệt qua cổng gỡ lỗi của nó, không cần npm package. Chỉ thử với
-  Chrome và Edge trên máy tính; chưa thử Safari, Firefox hay điện thoại thật, và không chạy Pikafish.
+  Chrome và Edge trên máy tính; chưa thử Safari, Firefox hay điện thoại thật, và không chạy Pikafish. Khi chính trình duyệt
+  bị tắt giữa chừng hoặc im lặng quá 90 giây, file này mở trình duyệt mới và chạy lại một lần những hành trình đang dở, ghi
+  `AGAIN`. Hành trình hỏng vì lý do khác thì tính là hỏng, không chạy lại.
   Màu: `--primary` là màu nền của nút, `--primary-text` là màu chữ. Test: `tools/test_keyboard.cjs`.
 - Kế hoạch tuần, huy hiệu và số quân (30/12/2026, `next-practice.js`): cả ba tính lại từ dữ liệu
   đã lưu, không lưu thêm gì. `plan()` lấy lỗi hay gặp nhất trong các ván đã xem lại trước thứ Hai
@@ -365,9 +377,10 @@ Khi người dùng vướng:
 | Đi sai luật | Nói luật nào chặn nước đó, không gợi ý nước khác |
 | Không thấy máy vừa đi gì | Quân trượt tới chỗ mới, máy đợi khoảng một giây, dòng dưới bàn kể nước vừa đi |
 | Ván xong khi đang ở cuối trang | Trang tự đưa kết quả và nút "Tìm nước đáng học nhất" vào màn hình, sau khi nước cuối đã đi xong |
+| Sang bài tiếp, thử lại hoặc xong một bài khi đang ở cuối trang | Bài mới và lần thử lại mở ở bàn cờ (`atBoard()` trong `app.js`); lời nhắn khi xong bài được đưa vào màn hình (`showNews()`) |
 | Học trên điện thoại thấp | Bàn cờ, câu hỏi và nút đi tiếp ở chung một màn hình; thanh đầu trang trôi đi khi làm bài |
 | Cầm điện thoại nằm ngang | Cả bàn cờ vừa chiều cao màn hình; đồng hồ, biên bản hoặc câu hỏi nằm bên phải; menu cạnh trang tạm ẩn |
-| Không biết trả lời ba câu hỏi | Chọn câu có sẵn, viết tự do, hoặc "Tôi chưa biết" để nhận câu hỏi nhỏ hơn |
+| Không biết trả lời ba câu hỏi | Chọn câu có sẵn, viết tự do, hoặc bấm "Gợi ý": bàn cờ khoanh chỗ nên nhìn, bấm tiếp thì khoanh quân cần đi |
 | Mở Ôn tập hoặc Tiến độ khi chưa có gì | Nói trang này để làm gì, khi nào có nội dung, kèm một nút là bước tiếp theo (`nothingYet()` trong `app.js`); không hiện ô trống hay số 0 |
 | Muốn gặp lại một bài, hoặc nhớ điều mình nghĩ ở một nước | Bấm ★ thì bài nằm ở trang Ôn tập; khi xem lại ván thì viết ghi chú ngay ở nước đó, trang tự lưu |
 | Muốn biết "nếu đi nước khác thì sao" | Khi xem lại ván, đi thử ngay trên bàn, hoặc chơi tiếp với máy từ đúng thế đó; trang không chấm nhánh thử |
@@ -450,6 +463,9 @@ Khi người dùng vướng:
   khác, máy bận hoặc khách vẫn chờ kiểm chứng; không dùng máy cơ bản để chấm. Máy
   chủ trả cả nước tốt nhất về trình duyệt (như mọi bài, đáp án vốn nằm trong
   source); giao diện chỉ dùng để so điểm.
+- Gợi ý có hai bước, rồi mới tới lời giải (01/01/2027): nhìn vào đâu, rồi quân nào. Ở bài nhiều nước, bước 2 chờ người học trả
+  lời đủ ba câu, và lời giải chờ thêm một nước chọn trên bàn. Ở bài cơ bản, lời giải mở sau cả hai bước, hoặc sau một nước chưa
+  đúng. Mở gợi ý nào cũng tính là lượt có hỗ trợ: bài hẹn ôn lại sau 2 ngày. Trang Tìm bài ghi lần gần nhất mở mấy gợi ý.
 - Lời giải mở sau suy nghĩ và nước ứng viên, đi từng nước trên bàn cờ; bản đầy đủ bằng chữ
   nằm ngay dưới. Hoàn thành cả chuỗi mới ghi lần
   thử/lịch ôn; xem lời giải và có trợ giúp được ghi rõ. Có lưu nháp/khôi phục.
@@ -650,6 +666,8 @@ lệ áp dụng và cách xử lý ván cần kiểm chứng.
   báo khi ván chung được chia sẻ và không tự tắt được link của người kia; họ chỉ quyết định tên mình có hiện hay không. Tắt link
   không thu lại được ván người khác đã lưu, và ứng dụng nhắn tin có thể giữ thẻ xem trước cũ. Khách không tạo được link. Link
   không có ngày hết hạn. Chưa thử thẻ xem trước trên ứng dụng nhắn tin nào.
+- Gợi ý của bài là câu soạn sẵn, bộ luật chỉ điền tên quân và con số. Nó không biết người học đang nghĩ sai ở đâu, và không đọc câu
+  trả lời của họ. Chưa có người học nào thử, nên chưa biết gợi ý có dễ hiểu hay giúp học tốt hơn không.
 - Chưa có LLM chấm tư duy/cá nhân hóa, bảy cấp bot đã hiệu chỉnh bằng số đo,
   hay số đo thời gian chờ thật của hàng đợi bot (hạn 10 giây mới kiểm bằng engine giả).
 - Kho bài: 27 cơ bản, 11 hướng dẫn, 273 bài nhiều lượt (2 thí điểm + 70 bài của

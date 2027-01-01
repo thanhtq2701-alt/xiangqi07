@@ -168,9 +168,10 @@
     const days = new Set(); for (const a of done.reverse()) { if (a.success !== true || a.assisted) break; days.add(dayOf(a.completedAt)); }
     return days.size >= KNOWN ? 'known' : 'learning';
   }
+  const latest = attempts => list(attempts).filter(a => dayOf(a?.completedAt) !== null).reduce((a, b) => a && Date.parse(a.completedAt) >= Date.parse(b.completedAt) ? a : b, null);
   // Minutes of the latest try; nothing when it was left open for more than an hour, because then it says nothing.
   function minutes(attempts) {
-    const last = list(attempts).filter(a => dayOf(a?.completedAt) !== null).reduce((a, b) => a && Date.parse(a.completedAt) >= Date.parse(b.completedAt) ? a : b, null), spent = last ? Date.parse(last.completedAt) - Date.parse(last.startedAt) : NaN;
+    const last = latest(attempts), spent = last ? Date.parse(last.completedAt) - Date.parse(last.startedAt) : NaN;
     return spent > 0 && spent <= 3600000 ? Math.round(spent / 60000) : null;
   }
   const LEVELS = {basic:'Cơ bản', intermediate:'Trung cấp', advanced:'Khó'}, URGENT = {due:0, learning:1};
@@ -336,8 +337,8 @@
     return {attempts, due:open && l.stage === 'parked' ? l.pendingReviewAt : last?.dueAt ?? null, open};
   }
   function mark(id) {
-    const known = history(id), status = statusOf(known), n = known.attempts.length, alone = known.attempts.filter(a => a.success === true && !a.assisted).length, spent = minutes(known.attempts);
-    return `<span class="study-state is-${status}">${STATES[status]}</span>${n ? ` <span class="study-tries">${alone ? `Đã làm ${n} lần, tự làm được ${alone} lần.` : `Đã làm ${n} lần, chưa tự làm được.`}</span>` : ''}${spent === null ? '' : ` <span class="study-tries">${spent ? `Lần gần nhất: khoảng ${spent} phút.` : 'Lần gần nhất: dưới 1 phút.'}</span>`}`;
+    const known = history(id), status = statusOf(known), n = known.attempts.length, alone = known.attempts.filter(a => a.success === true && !a.assisted).length, spent = minutes(known.attempts), hints = latest(known.attempts)?.hints;
+    return `<span class="study-state is-${status}">${STATES[status]}</span>${n ? ` <span class="study-tries">${alone ? `Đã làm ${n} lần, tự làm được ${alone} lần.` : `Đã làm ${n} lần, chưa tự làm được.`}</span>` : ''}${spent === null ? '' : ` <span class="study-tries">${spent ? `Lần gần nhất: khoảng ${spent} phút.` : 'Lần gần nhất: dưới 1 phút.'}</span>`}${hints ? ` <span class="study-tries">${`Lần gần nhất mở ${hints} gợi ý.`}</span>` : ''}`;
   }
   /* ★ on an exercise the learner wants to meet again (learning.js, toggleStar). The button is told apart by aria-pressed
    * alone, so app.js can turn it without building the page again. In a list only the star itself is shown. */

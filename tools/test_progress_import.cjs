@@ -60,6 +60,21 @@ test('personal export round-trips into an empty learner without answer keys', ()
   for (const field of ['"solution"', '"alternatives"', '"rejectedMoves"', '"choices"', '"role"']) assert.equal(text.includes(field), false, field);
 });
 
+test('the number of hints goes out with a file and comes back in', () => {
+  const source = learner(), e = C.exercises[0];
+  let line = L.hint(e, L.create(e, { now: T + L.DAY }), { now: T + L.DAY + 500 }), now = T + L.DAY + 1000;
+  while (!line.solved) { line = L.submit(e, line, { move: e.nodes[line.nodeId].choices[0].move, answers: responses, now }).session; now += 1000; }
+  source.lineAttempts.push(L.finish(e, line, { now, previous: source.lineAttempts }).attempt);
+  const session = CC.openHint(CC.openHint(CC.createSession(puzzle, { now: T + L.DAY }))); session.answers = responses.slice(); session.candidate = 'a2a7';
+  const state = CC.finishPuzzle(source, CC.reveal(session), puzzle, { now: T + L.DAY + 9000, success: true });
+  state.session = CC.openHint(CC.createSession({ ...puzzle, id: 'loose-cannon' }, { now: T + 2 * L.DAY })); state.lineSession = L.hint(e, L.create(e, { now: T + 2 * L.DAY }), { now: T + 2 * L.DAY + 1 });
+  const file = JSON.parse(exported(state)); assert.deepEqual(file.lineAttempts.map(a => a.hints), [0, 1]); assert.deepEqual(file.records[0].attempts.map(a => a.hints), [0, 2]); assert.equal(file.draft.hints, 1); assert.equal(file.lineDraft.hints, 1);
+  for (const text of [exported(state), accountFile(CC.sanitize(clone(state), { now: NOW }))]) {
+    const result = I.apply(CC.fresh(), I.parse(text, { now: NOW }), 'merge', { now: NOW });
+    assert.deepEqual(result.lineAttempts.map(a => a.hints), [undefined, 1]); assert.deepEqual(result.records['loose-rook'].attempts.map(a => a.hints), [undefined, 2]); assert.equal(result.records['loose-rook'].dueAt, state.records['loose-rook'].dueAt);
+  }
+});
+
 test('importing the same file twice, or into the source learner, adds nothing', () => {
   const source = learner();
   for (const file of [exported(source), accountFile(source)]) {

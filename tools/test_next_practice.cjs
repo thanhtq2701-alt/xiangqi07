@@ -160,6 +160,15 @@ test('the time of the latest try; one that was left open for hours says nothing'
   assert.equal(spent(['09:00:00', '09:04:10']), 4); assert.equal(spent(['12:00:00', '12:02:00'], ['09:00:00', '09:30:00']), 2); assert.equal(spent(['09:00:00', '09:00:20']), 0);
   assert.equal(spent(['09:00:00', '11:00:00']), null); assert.equal(spent(['09:00:00', '09:00:00']), null); assert.equal(Practice.minutes([]), null); assert.equal(Practice.minutes([{completedAt:iso('2026-12-29T09:00:00')}]), null);
 });
+test('under an exercise: how many hints the latest try opened, and nothing when it needed none', () => {
+  const line = lines[0].id, basic = basics[0].id, tried = (day, hints) => ({puzzleId:line, success:true, assisted:!!hints, ...(hints ? {hints} : {}), startedAt:iso(`2026-12-${day}T09:00:00`), completedAt:iso(`2026-12-${day}T09:03:00`)});
+  const said = (...tries) => finder({lineAttempts:tries}).app.mark(line), ofBasic = (...tries) => finder({records:{[basic]:{attempts:tries}}}).app.mark(basic);
+  for (const mark of [said, ofBasic]) {
+    assert.match(mark(tried(20), tried(22, 3)), /Lần gần nhất: khoảng 3 phút\.<\/span> <span class="study-tries">Lần gần nhất mở 3 gợi ý\./);
+    assert.match(mark(tried(22, 1), tried(20)), /Lần gần nhất mở 1 gợi ý\./, 'the latest one by its date');
+    assert.doesNotMatch(mark(tried(20, 2), tried(22)), /gợi ý/); assert.doesNotMatch(mark(), /gợi ý/);
+  }
+});
 test('finding: every choice narrows the list, what waits comes first, then the easier ones', () => {
   const items = [['a', 'horse', 'middle', 'advanced', 'new'], ['b', 'horse', 'middle', 'intermediate', 'new'], ['c', 'cannon', 'end', 'basic', 'known'], ['d', 'horse', 'opening', 'advanced', 'due'], ['e', 'cannon', 'middle', 'intermediate', 'learning']].map(([id, skill, phase, level, status]) => ({id, skill, phase, level, status}));
   const ids = choice => Practice.search(items, choice).map(item => item.id).join('');

@@ -126,10 +126,17 @@ const KEEP = new Set(['bạn', 'đối thủ', '. Chọn Vào chơi để tham g
   'không bên nào chiếu hay đuổi cùng một quân', 'ở mọi nước.', 'Cả hai bên', 'đe dọa bắt cùng một quân ở mọi nước và', 'có thể là đuổi dai. Theo luật, bên đuổi dai phải đổi nước. Luật này có nhiều ngoại lệ nên Cờ Chill không tự xử.',
   // The first games against the latest ones (next-practice.js); the full texts are in RUNTIME.
   'Xem lại thêm', 'ván nữa để so những ván đầu với những ván gần đây.', 'Số ván có lỗi này:', 'ván đầu tiên so với', 'ván gần nhất bạn đã xem lại.', 'Bạn đã tự tìm lại', 'nước loại này.', 'Trước', ', nay',
+  // The hints of an exercise (hints.js) and how many were opened (v6-learning-ui.js, next-practice.js); the full texts are in RUNTIME.
+  'Tướng của bạn đang bị', 'chiếu.', ', đang khoanh tròn', 'Tướng của đối thủ còn', 'ô để chạy', 'ăn được', 'đang khoanh tròn, nhưng chưa phải ở nước này.', 'Bạn đang ăn được',
+  'quân, đều đang khoanh tròn.', 'quân của đối thủ đang khoanh tròn không có ai bảo vệ.', 'Đối thủ đang ăn được', 'quân của bạn, đang khoanh tròn.', 'Lời giải', 'Lời giải đi', 'đang khoanh tròn.', 'Theo máy, bạn',
+  'Lần gần nhất mở', 'gợi ý.', 'Bạn đã mở',
   // Thanh's City building name: kept in Vietnamese in English mode (the city has no English yet); data-no-translate in the footer sign.
   'Quảng trường']);
 // Full runtime text built from the KEEP pieces above (and similar), as the user sees it.
-const RUNTIME = ['Xem lại thêm 2 ván nữa để so những ván đầu với những ván gần đây.', 'Số ván có lỗi này: 5 ván đầu tiên so với 5 ván gần nhất bạn đã xem lại.', 'Bạn đã tự tìm lại 1 nước loại này.', 'Trước 4/5, nay 1/5', 'Đỏ đang chiếu ở mọi nước và thế cờ này đã xuất hiện 3 lần. Thêm một lần như vậy nữa là thua.', 'Đen thua: chiếu ở mọi nước và thế cờ này đã xuất hiện 4 lần.', 'Thế cờ này đã xuất hiện 3 lần. Thêm một lần như vậy nữa là hòa.',
+const RUNTIME = ['Tướng của bạn đang bị Xe chiếu.', 'Tướng của bạn đang bị Mã và Pháo chiếu.', 'Tướng của đối thủ còn 1 ô để chạy.', 'Tướng của đối thủ còn 3 ô để chạy, đang khoanh tròn.', 'Lời giải ăn được Xe đang khoanh tròn, nhưng chưa phải ở nước này.',
+  'Theo máy, bạn ăn được Mã đang khoanh tròn, nhưng chưa phải ở nước này.', 'Bạn đang ăn được 3 quân, đều đang khoanh tròn.', '2 quân của đối thủ đang khoanh tròn không có ai bảo vệ.', 'Đối thủ đang ăn được 1 quân của bạn, đang khoanh tròn.', 'Lời giải đi Pháo đang khoanh tròn.',
+  'Bạn đã mở 1 gợi ý.', 'Bạn đã mở 4 gợi ý.', 'Lần gần nhất mở 2 gợi ý.',
+  'Xem lại thêm 2 ván nữa để so những ván đầu với những ván gần đây.', 'Số ván có lỗi này: 5 ván đầu tiên so với 5 ván gần nhất bạn đã xem lại.', 'Bạn đã tự tìm lại 1 nước loại này.', 'Trước 4/5, nay 1/5', 'Đỏ đang chiếu ở mọi nước và thế cờ này đã xuất hiện 3 lần. Thêm một lần như vậy nữa là thua.', 'Đen thua: chiếu ở mọi nước và thế cờ này đã xuất hiện 4 lần.', 'Thế cờ này đã xuất hiện 3 lần. Thêm một lần như vậy nữa là hòa.',
   'Hòa: thế cờ này đã xuất hiện 4 lần, hai bên cùng chiếu ở mọi nước.', 'Hòa: thế cờ này đã xuất hiện 4 lần, không bên nào chiếu hay đuổi cùng một quân ở mọi nước.',
   ...['Đỏ', 'Cả hai bên'].map(who => who + ' đe dọa bắt cùng một quân ở mọi nước và thế cờ này đã xuất hiện 4 lần: có thể là đuổi dai. Theo luật, bên đuổi dai phải đổi nước. Luật này có nhiều ngoại lệ nên Cờ Chill không tự xử.'),
   'Máy cấp 3', 'Đen thắng · 31 nước · Xem lại từng nước trên bàn cờ.', 'Mọi ván bạn đang chia sẻ →', '5 chỗ dừng để bạn tự nghĩ, khoảng 5 phút.', '4 chỗ dừng', '30 nước', 'Nước 12/59', 'Đỏ: máy cấp 6. Đen: máy cấp 2. Ván máy đấu máy, lời giảng do Claude (AI) viết.',

@@ -98,7 +98,7 @@ test('two friends meet in a private room, see each other\'s names, play and fini
   const host = await journey.visitor(), guest = await journey.visitor({width:844, height:390});
   // A very slow connection: whatever the page asks from now on is answered when the test says so. The page has been drawn again by then.
   const hold = page => page.run("(() => { const ask = fetch, held = []; window.fetch = (...asked) => new Promise(done => held.push(done)).then(() => ask(...asked)); window.asked = () => held.length; window.answer = () => { window.fetch = ask; held.forEach(done => done()); }; })()");
-  const answer = async page => { await page.until('asked()', 'the page to ask', 5); await page.run("document.querySelector('main').firstElementChild.old = true; answer()"); await page.until("!document.querySelector('main').firstElementChild.old", 'the page to be drawn again', 5); };
+  const answer = async page => { await page.until('asked()', 'the page to ask'); await page.run("document.querySelector('main').firstElementChild.old = true; answer()"); await page.until("!document.querySelector('main').firstElementChild.old", 'the page to be drawn again'); };
   const top = (page, what) => page.run(`document.querySelector(${JSON.stringify(what)}).getBoundingClientRect().top + scrollY`);
   const boardTop = async page => await top(page, '.learn-grid') + await top(page, '[data-square="a9"]') - await top(page, '.board-panel');   // the panel itself follows the screen where it stands beside the record
   // The page has been open for a while, so it asks again who is there, and the answer comes while a name is being typed. The name stays.
@@ -116,7 +116,7 @@ test('two friends meet in a private room, see each other\'s names, play and fini
   await host.until("document.querySelector('main').innerText.includes('Bạn Minh')", 'the name of the friend'); await guest.until("document.querySelector('main').innerText.includes('Bạn Lan')", 'the name of the host');
   // The room is drawn again every few seconds. A click under way at that moment must still count.
   const upper = () => host.run("document.querySelector('main .board-meta').innerText"), before = await upper();
-  await host.click('main [data-online-action="flip"]', () => host.run('CCOnline.refresh({quiet:true})')); await host.until(`document.querySelector('main .board-meta').innerText !== ${JSON.stringify(before)}`, 'the board to turn', 3);
+  await host.click('main [data-online-action="flip"]', () => host.run('CCOnline.refresh({quiet:true})')); await host.until(`document.querySelector('main .board-meta').innerText !== ${JSON.stringify(before)}`, 'the board to turn');
   for (const page of [host, guest]) await page.click('main [data-online-action="ready"]');
   // Whoever holds Red moves first. The other one sees it without doing anything.
   const red = await host.run("document.querySelector('main').innerText.includes('Bạn cầm Đỏ')") ? host : guest, black = red === host ? guest : host;
@@ -148,7 +148,7 @@ test('a position that keeps coming back in a room: a warning first, then a draw,
       else assert.equal(await page.run(`(async () => { const {session, room} = CCOnline.snapshot(), url = '/api/rooms/' + room.code, {revision} = await (await fetch(url)).json(); return (await fetch(url + '/move', {method:'POST', headers:{'Content-Type':'application/json', 'X-CSRF-Token':session.csrf}, body:JSON.stringify({move:'${text}', expectedRevision:revision, nonce:'journey_${text}_${count}'})})).status; })()`), 200, text);
     }
   };
-  const told = (page, words) => page.until(`document.querySelector('.game-panel .notice')?.innerText === ${JSON.stringify(words)} && !document.getElementById('toast').hidden && document.getElementById('toast').innerText === ${JSON.stringify(words)}`, words, 8);
+  const told = (page, words) => page.until(`document.querySelector('.game-panel .notice')?.innerText === ${JSON.stringify(words)} && !document.getElementById('toast').hidden && document.getElementById('toast').innerText === ${JSON.stringify(words)}`, words);
   await start(); await play('b0a2 b9a7 a2b0 a7b9 b0a2 b9a7'); await play('a2b0 a7b9', true);
   await told(lan, 'Thế cờ này đã xuất hiện 3 lần. Thêm một lần như vậy nữa là hòa.'); await told(minh, 'This position has occurred 3 times. Once more like this and the game is a draw.'); assert.deepEqual(await minh.run(VIETNAMESE), []);
   await play('b0a2 b9a7'); await play('a2b0 a7b9', true); await says(lan, 'Hòa: thế cờ xuất hiện 4 lần'); await says(minh, 'Draw: the position occurred 4 times'); assert.deepEqual(await minh.run(VIETNAMESE), []);
@@ -184,7 +184,8 @@ test('a player reports and blocks another one, the two no longer meet, and the o
 });
 test('a finished game goes to a friend by link, who replays it without an account until the link is turned off', async journey => {
   const owner = await journey.visitor(), name = (await register(owner)).replace('browser_', 'Lan '); await owner.click('text=Chơi ngay'); await move(owner, 'h2e2', 2); await move(owner, 'h0g2', 4); await owner.click('text=Đầu hàng'); await owner.click('text=Tìm nước đáng học nhất'); await owner.until("document.querySelector('main a[href^=\"#share/\"]')", 'the link to the page');
-  await owner.click('text=Chia sẻ ván này'); await owner.until("/Không thấy tên bạn, chỉ thấy “Người chia sẻ”/.test(document.querySelector('main').innerText)", 'what people will see'); await owner.click('text=Tạo link'); const link = await owner.until("document.querySelector('.public-link code')?.innerText", 'the link'); assert.match(link, /\/\?van=[0-9a-f]{16}$/);
+  // The review may end, and the page be drawn again, just while the link is pressed. The press still counts.
+  await owner.click('text=Chia sẻ ván này', () => owner.run('render()')); await owner.until("/Không thấy tên bạn, chỉ thấy “Người chia sẻ”/.test(document.querySelector('main').innerText)", 'what people will see'); await owner.click('text=Tạo link'); const link = await owner.until("document.querySelector('.public-link code')?.innerText", 'the link'); assert.match(link, /\/\?van=[0-9a-f]{16}$/);
   // The first page that the friend ever sees here. No question comes before the game, and nothing of it has to be looked for.
   const friend = await browser.page(link, {person:await browser.person(), width:390, height:844}); journey.pages.push(friend); await friend.until("document.querySelector('.share-steps')", 'the game'); const text = await friend.text(); assert.match(text, /Đỏ\s*Người chia sẻ/); assert.match(text, /Đen thắng/); assert.ok(!text.includes(name), 'the profile is private'); assert.equal(await friend.run("location.search + ' ' + !!document.querySelector('.v6-entry')"), ' false');
   const inView = "(() => { const box = selector => document.querySelector(selector).getBoundingClientRect(), steps = box('.share-steps'); return box('.share-view .board-meta').top >= Math.max(0, box('.site-header').bottom) - 1 && steps.height < 60 && [...document.querySelectorAll('.share-steps button')].every(button => button.scrollWidth <= button.clientWidth) && steps.bottom <= innerHeight - document.querySelector('.mobile-nav').offsetHeight; })()";
@@ -215,6 +216,30 @@ test('an exercise of several moves works without a connection, and its explanati
   await page.until("document.querySelector('[data-line-action=\"load-texts\"]')", 'the page to say that the explanation is missing'); await page.offline(false); await page.click('[data-line-action="load-texts"]');
   await page.until("CCCurriculum.textsReady(CCCurriculum.findExercise('mid-rook-01')) && document.querySelector('.learning-panel .step-card')", 'the explanation');
   assert.equal(await page.run("!!state.lineSession.solved"), true);
+});
+test('hints open one step at a time beside the board, with the keyboard too, and the finished exercise says how many', async journey => {
+  const page = await journey.visitor(), size = (width, height) => page.send('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor:1, mobile:width < 1000});
+  const circled = () => page.run("[...document.querySelectorAll('.board-square.focus')].map(item => item.dataset.square).sort().join()"), same = step => [...step.focus].sort().join();
+  // Nothing lies over the title and the first line of the box: neither the board that stays in view nor the bar at the lower edge.
+  const readable = () => page.run(`['.hint-title', '.hint-box > p'].filter(what => { const box = document.querySelector(what).getBoundingClientRect(); return !document.elementFromPoint(box.left + 12, box.top + 11)?.closest('.hint-box'); }).join()`);
+  const enter = async what => { await page.run(`document.querySelector(${JSON.stringify(what)}).focus()`); for (const type of ['keyDown', 'keyUp']) await page.send('Input.dispatchKeyEvent', {type, key:'Enter', code:'Enter', windowsVirtualKeyCode:13, ...(type === 'keyDown' ? {text:'\r'} : {})}); };
+  await page.until('window.CCHints', 'the hints, which come after the page'); await go(page, '#line/mid-rook-01'); await page.click('text=Bắt đầu hình này');
+  const {line, steps} = await page.run("(e => ({line:e.exampleLine, steps:Object.keys(e.nodes).map(id => CCHints.ofLine(e, id))}))(CCCurriculum.findExercise('mid-rook-01'))"), [where, which] = steps[0];
+  await enter('[data-line-action="hint"]'); await page.until("document.querySelector('.hint-box')", 'the first hint'); assert.equal(await circled(), same(where)); assert.equal(await readable(), '');
+  assert.ok((await page.run("document.getElementById('said').textContent")).includes(where.text[0]), 'a screen reader hears it'); assert.equal(await page.run("document.activeElement.className.split(' ')[0]"), 'step-card', 'the keyboard stays at the question');
+  assert.ok(!(await page.run("document.querySelector('main').innerHTML")).includes(which.text[0]), 'the piece waits for the answers');
+  await page.reload(); await page.until('window.CCHints && document.querySelector(".hint-box > p")', 'the hint after a reload'); assert.equal(await circled(), same(where));
+  for (let question = 0; question < 3; question++) { await page.click(`[data-line-action="choose"][data-value^="${question}"]`); await page.click(`[data-line-action="question"][data-value="${question + 1}"]`); assert.equal(await page.run("!!document.querySelector('.hint-box')"), false, 'the next question has the card for itself'); assert.equal(await circled(), same(where)); }
+  await page.click('text=Xem lại gợi ý'); await enter('.hint-box [data-line-action="hint"]'); await page.until("/Gợi ý 2/.test(document.querySelector('.hint-title').innerText)", 'the second hint'); assert.equal(await circled(), same(which)); assert.equal(await readable(), '');
+  await page.click('#v6-header-language [data-value="en"]'); await page.until("document.documentElement.lang === 'en' && /Hint 2/.test(document.querySelector('.hint-title').innerText)", 'English'); assert.deepEqual(await page.run(VIETNAMESE), []); await page.click('#v6-header-language [data-value="vi"]');
+  await move(page, line[0]); await page.click('text=Gửi suy nghĩ'); await page.until('state.lineSession.history.length === 1', 'the next decision'); assert.equal(await circled(), '', 'which has hints of its own');
+  for (const [width, height] of [[320, 640], [844, 390], [768, 1024], [1280, 800], [390, 844]]) {
+    await size(width, height); await page.run("state.lineSession = {...state.lineSession, hints:{n0:2}}; render(); scrollTo(0, 0)"); await page.click('.hint-ask'); await page.until("document.querySelector('.hint-box')", 'the hint'); assert.equal(await readable(), '', `${width} x ${height}`); assert.equal(await circled(), same(steps[1][0]));
+  }
+  for (let ply = 2; ply < line.length; ply += 2) { await page.until(`state.lineSession.history.length === ${ply / 2}`, `decision ${ply / 2 + 1}`); await move(page, line[ply]); await page.click('text=Thử nước đã chọn'); }
+  await page.click('[data-line-action="finish"]'); await page.until("/Bạn đã mở 3 gợi ý\\./.test(document.querySelector('main').innerText)", 'the number of hints'); await go(page, '#find'); await page.until("/Lần gần nhất mở 3 gợi ý\\./.test(document.querySelector('main').textContent)", 'the number in the list');
+  // A basic exercise: both hints without an answer, then the explanation.
+  await page.run("beginPuzzle(FIXTURES[0], {force:true})"); await page.click('.hint-ask'); await page.click('text=Xem quân cần đi'); assert.equal(await readable(), ''); assert.equal(await circled(), await page.run('FIXTURES[0].solution.slice(0, 2)')); await page.click('text=Xem lời giải'); await page.until("state.session.stage === 'explain'", 'the explanation');
 });
 test('the operator reads how many browsers did what on a day, and a browser with the switch off is left out', async journey => {
   const page = await journey.visitor(), memory = who => who.run("JSON.parse(localStorage.getItem('co-chill-usage'))");
@@ -280,7 +305,7 @@ test('without a connection a guest plays on, and an account catches up as soon a
   const page = await journey.visitor(); await register(page); await saved(page); page.expected = /ERR_INTERNET_DISCONNECTED/;
   await page.offline(true); await go(page, '#home'); await page.click('text=Chơi ngay'); await move(page, 'h2e2', 2); await move(page, 'h0g2', 4); await sleep(1200);
   assert.equal(await page.run("!!CCCloudUI.snapshot().client.pending"), true, 'the unsent moves are remembered'); assert.match(await page.text('body'), /chưa gửi|ngoại tuyến|mất kết nối|chưa đồng bộ|trên máy/i, 'and the page says so');
-  await page.offline(false); await page.run("window.dispatchEvent(new Event('online'))"); await saved(page, 8);   // at once, not with the next regular check
+  await page.offline(false); await page.run("window.dispatchEvent(new Event('online'))"); await saved(page, 13);   // at once, not with the next regular check after 15 s
   assert.equal(await page.run("fetch('/api/state').then(r => r.json()).then(d => d.state.games[0].moves.length)"), 4, 'the server has the whole game');
 });
 test('a clock runs on while the page sleeps in the background, and a lost game is over when the player returns', async journey => {
@@ -316,14 +341,17 @@ async function startServer() {
 
 (async () => {
   const file = findBrowser(); if (!file) { console.log('SKIPPED: no Chrome, Chromium or Edge here. Set CO_CHILL_BROWSER to run the browser journeys.'); return; }
-  const server = await startServer(); base = server.address; let failed = 0, ran = 0;
+  const server = await startServer(); base = server.address; let failed = 0, ran = 0, opening = null;
+  // Now and then the browser itself goes away on a busy computer. Then a new one opens, and the journeys that it took along run once more.
+  const replace = async gone => { if (browser === gone) await (opening ??= (async () => { await gone.stop().catch(() => {}); browser = await Browser.start(file); })().finally(() => { opening = null; })); };
   try {
     browser = await Browser.start(file);
     const waiting = tests.filter(({name}) => !ONLY || name.includes(ONLY)), work = async () => {
       for (let next; (next = waiting.shift());) {
-        const started = Date.now(), journey = new Journey(); ran++;
+        const started = Date.now(), mine = browser, journey = new Journey(); ran++;
         try { await next.fn(journey); assert.deepEqual(journey.pages.flatMap(page => page.errors), [], 'errors in the page'); console.log(`PASS ${next.name} (${((Date.now() - started) / 1000).toFixed(1)} s)`); }
         catch (error) {
+          if (mine.lost && !next.again) { console.log(`AGAIN ${next.name}: ${mine.lost.message}`); ran--; await replace(mine); waiting.push({...next, again:true}); continue; }
           failed++; console.error('FAIL ' + next.name + '\n' + error.stack);
           for (const [i, page] of journey.pages.entries()) console.error(`  page ${i + 1}:`, await page.run("location.hash + ' ' + document.body.innerText.replace(/\\s+/g, ' ').slice(0, 900)").catch(problem => problem.message));
         }

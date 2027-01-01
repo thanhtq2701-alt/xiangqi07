@@ -6,6 +6,7 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
 const { spawn } = require('node:child_process');
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const ANSWER = 90000;   // a browser that says nothing for so long is stuck; the waits of a test are much shorter
 
 /** The browser to use: CO_CHILL_BROWSER, or the first one found in the usual places. Null when there is none. */
 function findBrowser(env = process.env) {
@@ -36,16 +37,28 @@ class Browser {
     const browser = new Browser(); Object.assign(browser, {clean, child, closed, next:0, waiting:new Map(), pages:new Map(), socket:new WebSocket(address)});
     await new Promise((resolve, reject) => { browser.socket.onopen = resolve; browser.socket.onerror = () => reject(new Error('No connection to the browser')); });
     browser.socket.onmessage = event => browser.hear(JSON.parse(event.data));
+    browser.socket.onclose = ({code, reason}) => browser.leave(`the connection closed with code ${code}${reason ? ` (${reason})` : ''}`);
     return browser;
+  }
+  /** The browser is gone. Everything that waits for an answer hears so now, instead of waiting for ever. */
+  leave(why) {
+    if (this.lost || this.ending) return;
+    this.lost = new Error('The browser went away: ' + why);
+    for (const {reject} of this.waiting.values()) reject(this.lost); this.waiting.clear();
   }
   hear({id, result, error, method, params, sessionId}) {
     if (!id) return this.pages.get(sessionId)?.hear(method, params);
-    const {resolve, reject, name} = this.waiting.get(id); this.waiting.delete(id);
+    const asked = this.waiting.get(id); if (!asked) return;   // its time was up
+    const {resolve, reject, name} = asked; this.waiting.delete(id);
     if (error) reject(new Error(`${name}: ${error.message}`)); else resolve(result);
   }
   send(name, params = {}, sessionId) {
+    if (this.lost) return Promise.reject(this.lost);
     const id = ++this.next; this.socket.send(JSON.stringify({id, method:name, params, sessionId}));
-    return new Promise((resolve, reject) => this.waiting.set(id, {resolve, reject, name}));
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => { if (this.waiting.has(id)) this.leave(`${name} got no answer in ${ANSWER / 1000} s`); }, ANSWER), over = end => value => { clearTimeout(timer); end(value); }; timer.unref();
+      this.waiting.set(id, {resolve:over(resolve), reject:over(reject), name});
+    });
   }
   /** Another computer or phone: storage and cookies of its own. */
   async person() { const {browserContextId} = await this.send('Target.createBrowserContext'); return browserContextId; }
@@ -57,7 +70,7 @@ class Browser {
     await page.open(url); return page;
   }
   async stop() {
-    this.send('Browser.close').catch(() => {}); await Promise.race([this.closed, sleep(5000)]); this.child.kill(); await this.closed;
+    this.ending = true; if (this.lost) this.child.kill(); else this.send('Browser.close').catch(() => {}); await Promise.race([this.closed, sleep(5000)]); this.child.kill(); await this.closed;
     this.clean();
   }
 }
@@ -82,7 +95,7 @@ class Page {
   async until(expression, what = expression, seconds = 30) {
     const end = Date.now() + seconds * 1000;
     for (;;) {
-      const value = await this.run(expression).catch(error => { if (/context|navigat/i.test(error.message)) return null; throw error; });   // the page is just changing
+      const value = await this.run(expression).catch(error => { if (!this.browser.lost && /context|navigat/i.test(error.message)) return null; throw error; });   // the page is just changing
       if (value) return value;
       if (Date.now() > end) throw new Error(`Waited ${seconds} s for ${what}.`);
       await sleep(40);
