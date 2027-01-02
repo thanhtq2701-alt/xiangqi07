@@ -231,7 +231,7 @@
   }
 
   /* The best `count` moves of a position with their exact scores, for a reader who asks for them after answering.
-   * One half-move deeper each time, until DEPTH + 1 or the end of the time; the last finished depth is the answer.
+   * One half-move deeper each time, until options.depth (else DEPTH + 1) or the end of the time; the last finished depth is the answer.
    * options.selected is judged at the same depth, also when it is not among the best. */
   function lines(position, options = {}) {
     const pos = typeof position === 'string' ? XQ.Position.fromFen(position) : position, count = options.count || 3, selected = options.selected || null;
@@ -239,7 +239,7 @@
     let names = pos.legalMoves(), done = null;
     if (selected && !names.includes(selected)) throw new Error('Nước đi không hợp lệ.');
     try {
-      for (let depth = 1; names.length && depth <= DEPTH + 1; depth++) {
+      for (let depth = 1; names.length && depth <= (options.depth || DEPTH + 1); depth++) {
         let best = [];
         for (const name of names) {
           const floor = best.length < count ? -ILLEGAL : best[count - 1].score, line = search.look(name, depth, floor);

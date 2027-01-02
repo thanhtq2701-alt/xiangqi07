@@ -134,16 +134,21 @@ test('another language is not news, and equal words twice in a row still are', (
 });
 
 // ---- The first English screen (language-start.js) ----
-function start({search = '', stored = {}, broken = false}) {
+function start({search = '', stored = {}, broken = false, first = false, hash = ''}) {
   const marks = new Set(), timers = [], root = {lang:'vi', classList:{add:name => marks.add(name), remove:name => marks.delete(name)}};
-  const window = {document:{documentElement:root}, location:{search}, setTimeout:(run, wait) => timers.push({run, wait}), get localStorage() { if (broken) throw new Error('blocked'); return Object.defineProperty({...Object.fromEntries(Object.entries(stored).map(([name, value]) => ['co-chill-interface-language-v6:' + name, value])), other:'x'}, 'getItem', {value(key) { return this[key] ?? null; }}); }};
-  vm.runInNewContext(source('language-start.js'), {window, URLSearchParams}); return {lang:root.lang, waiting:() => marks.has('opening-en'), timers};
+  const window = {document:{documentElement:root}, location:{search, hash}, setTimeout:(run, wait) => timers.push({run, wait}), get localStorage() { if (broken) throw new Error('blocked'); if (first) return {length:0, getItem:() => null}; return Object.defineProperty({...Object.fromEntries(Object.entries(stored).map(([name, value]) => ['co-chill-interface-language-v6:' + name, value])), other:'x', length:1}, 'getItem', {value(key) { return this[key] ?? null; }}); }};
+  vm.runInNewContext(source('language-start.js'), {window, URLSearchParams}); return {lang:root.lang, waiting:() => marks.has('opening-en'), bare:() => marks.has('v6-entry-active'), timers};
 }
 test('an English reader gets no Vietnamese first screen: from the link, the guest\'s choice, or the accounts used here', () => {
   for (const [name, setup, english] of [['nothing known', {}, false], ['link', {search:'?lang=en'}, true], ['link wins', {search:'?lang=vi', stored:{guest:'en'}}, false], ['guest', {stored:{guest:'en', 'account:a':'vi'}}, true], ['guest reads Vietnamese', {stored:{guest:'vi', 'account:a':'en'}}, false], ['the only account', {stored:{'account:a':'en'}}, true], ['two accounts, two languages', {stored:{'account:a':'en', 'account:b':'vi'}}, false], ['unknown link', {search:'?lang=fr', stored:{guest:'en'}}, true], ['storage blocked', {broken:true}, false], ['storage blocked, link', {broken:true, search:'?lang=en'}, true]]) {
     const page = start(setup); assert.equal(page.waiting(), english, name); assert.equal(page.lang, english ? 'en' : 'vi', name);
   }
   const page = start({search:'?lang=en'}); assert.ok(page.timers[0].wait <= 10000); page.timers[0].run(); assert.equal(page.waiting(), false, 'the page appears even when a script never arrives');
+});
+test('a first visit opens without menus, and gets them back when a script never arrives', () => {
+  const page = start({first:true}); assert.equal(page.bare(), true); assert.equal(page.timers.length, 1); assert.ok(page.timers[0].wait <= 10000); page.timers[0].run(); assert.equal(page.bare(), false);
+  for (const setup of [{}, {first:true, hash:'#van/abc'}, {broken:true}]) assert.equal(start(setup).bare(), false, JSON.stringify(setup));
+  const english = start({first:true, search:'?lang=en'}); english.timers[0].run(); assert.deepEqual([english.bare(), english.waiting()], [false, false]);
 });
 test('index.html runs it before the page is drawn, and keyboard.js after every other layer', () => {
   const html = source('index.html'), scripts = [...html.matchAll(/<script src="([\w-]+\.js)[^"]*"( defer)?/g)];

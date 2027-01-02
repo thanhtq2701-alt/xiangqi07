@@ -15,6 +15,14 @@ bài. Chiếu bí được bộ luật của ứng dụng chứng minh; chưa c�
 
 ## Tháng 1/2027
 
+### 2027.1.2
+
+- **03/01:** Máy cơ bản (chơi không cần tài khoản) đi tự nhiên hơn: ra quân theo các khai cuộc quen thuộc, không đẩy mãi một Tốt biên, không đổi Pháo lấy Mã ngay nước đầu, và mỗi ván một khác. Máy cũng mạnh hơn trước nhiều: nếu thấy khó, bạn đăng nhập rồi chọn cấp 1, dễ hơn máy này.
+- **03/01:** Hết một ván ngắn mà máy không thấy nước nào đáng học, trang xem lại có một ví dụ chạy từng bước để bạn biết phần xem lại dùng làm gì.
+- **03/01:** Trang Về Cờ Chill nói rõ ai làm trang này và ai đã xem các bài luyện.
+- **03/01:** Chữ nhỏ dễ đọc hơn trên điện thoại (menu dưới, nhãn, dòng chữ dưới logo), link cuối trang dễ bấm hơn.
+- **03/01:** Ở giao diện tiếng Anh, các link cuối trang mở bản tiếng Anh của những sản phẩm khác.
+
 ### 2027.1.1
 
 - **01/01:** Bài luyện có nút "Gợi ý", mở từng bước: lần đầu bàn cờ khoanh chỗ nên nhìn, lần sau khoanh quân cần đi, rồi mới tới lời giải. Trước đây bài nhiều nước không có gợi ý nào, còn bài cơ bản đi thẳng từ câu hỏi tới lời giải.

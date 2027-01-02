@@ -129,9 +129,7 @@ const KEEP = new Set(['bạn', 'đối thủ', '. Chọn Vào chơi để tham g
   // The hints of an exercise (hints.js) and how many were opened (v6-learning-ui.js, next-practice.js); the full texts are in RUNTIME.
   'Tướng của bạn đang bị', 'chiếu.', ', đang khoanh tròn', 'Tướng của đối thủ còn', 'ô để chạy', 'ăn được', 'đang khoanh tròn, nhưng chưa phải ở nước này.', 'Bạn đang ăn được',
   'quân, đều đang khoanh tròn.', 'quân của đối thủ đang khoanh tròn không có ai bảo vệ.', 'Đối thủ đang ăn được', 'quân của bạn, đang khoanh tròn.', 'Lời giải', 'Lời giải đi', 'đang khoanh tròn.', 'Theo máy, bạn',
-  'Lần gần nhất mở', 'gợi ý.', 'Bạn đã mở',
-  // Thanh's City building name: kept in Vietnamese in English mode (the city has no English yet); data-no-translate in the footer sign.
-  'Quảng trường']);
+  'Lần gần nhất mở', 'gợi ý.', 'Bạn đã mở']);
 // Full runtime text built from the KEEP pieces above (and similar), as the user sees it.
 const RUNTIME = ['Tướng của bạn đang bị Xe chiếu.', 'Tướng của bạn đang bị Mã và Pháo chiếu.', 'Tướng của đối thủ còn 1 ô để chạy.', 'Tướng của đối thủ còn 3 ô để chạy, đang khoanh tròn.', 'Lời giải ăn được Xe đang khoanh tròn, nhưng chưa phải ở nước này.',
   'Theo máy, bạn ăn được Mã đang khoanh tròn, nhưng chưa phải ở nước này.', 'Bạn đang ăn được 3 quân, đều đang khoanh tròn.', '2 quân của đối thủ đang khoanh tròn không có ai bảo vệ.', 'Đối thủ đang ăn được 1 quân của bạn, đang khoanh tròn.', 'Lời giải đi Pháo đang khoanh tròn.',
@@ -253,7 +251,7 @@ test('no machine coordinates appear in any text a user can read', () => {
 test('English follows the glossary', () => {
   const banned = /\b(squares?|Rook|Knight|King|Bishop|practis\w*|centre|colour)\b/;
   const values = [...Object.values(english.dictionary), ...Object.values(content).map(e => e.en), ...model.map(([, en]) => en)];
-  const bad = values.filter(v => banned.test(v));
+  const bad = values.filter(v => banned.test(v) && v !== 'Main square');  // a place in Thanh's City, not a point of the board
   assert.deepStrictEqual(bad, [], 'Glossary violations: ' + bad.join(' | '));
 });
 

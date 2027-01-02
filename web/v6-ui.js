@@ -106,7 +106,7 @@
   }
   function translateAttributes(node) {
     const memory=originalAttributes.get(node)||{};
-    for (const attribute of ['aria-label','title','placeholder','alt']) {
+    for (const attribute of ['aria-label','title','placeholder','alt','href']) {
       const raw=node.getAttribute(attribute); if (!raw) continue;
       const previous=memory[attribute], source=previous && raw===previous.displayed?previous.source:raw, displayed=translate(source);
       if(raw!==displayed)node.setAttribute(attribute,displayed);
@@ -183,8 +183,9 @@
     const main=document.getElementById('main');
     if (!main) return;
     const page=typeof route==='function'?route()[0]:'home';
-    const gated=shouldShowEntry({booting:typeof booting!=='undefined'&&booting,user:currentUser(),guest:guestSelected,page});
+    const opening=typeof booting!=='undefined'&&booting,gated=shouldShowEntry({booting:opening,user:currentUser(),guest:guestSelected,page});
     document.body?.classList?.toggle('v6-entry-active',gated);
+    if (!opening) document.documentElement?.classList?.remove('v6-entry-active');
     // Another layer may have added its list to the page after the start screen went up: the start screen stands alone.
     if (gated && !(main.querySelector?.('.v6-entry') && main.children?.length===1)) {
       const available=!!root.CCCloudUI?.snapshot?.().client?.available;
