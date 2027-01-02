@@ -216,12 +216,16 @@ hay mức sẵn sàng vận hành.
   đăng nhập, nên nó dùng lựa chọn của khách, không có thì chỉ mở bằng tiếng Anh khi mọi tài khoản từng chọn
   ngôn ngữ trên máy đều chọn tiếng Anh. Không lưu thêm khóa nào. Máy có cả hai ngôn ngữ thì vẫn có thể
   thấy tiếng Việt trong lúc kiểm tra phiên đăng nhập.
+  Người mở trang lần đầu (máy chưa lưu gì, địa chỉ không có #) chắc chắn gặp màn bắt đầu, nên script này cũng ẩn menu
+  ngay từ đầu (03/01/2027): trước đó menu hiện ra rồi biến mất, cả trang nhảy lên một đoạn. Sau 8 giây mà script của
+  trang chưa tới thì menu hiện lại.
   Bản tiếng Anh (`content-en.js`, `i18n-en-ui.js`, khoảng 106 KB khi nén) chỉ tải khi có người chọn tiếng Anh:
   `index.html` ghi tên và phiên bản của chúng trong thẻ `data-english` mà trình duyệt không chạy, `v6-ui.js`
   tải và áp dụng (nó không còn từ điển riêng), `language-start.js` xin sớm nếu trang mở bằng tiếng Anh. Trong lúc chờ, trang giữ tiếng
   Việt; tải hỏng thì trang báo bằng tiếng Anh và bấm EN lại được.
   Lúc mở trang không script nào được tính nước cờ: bài học được kiểm trong test, không kiểm lại trên máy
-  người học. `tools/test_startup.cjs` giữ điều này và giữ phần tải lúc mở dưới 330 KB khi nén (không tính phông, ảnh).
+  người học. `tools/test_startup.cjs` giữ điều này và giữ phần tải lúc mở dưới 335 KB khi nén (không tính phông, ảnh;
+  nâng từ 330 KB ngày 03/01/2027 để trang Về Cờ Chill nói được ai làm).
   Trang mở lâu: ngày mở bài được tính lại mỗi khi sang ngày mới (`curriculum.js`), không cần tải lại trang.
   Phòng cờ tự cập nhật mỗi 2 giây; khi chuột đang được giữ, việc vẽ lại chờ đến lúc nhả (`redraw()` trong `online-play.js`).
   `tools/test_browser.cjs` (30/12/2026) đi trọn 17 hành trình trong trình duyệt thật bằng chuột và bàn phím giả lập:
@@ -488,7 +492,16 @@ Khi người dùng vướng:
   mạnh nên cấp 1–6 hạ sâu lần nữa (bản thứ ba: 300 → 15.000 nút, được đi kém 900 → 200
   cp; chưa tự đấu lại). Đó là nhận định của một người. Không dùng độ sâu 1/2 của máy
   cơ bản để giả bảy cấp. Máy cơ bản (chạy trên thiết bị) luôn tìm 1 nửa nước; ô chọn
-  "Mức tìm kiếm cơ bản" đã bỏ (21/11/2026), ván cũ lưu độ sâu 2 vẫn chơi tiếp như cũ.
+  "Mức tìm kiếm cơ bản" đã bỏ (21/11/2026), ván cũ lưu độ sâu 2 vẫn tìm 2 nửa nước.
+- Máy cơ bản đi tự nhiên hơn (03/01/2027, `web/guest-bot.js`): khai cuộc theo các nước của cây
+  khai cuộc (cả thế soi gương); sau đó xét từng nước của mình rồi chỉ theo các nước ăn quân tới khi
+  yên (`lines()` trong `local-review.js`), chọn ngẫu nhiên trong các nước kém nước tốt nhất không quá
+  30 điểm, ưu tiên đưa quân ở nhà ra, tránh lặp lại thế đã có trong ván. Trước đó máy chỉ đếm quân và
+  lấy nước đứng đầu theo bảng chữ cái, nên đẩy một Tốt biên đi mãi và đổi Pháo lấy Mã ngay nước đầu.
+  Tự đấu 20 ván với máy cũ: thắng cả 20; thua 7 trên 8 ván trước chính bộ xem lại khi bộ đó tìm 3 nửa
+  nước. Đấu thử trên máy tính của chủ dự án với các cấp của máy chủ (mô phỏng cách chọn nước, 24 ván mỗi cấp,
+  03/01/2027): thắng cấp 1 20–4, thắng cấp 2 15–9, với cấp 3 thắng 10 thua 12; máy cũ thua cấp 1 7 trên 8 ván.
+  Vậy máy cơ bản nay khó hơn cấp 1. Chưa thử với người mới chơi thật. File tải sau khi trang mở; chưa có file thì máy cũ trả lời.
 - LLM cá nhân hóa/nhận xét lập luận chưa có provider, key hay rubric. Lời giải
   hiện là mẫu dựa trên luật/cây bài, hoặc lời giải thích trong file Excel của chủ
   dự án cho 70 bài (quyết định 19/11/2026; phần nào do AI viết: xem §6).
@@ -551,7 +564,8 @@ Khi người dùng vướng:
   do `citySign()` trong `web/app.js` ghi). Danh sách các sản phẩm khác là một hằng số
   duy nhất, `CITY_PRODUCTS` trong `web/app.js`; sau này thay bằng danh sách chung của
   thành phố (chưa có). Biển chỉ là liên kết mở ở tab mới: không cookie, không lưu gì,
-  không gọi mạng thêm.
+  không gọi mạng thêm. Ở giao diện tiếng Anh, biển ghi "Main square" như bản tiếng Anh của
+  thành phố, và các link mở bản tiếng Anh của từng sản phẩm (03/01/2027).
 - Muốn đổi tên, địa chỉ hay phạm vi của Cờ Chill, hoặc câu giới thiệu trên thành phố
   ("Chơi cờ tướng, học từ nước đi của mình"): báo chủ dự án trước, không tự đổi một
   phía; bên thành phố sửa rồi báo các repo sửa danh sách của mình.

@@ -1638,3 +1638,11 @@ body:has(.game-panel) .toast { width:max-content; max-width:min(600px,100vw - va
 @media(max-width:620px) { .hint-box { padding:10px 12px; font-size:.875em; line-height:1.5; } .hint-nav .secondary { min-height:42px; padding-block:7px; } }
 /* No menu at the lower edge at these widths: the bar with the next step stands on the edge itself. */
 @media(min-width:621px) and (max-width:820px) and (min-height:501px) { .learning-panel .step-card > .step-nav { bottom:0; } }
+
+/* ---- Small text that can be read, and links at the foot of the page that a thumb can hit ---- */
+.brand small { font-size:11px; letter-spacing:1px; }
+.status-dot,.v6-home-copy .eyebrow,.tiny-badge,.v6-theme-option small,.week-done small,.week-due small,.v6-language-control button { font-size:12px; }
+footer > a { padding-block:8px; }
+@media(max-width:760px) { .mobile-nav a { font-size:12px; padding-inline:3px; white-space:nowrap; } }
+@media(max-width:620px) { .brand small { font-size:10px; letter-spacing:.2px; } .v6-theme-option small { font-size:12px; } }
+@media(max-width:374px) { .brand small { display:none; } .mobile-nav a { font-size:11px; } }

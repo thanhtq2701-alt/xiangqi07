@@ -18,9 +18,9 @@ test('the page names the newest release of the changelog', () => {
 });
 test('what every visit downloads stays small', () => {
   const size = LOADED.reduce((sum, name) => sum + zlib.gzipSync(read(name).replace(/\r\n/g, '\n'), {level:5}).length, 0);
-  assert.ok(size < 330000, `${size} bytes compressed. Load what is new only when it is needed, or raise this limit knowingly.`);
-  // Every visit gets these three as well, but only after the page has loaded.
-  for (const name of ['usage.js', 'content-status.js', 'hints.js']) { const after = zlib.gzipSync(read(name).replace(/\r\n/g, '\n'), {level:5}).length; assert.ok(!LOADED.includes(name) && after < 5000, `${name}: ${after} bytes after the page`); }
+  assert.ok(size < 335000, `${size} bytes compressed. Load what is new only when it is needed, or raise this limit knowingly.`);
+  // Every visit gets these four as well, but only after the page has loaded.
+  for (const name of ['usage.js', 'content-status.js', 'hints.js', 'guest-bot.js']) { const after = zlib.gzipSync(read(name).replace(/\r\n/g, '\n'), {level:5}).length; assert.ok(!LOADED.includes(name) && after < 5000, `${name}: ${after} bytes after the page`); }
 });
 test('no chess is calculated while the lessons and exercises load', () => {
   const box = {}; box.window = box; box.globalThis = box; const sandbox = vm.createContext(box); let moves = 0;
@@ -47,7 +47,7 @@ test('a page that opens in English asks for the English texts at once, a Vietnam
 });
 test('a file that the page asked for early does not look like a new version of Cờ Chill', () => {
   const source = read('v5-ui.js').match(/const fileList=.*;/)[0], list = vm.runInNewContext(`${source} fileList`), head = INDEX.slice(0, INDEX.indexOf('</head>'));
-  assert.equal(list(head + LATER.map(file => `<link rel="preload" as="script" href="${file}">`).join('')).join(), list(INDEX).join()); assert.equal(list(INDEX).length, LOADED.length + LATER.length + 5, 'every file of a visit, the English texts, the model games, the pages of shared games, the daily counts, how far exercises were checked and the hints: a new version of any of them counts');
+  assert.equal(list(head + LATER.map(file => `<link rel="preload" as="script" href="${file}">`).join('')).join(), list(INDEX).join()); assert.equal(list(INDEX).length, LOADED.length + LATER.length + 6, 'every file of a visit, the English texts, the model games, the pages of shared games, the daily counts, how far exercises were checked, the hints and the opponent on this device: a new version of any of them counts');
 });
 
 let passed = 0;

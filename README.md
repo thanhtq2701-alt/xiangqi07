@@ -20,7 +20,7 @@
 
 **Cờ Chill is a free web app for learning Xiangqi (Chinese chess).** After a game, it takes you back to the move most worth learning from. You answer three short questions about the position, then try a better move. The solution stays hidden until you solve it or ask for help. It is for people who are learning the game, starting with how the pieces move. The app is in Vietnamese first, with a full English mode.
 
-This is my project, built with AI tools. [How it was built](#-how-it-was-built) says what they did, what I did, and what nobody has checked yet.
+I am Thanh Tran, a Grade 12 student in Hanoi and a competitive Xiangqi player, with 20 national medals in Vietnam and medals from international events. I also lead a Xiangqi club and help the young players of the Bình Phước youth team compete. Cờ Chill is my project, built with AI tools; [How it was built](#-how-it-was-built) says what they did, what I did, and what nobody has checked yet.
 
 ### 🀄 Try this first
 
@@ -28,7 +28,7 @@ No account needed.
 
 1. Open [cochill.vn in English](https://cochill.vn/?lang=en) and choose **Start now →**.
 2. Say how well you know Xiangqi. **I don't know how to play yet** opens seven short tasks with pictures, one for each piece. **I know the rules, but I often lose** starts a game against the computer on your device.
-3. After a few moves you can resign. Choose **Find the move most worth learning →**, then **Find a better move yourself →**. The explanation plays out on the board, one move at a time. If the app finds nothing to show you, play a little longer.
+3. After a few moves you can resign. Choose **Find the move most worth learning →**, then **Find a better move yourself →**. The explanation plays out on the board, one move at a time. If the app finds nothing to show you, it plays an example instead; play a little longer to get one from your own game.
 
 <br>
 
@@ -165,7 +165,7 @@ Where they come from:
 - **201** were written by Claude (AI) from games that Pikafish played against itself. Some of those games started without a few pieces, as each exercise's source says. The rules prove the checkmates. Where the goal is to win material, the solution is the line Pikafish chose, not a proven best line.
 - **2** are early test positions built for the app. Their checkmates are proven by checking every defense.
 
-No Xiangqi expert has reviewed any of them. The app checks the rules, checkmates and material of every exercise, not its quality.
+No coach or other strong player has reviewed any of them. The app checks the rules, checkmates and material of every exercise, not its quality.
 
 ## 🔎 Worth a look
 
@@ -196,7 +196,7 @@ No Xiangqi expert has reviewed any of them. The app checks the rules, checkmates
 
 **What nobody has checked yet**
 
-- No Xiangqi expert has reviewed the lessons or the exercises. I looked through 252 of the 273 multi-move exercises myself and approved them, which is not an expert review. The app says that the other 21, which open from 25 January 2027, are still waiting for that.
+- No coach or other strong player has reviewed the lessons or the exercises. I looked through 252 of the 273 multi-move exercises myself and approved them; that is one player's check, not an independent review. The app says that the other 21, which open from 25 January 2027, are still waiting for that.
 - No other programmer has reviewed the code: none of the pull requests up to #75 has a review.
 - The bot levels have not been measured against rated players.
 - A few people have tried the app and told me what confused them; one of them did not know how to play. The changes of 28 December 2026 answer those comments, but nobody has tried the new version yet. Nothing here claims that it helps people learn.
@@ -248,6 +248,6 @@ python tools/run_checks.py
 
 **cochill.vn** in [English](https://cochill.vn/?lang=en) or [Vietnamese](https://cochill.vn/) · *Mỗi lần hiểu thêm một chút.*
 
-Part of Thanh's City, a 3D city that links my projects: [Quảng trường (the Square)](https://thanhcity.onrender.com/#quang-truong).
+Part of Thanh's City, a 3D city that links my projects: [Main square](https://thanhcity.onrender.com/?lang=en#quang-truong).
 
 </div>
